@@ -1,0 +1,8 @@
+node_modules
+dist
+vue.config.js
+public
+config
+src/uni_modules/*
+src/uni_modules
+postcss.config.js

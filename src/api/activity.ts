@@ -1,0 +1,261 @@
+import { http } from '@/utils/http'
+
+// 获取商家活动记录列表
+export const apiActivityRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/activity/home/records',
+    method: 'GET',
+    data,
+  })
+}
+
+// 详情 - 获取 拼团活动 拼团记录
+export const getGroupBuyRecords = <T>(id: any) => {
+  return http<T>({
+    url: `/api/group/buying/activity/group/records/${id}`,
+    method: 'GET',
+  })
+}
+
+
+// 获取商家 拼团 活动记录列表
+export const apiBusinessActivityRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/activity/business/records',
+    method: 'GET',
+    data,
+  })
+}
+
+// 获取商家 地图 活动记录列表
+export const getMapActivityRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/activity/map/records',
+    method: 'GET',
+    data,
+  })
+}
+
+
+// 根据坐标获取所属城市信息
+export const apiHomeCityPoint = <T>(data: any) => {
+  return http<T>({
+    url: '/api/component/city/point',
+    method: 'POST',
+    data,
+  })
+}
+
+// 地址搜索
+export const getSearchAddress = <T>(data: any) => {
+  return http<T>({
+    url: '/api/component/address/search',
+    method: 'POST',
+    data,
+  })
+}
+
+
+// 根据城市获取行业类目
+export const apiHomeIndustryItems = <T>(data: any) => {
+  return http<T>({
+    url: '/api/component/industry/category/items',
+    method: 'GET',
+    data,
+  })
+}
+
+// 获取地图模块 需求总数
+export const getMapIndustryItems = <T>(data: any) => {
+  return http<T>({
+    url: '/api/demand/clue/records',
+    method: 'GET',
+    data
+  })
+}
+
+// 地图模块 开团
+export const saveDemandClue = <T>(data: any) => {
+  return http<T>({
+    url: '/api/demand/clue/record',
+    method: 'POST',
+    data
+  })
+}
+
+// 地图模块 参与开团
+export const involvedDemandClue = <T>(id: any) => {
+  return http<T>({
+    url: `/api/demand/clue/involved/${id}`,
+    method: 'POST'
+  })
+}
+
+
+// 获取客户拼团订单记录数据
+export const apiCustomerRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/account/group/buying/order/records',
+    method: 'GET',
+    data,
+  })
+}
+
+// 获取客户待支付订单记录数据
+export const getPeddingRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/order/pending/payment/records',
+    method: 'GET',
+    data,
+  })
+}
+
+// 发起拼团
+export const apiGroupActivityInitiate = <T>(data: any) => {
+  return http<T>({
+    url: '/api/group/buying/activity/initiate',
+    method: 'POST',
+    data,
+  })
+}
+// 获取拼团活动详情
+export const apiGroupActivityInfo = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/group/buying/activity/info/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 参与拼团
+export const apiGroupActivityInvolved = <T>(data: any) => {
+  return http<T>({
+    url: '/api/group/buying/activity/involved',
+    method: 'POST',
+    data,
+  })
+}
+// 活动报名活动详情
+export const apiRegistrationActivityInfo = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/registration/activity/info/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 报名活动 客户记录信息
+export const apiRegistrationInvolveInfo = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/registration/activity/involve/records/${activityId}`,
+    method: 'GET',
+  })
+}
+
+
+// 获取 活动 图片
+export const getActivityPictures = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/activity/pictures/${activityId}`,
+    method: 'GET',
+  })
+}
+
+
+// 参与报名活动报名
+export const apiRegistrationInvolved = <T>(data: any) => {
+  return http<T>({
+    url: '/api/registration/activity/involved',
+    method: 'POST',
+    data,
+  })
+}
+
+// 获取 抽奖活动 详情
+export const getActivePrizeDetail = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/raffle/activity/info/${activityId}`,
+    method: 'GET',
+  })
+}
+
+
+// 获取 抽奖活动 奖品池
+export const getPrizePoolDetail = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/raffle/activity/prize/poll/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 获取 抽奖活动 抽奖
+export const raffleActivity = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/raffle/activity/involved/${activityId}`,
+    method: 'POST',
+  })
+}
+
+// 获取 抽奖活动 中奖记录
+export const getPrizePoolraffle = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/raffle/activity/winning/records/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 获取 抽奖活动 剩余抽奖次数
+export const getPrizeraffleNumber = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/raffle/activity/chance/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 获取 投票活动 详情
+export const getVotingActivity = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/voting/activity/info/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 获取 投票活动 选手排名
+export const getVotingRankData = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/voting/activity/player/ranking/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 投票活动 参与投票
+export const involvedVoting = <T>(data: any) => {
+  return http<T>({
+    url: '/api/voting/activity/involved',
+    method: 'POST',
+    data,
+  })
+}
+
+// 获取 当前账户 投票次数
+export const getVotingChance = <T>(activityId: number | string) => {
+  return http<T>({
+    url: `/api/voting/activity/chance/${activityId}`,
+    method: 'GET',
+  })
+}
+
+// 获取 投票活动机会记录
+export const getVotingPackage = <T>() => {
+  return http<T>({
+    url: `/api/voting/activity/chance/package/records`,
+    method: 'GET',
+  })
+}
+
+// 投票活动 购买参与投票次数
+export const purchasePackage = <T>(data: any) => {
+  return http<T>({
+    url: '/api/voting/activity/purchase/chance/package',
+    method: 'POST',
+    data,
+  })
+}
