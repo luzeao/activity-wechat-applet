@@ -112,67 +112,97 @@
 			}
 		},
 		{
-			"path" : "pages/price/price-detail",
-			"style" : 
-			{
-				"navigationBarTitleText" : "",
+			"path": "pages/price/price-detail",
+			"style": {
+				"navigationBarTitleText": "",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/vote/vote-details",
-			"style" : 
-			{
-				"navigationBarTitleText" : "",
+			"path": "pages/vote/vote-details",
+			"style": {
+				"navigationBarTitleText": "",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/class-table/class-record",
-			"style" : 
-			{
-				"navigationBarTitleText" : "上课记录",
+			"path": "pages/class-table/class-record",
+			"style": {
+				"navigationBarTitleText": "上课记录",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/merch/merch-in",
-			"style" : 
-			{
-				"navigationBarTitleText" : "学员管理",
+			"path": "pages/merch/merch-in",
+			"style": {
+				"navigationBarTitleText": "学员管理",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/merch/add-student",
-			"style" : 
-			{
-				"navigationBarTitleText" : "学员管理",
+			"path": "pages/merch/add-student",
+			"style": {
+				"navigationBarTitleText": "学员管理",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/my/sign-record/index",
-			"style" : 
-			{
-				"navigationBarTitleText" : "报名记录",
+			"path": "pages/my/sign-record/index",
+			"style": {
+				"navigationBarTitleText": "报名记录",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/scan-code/list",
-			"style" : 
-			{
-				"navigationBarTitleText" : "扫码报名",
+			"path": "pages/scan-code/list",
+			"style": {
+				"navigationBarTitleText": "扫码报名",
 				"navigationStyle": "custom"
 			}
 		},
 		{
-			"path" : "pages/scan-code/add-sign",
+			"path": "pages/scan-code/add-sign",
+			"style": {
+				"navigationBarTitleText": "填写学员信息",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/activity/enroll/index",
+			"style": {
+				"navigationBarTitleText": "活动详情"
+			}
+		},
+		{
+			"path": "pages/activity/group/index",
+			"style": {
+				"navigationBarTitleText": "活动详情"
+			}
+		},
+		{
+			"path": "pages/activity/prize/index",
+			"style": {
+				"navigationBarTitleText": "活动详情"
+			}
+		},
+		{
+			"path": "pages/activity/vote/index",
+			"style": {
+				"navigationBarTitleText": "活动详情"
+			}
+		},
+		{
+			"path" : "pages/activity/group/member",
 			"style" : 
 			{
-				"navigationBarTitleText" : "填写学员信息",
-				"navigationStyle": "custom"
+				"navigationBarTitleText" : "活动参团"
+			}
+		},
+		{
+			"path" : "pages/activity/group/member-manage",
+			"style" : 
+			{
+				"navigationBarTitleText" : "成员管理"
 			}
 		}
 	],
@@ -189,15 +219,14 @@
 		"selectedColor": "#27ba9b",
 		"backgroundColor": "#fff",
 		"borderStyle": "white",
-		"list": [
-			{
+		"list": [{
 				"text": "首页",
 				"pagePath": "pages/index/index"
 			},
-			{
-				"text": "开团",
-				"pagePath": "pages/index/open"
-			},
+			// {
+			// 	"text": "开团",
+			// 	"pagePath": "pages/index/open"
+			// },
 			{
 				"text": "我的",
 				"pagePath": "pages/index/my"

@@ -5,24 +5,40 @@
       <view
         v-for="(item, index) in list"
         :key="index"
-		:style="'height:' + height + 'px'"
+        :style="'height:' + height + 'px'"
         class="tabber-item"
         :class="`${tabberStore.tabberIndex == index ? 'active' : ''}`"
         @click="tabbarChange(index)"
       >
         <template v-if="index == 0">
-          <image v-show="tabberStore.tabberIndex != 0" class="icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_index.png"></image>
-          <image v-show="tabberStore.tabberIndex == 0" class="icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_index_ac.png"></image>
+          <image
+            v-show="tabberStore.tabberIndex != 0"
+            class="icon"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_index.png"
+          ></image>
+          <image
+            v-show="tabberStore.tabberIndex == 0"
+            class="icon"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_index_ac.png"
+          ></image>
         </template>
-        <template v-if="index == 1">
+        <!-- <template v-if="index == 1">
           <image class="icon2" v-show="tabberStore.tabberIndex != 1" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_open.png"></image>
           <image class="icon2" v-show="tabberStore.tabberIndex == 1" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_open_ac.png"></image>
-        </template>
+        </template> -->
         <template v-if="index == 2">
-          <image v-show="tabberStore.tabberIndex != 2" class="icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_my.png"></image>
-          <image v-show="tabberStore.tabberIndex == 2" class="icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_my_ac.png"></image>
+          <image
+            v-show="tabberStore.tabberIndex != 2"
+            class="icon"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_my.png"
+          ></image>
+          <image
+            v-show="tabberStore.tabberIndex == 2"
+            class="icon"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/tabs/icon_my_ac.png"
+          ></image>
         </template>
-        <view v-show="[0, 2].includes(index)" class="tabber-item-text">{{ list[0].name }}</view>
+        <view v-show="[0, 2].includes(index)" class="tabber-item-text">{{ item.name }}</view>
       </view>
     </view>
   </view>
@@ -47,7 +63,7 @@ const list = ref([
   },
   {
     path: 'pages/index/my',
-    name: '个人',
+    name: '我的',
   },
 ])
 const tabbarChange = (e: number) => {

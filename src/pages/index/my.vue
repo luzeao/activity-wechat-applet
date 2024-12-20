@@ -1,11 +1,12 @@
 <template>
-  <navigationBar :background="'transparent;'"></navigationBar>
-  <view class="my">
+  <navigationBar></navigationBar>
+  <view></view>
+  <!-- <view class="my">
     <view class="my-top">
       <image class="my-top-header" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_help.png"></image>
       <view class="my-top-text">
         <view class="my-top-title">张三</view>
-        <!-- <view class="my-top-tip">江汉篮球训练营</view> -->
+        <view class="my-top-tip">江汉篮球训练营</view>
       </view>
     </view>
     <view class="my-code" @click="openCodeClick">
@@ -21,7 +22,7 @@
           <image class="my-list-item-right" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more.png"></image>
       </getPhone>
     </view>
-  </view>
+  </view> -->
   <tabber></tabber>
 </template>
 <script setup lang="ts">

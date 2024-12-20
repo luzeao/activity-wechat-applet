@@ -13,3 +13,4 @@ export default pinia
 export * from './modules/user'
 export * from './modules/tabber'
 export * from './modules/common'
+export * from './modules/activity'
