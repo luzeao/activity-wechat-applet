@@ -8,10 +8,18 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
   const isLoading = ref(false)
   const lasPagesize = ref(0)
 
+  // 是否已完成
+  const finished = ref(false)
+
   const filterParams = reactive(Object.assign({}, params || {}))
   const requestList = async (type?: string) => {
     try {
-      const newItems = await fetchItems()
+      isLoading.value = true
+      const { data } = await fetchItems(filterParams)
+      const { items: newItems, finished: _finished } = data
+      finished.value = _finished
+      console.log('newItems', newItems, lasPagesize)
+
       if (lasPagesize.value > 0) {
         recordItems.value.splice(-lasPagesize.value)
       }
@@ -27,13 +35,15 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
     } catch (e) {
       console.log(e)
     } finally {
-      uni.stopPullDownRefresh()
+      isLoading.value = false
+      // uni.stopPullDownRefresh()
     }
   }
 
   const resetFilter = (cb?: Function) => {
     resetObject(filterParams, params)
     lasPagesize.value = 0
+    recordItems.value = []
     requestList()
     if (typeof cb === 'function') {
       cb()
@@ -52,22 +62,34 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
     setFilter,
     lasPagesize,
     isLoading,
+    finished,
   }
 }
 
 export const refreshPageHooks = (fetchItems: Function, params: any) => {
-  const { recordItems, filterParams, requestList, resetFilter, setFilter, lasPagesize, isLoading } = refreshListHooks(
-    fetchItems,
-    params,
-  )
+  const { recordItems, filterParams, requestList, resetFilter, setFilter, lasPagesize, isLoading, finished } =
+    refreshListHooks(fetchItems, params)
 
   onPullDownRefresh(() => {
+    console.log('onPullDownRefresh')
     resetFilter()
   })
 
   onReachBottom(() => {
-    requestList()
+    console.log('onReachBottom')
+    requestList('next')
   })
+
+  return {
+    recordItems,
+    filterParams,
+    requestList,
+    resetFilter,
+    setFilter,
+    lasPagesize,
+    isLoading,
+    finished,
+  }
 }
 
 export default refreshListHooks
