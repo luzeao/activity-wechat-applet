@@ -3,7 +3,7 @@ import { http } from '@/utils/http'
 // 获取商家活动记录列表
 export const apiActivityRecords = <T>(data: any) => {
   return http<T>({
-    url: '/api/activity/home/records',
+    url: '/api/activity/records',
     method: 'GET',
     data,
   })
@@ -16,7 +16,6 @@ export const getGroupBuyRecords = <T>(id: any) => {
     method: 'GET',
   })
 }
-
 
 // 获取商家 拼团 活动记录列表
 export const apiBusinessActivityRecords = <T>(data: any) => {
@@ -36,7 +35,6 @@ export const getMapActivityRecords = <T>(data: any) => {
   })
 }
 
-
 // 根据坐标获取所属城市信息
 export const apiHomeCityPoint = <T>(data: any) => {
   return http<T>({
@@ -55,7 +53,6 @@ export const getSearchAddress = <T>(data: any) => {
   })
 }
 
-
 // 根据城市获取行业类目
 export const apiHomeIndustryItems = <T>(data: any) => {
   return http<T>({
@@ -70,7 +67,7 @@ export const getMapIndustryItems = <T>(data: any) => {
   return http<T>({
     url: '/api/demand/clue/records',
     method: 'GET',
-    data
+    data,
   })
 }
 
@@ -79,7 +76,7 @@ export const saveDemandClue = <T>(data: any) => {
   return http<T>({
     url: '/api/demand/clue/record',
     method: 'POST',
-    data
+    data,
   })
 }
 
@@ -87,10 +84,9 @@ export const saveDemandClue = <T>(data: any) => {
 export const involvedDemandClue = <T>(id: any) => {
   return http<T>({
     url: `/api/demand/clue/involved/${id}`,
-    method: 'POST'
+    method: 'POST',
   })
 }
-
 
 // 获取客户拼团订单记录数据
 export const apiCustomerRecords = <T>(data: any) => {
@@ -150,7 +146,6 @@ export const apiRegistrationInvolveInfo = <T>(activityId: number | string) => {
   })
 }
 
-
 // 获取 活动 图片
 export const getActivityPictures = <T>(activityId: number | string) => {
   return http<T>({
@@ -158,7 +153,6 @@ export const getActivityPictures = <T>(activityId: number | string) => {
     method: 'GET',
   })
 }
-
 
 // 参与报名活动报名
 export const apiRegistrationInvolved = <T>(data: any) => {
@@ -176,7 +170,6 @@ export const getActivePrizeDetail = <T>(activityId: number | string) => {
     method: 'GET',
   })
 }
-
 
 // 获取 抽奖活动 奖品池
 export const getPrizePoolDetail = <T>(activityId: number | string) => {

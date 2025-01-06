@@ -11,43 +11,48 @@
             : ``
         }}
       </view>
-      <!-- <view @click="openOtherProgram" class="index-shop">
-        <image class="index-shop-icon" src="@/static/index/icon_shop.png" mode="widthFix"></image>申请入驻商家</view
-      > -->
     </view>
 
     <view class="index-banner" style="height: 400rpx; background: #4caf502e; margin-bottom: 16rpx"></view>
 
     <view class="list">
-      <view class="list-group flex gap-8" v-for="(item, key) in list" :key="key" @click="onClick(item.type)">
-        <view class="group-left" style="width: 150px; height: 100%; background: #ccc"></view>
+      <view
+        class="list-group flex gap-8"
+        v-for="item in recordItems"
+        :key="item.activityId"
+        @click="onClick(item.type)"
+      >
+        <view class="group-left" style="width: 150px; height: 100%; background: #ccc; overflow: hidden">
+          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%"></image>
+        </view>
         <view class="flex-1" style="padding: 8rpx">
           <view class="title">{{ item.title }}</view>
           <view class="tag-group flex gap-8">
-            <view class="tag-li" v-for="(s, v) in item.taglist" :key="v">标签一</view>
+            <view class="tag-li" v-for="(s, v) in item.activityTags" :key="v">标签一</view>
           </view>
           <view class="flex justify-between">
             <view class="address">
-              恒大名都店
+              {{ item.storeName }}
               <view>5km</view>
             </view>
-            <view class="price">29.90元</view>
+            <view class="price">{{ item.originalPrice }}元</view>
           </view>
         </view>
       </view>
+      <view style="text-align: center; padding: 8px" v-if="finished">已加载全部内容</view>
     </view>
   </view>
-  <tabber></tabber>
   <getPhone></getPhone>
 </template>
 
 <script setup lang="ts">
 import { apiHomeCityPoint } from '@/api/activity'
-import { reactive, ref } from 'vue'
-import { onHide, onLoad, onPageScroll, onShow, onPullDownRefresh } from '@dcloudio/uni-app'
+import { reactive } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { getLocation } from '@/core/hooks/common'
 import { useCommonStore } from '@/stores'
-// import refreshHooks from '@/core/hooks/refresh'
+import { refreshPageHooks } from '@/core/hooks/refresh-list'
+import { apiActivityRecords } from '@/api/activity'
 const commonStore = useCommonStore()
 const queryData = reactive({
   activityType: '', // 活动类型
@@ -59,33 +64,7 @@ const queryData = reactive({
   pageIndex: 1, // 分页参数-页码
   pageSize: 10, // 分页参数-每页显示记录数量
 })
-
-const list = [
-  {
-    title: '拼团活动',
-    type: '1',
-    taglist: [{}, {}, {}],
-  },
-  {
-    title: '报名活动',
-    type: '2',
-    taglist: [{}, {}, {}],
-  },
-  {
-    title: '抽奖活动',
-    type: '3',
-    taglist: [{}, {}, {}],
-  },
-  {
-    title: '投票活动',
-    type: '4',
-    taglist: [{}, {}, {}],
-  },
-]
-
 const onClick = (type: string) => {
-  console.log('onClick', type)
-
   switch (type) {
     case '1':
       uni.navigateTo({ url: `/pages/activity/group/index` })
@@ -140,9 +119,12 @@ onLoad(async () => {
   }
 })
 
-onPullDownRefresh(() => {
-  console.log('onPullDownRefresh')
-})
+const initParams = {
+  pageIndex: 1,
+  pageSize: 10,
+}
+const { recordItems, requestList, finished } = refreshPageHooks(apiActivityRecords, initParams)
+requestList()
 </script>
 
 <style lang="scss">

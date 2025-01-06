@@ -12,7 +12,7 @@ export const apiCustomerBindMobile = <T>(data: any) => {
 // 微信小程序授权登录
 export const apiCustomerSignIn = <T>(data: any) => {
   return http<T>({
-    url: '/api/account/wechat/applet/signIn',
+    url: '/api/customer/authorized/signIn',
     method: 'POST',
     data,
   })
