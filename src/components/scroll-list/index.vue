@@ -5,7 +5,7 @@
     @scrolltolower="scrolltolower"
     style="height: 100%; overflow: auto"
   >
-    <slot></slot>
+    <slot name="item" v-for="(item, key) in recordItems" :key="key" :item="item"></slot>
     <div class="loading-view" v-if="isLoading && recordItems.length > initParams.pageSize">正在加载中...</div>
     <div v-else class="loading-view" style="cursor: pointer" @click="loadMoreItems">
       {{ lasPagesize > 0 ? '已全部加载' : '点击加载更多内容' }}
@@ -16,24 +16,30 @@
 <script setup lang="ts">
 import refreshListHooks from '@/core/hooks/refresh-list'
 
-const getList = async () => {
-  return []
-}
+const { fetchItems, initParams } = defineProps({
+  fetchItems: {
+    type: Function,
+    default: () => {},
+  },
+  initParams: {
+    type: Object,
+    default: () => {},
+  },
+})
 
-const { isLoading, recordItems, lasPagesize } = refreshListHooks(getList, {})
+const { requestList, isLoading, recordItems, lasPagesize } = refreshListHooks(fetchItems, initParams)
+requestList()
 
-const initParams = {
-  pageIndex: 1,
-  pageSize: 20,
-}
 const loadMoreItems = () => {
   console.log('loadMoreItems')
+  requestList()
 }
 const scrolltoupper = () => {
-  console.log('@scrolltoupper1')
+  // console.log('顶部触发')
 }
 const scrolltolower = () => {
-  console.log('scrolltolower2')
+  console.log('触底触发')
+  requestList()
 }
 </script>
 
