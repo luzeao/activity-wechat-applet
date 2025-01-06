@@ -12,7 +12,7 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
   const finished = ref(false)
 
   const filterParams = reactive(Object.assign({}, params || {}))
-  const requestList = async (type?: string) => {
+  const requestList = async () => {
     try {
       isLoading.value = true
       const { data } = await fetchItems(filterParams)
@@ -36,7 +36,6 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
       console.log(e)
     } finally {
       isLoading.value = false
-      // uni.stopPullDownRefresh()
     }
   }
 

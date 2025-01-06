@@ -79,6 +79,7 @@ const onClick = (type: string) => {
       uni.navigateTo({ url: `/pages/activity/vote/index` })
       break
     default:
+      uni.navigateTo({ url: `/pages/activity/group/index` })
       break
   }
 }

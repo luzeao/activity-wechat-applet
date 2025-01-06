@@ -23,7 +23,10 @@ const { fetchItems, initParams } = defineProps({
   },
   initParams: {
     type: Object,
-    default: () => {},
+    default: () => ({
+      pageIndex: 1,
+      pageSize: 10,
+    }),
   },
 })
 
