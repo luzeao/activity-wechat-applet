@@ -2,7 +2,7 @@
   <view @click="onClick" class="flex flex-col">
     <view class="btn flex items-center justify-center">请选择参团的成员</view>
     <view class="member-group">
-      <view class="member-li" v-for="(item, key) in groupList" :key="key">
+      <view class="member-li" v-for="(item, key) in groupList" :key="key" :data="item">
         <MemberItem />
       </view>
     </view>

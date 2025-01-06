@@ -124,12 +124,28 @@
  * 拼团活动详情
  */
 import { ref, reactive } from 'vue'
+import { onUnload, onLoad } from '@dcloudio/uni-app'
 
 import { useActivityStore } from '@/stores'
 
 const useStore = useActivityStore()
 
-useStore.setGroupList([{}, {}])
+onLoad(() => {
+  useStore.setGroupList([
+    {
+      ids: '1',
+      name: '张三',
+    },
+    {
+      ids: '3',
+      name: '克里斯',
+    },
+  ])
+})
+
+onUnload(() => {
+  useStore.clearGroupList()
+})
 
 const details = reactive<any>({
   title: '寒假班限时活动',
