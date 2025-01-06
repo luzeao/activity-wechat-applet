@@ -44,11 +44,10 @@
 <script setup lang="ts">
 import { apiHomeCityPoint } from '@/api/activity'
 import { reactive, ref } from 'vue'
-import { onHide, onLoad, onPageScroll, onShow } from '@dcloudio/uni-app'
+import { onHide, onLoad, onPageScroll, onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { getLocation } from '@/core/hooks/common'
 import { useCommonStore } from '@/stores'
 // import refreshHooks from '@/core/hooks/refresh'
-
 const commonStore = useCommonStore()
 const queryData = reactive({
   activityType: '', // 活动类型
@@ -139,6 +138,10 @@ onLoad(async () => {
   } catch (e) {
     console.log(e)
   }
+})
+
+onPullDownRefresh(() => {
+  console.log('onPullDownRefresh')
 })
 </script>
 

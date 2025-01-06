@@ -21,93 +21,108 @@ export function getPagePath() {
 // 根据年月日 计算 年龄
 export const getAge = (birth: any) => {
   if (birth) {
-    let today = new Date(); // 获取当前日期时间
-    let birthdate = new Date(birth); // 将生日字符串转换为日期格式
+    const today = new Date() // 获取当前日期时间
+    const birthdate = new Date(birth) // 将生日字符串转换为日期格式
 
-    let age = today.getFullYear() - birthdate.getFullYear(); // 根据年份计算年龄
+    let age = today.getFullYear() - birthdate.getFullYear() // 根据年份计算年龄
 
     if (today < birthdate || today.getMonth() < birthdate.getMonth()) {
-      age--; // 如果今天的月份小于生日的月份或者今天的日期小于生日的日期，则年龄需要减1
+      age-- // 如果今天的月份小于生日的月份或者今天的日期小于生日的日期，则年龄需要减1
     }
-    return age < 0 ? 0 : age;
+    return age < 0 ? 0 : age
   } else {
-    return null;
+    return null
   }
-};
+}
 
 // 根据时间 返回 天 小时
 export const callbackTime = (endTime: any) => {
-	if (!endTime) {
-		return {
-		    days: 0,
-		    hours: 0,
-		    minutes: 0,
-		    seconds: 0
-		};
-	}
-	const endDate = new Date(endTime);
-	const now = new Date();
-	const diff = endDate - now;
-   
-	// 如果结束时间小于现在的时间，则剩余时间为0
-	if (diff < 0) {
-		return {
-		  days: 0,
-		  hours: 0,
-		  minutes: 0,
-		  seconds: 0
-		};
-	}
+  if (!endTime) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    }
+  }
+  const endDate = new Date(endTime)
+  const now = new Date()
+  const diff = endDate - now
 
-	const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-	const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-	const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-	const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  // 如果结束时间小于现在的时间，则剩余时间为0
+  if (diff < 0) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    }
+  }
 
-	return { days, hours, minutes, seconds };
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000)
+
+  return { days, hours, minutes, seconds }
 }
 
 // 金额 处理
 export const removeTrailingZeros = (number: any) => {
-  const priceStr = new String(number);
+  const priceStr = new String(number)
   if (priceStr.indexOf('.') > -1) {
-    var integerPart = Math.floor(number); // 获取整数部分
-    var fractionPart = number - integerPart; // 获取小数部分
+    const integerPart = Math.floor(number) // 获取整数部分
+    const fractionPart = number - integerPart // 获取小数部分
     return {
       integer: integerPart,
-      fraction: fractionPart ? `.${new String(fractionPart)?.split('.')[1]}` : '.00'
-    };
+      fraction: fractionPart ? `.${new String(fractionPart)?.split('.')[1]}` : '.00',
+    }
   } else {
     return {
       integer: number,
-      fraction: '.00'
-    };
+      fraction: '.00',
+    }
   }
 }
 
 // 支付
 export const payment = (data: any, successMsg: string = '', errorMsg: string = '') => {
-	try {
-		uni.requestPayment({
-			...data?.paymentRequest,
-			package: data?.paymentRequest?.prepayPackage,
-			success() {
-				uni.showToast({
-					title:successMsg
-				})
-			},
-			fail(error: any) {
-				if (error.errMsg === "requestPayment:fail cancel") {
-					uni.showToast({
-						title:errorMsg
-					})
-				}
-			}
-		})
-	} catch (e) {
-	 uni.showToast({
-	 	title:"支付错误",
-		icon: 'none'
-	 })
-	}
+  try {
+    uni.requestPayment({
+      ...data?.paymentRequest,
+      package: data?.paymentRequest?.prepayPackage,
+      success() {
+        uni.showToast({
+          title: successMsg,
+        })
+      },
+      fail(error: any) {
+        if (error.errMsg === 'requestPayment:fail cancel') {
+          uni.showToast({
+            title: errorMsg,
+          })
+        }
+      },
+    })
+  } catch (e) {
+    uni.showToast({
+      title: '支付错误',
+      icon: 'none',
+    })
+  }
+}
+
+/**
+ * 重置对象
+ * @param obj 对象
+ * @param defaultData 默认值
+ */
+export const resetObject = (obj: any, defaultData?: any): void => {
+  if (!obj) {
+    return
+  }
+  const params = defaultData || {}
+  Object.keys(obj).forEach((field) => {
+    obj[field] = field in params ? params[field] : null
+  })
 }

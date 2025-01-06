@@ -3,9 +3,9 @@
     <view class="flex items-center" style="height: 80rpx; padding-top: 16rpx">
       <uni-easyinput v-model="value" :styles="styles" placeholder="请输入内容" @input="input"></uni-easyinput>
     </view>
-    <view class="grou-list flex-1 overflow-auto" style="padding-top: 16rpx">
+    <ScrollList :class="['grou-list', 'flex-1', 'overflow-auto']">
       <ManageItem v-for="(item, key) in list" :key="key" @onClick="onClick" :data="item" :actives="actives" />
-    </view>
+    </ScrollList>
     <view class="btn flex items-center justify-center" @click="addGroupUser">
       <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
       <view style="margin-left: 8rpx">确认选择</view>
@@ -15,9 +15,14 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useActivityStore } from '@/stores'
+import ScrollList from '@/components/scroll-list'
 const { groupList, setGroupList } = useActivityStore()
 
 import ManageItem from './member-item.vue'
+const getList = async () => {
+  return list
+}
 
 const value = ref()
 const styles = {
@@ -29,6 +34,13 @@ const list = [
   { ids: '1', name: '张三' },
   { ids: '2', name: '李四' },
   { ids: '3', name: '克里斯' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
+  { ids: '4', name: '李三光' },
   { ids: '4', name: '李三光' },
 ]
 
