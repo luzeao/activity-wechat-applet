@@ -1,236 +1,230 @@
 {
-	// 组件自动导入
-	"easycom": {
-		// 开启自动扫描
-		"autoscan": true,
-		"custom": {
-			// uni-ui 规则如下配置
-			"^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
-		}
-	},
-	"pages": [
-		//pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
-		{
-			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "首页",
-				"enablePullDownRefresh": true,
-				"onReachBottomDistance": 100, //上拉刷新距离
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/index/my",
-			"style": {
-				"navigationBarTitleText": "我的",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/index/open",
-			"style": {
-				"navigationBarTitleText": "开团",
-				"enablePullDownRefresh": true,
-				"onReachBottomDistance": 100 //上拉刷新距离
-			}
-		},
-		{
-			"path": "pages/index/freemap",
-			"style": {
-				"navigationBarTitleText": "自由需求开团"
-			}
-		},
-		{
-			"path": "pages/vote/openmap",
-			"style": {
-				"navigationBarTitleText": "开团"
-			}
-		},
-		{
-			"path": "pages/index/detail",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/prize/index",
-			"style": {
-				"navigationBarTitleText": "我的中奖记录",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/prize-detail/index",
-			"style": {
-				"navigationBarTitleText": "我的中奖记录",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/order/index",
-			"style": {
-				"navigationBarTitleText": "订单管理",
-				"enablePullDownRefresh": true,
-				"onReachBottomDistance": 100, //上拉刷新距离
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/order/detail",
-			"style": {
-				"navigationBarTitleText": "订单详情",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/order/sales",
-			"style": {
-				"navigationBarTitleText": "处理进度",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/help/index",
-			"style": {
-				"navigationBarTitleText": "帮助与反馈",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/class-table/index",
-			"style": {
-				"navigationBarTitleText": "课程表",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/vote/detail",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/price/price-detail",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/vote/vote-details",
-			"style": {
-				"navigationBarTitleText": "",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/class-table/class-record",
-			"style": {
-				"navigationBarTitleText": "上课记录",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/merch/merch-in",
-			"style": {
-				"navigationBarTitleText": "学员管理",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/merch/add-student",
-			"style": {
-				"navigationBarTitleText": "学员管理",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/my/sign-record/index",
-			"style": {
-				"navigationBarTitleText": "报名记录",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/scan-code/list",
-			"style": {
-				"navigationBarTitleText": "扫码报名",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/scan-code/add-sign",
-			"style": {
-				"navigationBarTitleText": "填写学员信息",
-				"navigationStyle": "custom"
-			}
-		},
-		{
-			"path": "pages/activity/enroll/index",
-			"style": {
-				"navigationBarTitleText": "活动详情"
-			}
-		},
-		{
-			"path": "pages/activity/group/index",
-			"style": {
-				"navigationBarTitleText": "活动详情"
-			}
-		},
-		{
-			"path": "pages/activity/prize/index",
-			"style": {
-				"navigationBarTitleText": "活动详情"
-			}
-		},
-		{
-			"path": "pages/activity/vote/index",
-			"style": {
-				"navigationBarTitleText": "活动详情"
-			}
-		},
-		{
-			"path" : "pages/activity/group/member",
-			"style" : 
-			{
-				"navigationBarTitleText" : "活动参团"
-			}
-		},
-		{
-			"path" : "pages/activity/group/member-manage",
-			"style" : 
-			{
-				"navigationBarTitleText" : "成员管理"
-			}
-		}
-	],
-	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
-	},
-	// 设置 TabBar
-	"tabBar": {
-		"custom": true,
-		"color": "#333",
-		"selectedColor": "#27ba9b",
-		"backgroundColor": "#fff",
-		"borderStyle": "white",
-		"list": [{
-				"text": "首页",
-				"pagePath": "pages/index/index"
-			},
-			// {
-			// 	"text": "开团",
-			// 	"pagePath": "pages/index/open"
-			// },
-			{
-				"text": "我的",
-				"pagePath": "pages/index/my"
-			}
-		]
-	}
+  // 组件自动导入
+  "easycom": {
+    // 开启自动扫描
+    "autoscan": true,
+    "custom": {
+      // uni-ui 规则如下配置
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  },
+  "pages": [
+    //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "首页",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 100, //上拉刷新距离
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/index/my",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/index/open",
+      "style": {
+        "navigationBarTitleText": "开团",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 100 //上拉刷新距离
+      }
+    },
+    {
+      "path": "pages/index/freemap",
+      "style": {
+        "navigationBarTitleText": "自由需求开团"
+      }
+    },
+    {
+      "path": "pages/vote/openmap",
+      "style": {
+        "navigationBarTitleText": "开团"
+      }
+    },
+    {
+      "path": "pages/index/detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/prize/index",
+      "style": {
+        "navigationBarTitleText": "我的中奖记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/prize-detail/index",
+      "style": {
+        "navigationBarTitleText": "我的中奖记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/order/index",
+      "style": {
+        "navigationBarTitleText": "订单管理",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 100, //上拉刷新距离
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/order/detail",
+      "style": {
+        "navigationBarTitleText": "订单详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/order/sales",
+      "style": {
+        "navigationBarTitleText": "处理进度",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/help/index",
+      "style": {
+        "navigationBarTitleText": "帮助与反馈",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/class-table/index",
+      "style": {
+        "navigationBarTitleText": "课程表",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/vote/detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/price/price-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/vote/vote-details",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/class-table/class-record",
+      "style": {
+        "navigationBarTitleText": "上课记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/merch/merch-in",
+      "style": {
+        "navigationBarTitleText": "学员管理",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/merch/add-student",
+      "style": {
+        "navigationBarTitleText": "学员管理",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/sign-record/index",
+      "style": {
+        "navigationBarTitleText": "报名记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/scan-code/list",
+      "style": {
+        "navigationBarTitleText": "扫码报名",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/scan-code/add-sign",
+      "style": {
+        "navigationBarTitleText": "填写学员信息",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/activity/enroll/index",
+      "style": {
+        "navigationBarTitleText": "活动详情"
+      }
+    },
+    {
+      "path": "pages/activity/group/index",
+      "style": {
+        "navigationBarTitleText": "活动详情"
+      }
+    },
+    {
+      "path": "pages/activity/prize/index",
+      "style": {
+        "navigationBarTitleText": "活动详情"
+      }
+    },
+    {
+      "path": "pages/activity/vote/index",
+      "style": {
+        "navigationBarTitleText": "活动详情"
+      }
+    },
+    {
+      "path": "pages/activity/group/member",
+      "style": {
+        "navigationBarTitleText": "活动参团"
+      }
+    },
+    {
+      "path": "pages/activity/group/member-manage",
+      "style": {
+        "navigationBarTitleText": "成员管理"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "uni-app",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  // 设置 TabBar
+  "tabBar": {
+    "color": "#333",
+    "selectedColor": "#27ba9b",
+    "backgroundColor": "#fff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "text": "首页",
+        "pagePath": "pages/index/index"
+      },
+      {
+        "text": "我的",
+        "pagePath": "pages/index/my"
+      }
+    ]
+  }
 }
