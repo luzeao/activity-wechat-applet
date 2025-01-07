@@ -1,15 +1,22 @@
 <template>
-  <view class="flex flex-col h-full">
-    <view v-if="props.hasSearch" class="flex items-center" style="height: 80rpx; padding-top: 16rpx">
-      <uni-easyinput v-model="value" :styles="styles" placeholder="请输入内容" @input="input"></uni-easyinput>
+  <view class="member-view flex flex-col h-full">
+    <view v-if="props.hasSearch" class="member-filter flex items-center">
+      <uni-easyinput prefixIcon="search" v-model="value" placeholder="请输入内容" @input="input"></uni-easyinput>
     </view>
     <view :class="['grou-list', 'flex-1', 'overflow-auto']">
       <template v-if="$slots.item">
         <slot name="item" v-for="(item, key) in items" :key="key" :item="item"></slot>
       </template>
-      <template v-else
-        ><ManageItem v-for="(item, key) in items" :key="key" @onClick="onClick" :data="item" :actives="actives"
-      /></template>
+      <template v-else>
+        <ManageItem
+          v-for="(item, key) in items"
+          :key="key"
+          :mode="props.itemmode"
+          @onClick="onClick"
+          :data="item"
+          :actives="actives"
+        />
+      </template>
     </view>
     <view class="member-footer">
       <slot name="footer"></slot>
@@ -19,8 +26,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useActivityStore } from '@/stores'
-const { groupList, setGroupList } = useActivityStore()
+import { _UniEasyinputOnInput } from '@dcloudio/uni-ui'
+import ManageItem from './member-item.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -28,41 +35,41 @@ const props = withDefaults(
     max: number
     hasSearch: boolean
     items: Array<any>
+    itemmode: string
   }>(),
   {
     max: 5,
     hasSearch: true,
     items: () => [],
+    itemmode: 'primary',
   },
 )
 
-import ManageItem from './member-item.vue'
-
 const value = ref()
-const styles = {
-  color: '#2979FF',
-  borderColor: '#2979FF',
+
+const emits = defineEmits(['item-tap', 'onSearch'])
+
+const input = (val: _UniEasyinputOnInput) => {
+  console.log('input', val)
+  emits('onSearch', val)
 }
 
-const emits = defineEmits(['item-tap'])
+const actives = ref<any[]>([])
 
-const input = (e) => {
-  console.log('输入内容：', e)
-}
-
-const actives = ref([])
-
-const onClick = (ids: string, type) => {
+const onClick = (ids: string, type: string) => {
   emits('item-tap', ids, type)
 
-  if (type === 'swipe') return
-
+  if (type === 'swipe' || props.itemmode === 'primary') return
   if (actives.value.includes(ids)) {
     // 如果已经存在，则移除
     actives.value = actives.value.filter((id) => id !== ids)
   } else {
     if (actives.value.length >= props.max) {
-      console.warn('已超出最大选择数量')
+      uni.showToast({
+        title: '数量已达上限',
+        duration: 2000,
+        icon: 'error',
+      })
       return
     }
     // 否则添加
@@ -75,4 +82,41 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="scss"></style>
+<script lang="ts">
+/**
+ * 解除样式隔离
+ */
+export default {
+  options: {
+    styleIsolation: 'shared',
+  },
+}
+</script>
+
+<style lang="scss" scoped>
+.member-view {
+  padding: 20rpx 16rpx;
+}
+
+.member-filter {
+  margin-bottom: 18rpx;
+}
+
+::v-deep .uni-easyinput {
+  border: 1px solid #8b6ef9;
+  border-radius: 40rpx;
+}
+::v-deep .is-input-border {
+  border-radius: 40rpx;
+}
+::v-deep .uni-easyinput__content-input {
+  height: 80rpx;
+  line-height: 80rpx;
+}
+.grou-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+  padding-bottom: 28rpx;
+}
+</style>

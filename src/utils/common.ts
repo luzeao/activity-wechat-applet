@@ -138,3 +138,46 @@ export const resetObject = (obj: any, defaultData?: any): void => {
     obj[field] = field in params ? params[field] : null
   })
 }
+
+/**
+ * 防抖
+ * @param func
+ * @param wait
+ * @returns
+ */
+export function useDebounce<T extends (...args: any[]) => any>(func: T, wait: number): T {
+  let timeout: any = null
+
+  return function (this: any, ...args: any[]) {
+    if (timeout !== null) {
+      clearTimeout(timeout)
+    }
+
+    timeout = setTimeout(() => {
+      func.apply(this, args)
+    }, wait)
+
+    return timeout
+  } as T
+}
+
+/**
+ * 节流
+ * @param func
+ * @param wait
+ * @param options
+ * @returns
+
+ */
+export function useThrottle<T extends (...args: any[]) => any>(func: T, wait: number): T {
+  let lastTime = 0
+
+  return function (this: any, ...args: any[]) {
+    const now = Date.now()
+
+    if (now - lastTime >= wait) {
+      func.apply(this, args)
+      lastTime = now
+    }
+  } as T
+}

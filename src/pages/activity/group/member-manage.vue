@@ -1,5 +1,5 @@
 <template>
-  <MemberManage ref="memberRef" :items="list" @item-tap="itemTap">
+  <MemberManage ref="memberRef" @onSearch="onSearch" :items="list" itemmode="select" @item-tap="itemTap">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
         <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
@@ -11,19 +11,18 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useDebounce } from '@/utils/common'
 import MemberManage from '@/components/member-manage/index.vue'
 
 const memberRef = ref()
 const addGroupUser = () => {
   console.log('addGroupUser', memberRef.value?.getActiveIds())
 }
-
+const onSearch = useDebounce((val: string) => {
+  console.log('onSearch', val)
+}, 300)
 const itemTap = (val: string, type: string) => {
   console.log('itemTap', val, type)
-
-  if (type === 'view') {
-    uni.navigateTo({ url: '/pages/activity/group/add-member' })
-  }
 }
 
 const list = [
@@ -42,9 +41,6 @@ const list = [
 </script>
 
 <style lang="scss" scoped>
-.manage-view {
-  padding: 0 16rpx;
-}
 .btn {
   height: 80rpx;
   margin-bottom: 16rpx;
