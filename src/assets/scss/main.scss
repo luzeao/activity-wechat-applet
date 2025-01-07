@@ -4,6 +4,11 @@ html {
   padding: 0;
 }
 
+page {
+  background: #faf8fe;
+  // background: green;
+}
+
 .flex-center {
   display: flex;
   align-items: center;
@@ -26,7 +31,9 @@ button {
     border: 0;
   }
 }
-
+view {
+  box-sizing: border-box;
+}
 .open {
   &-tab {
     display: flex;
@@ -180,11 +187,11 @@ button {
   justify-content: space-around;
 }
 .overflow-auto {
-	overflow: auto;
+  overflow: auto;
 }
 .overflow-hidden {
-	overflow: hidden;
+  overflow: hidden;
 }
 .h-full {
-	height: 100%;
+  height: 100%;
 }
