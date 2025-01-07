@@ -85,6 +85,18 @@ export const removeTrailingZeros = (number: any) => {
   }
 }
 
+/**
+ * 获取文件后缀名称
+ * @param fileName 文件名称
+ * @returns
+ */
+export const getFileSuffix = (fileName: string) => {
+  const startIndex = fileName.lastIndexOf('.')
+  if (startIndex !== -1) {
+    return fileName.substring(startIndex + 1, fileName.length).toLowerCase()
+  }
+  return null
+}
 // 支付
 export const payment = (data: any, successMsg: string = '', errorMsg: string = '') => {
   try {
