@@ -14,8 +14,8 @@ onHide(() => {
 })
 </script>
 <style lang="scss">
-@import '@/uni_modules/uni-scss/variables.scss';
-page{
-	height: 100%;
+@use '@/uni_modules/uni-scss/variables.scss';
+page {
+  height: 100%;
 }
 </style>

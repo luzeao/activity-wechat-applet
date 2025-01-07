@@ -12,7 +12,7 @@
 <script setup>
 import { useActivityStore } from '@/stores'
 
-import MemberItem from './member-item.vue'
+import MemberItem from '@/components/member-manage/member-item.vue'
 
 const { groupList } = useActivityStore()
 
