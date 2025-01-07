@@ -2,7 +2,7 @@
   <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
     <template #form-avatar>
       <view class="avatar-box">
-        <Avatar />
+        <Avatar v-model:imgKey="defaultValue.avatar" />
       </view>
     </template>
     <template #footer>
@@ -12,14 +12,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import XForm from '@/components/xform/index.vue'
 import Avatar from '@/components/xform/avatar.vue'
 
 const formRef = ref()
-const defaultValue = {
+const defaultValue = reactive({
   name: '默认值',
-}
+  avatar: '',
+})
 
 const rules = ref({
   name: {

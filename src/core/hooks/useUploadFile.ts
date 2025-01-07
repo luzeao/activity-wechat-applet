@@ -22,7 +22,7 @@ export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
   }
 
   const isUploading = ref<boolean>(false)
-  const httpUploadFile = async (tempFilePaths: any) => {
+  const httpUploadFile = async (tempFilePaths: any): Promise<string> => {
     isUploading.value = true
     const fileSuffix = getFileSuffix(tempFilePaths)
     const { data } = await apiOssGenerateSignature({
