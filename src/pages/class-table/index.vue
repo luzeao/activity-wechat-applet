@@ -24,14 +24,25 @@
       <view class="select-content">
         <view class="select-title">{{ selectData }}</view>
         <view v-if="!currentSelInfo" class="select-not">
-          <image class="select-not-icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/not_data.png"></image>
+          <image
+            class="select-not-icon"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/not_data.png"
+          ></image>
           今日没课，好好放松一下吧！
         </view>
         <template v-else>
-          <view @click="goDetails(item)" class="select-class-item" v-for="(item, index) in currentSelInfo.data.list" :key="index">
+          <view
+            @click="goDetails(item)"
+            class="select-class-item"
+            v-for="(item, index) in currentSelInfo.data.list"
+            :key="index"
+          >
             <view class="select-class-item-time">{{ item.date }}</view>
             <view class="select-class-item-name">
-              <image class="select-class-item-name-icon" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/icon_class.png"></image>
+              <image
+                class="select-class-item-name-icon"
+                src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/icon_class.png"
+              ></image>
               {{ item.name }}
             </view>
           </view>
@@ -46,51 +57,61 @@
 import dialogAgreement from '@/components/dialog/dialog-agreement.vue'
 import { ref, computed } from 'vue'
 import dayjs from 'dayjs'
-import { onLoad } from '@dcloudio/uni-app';
-import { getScheduleStudentRecords, getScheduleRecords } from '@/api/my';
-import Validator from "@/utils/validator";
+import { onLoad } from '@dcloudio/uni-app'
+import { getScheduleStudentRecords, getScheduleRecords } from '@/api/my'
 
 const selectData = ref(dayjs().format('YYYY-MM-DD'))
-const userList = ref([])
+const userList = ref([
+  {
+    studentName: '张三',
+  },
+  {
+    studentName: '李四',
+  },
+])
 const activeUserIndex = ref(0)
-const agreementVisible = ref(false)
+const agreementVisible = ref(true)
 
 const selected = ref([])
-onLoad(() => { 
-	init();
+onLoad(() => {
+  init()
 })
 
 // 初始化
 const init = async () => {
-	const scheuleRes = await getScheduleStudentRecords() as any;
-	userList.value = scheuleRes.data?.items || [];
-	getScheduleData();
+  const scheuleRes = (await getScheduleStudentRecords()) as any
+  // userList.value = scheuleRes.data?.items || []
+  // getScheduleData()
 }
 
 // 获取记录数据
 const getScheduleData = async () => {
-	const params = {
-		startDate: selectData.value,
-		endDate: selectData.value,
-		studentId:userList.value[activeUserIndex.value]?.studentId 
-	};
-	const recordsRes = await getScheduleRecords(params) as any;
-	selected.value = recordsRes.data?.items?.length ? [
-		{
-		  date: dayjs(selectData.value).format('YYYY-MM-DD'),
-		  info: '',
-		  id: 1,
-		  data: {
-		    custom: '自定义信息',
-		    name: '自定义消息头',
-		    list: recordsRes.data?.items?.map((items: any) => {
-				return {
-					...items, date: `${items.startClassTime}-${items.endClassTime}`, name: items.className
-				}
-			})
-		  }
-		}
-	] : [];
+  const params = {
+    startDate: selectData.value,
+    endDate: selectData.value,
+    studentId: userList.value[activeUserIndex.value]?.studentId,
+  }
+  const recordsRes = (await getScheduleRecords(params)) as any
+  selected.value = recordsRes.data?.items?.length
+    ? [
+        {
+          date: dayjs(selectData.value).format('YYYY-MM-DD'),
+          info: '',
+          id: 1,
+          data: {
+            custom: '自定义信息',
+            name: '自定义消息头',
+            list: recordsRes.data?.items?.map((items: any) => {
+              return {
+                ...items,
+                date: `${items.startClassTime}-${items.endClassTime}`,
+                name: items.className,
+              }
+            }),
+          },
+        },
+      ]
+    : []
 }
 
 const currentSelInfo = computed(
@@ -99,19 +120,21 @@ const currentSelInfo = computed(
 
 // 上课记录详情
 const goDetails = (record: any) => {
-	uni.navigateTo({
-		url: `/pages/class-table/class-record?studentId=${userList.value[activeUserIndex.value]?.studentId}&scheduleId=${record.scheduleId}`
-	})
+  uni.navigateTo({
+    url: `/pages/class-table/class-record?studentId=${userList.value[activeUserIndex.value]?.studentId}&scheduleId=${
+      record.scheduleId
+    }`,
+  })
 }
 
 const change = (e: any) => {
   selectData.value = `${e.year}-${e.month}-${e.date < 10 && e.date > 0 ? '0' + e.date : e.date}`
-  getScheduleData();
+  getScheduleData()
 }
 
 const userClick = (item: any, index: number) => {
   activeUserIndex.value = index
-  getScheduleData();
+  getScheduleData()
 }
 //
 const openAgreement = () => {
