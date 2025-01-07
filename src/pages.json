@@ -186,6 +186,18 @@
       }
     },
     {
+      "path": "pages/activity/group/member-manage",
+      "style": {
+        "navigationBarTitleText": "成员管理"
+      }
+    },
+    {
+      "path": "pages/activity/group/add-member",
+      "style": {
+        "navigationBarTitleText": "新增成员"
+      }
+    },
+    {
       "path": "pages/activity/prize/index",
       "style": {
         "navigationBarTitleText": "活动详情"
@@ -201,12 +213,6 @@
       "path": "pages/activity/group/member",
       "style": {
         "navigationBarTitleText": "活动参团"
-      }
-    },
-    {
-      "path": "pages/activity/group/member-manage",
-      "style": {
-        "navigationBarTitleText": "成员管理"
       }
     }
   ],
