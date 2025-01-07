@@ -1,5 +1,10 @@
 <template>
   <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+    <template #form-avatar>
+      <view class="avatar-box">
+        <Avatar />
+      </view>
+    </template>
     <template #footer>
       <button type="reset" @click="submit">提交</button>
     </template>
@@ -9,6 +14,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import XForm from '@/components/xform/index.vue'
+import Avatar from '@/components/xform/avatar.vue'
 
 const formRef = ref()
 const defaultValue = {
@@ -39,6 +45,9 @@ const rules = ref({
 })
 
 const fields = [
+  {
+    name: 'avatar',
+  },
   {
     name: 'name',
     label: '姓名',
