@@ -53,7 +53,6 @@
 
 <script setup lang="ts">
 import { ref, watch, toRaw } from 'vue'
-import { UniSwipeActionItemOption } from '@dcloudio/uni-ui'
 
 interface ItemData {
   // 根据实际数据结构定义
@@ -74,7 +73,7 @@ const props = withDefaults(
 )
 const emits = defineEmits(['onClick'])
 
-const options: UniSwipeActionItemOption[] = [
+const options: any[] = [
   {
     text: '删除',
     style: {

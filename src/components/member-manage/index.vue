@@ -26,7 +26,6 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { _UniEasyinputOnInput } from '@dcloudio/uni-ui'
 import ManageItem from './member-item.vue'
 
 const props = withDefaults(
@@ -49,7 +48,7 @@ const value = ref()
 
 const emits = defineEmits(['item-tap', 'onSearch'])
 
-const input = (val: _UniEasyinputOnInput) => {
+const input = (val: any) => {
   console.log('input', val)
   emits('onSearch', val)
 }
