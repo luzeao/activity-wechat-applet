@@ -20,7 +20,7 @@
         class="list-group flex gap-8"
         v-for="item in recordItems"
         :key="item.activityId"
-        @click="onClick(item.type, item.activityId)"
+        @click="onClick(item.activityTypeCode, item.activityId)"
       >
         <view class="group-left" style="width: 150px; height: 100%; background: #ccc; overflow: hidden">
           <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%"></image>
@@ -64,24 +64,30 @@ const queryData = reactive({
   pageIndex: 1, // 分页参数-页码
   pageSize: 10, // 分页参数-每页显示记录数量
 })
-const onClick = (type: string, activityId: string) => {
+const onClick = (type: number, activityId: string) => {
   console.log(type, activityId, 'activityId')
 
   switch (type) {
-    case '1':
+    case 1:
+      // 拼团
       uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
       break
-    case '2':
-      uni.navigateTo({ url: `/pages/activity/enroll/index` })
+    case 2:
+      // 报名
+      uni.navigateTo({ url: `/pages/activity/enroll/index?activityId=${activityId}` })
       break
-    case '3':
-      uni.navigateTo({ url: `/pages/activity/prize/index` })
+    case 3:
+      // 抽奖
+      uni.navigateTo({
+        url: `/pages/activity/prize/index?activityId=${activityId}`,
+      })
       break
-    case '4':
-      uni.navigateTo({ url: `/pages/activity/vote/index` })
+    case 4:
+      // 投票
+      uni.navigateTo({ url: `/pages/activity/vote/index?activityId=${activityId}` })
       break
     default:
-      uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
+      // uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
       break
   }
 }
