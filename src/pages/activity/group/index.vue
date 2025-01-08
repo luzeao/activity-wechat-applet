@@ -1,35 +1,57 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view class="banner">
-        <view class="banner-tag flex items-center justify-between">
-          <view style="padding-left: 32rpx">
-            <view class="price-group flex gap-8" style="margin-bottom: 16rpx">
-              <view>￥99.00</view>
-              <view style="color: black; text-decoration: line-through">￥299.00</view>
+      <view style="position: relative; height: 488rpx">
+        <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
+          <swiper-item v-for="(item, index) in bannerPictures" :key="index">
+            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+            <!-- <view class="banner-swiper" :style="{ backgroundImage: `url(${item.pictureUrl})` }">
+          </view> -->
+          </swiper-item>
+        </swiper>
+        <view class="banner">
+          <view class="banner-tag flex items-center justify-between">
+            <view style="padding-left: 32rpx">
+              <view class="price-group flex gap-8" style="margin-bottom: 16rpx">
+                <view style="font-size: 36rpx; color: white">￥{{ details.coursePackageActivityPrice }}</view>
+                <view
+                  style="
+                    color: #bab7d4;
+                    font-size: 24rpx;
+                    padding-top: 6rpx;
+                    padding-left: 6rpx;
+                    text-decoration: line-through;
+                  "
+                >
+                  ￥{{ details.coursePackagePrice }}</view
+                >
+              </view>
+              <view
+                style="
+                  background: #e31a36;
+                  width: 116rpx;
+                  height: 40rpx;
+                  font-size: 28rpx;
+                  border-radius: 4rpx 4rpx 4rpx 4rpx;
+                  text-align: center;
+                "
+              >
+                {{ details.requiredQuantity }}人成团
+              </view>
             </view>
-            <view
-              style="
-                background: red;
-                width: 100rpx;
-                height: 40rpx;
-                padding: 4rpx 16rpx;
-                font-size: 12px;
-                text-align: center;
-              "
-            >
-              5人成团
-            </view>
-          </view>
 
-          <view style="padding-right: 32rpx">
-            <view style="margin-bottom: 16rpx">距离活动结束</view>
-            <view class="flex justify-around">
-              <view class="time-box">06</view>
-              :
-              <view class="time-box">06</view>
-              :
-              <view class="time-box">06</view>
+            <view style="padding-right: 32rpx" v-if="details.enabledActivityCountdown">
+              <view style="margin-bottom: 16rpx; color: #dfdcf6; font-size: 24rpx">距离活动结束</view>
+              <view class="flex justify-around">
+                <view v-if="newTime.day > 0" class="time-box">{{ newTime.day }} </view>
+                <span v-if="newTime.day > 0" style="font-size: 24rpx; padding: 2px 8rpx">天</span>
+
+                <view class="time-box">{{ newTime.hours }}</view>
+                :
+                <view class="time-box">{{ newTime.minutes }}</view>
+                :
+                <view class="time-box">{{ newTime.seconds }}</view>
+              </view>
             </view>
           </view>
         </view>
@@ -37,43 +59,58 @@
 
       <view class="content">
         <view class="details">
-          <view class="title flex" style="font-weight: bold; font-size: 20px">
-            <view class="flex-1">{{ details.title }}</view>
-            <view style="width: 50rpx; height: 50rpx; background: #ccc"></view>
-          </view>
-          <view class="tag-list flex gap-8">
-            <view class="tag-li" v-for="(item, key) in details.tag" :key="key">
-              {{ item.label }}
+          <view class="details-top">
+            <view class="title flex" style="font-weight: bold; font-size: 20px">
+              <view class="flex-1">{{ details.activityTitle }}</view>
+              <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
             </view>
-          </view>
-          <view class="info-list" style="font-size: 12px">
-            <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key">
-              <view class="icon">{{ item.icon }}</view>
-              <view class="label" v-show="item.label">{{ item.label }}:</view>
-              <view class="name">{{ item.name }}</view>
+            <view class="tag-list flex gap-8">
+              <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
+                {{ item }}
+              </view>
+            </view>
+            <view class="info-list" style="font-size: 12px">
+              <image
+                src="../assets/dizhi_icon.png"
+                mode="widthFix"
+                style="margin-right: 5rpx; width: 24rpx; height: 24rpx"
+              ></image>
+              <view class="name">{{ details.activityAddress }}</view>
             </view>
           </view>
 
           <view class="join-group" style="padding: 16rpx 0">
-            <view class="top flex items-center justify-between" style="height: 50rpx; font-size: 14px">
-              <view>这些人已拼，快快参与吧</view>
-              <view>查看全部></view>
+            <view
+              class="top flex items-center justify-between"
+              style="height: 50rpx; font-size: 14px; margin-bottom: 40rpx"
+            >
+              <view class="flex-1">这些人已拼，快快参与吧</view>
+              <view class="flex-2"
+                >查看全部
+                <uni-icons type="right" size="12"></uni-icons>
+              </view>
             </view>
             <view class="join-list">
               <view
                 class="join-li flex items-center justify-between"
-                style="height: 80rpx; border-top: 1px solid #ccc"
+                style="height: 52rpx; margin-bottom: 52rpx"
                 v-for="(item, key) in joinList"
                 :key="key"
               >
-                <view class="flex gap-8">
-                  <uni-icons type="staff-filled" size="30"></uni-icons>
+                <view class="flex gap-8" style="transform: translateX(-26rpx)">
+                  <!-- <uni-icons type="staff-filled" size="30"></uni-icons> -->
+                  <image
+                    src="../assets/header.png"
+                    mode="widthFix"
+                    style="width: 52rpx; height: 52rpx; transform: translateX(26rpx)"
+                  ></image>
+                  <image src="../assets/header.png" mode="widthFix" style="width: 52rpx; height: 52rpx"></image>
                   <view>张**,李**</view>
                 </view>
                 <view class="flex items-center gap-8" style="font-size: 12px">
                   <view v-if="item.type === '1'">
                     <view class="flex justify-end">还差<view style="color: red">1</view>人</view>
-                    <view>还剩22:56:59</view>
+                    <view style="font-size: 20rpx">还剩22:56:59</view>
                   </view>
                   <view
                     style="
@@ -94,8 +131,10 @@
         </view>
 
         <view class="image-list">
-          <view class="title" style="padding-bottom: 16rpx">活动详情</view>
-          <view class="image-li" v-for="(item, key) in imageList" :key="key"> </view>
+          <view class="title" style="font-size: 32rpx; padding-bottom: 32rpx">活动详情</view>
+          <view class="image-li" v-for="(item, index) in pictures" :key="index">
+            <img :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" />
+          </view>
         </view>
       </view>
     </view>
@@ -103,17 +142,17 @@
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
       <view class="actions-left flex justify-around">
         <view class="icon-group flex flex-col">
-          <uni-icons type="home" size="20"></uni-icons>
+          <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col">
-          <uni-icons type="more" size="20"></uni-icons>
+          <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
           <view>分享</view>
         </view>
       </view>
       <view class="flex flex-1">
-        <view class="btn left"> 原价购买(￥299.00) </view>
-        <view class="btn right" @click="onClick"> 立即拼单(￥99.00) </view>
+        <view class="btn left"> 原价购买(￥{{ details.coursePackagePrice }}) </view>
+        <view class="btn right" @click="onClick"> 立即拼单(￥{{ details.coursePackageActivityPrice }}) </view>
       </view>
     </view>
   </view>
@@ -125,12 +164,12 @@
  */
 import { ref, reactive } from 'vue'
 import { onUnload, onLoad } from '@dcloudio/uni-app'
-
+import { getGroupBuyActivityInfo, getGroupBuyActivityPictures, getGroupBuyActivityBannerPictures } from '@/api/group'
 import { useActivityStore } from '@/stores'
 
 const useStore = useActivityStore()
-
-onLoad(() => {
+onLoad((options: any) => {
+  console.log(options, 'options')
   useStore.setGroupList([
     {
       ids: '1',
@@ -141,9 +180,59 @@ onLoad(() => {
       name: '克里斯',
     },
   ])
+  if (options.activityId) {
+    // useStore.setActivityId(options.activityId)
+    handleGetActivity(options.activityId)
+    handleGetPictures(options.activityId)
+    handleGetBannerPictures(options.activityId)
+  }
 })
+let interval: any
+const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
+const bannerPictures = ref([])
+const pictures = ref([])
+const handleGetPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityPictures(activityId)
+  pictures.value = res.data.items
+  console.log(res.data.items, '图片')
+}
+const handleGetBannerPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityBannerPictures(activityId)
+  bannerPictures.value = res.data.items
+  console.log(res.data.items, 'banner图片')
+}
+const handleGetActivity = async (activityId: any) => {
+  const res = await getGroupBuyActivityInfo(activityId)
+  Object.assign(details, res.data)
+  console.log(details, '拼团活动详情')
 
+  // 计算剩余时间
+  if (details.enabledActivityCountdown) {
+    let endTime = new Date(details.endActivityDateTime).getTime()
+    let nowTime = new Date().getTime()
+    let time = endTime - nowTime
+    console.log(time, 'time')
+    //转成时分秒
+    let day = Math.floor(time / (1000 * 60 * 60 * 24))
+    let hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    let minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
+    let seconds = Math.floor((time % (1000 * 60)) / 1000)
+    console.log(day, hours, minutes, seconds, '时分秒')
+    newTime.value = { day, hours, minutes, seconds }
+    // 每秒更新一次
+    interval = setInterval(() => {
+      time -= 1000
+      day = Math.floor(time / (1000 * 60 * 60 * 24))
+      hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+      minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
+      seconds = Math.floor((time % (1000 * 60)) / 1000)
+      newTime.value = { day, hours, minutes, seconds }
+    }, 1000)
+  }
+}
 onUnload(() => {
+  // 清除定时器
+  clearInterval(interval)
   useStore.clearGroupList()
 })
 
@@ -169,9 +258,7 @@ const details = reactive<any>({
   ],
 })
 
-const joinList = [{ type: '1' }, {}, {}, {}]
-
-const imageList = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+const joinList = [{ type: '1' }, {}, {}, {}, {}, {}, {}, {}]
 
 const onClick = () => {
   console.log('onClick')
@@ -185,18 +272,20 @@ const onClick = () => {
 }
 
 .banner {
-  height: 400rpx;
-  background: #ccc;
+  height: 128rpx;
+  width: 750rpx;
+  background: #30294b;
+  opacity: 0.72;
   position: relative;
+  bottom: 128rpx;
 
   .banner-tag {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    background: #00000030;
+    // position: absolute;
+    // bottom: 0;
+    // left: 0;
     width: 100%;
-    height: 150rpx;
-    border-radius: 10px 10px 0 0;
+    height: 128rpx;
+    // border-radius: 10px 10px 0 0;
     font-size: 14px;
     color: white;
 
@@ -243,7 +332,7 @@ const onClick = () => {
 // 内容区域
 .content {
   .details {
-    padding: 32rpx;
+    padding: 24rpx 20rpx;
 
     .info-li {
       padding: 8rpx 0;
@@ -254,11 +343,11 @@ const onClick = () => {
     }
 
     .tag-li {
-      padding: 8rpx 16rpx;
-      background: red;
-      font-size: 12px;
-      color: white;
-      border-radius: 5px;
+      padding: 10rpx 30rpx;
+      background: #e31a36;
+      font-size: 20rpx;
+      color: #fefeff;
+      // border-radius: 5px;
     }
   }
 
@@ -268,9 +357,45 @@ const onClick = () => {
   }
 
   .image-li {
-    margin-bottom: 8rpx;
-    height: 300rpx;
-    background: #ccc;
+    margin-bottom: 20rpx;
+    height: 412rpx;
+    // background: #ccc;
   }
+}
+
+.details-top {
+  height: 252rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.join-group {
+  height: 400rpx;
+}
+
+.flex-1 {
+  font-size: 32rpx;
+  color: #13111a;
+}
+
+.flex-2 {
+  font-size: 24rpx;
+  color: #13111a;
+  padding-top: 12rpx;
+}
+
+.join-list {
+  height: 300rpx;
+  overflow: auto;
+}
+
+.info-list {
+  display: flex;
+  align-items: center;
+}
+
+.swiperbox {
+  height: 488rpx;
 }
 </style>
