@@ -3,7 +3,7 @@
   "editor.formatOnSave": true,
   // 文件格式化配置
   "[vue]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "Vue.volar"
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"

@@ -20,7 +20,7 @@
         class="list-group flex gap-8"
         v-for="item in recordItems"
         :key="item.activityId"
-        @click="onClick(item.type)"
+        @click="onClick(item.type, item.activityId)"
       >
         <view class="group-left" style="width: 150px; height: 100%; background: #ccc; overflow: hidden">
           <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%"></image>
@@ -64,10 +64,12 @@ const queryData = reactive({
   pageIndex: 1, // 分页参数-页码
   pageSize: 10, // 分页参数-每页显示记录数量
 })
-const onClick = (type: string) => {
+const onClick = (type: string, activityId: string) => {
+  console.log(type, activityId, 'activityId')
+
   switch (type) {
     case '1':
-      uni.navigateTo({ url: `/pages/activity/group/index` })
+      uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
       break
     case '2':
       uni.navigateTo({ url: `/pages/activity/enroll/index` })
@@ -79,7 +81,7 @@ const onClick = (type: string) => {
       uni.navigateTo({ url: `/pages/activity/vote/index` })
       break
     default:
-      uni.navigateTo({ url: `/pages/activity/group/index` })
+      uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
       break
   }
 }
