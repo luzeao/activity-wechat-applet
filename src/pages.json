@@ -16,7 +16,6 @@
         "navigationBarTitleText": "首页",
         "enablePullDownRefresh": true,
         "onReachBottomDistance": 100, //上拉刷新距离
-        "navigationStyle": "custom"
       }
     },
     {

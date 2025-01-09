@@ -1,29 +1,19 @@
 import { useCommonStore } from '@/stores'
-import { ref } from 'vue'
-export function getLocation<T = () => {}>() {
-  // return new Promise<void>((resolve, reject) => {
-  //   uni.getLocation({
-  //     type: 'wgs84',
-  //     success: (res) => {
-  //       console.log('当前位置的经度：' + res.longitude)
-  //       console.log('当前位置的纬度：' + res.latitude)
-  //       commonStore.setCommonData({ lng: res.longitude, lat: res.latitude }, ['lng', 'lat'])
-  //       resolve()
-  //     },
-  //     fail: (error) => {
-  //       reject(error)
-  //     },
-  //   })
-  // })
-  return new Promise<void>((resolve, reject) => {
+import { apiHomeCityPoint } from '@/api/activity'
+export function uniGetLocation() {
+  return new Promise<{
+    lng: number
+    lat: number
+  }>((resolve, reject) => {
     const commonStore = useCommonStore()
     uni.getLocation({
       type: 'wgs84',
       success: (res) => {
-        commonStore.setCommonData({ lng: res.longitude, lat: res.latitude }, ['lng', 'lat'])
+        const params = { lng: res.longitude, lat: res.latitude }
+        commonStore.setCommonData(params, ['lng', 'lat'])
         // 调用后端接口根据得到的经纬度获取地址
         console.log(res, '根据经纬度获取地址')
-        resolve()
+        resolve(params)
       },
       // 若用户点击拒绝获取位置则弹出提示
       fail: (err) => {
@@ -69,4 +59,47 @@ export function getLocation<T = () => {}>() {
       },
     })
   })
+}
+
+export const useCustomLocation = () => {
+  const commonStore = useCommonStore()
+  const getLocation = async (): Promise<any> => {
+    const params = await uniGetLocation()
+    return params
+  }
+
+  const getHomeCityPoint = async (): Promise<any> => {
+    const { lat, lng } = await getLocation()
+
+    try {
+      const res = await apiHomeCityPoint<Record<string, any>>({
+        lat,
+        lng,
+      })
+      const { data, code } = res
+      if (code == 2000) {
+        commonStore.setCommonData(data, [
+          'cityId',
+          'cityName',
+          'districtId',
+          'districtName',
+          'provinceId',
+          'provinceName',
+          'streetName',
+        ])
+        return {
+          ...data,
+          lat,
+          lng,
+        }
+      }
+    } catch (e) {
+      console.log(e)
+    }
+  }
+
+  return {
+    getLocation,
+    getHomeCityPoint,
+  }
 }

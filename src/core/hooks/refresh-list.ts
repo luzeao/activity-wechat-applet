@@ -19,7 +19,7 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
       const { items: newItems, finished: _finished } = data
       finished.value = _finished
       console.log('newItems', newItems, lasPagesize)
-
+      if (!newItems) return
       if (lasPagesize.value > 0) {
         recordItems.value.splice(-lasPagesize.value)
       }
@@ -40,6 +40,7 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
   }
 
   const resetFilter = (cb?: Function) => {
+    console.log('resetFilter', params)
     resetObject(filterParams, params)
     lasPagesize.value = 0
     recordItems.value = []
@@ -76,7 +77,7 @@ export const refreshPageHooks = (fetchItems: Function, params: any) => {
 
   onReachBottom(() => {
     console.log('onReachBottom')
-    requestList('next')
+    requestList()
   })
 
   return {
