@@ -221,6 +221,12 @@
         "navigationBarTitleText": "拼团记录"
       }
     },
+    {
+      "path": "pages/my/voting-details/index",
+      "style": {
+        "navigationBarTitleText": "投票记录"
+      }
+    },
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
