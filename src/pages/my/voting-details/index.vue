@@ -21,118 +21,133 @@
       :refresher-triggered="isRefreshing"
       @refresherrefresh="onRefresh"
     >
-      <view v-for="(item, index) in recordList" :key="index" :class="['record-item', item.status]">
-        <view class="venue-tag">
-          <view class="tag-block"></view>
-          <text>{{ item.agencyName }}</text>
-          <text class="status" :class="item.statusText === '未开始' ? 'not-started' : 'finished'">
-            {{ item.statusText }}
-          </text>
-        </view>
+      <view v-if="!loading && groupList.length === 0" class="empty-state">
+        <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
+        <text class="empty-text">暂无报名记录~</text>
+      </view>
+      <view v-else>
+        <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
+          <view class="venue-tag">
+            <view class="tag-block"></view>
+            <text>{{ item.agencyName }}</text>
+            <text class="status" :class="item.statusText === '未开始' ? 'not-started' : 'finished'">
+              {{ item.statusText }}
+            </text>
+          </view>
 
-        <view class="main-content">
-          <image :src="item.activityCoverPictureUrl" class="activity-image"></image>
-          <view class="content-right">
-            <view class="title">{{ item.activityTitle }}</view>
-            <view class="location goods-inimg">
-              <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
-              {{ item.activityAddress }}
+          <view class="main-content">
+            <image :src="item.activityCoverPictureUrl" class="activity-image"></image>
+            <view class="content-right">
+              <view class="title">{{ item.activityTitle }}</view>
+              <view class="location goods-inimg">
+                <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
+                {{ item.activityAddress }}
+              </view>
+              <view class="participant">参与人员：{{ item.studentName }}</view>
             </view>
-            <view class="participant">参与人员：{{ item.studentName }}</view>
-          </view>
-          <view class="bottom-info">
-            <view class="price">¥ {{ item.activityPrice }}</view>
-            <view class="actual-price">实付：¥ {{ item.orderAmount }}</view>
-          </view>
-        </view>
-
-        <view class="more-btn">
-          <view class="activity-time">
-            <view> 活动时间： </view>
-            <view>
-              {{ item.activityTime }}
+            <view class="bottom-info">
+              <view class="price">¥ {{ item.activityPrice }}</view>
+              <view class="actual-price">实付：¥ {{ item.orderAmount }}</view>
             </view>
           </view>
-          <view class="more-btns"> 查看更多活动 </view>
+
+          <view class="more-btn">
+            <view class="activity-time">
+              <view> 活动时间： </view>
+              <view>
+                {{ item.activityTime }}
+              </view>
+            </view>
+            <view class="more-btns"> 查看更多活动 </view>
+          </view>
         </view>
       </view>
-
-      <!-- 加载状态 -->
-      <view class="loading-status" v-if="recordList.length > 0">
-        {{ hasMore ? '加载中...' : '没有更多数据了' }}
-      </view>
-      <view v-if="recordList.length === 0" class="empty-status"> 暂无数据 </view>
     </scroll-view>
   </view>
 </template>
 
 <script setup>
+import { ref, onMounted, reactive } from 'vue'
 import { getCustomerRegistrationRecords } from '@/api/group'
-import { ref, onMounted } from 'vue'
 import dizhi from '@/static/index/dizhi.png'
-
+// 状态定义
 const currentTab = ref(0)
-const tabs = ref(['全部', '未开始', '进行中', '已结束'])
-const recordList = ref([])
-const page = ref(1)
-const pageSize = ref(10)
-const hasMore = ref(true)
+const tabs = ['全部', '未开始', '进行中', '已结束']
+const groupList = ref([
+  {
+    agencyName: '江汉篮球馆',
+    status: '拼单成功',
+    image: dizhi,
+    title: '标题名称标题名称标题名称标题名称标题名称标',
+    location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
+    participant: '张三',
+    totalPrice: '29.90',
+    actualPrice: '9.90',
+  },
+  // 可以添加更多数据
+])
+
 const isRefreshing = ref(false)
+const isLoading = ref(false)
+const hasMore = ref(true)
 
-// 获取列表数据
-const getList = async (isRefresh = false) => {
-  try {
-    // 这里替换成实际的API调用
-    const res = await getCustomerRegistrationRecords({
-      pageIndex: page.value,
-      pageSize: pageSize.value,
-      groupRecordState: currentTab.value,
-    })
-    console.log(res, '投票活动')
-
-    const { data, total } = res.data.items
-
-    if (isRefresh) {
-      recordList.value = data
-    } else {
-      recordList.value = [...recordList.value, ...data]
-    }
-
-    hasMore.value = recordList.value.length < total
-  } catch (error) {
-    console.error('获取数据失败', error)
-    uni.showToast({
-      title: '获取数据失败',
-      icon: 'none',
-    })
-  }
+// 添加loading状态
+const loading = ref(false)
+const switchTab = (index) => {
+  currentTab.value = index
+  loadGroupList(index)
 }
 
-// 下拉刷新
+// 修改表单模型
+const formModel = reactive({
+  activityState: '',
+  pageIndex: 1,
+  pageSize: 10,
+})
+
+// 刷新方法
 const onRefresh = async () => {
   isRefreshing.value = true
-  page.value = 1
-  await getList(true)
+  formModel.pageIndex = 1
+  await loadGroupList(currentTab.value)
   isRefreshing.value = false
 }
 
 // 加载更多
 const loadMore = async () => {
-  if (!hasMore.value) return
-  page.value++
-  await getList()
+  if (isLoading.value || !hasMore.value) return
+  isLoading.value = true
+  formModel.pageIndex++
+  await loadGroupList(currentTab.value, true)
+  isLoading.value = false
 }
 
-// 切换标签
-const switchTab = async (index) => {
-  currentTab.value = index
-  page.value = 1
-  hasMore.value = true
-  await getList(true)
+// 修改加载列表方法
+const loadGroupList = async (tabIndex, isLoadMore = false) => {
+  try {
+    loading.value = true
+    const res = await getCustomerRegistrationRecords(formModel)
+    if (res.data) {
+      if (!isLoadMore) {
+        groupList.value = res.data.items || []
+      } else {
+        groupList.value = [...groupList.value, ...(res.data.items || [])]
+      }
+      hasMore.value = res.data.total
+    }
+  } catch (error) {
+    uni.showToast({
+      title: '加载失败',
+      icon: 'none',
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
+// 生命周期
 onMounted(() => {
-  getList()
+  loadGroupList(currentTab.value)
 })
 </script>
 
@@ -160,6 +175,7 @@ onMounted(() => {
 
 .tab-container {
   display: flex;
+  height: 88rpx;
   background: #fff;
   padding: 20rpx 0;
 
@@ -171,7 +187,7 @@ onMounted(() => {
     position: relative;
 
     &.active {
-      color: #7256ff;
+      color: #8b6ef9;
 
       &::after {
         content: '';
@@ -181,7 +197,7 @@ onMounted(() => {
         transform: translateX(-50%);
         width: 40rpx;
         height: 4rpx;
-        background: #7256ff;
+        background: #8b6ef9;
       }
     }
   }
@@ -225,7 +241,7 @@ onMounted(() => {
   .tag-block {
     width: 24rpx;
     height: 24rpx;
-    background: #7256ff;
+    background: #8b6ef9;
     margin-right: 12rpx;
     border-radius: 3rpx;
   }
@@ -308,7 +324,7 @@ onMounted(() => {
 
   .price {
     font-size: 32rpx;
-    color: #7256ff;
+    color: #8b6ef9;
     font-weight: 600;
   }
 
@@ -353,5 +369,24 @@ onMounted(() => {
   padding: 40rpx 0;
   color: #999;
   font-size: 28rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 0;
+
+  .empty-image {
+    width: 240rpx;
+    height: 240rpx;
+    margin-bottom: 20rpx;
+  }
+
+  .empty-text {
+    font-size: 28rpx;
+    color: #999;
+  }
 }
 </style>

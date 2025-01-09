@@ -77,7 +77,7 @@ export const getCustomerRegistrationRecords = <T>({
   activityState: string
 }) => {
   return http<T>({
-    url: `/api/registration/activity/customer/registration/records?pageIndex=${pageIndex}&pageSize=${pageSize}&groupRecordState=${activityState}`,
+    url: `/api/registration/activity/customer/registration/records?pageIndex=${pageIndex}&pageSize=${pageSize}&activityState=${activityState}`,
     method: 'GET',
   })
 }

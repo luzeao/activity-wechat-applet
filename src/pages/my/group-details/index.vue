@@ -1,5 +1,16 @@
 <template>
   <view class="group-records">
+    <!-- 标签页 -->
+    <view class="tabs">
+      <view
+        v-for="(tab, index) in tabs"
+        :key="index"
+        :class="['tab-item', currentTab === index ? 'active' : '']"
+        @tap="switchTab(index)"
+      >
+        {{ tab }}
+      </view>
+    </view>
     <!-- 添加下拉刷新组件 -->
     <scroll-view
       scroll-y
@@ -9,18 +20,6 @@
       :refresher-enabled="true"
       :refresher-triggered="isRefreshing"
     >
-      <!-- 标签页 -->
-      <view class="tabs">
-        <view
-          v-for="(tab, index) in tabs"
-          :key="index"
-          :class="['tab-item', currentTab === index ? 'active' : '']"
-          @tap="switchTab(index)"
-        >
-          {{ tab }}
-        </view>
-      </view>
-
       <!-- 添加空状态展示 -->
       <view v-if="!loading && groupList.length === 0" class="empty-state">
         <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
@@ -80,16 +79,6 @@ import dizhi from '@/static/index/dizhi.png'
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']
 const groupList = ref([
-  {
-    agencyName: '江汉篮球馆',
-    status: '拼单成功',
-    image: dizhi,
-    title: '标题名称标题名称标题名称标题名称标题名称标',
-    location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
-    participant: '张三',
-    totalPrice: '29.90',
-    actualPrice: '9.90',
-  },
   // 可以添加更多数据
 ])
 
@@ -99,12 +88,6 @@ const hasMore = ref(true)
 
 // 添加loading状态
 const loading = ref(false)
-
-// 方法定义
-const handleBack = () => {
-  uni.navigateBack()
-}
-
 const switchTab = (index) => {
   currentTab.value = index
   // 这里可以根据tab切换加载不同的数据
@@ -142,11 +125,11 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
     const res = await getGroupBuyActivityCustomerGroupRecords(formModel)
     if (res.data) {
       if (!isLoadMore) {
-        // groupList.value = res.data.records || []
+        groupList.value = res.data.items || []
       } else {
-        // groupList.value = [...groupList.value, ...(res.data.records || [])]
+        groupList.value = [...groupList.value, ...(res.data.items || [])]
       }
-      hasMore.value = res.data.hasNextPage
+      hasMore.value = res.data.total
     }
   } catch (error) {
     uni.showToast({
@@ -190,6 +173,7 @@ onMounted(() => {
     display: flex;
     background: #fff;
     padding: 20rpx 0;
+    height: 88rpx;
 
     .tab-item {
       flex: 1;
@@ -198,7 +182,7 @@ onMounted(() => {
       color: #333;
 
       &.active {
-        color: #7256ff;
+        color: #8b6ef9;
         position: relative;
 
         &::after {
@@ -209,7 +193,7 @@ onMounted(() => {
           transform: translateX(-50%);
           width: 40rpx;
           height: 4rpx;
-          background: #7256ff;
+          background: #8b6ef9;
         }
       }
     }
@@ -235,7 +219,7 @@ onMounted(() => {
         .store-icon {
           width: 32rpx;
           height: 32rpx;
-          background: #7256ff;
+          background: #8b6ef9;
           border-radius: 6rpx;
           margin-right: 10rpx;
         }
@@ -249,7 +233,7 @@ onMounted(() => {
           }
 
           &.waiting {
-            color: #7256ff;
+            color: #8b6ef9;
           }
         }
       }
@@ -303,7 +287,7 @@ onMounted(() => {
           justify-content: space-between;
 
           .total-price {
-            color: #7256ff;
+            color: #8b6ef9;
             font-size: 32rpx;
             font-weight: 600;
           }

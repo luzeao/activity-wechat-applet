@@ -149,7 +149,7 @@
     {
       "path": "pages/my/sign-record/index",
       "style": {
-        "navigationBarTitleText": "报名记录",
+        "navigationBarTitleText": "投票记录",
         "navigationStyle": "custom"
       }
     },
@@ -176,7 +176,7 @@
     {
       "path": "pages/activity/enroll/list",
       "style": {
-        "navigationBarTitleText": "报名记录"
+        "navigationBarTitleText": "投票记录"
       }
     },
     {
@@ -226,7 +226,7 @@
       "style": {
         "navigationBarTitleText": "投票记录"
       }
-    },
+    }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

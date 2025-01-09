@@ -93,7 +93,7 @@ export const addStudent = <T>(data: any) => {
   })
 }
 
-// 获取当前客户报名记录
+// 获取当前客户投票记录
 export const getRegistratRecords = <T>() => {
   return http<T>({
     url: `/api/registration/activity/customer/registration/records`,

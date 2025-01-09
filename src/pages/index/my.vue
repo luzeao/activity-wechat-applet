@@ -1,4 +1,5 @@
-<!-- <template>
+<template>
+  <!-- <template>
   <navigationBar></navigationBar>
   <view></view>
   <view class="my">
@@ -91,7 +92,6 @@ onPageScroll((res) => {
 })
 </script> -->
 
-<template>
   <view class="my-page">
     <!-- <image class="bgcimg" src="./assets/bgc.png" mode="aspectFill"></image> -->
     <!-- 顶部用户信息 -->
@@ -148,7 +148,7 @@ onPageScroll((res) => {
         <text>我的</text>
       </view>
     </view> -->
-    <tabber></tabber>
+    <!-- <tabber></tabber> -->
   </view>
 </template>
 
@@ -168,7 +168,7 @@ import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
 const records = [
   { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
-  { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
+  { name: '投票记录', icon: img_bm, url: '/pages/my/voting-details/index' },
   { name: '中奖记录', icon: img_zj, url: '/pages/activity/group/member' },
   { name: '订单记录', icon: img_dd, url: '/pages/activity/group/member' },
 ]
@@ -249,7 +249,7 @@ const toRecord = (item: any) => {
 }
 
 .user-info {
-  height: 462rpx;
+  height: 352rpx;
   background: linear-gradient(
     354deg,
     rgba(215, 204, 253, 0) 0%,
@@ -259,8 +259,11 @@ const toRecord = (item: any) => {
   z-index: 9;
   // margin-top: 212rpx;
   display: flex;
-  align-items: center;
-  padding: 40rpx 30rpx;
+
+  align-items: flex-end;
+  padding: 0rpx 20rpx;
+  padding-bottom: 40rpx;
+
   background-size: 100% 100%;
 
   .avatar {
@@ -309,7 +312,7 @@ const toRecord = (item: any) => {
   display: flex;
   padding: 40rpx 20rpx;
   background: #fff;
-  margin-top: 20rpx;
+  // margin-top: 20rpx;
 
   .record-item {
     flex: 1;
