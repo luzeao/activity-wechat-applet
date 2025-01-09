@@ -1,10 +1,10 @@
 import { http } from '@/utils/http'
 
-export const getUserInfoAPI = <T>(data: any) => {
+export const getUserInfoAPI = <T>() => {
   return http<T>({
-    url: '/user/info',
-    method: 'POST',
-    data,
+    url: '/api/customer/info',
+    method: 'GET',
+    // data,
   })
 }
 

@@ -214,7 +214,13 @@
       "style": {
         "navigationBarTitleText": "活动参团"
       }
-    }
+    },
+    {
+      "path": "pages/my/group-details/index",
+      "style": {
+        "navigationBarTitleText": "拼团记录"
+      }
+    },
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

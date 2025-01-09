@@ -38,8 +38,8 @@
         <button class="invite-button">邀请好友</button>
       </view>
     </view>
-    <view class="record-list" v-if="recordList.length > 0">
-      <view class="record-item" v-for="(record, index) in recordList" :key="index">
+    <view class="record-list" v-if="visibleRecords.length > 0">
+      <view class="record-item" v-for="(record, index) in visibleRecords" :key="index">
         <view class="record-time">{{ record.winningTime }}</view>
         <view class="record-nickname">{{ record.customerName + '**' }}</view>
         <view class="record-prize">{{ record.prizeName }}</view>
@@ -77,7 +77,7 @@
   </view>
 </template>
 <script setup lang="ts">
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, reactive, ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { onUnload, onLoad } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityChance,
@@ -209,6 +209,46 @@ const handleClick = async (prize: any) => {
     frame()
   }
 }
+
+// 设置每次滚动显示的项目数
+const itemsPerScroll = 15
+
+// 创建一个加长的记录列表以实现循环滚动
+const extendedRecordList = computed(() => {
+  return [...recordList.value, ...recordList.value]
+})
+
+// 当前索引
+const currentIndexs = ref(0)
+
+// 计算当前应该显示的记录
+const visibleRecords = computed(() => {
+  return extendedRecordList.value.slice(currentIndexs.value, currentIndexs.value + itemsPerScroll)
+})
+
+// 定义一个函数来启动滚动动画
+let scrollInterval
+
+onMounted(() => {
+  startScrolling()
+})
+
+onBeforeUnmount(() => {
+  stopScrolling()
+})
+
+function startScrolling() {
+  scrollInterval = setInterval(() => {
+    currentIndexs.value++
+    if (currentIndexs.value >= extendedRecordList.value.length - itemsPerScroll) {
+      currentIndexs.value = 0 // 循环回到开头
+    }
+  }, 1000) // 设置滚动间隔时间，这里为3秒
+}
+
+function stopScrolling() {
+  clearInterval(scrollInterval)
+}
 </script>
 <style lang="scss" scoped>
 .container {
@@ -305,17 +345,39 @@ const handleClick = async (prize: any) => {
 
 .record-list {
   width: 100%;
+  height: 570rpx;
   background-color: #fff;
   border-radius: 20rpx;
   margin-top: 20rpx;
   font-size: 22rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s ease-in-out;
+  /* 添加平滑滚动 */
 }
 
 .record-item {
   display: flex;
   justify-content: space-between;
-  padding: 10rpx 20rpx;
-  // border-bottom: 1rpx solid #ccc;
+  padding: 10rpx;
+  // border-bottom: 1rpx solid #ddd;
+  // min-height: 122rpx;
+}
+
+.record-list.auto-scroll {
+  animation: scrollAnimation 30s linear infinite;
+}
+
+@keyframes scrollAnimation {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-50%);
+    /* 调整此值以适应项目的高度 */
+  }
 }
 
 .button-item {

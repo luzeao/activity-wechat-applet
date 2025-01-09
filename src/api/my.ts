@@ -63,7 +63,7 @@ export const getScheduleRecords = <T>(data: any) => {
   return http<T>({
     url: `/api/edu/schedule/records`,
     method: 'GET',
-	data
+    data,
   })
 }
 
@@ -72,7 +72,7 @@ export const getClassScheduleRecords = <T>(data: any) => {
   return http<T>({
     url: `/api/edu/schedule/class/records`,
     method: 'GET',
-	data
+    data,
   })
 }
 
@@ -89,7 +89,7 @@ export const addStudent = <T>(data: any) => {
   return http<T>({
     url: `/api/account/student`,
     method: 'POST',
-	data
+    data,
   })
 }
 
