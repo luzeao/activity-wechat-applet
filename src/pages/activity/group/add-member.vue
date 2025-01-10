@@ -3,7 +3,7 @@
     <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar v-model:imgKey="defaultValue.avatarKey" />
+          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
         </view>
       </template>
     </XForm>
@@ -13,12 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import XForm from '@/components/xform/index.vue'
 import Avatar from '@/components/xform/avatar.vue'
 
-import { addCustomerStudent, editCustomerStudent, getCustomerStudents } from '@/api/customer'
+import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
 
 const studentId = ref('')
 
@@ -26,6 +26,7 @@ const formRef = ref()
 const defaultValue = reactive({
   gender: true,
   avatarKey: '',
+  avatarUrl: '',
 })
 
 const rules = ref({
@@ -98,19 +99,21 @@ const fields = [
   },
 ]
 
+onMounted(() => {
+  const instance = getCurrentInstance().proxy
+  const eventChannel = instance.getOpenerEventChannel()
+  eventChannel.on('acceptDataOpenerPage', function (data) {
+    Object.assign(defaultValue, data)
+  })
+})
+
 onLoad((option: any) => {
   const { id } = option
   studentId.value = id
-
-  if (id) {
-    // const data = await getCustomerStudents(id)
-  }
 })
 
 const submit = async () => {
   const { values } = await formRef.value.validate()
-  // console.log('submit', state, values, '====', defaultValue)
-
   let res: any = {}
 
   if (studentId.value) {
@@ -124,6 +127,8 @@ const submit = async () => {
 
   const { code, msg } = res
   if (code === 2000) {
+    uni.$emit('update', { update: true })
+
     uni.navigateBack()
     return
   }

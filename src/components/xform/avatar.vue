@@ -8,10 +8,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { ProjectFileDirectoryEnums } from '@/api/oss.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import AvatarBg from '@/assets/images/avatar-bg.png'
+
+const props = defineProps<{
+  imgurl: string
+}>()
 
 const imageUrl = ref('')
 
@@ -26,6 +30,22 @@ const chooseavatar = async (e) => {
   const fileKey = await httpUploadFile(rawFile)
   emits('update:imgKey', fileKey)
 }
+
+watch(
+  () => props.imgurl,
+  (val: string) => {
+    console.log('imageUrlimageUrl', val)
+
+    if (val) {
+      imageUrl.value = val
+    } else {
+      imageUrl.value = ''
+    }
+  },
+  {
+    immediate: true,
+  },
+)
 </script>
 
 <style lang="scss" scoped>

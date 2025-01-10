@@ -5,8 +5,6 @@ import { useUserStore } from '@/stores'
 export const wxLogin = function () {
   return new Promise((resolve, reject) => {
     const userStore = useUserStore()
-    console.log(userStore, 'userStore')
-
     wx.login({
       success(res) {
         if (res.code) {
