@@ -206,7 +206,7 @@ onMounted(() => {
 .record-list {
   padding: 20rpx;
   height: calc(100vh - 88rpx); // 减去顶部tab的高度
-
+  box-sizing: border-box;
   .record-item {
     background: #fff;
     border-radius: 16rpx;

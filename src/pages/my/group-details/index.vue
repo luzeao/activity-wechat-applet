@@ -154,6 +154,7 @@ onMounted(() => {
 
   .group-list-container {
     height: calc(100vh - var(--window-top));
+    box-sizing: border-box;
   }
 
   .nav-header {

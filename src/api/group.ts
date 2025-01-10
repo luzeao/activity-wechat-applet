@@ -81,3 +81,19 @@ export const getCustomerRegistrationRecords = <T>({
     method: 'GET',
   })
 }
+// 获取当前客户中奖记录
+export const getCustomerWinningRecords = <T>(parms: any) => {
+  return http<T>({
+    url: `/api/raffle/activity/customer/winning/records`,
+    method: 'GET',
+    data: parms,
+  })
+}
+
+// 获取客户抽奖活动中奖记录详情
+export const getCustomerWinningRecordDetail = <T>(recordId: any) => {
+  return http<T>({
+    url: `/api/raffle/activity/customer/winning/record/${recordId}`,
+    method: 'GET',
+  })
+}

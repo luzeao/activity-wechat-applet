@@ -168,9 +168,9 @@ import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
 const records = [
   { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
-  { name: '投票记录', icon: img_bm, url: '/pages/my/voting-details/index' },
-  { name: '中奖记录', icon: img_zj, url: '/pages/activity/group/member' },
-  { name: '订单记录', icon: img_dd, url: '/pages/activity/group/member' },
+  { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
+  { name: '中奖记录', icon: img_zj, url: '/pages/my/winning-details/index' },
+  { name: '订单记录', icon: img_dd, url: '/pages/my/order-details/index' },
 ]
 
 const menus = [

@@ -223,7 +223,19 @@
     {
       "path": "pages/my/voting-details/index",
       "style": {
-        "navigationBarTitleText": "投票记录"
+        "navigationBarTitleText": "报名记录"
+      }
+    },
+    {
+      "path": "pages/my/winning-details/index",
+      "style": {
+        "navigationBarTitleText": "中奖记录"
+      }
+    },
+    {
+      "path": "pages/my/order-details/index",
+      "style": {
+        "navigationBarTitleText": "订单详情"
       }
     }
   ],
