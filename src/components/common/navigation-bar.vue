@@ -5,9 +5,9 @@
       <view class="status_bar" :style="{ height: statusBarHeight + 'px' }"></view>
       <!-- 导航栏 -->
       <view class="nav_bar" :style="{ height: navHeight + 'px' }">
+        <slot v-if="$slots.default"></slot>
         <!-- 带标题的自定义头 -->
-        <view class="detail_head" :style="{ width: publicWidthInfo.width }">
-          <!-- :style="{ width: publicWidthInfo.iconWidth }" -->
+        <view v-else class="detail_head" :style="{ width: publicWidthInfo.width }">
           <view class="left_icon" v-if="isShowBack">
             <image
               class="left_icon_back"
@@ -16,7 +16,12 @@
               @click="onBackClick"
             ></image>
             <view class="left_icon_line"></view>
-            <image class="left_icon_home" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_home.png" @click="onHomeClick"></image>
+            <image
+              class="left_icon_home"
+              mode="widthFix"
+              src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_home.png"
+              @click="onHomeClick"
+            ></image>
           </view>
           <view class="title" :style="{ width: publicWidthInfo.titleWidth }">{{ title }}</view>
         </view>
