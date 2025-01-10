@@ -1,5 +1,5 @@
 <template>
-  <MemberManage :hasSearch="false" ref="memberRef" @onSearch="onSearch">
+  <MemberManage :hasSearch="false" ref="memberRef">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
         <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
@@ -15,15 +15,9 @@ import MemberManage from '@/components/member-manage/index.vue'
 
 const memberRef = ref()
 const addGroupUser = () => {
-  // uni.navigateTo({ url: '/pages/activity/group/add-member' })
-  console.log(memberRef.value?.getActiveStudent())
+  uni.navigateTo({ url: '/pages/activity/group/add-member' })
 }
-const onSearch = (val: string) => {
-  console.log('onSearch', val)
-}
-
 onMounted(() => {
-  console.log('memberRef', memberRef.value)
   memberRef.value?.init()
 })
 </script>
