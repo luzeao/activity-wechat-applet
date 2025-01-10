@@ -15,3 +15,11 @@ export const getStudentList = <T>() => {
     method: 'GET',
   })
 }
+
+// 获取客户学员
+export const getCustomerStudentList = <T>() => {
+  return http<T>({
+    url: '/api/customer/students',
+    method: 'GET',
+  })
+}

@@ -97,3 +97,10 @@ export const getCustomerWinningRecordDetail = <T>(recordId: any) => {
     method: 'GET',
   })
 }
+// 获取报名活动详情
+export const getRegistrationActivityInfo = <T>(activityId: any) => {
+  return http<T>({
+    url: `/api/registration/activity/info/${activityId}`,
+    method: 'GET',
+  })
+}
