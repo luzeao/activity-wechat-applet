@@ -104,3 +104,11 @@ export const getRegistrationActivityInfo = <T>(activityId: any) => {
     method: 'GET',
   })
 }
+// 参与报名活动报名
+export const getOrderPayment = <T>(data: any) => {
+  return http<T>({
+    url: `/api/registration/activity/involved`,
+    method: 'POST',
+    data,
+  })
+}

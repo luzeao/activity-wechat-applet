@@ -15,9 +15,11 @@
             <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
           </swiper-item>
         </swiper>
+
         <view v-else style="height: 420rpx; width: 100%">
           <image src="../assets/quebgc.png" class="bgcimg" style="width: 100%; height: 100%"></image>
         </view>
+        <view class="avatar" v-if="isshow"> 活动已结束 </view>
       </view>
 
       <view class="content">
@@ -34,7 +36,7 @@
 
           <view class="tag-list flex gap-8">
             <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
-              {{ item.label }}
+              {{ item }}
             </view>
           </view>
         </view>
@@ -60,7 +62,7 @@
       <view class="lost-time flex" style="width: 280rpx; font-size: 12px; color: #7e7e7e; text-align: center">
         截止至{{ details.deadlineTime }}前可以报名
       </view>
-      <view class="btn flex items-center justify-center" @click="handleToEnroll"> 立即报名 </view>
+      <button class="btn flex items-center justify-center" @click="handleToEnroll" :disabled="isshow">立即报名</button>
     </view>
   </view>
 </template>
@@ -80,6 +82,7 @@ import leader from '../assets/leader.png'
 import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import { useActivityStore } from '@/stores/activity'
+import { storeToRefs } from 'pinia'
 /**
  * 报名活动详情
  */
@@ -111,11 +114,15 @@ const handleToHome = () => {
     url: '/pages/index/index',
   })
 }
+const { selectedMembers } = storeToRefs(activityStore)
 const handleToEnroll = () => {
+  console.log(details.value.registrationFee, 'details.value.registrationFee')
+
   activityStore.setActivityInfo({
     activityId: activityId.value,
     registrationFee: details.value.registrationFee,
   })
+  selectedMembers.value = []
 
   uni.navigateTo({
     url: '/pages/activity/enroll/registration',
@@ -146,16 +153,23 @@ interface Details {
   activityTags: string[]
   deadlineTime: string
   registrationFee: string
+  endActivityDate: string
 }
-
+const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
+
   const data = res.data as ActivityInfo
+  if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
+    isshow.value = true
+  }
   details.value = {
     ...details.value,
     activityTitle: data.activityTitle,
     activityTags: data.activityTags,
     deadlineTime: data.deadlineTime,
+    registrationFee: data.registrationFee,
+    endActivityDate: data.endActivityDate,
     info: [
       {
         ...details.value.info[0],
@@ -239,6 +253,7 @@ const details = ref<Details>({
   activityTags: [],
   deadlineTime: '',
   registrationFee: '',
+  endActivityDate: '',
 })
 </script>
 
@@ -305,5 +320,18 @@ const details = ref<Details>({
     height: 412rpx;
     background: #ccc;
   }
+}
+
+.avatar {
+  position: absolute;
+  width: 100%;
+  top: 356rpx;
+  text-align: center;
+  height: 64rpx;
+  background: #30294b;
+  opacity: 0.72;
+  color: #fff;
+  line-height: 64rpx;
+  font-size: 20rpx;
 }
 </style>
