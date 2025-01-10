@@ -1,4 +1,5 @@
-<!-- <template>
+<template>
+  <!-- <template>
   <navigationBar></navigationBar>
   <view></view>
   <view class="my">
@@ -91,9 +92,8 @@ onPageScroll((res) => {
 })
 </script> -->
 
-<template>
   <view class="my-page">
-    <image class="bgcimg" src="./assets/bgc.png" mode="aspectFill"></image>
+    <!-- <image class="bgcimg" src="./assets/bgc.png" mode="aspectFill"></image> -->
     <!-- 顶部用户信息 -->
     <view class="user-info">
       <view class="avatar">
@@ -148,7 +148,7 @@ onPageScroll((res) => {
         <text>我的</text>
       </view>
     </view> -->
-    <tabber></tabber>
+    <!-- <tabber></tabber> -->
   </view>
 </template>
 
@@ -168,9 +168,9 @@ import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
 const records = [
   { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
-  { name: '报名记录', icon: img_bm, url: '/pages/activity/group/member' },
-  { name: '中奖记录', icon: img_zj, url: '/pages/activity/group/member' },
-  { name: '订单记录', icon: img_dd, url: '/pages/activity/group/member' },
+  { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
+  { name: '中奖记录', icon: img_zj, url: '/pages/my/winning-details/index' },
+  { name: '订单记录', icon: img_dd, url: '/pages/my/order-details/index' },
 ]
 
 const menus = [
@@ -236,6 +236,7 @@ const toRecord = (item: any) => {
 .my-page {
   min-height: 100vh;
   background: #f5f5f5;
+
   // padding-bottom: 212rpx;
 
   .bgcimg {
@@ -248,11 +249,21 @@ const toRecord = (item: any) => {
 }
 
 .user-info {
+  height: 352rpx;
+  background: linear-gradient(
+    354deg,
+    rgba(215, 204, 253, 0) 0%,
+    rgba(213, 202, 253, 0.01) 2%,
+    rgba(139, 110, 249, 0.39) 100%
+  );
   z-index: 9;
-  margin-top: 212rpx;
+  // margin-top: 212rpx;
   display: flex;
-  align-items: center;
-  padding: 40rpx 30rpx;
+
+  align-items: flex-end;
+  padding: 0rpx 20rpx;
+  padding-bottom: 40rpx;
+
   background-size: 100% 100%;
 
   .avatar {
@@ -301,7 +312,7 @@ const toRecord = (item: any) => {
   display: flex;
   padding: 40rpx 20rpx;
   background: #fff;
-  margin-top: 20rpx;
+  // margin-top: 20rpx;
 
   .record-item {
     flex: 1;

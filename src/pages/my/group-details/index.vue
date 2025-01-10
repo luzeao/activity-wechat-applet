@@ -11,79 +11,133 @@
         {{ tab }}
       </view>
     </view>
+    <!-- 添加下拉刷新组件 -->
+    <scroll-view
+      scroll-y
+      class="group-list-container"
+      @scrolltolower="loadMore"
+      @refresherrefresh="onRefresh"
+      :refresher-enabled="true"
+      :refresher-triggered="isRefreshing"
+    >
+      <!-- 添加空状态展示 -->
+      <view v-if="!loading && groupList.length === 0" class="empty-state">
+        <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
+        <text class="empty-text">暂无拼团记录~</text>
+      </view>
 
-    <!-- 拼团列表 -->
-    <view class="group-list">
-      <view class="group-item" v-for="(item, index) in groupList" :key="index">
-        <view class="store-info">
-          <view class="store-icon"></view>
-          <text class="store-name">{{ item.storeName }}</text>
-          <text :class="['status', item.status === '拼单成功' ? 'success' : 'waiting']">
-            {{ item.status }}
-          </text>
-        </view>
-
-        <view class="group-content">
-          <image class="goods-image" :src="item.image" mode="aspectFill" />
-          <view class="goods-info">
-            <view class="goods-title">{{ item.title }}</view>
-            <view class="location">
-              <text class="iconfont icon-location"></text>
-              {{ item.location }}
-            </view>
-            <view class="participant"> 参与人员：{{ item.participant }} </view>
+      <!-- 拼团列表 -->
+      <view v-else class="group-list">
+        <view class="group-item" v-for="(item, index) in groupList" :key="index">
+          <view class="store-info">
+            <view class="store-icon"></view>
+            <text class="store-name">{{ item.agencyName }}</text>
+            <text :class="['status', item.status === '拼单成功' ? 'success' : 'waiting']">
+              {{ item.status }}
+            </text>
           </view>
-          <view class="price-info">
-            <view class="total-price">¥ {{ item.totalPrice }}</view>
-            <view class="actual-price">实付：¥ {{ item.actualPrice }}</view>
+
+          <view class="group-content">
+            <view class="goods-image-box">
+              <image class="goods-image" :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              <view
+                class="arans-image-box"
+                style="display: flex; align-items: center; justify-content: center; transform: translateX(30rpx)"
+              >
+                <image class="arans-image" :src="arans" mode="aspectFill" />
+                <image style="transform: translateX(-17rpx)" class="arans-image" :src="arans" mode="aspectFill" />
+                <image style="transform: translateX(-34rpx)" class="arans-image" :src="arans" mode="aspectFill" />
+                <image style="transform: translateX(-51rpx)" class="arans-image" :src="arans" mode="aspectFill" />
+                <image style="transform: translateX(-68rpx)" class="arans-image" :src="arans" mode="aspectFill" />
+              </view>
+            </view>
+            <view class="goods-info">
+              <view class="goods-title">{{ item.activityTitle }}</view>
+              <view class="location goods-inimg">
+                <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
+                {{ item.activityAddress }}
+              </view>
+              <view class="participant"> 参与人员：{{ item.studentName }} </view>
+            </view>
+            <view class="price-info">
+              <view class="total-price">¥ {{ item.activityPrice }}</view>
+              <view class="actual-price">实付：¥ {{ item.orderAmount }}</view>
+            </view>
           </view>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-
+import { ref, onMounted, reactive } from 'vue'
+import { getGroupBuyActivityCustomerGroupRecords } from '@/api/group'
+import arans from '@/static/index/arans.png'
+import dizhi from '@/static/index/dizhi.png'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']
 const groupList = ref([
-  {
-    storeName: '江汉篮球馆',
-    status: '拼单成功',
-    image: '/static/default.png',
-    title: '标题名称标题名称标题名称标题名称标题名称标',
-    location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
-    participant: '张三',
-    totalPrice: '29.90',
-    actualPrice: '9.90',
-  },
   // 可以添加更多数据
 ])
 
-// 方法定义
-const handleBack = () => {
-  uni.navigateBack()
-}
+const isRefreshing = ref(false)
+const isLoading = ref(false)
+const hasMore = ref(true)
 
+// 添加loading状态
+const loading = ref(false)
 const switchTab = (index) => {
   currentTab.value = index
   // 这里可以根据tab切换加载不同的数据
   loadGroupList(index)
 }
 
-const loadGroupList = async (tabIndex) => {
+// 修改表单模型
+const formModel = reactive({
+  groupRecordState: '',
+  pageIndex: 1,
+  pageSize: 10,
+})
+
+// 刷新方法
+const onRefresh = async () => {
+  isRefreshing.value = true
+  formModel.pageIndex = 1
+  await loadGroupList(currentTab.value)
+  isRefreshing.value = false
+}
+
+// 加载更多
+const loadMore = async () => {
+  if (isLoading.value || !hasMore.value) return
+  isLoading.value = true
+  formModel.pageIndex++
+  await loadGroupList(currentTab.value, true)
+  isLoading.value = false
+}
+
+// 修改加载列表方法
+const loadGroupList = async (tabIndex, isLoadMore = false) => {
   try {
-    // 这里添加获取列表数据的逻辑
-    // const res = await api.getGroupList({ type: tabIndex })
-    // groupList.value = res.data
+    loading.value = true
+    const res = await getGroupBuyActivityCustomerGroupRecords(formModel)
+    if (res.data) {
+      if (!isLoadMore) {
+        groupList.value = res.data.items || []
+      } else {
+        groupList.value = [...groupList.value, ...(res.data.items || [])]
+      }
+      hasMore.value = res.data.total
+    }
   } catch (error) {
     uni.showToast({
       title: '加载失败',
       icon: 'none',
     })
+  } finally {
+    loading.value = false
   }
 }
 
@@ -97,6 +151,11 @@ onMounted(() => {
 .group-records {
   background: #f5f5f5;
   min-height: 100vh;
+
+  .group-list-container {
+    height: calc(100vh - var(--window-top));
+    box-sizing: border-box;
+  }
 
   .nav-header {
     display: flex;
@@ -115,6 +174,7 @@ onMounted(() => {
     display: flex;
     background: #fff;
     padding: 20rpx 0;
+    height: 88rpx;
 
     .tab-item {
       flex: 1;
@@ -123,7 +183,7 @@ onMounted(() => {
       color: #333;
 
       &.active {
-        color: #7256ff;
+        color: #8b6ef9;
         position: relative;
 
         &::after {
@@ -134,7 +194,7 @@ onMounted(() => {
           transform: translateX(-50%);
           width: 40rpx;
           height: 4rpx;
-          background: #7256ff;
+          background: #8b6ef9;
         }
       }
     }
@@ -142,22 +202,25 @@ onMounted(() => {
 
   .group-list {
     padding: 20rpx;
+    height: 272rpx;
 
     .group-item {
       background: #fff;
       border-radius: 12rpx;
-      padding: 20rpx;
+      padding: 20rpx 16rpx;
       margin-bottom: 20rpx;
 
       .store-info {
         display: flex;
         align-items: center;
         margin-bottom: 20rpx;
+        border-bottom: 1px solid #f6f3ff;
+        padding-bottom: 20rpx;
 
         .store-icon {
           width: 32rpx;
           height: 32rpx;
-          background: #7256ff;
+          background: #8b6ef9;
           border-radius: 6rpx;
           margin-right: 10rpx;
         }
@@ -171,7 +234,7 @@ onMounted(() => {
           }
 
           &.waiting {
-            color: #7256ff;
+            color: #8b6ef9;
           }
         }
       }
@@ -180,14 +243,29 @@ onMounted(() => {
         display: flex;
 
         .goods-image {
-          width: 160rpx;
-          height: 160rpx;
+          width: 132rpx;
+          height: 84rpx;
           background: #f5f5f5;
           margin-right: 20rpx;
+          margin-bottom: 12rpx;
+        }
+
+        .arans-image {
+          width: 32rpx;
+          height: 32rpx;
+          margin-right: 10rpx;
+        }
+
+        .goods-inimg {
+          max-width: 340rpx;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .goods-info {
           flex: 1;
+          max-width: 340rpx;
 
           .goods-title {
             font-size: 28rpx;
@@ -205,10 +283,14 @@ onMounted(() => {
 
         .price-info {
           text-align: right;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
 
           .total-price {
-            color: #7256ff;
+            color: #8b6ef9;
             font-size: 32rpx;
+            font-weight: 600;
           }
 
           .actual-price {
@@ -220,5 +302,31 @@ onMounted(() => {
       }
     }
   }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 200rpx 0;
+
+    .empty-image {
+      width: 240rpx;
+      height: 240rpx;
+      margin-bottom: 20rpx;
+    }
+
+    .empty-text {
+      font-size: 28rpx;
+      color: #999;
+    }
+  }
+}
+
+.goods-image-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
 }
 </style>

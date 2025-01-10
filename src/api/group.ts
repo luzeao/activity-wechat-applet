@@ -51,17 +51,49 @@ export const getGroupBuyActivityInvolved = <T>(activityId: any) => {
     method: 'POST',
   })
 }
-// // 获取拼团活动图片
-// export const getGroupBuyActivityPictures = <T>(activityId: any) => {
-//   return http<T>({
-//     url: `/api/activity/pictures/${activityId}`,
-//     method: 'GET',
-//   })
-// }
-// // 获取活动Banner图片记录
-// export const getGroupBuyActivityBannerPictures = <T>(activityId: any) => {
-//   return http<T>({
-//     url: `/api/activity/banner/pictures/${activityId}`,
-//     method: 'GET',
-//   })
-// }
+// 获取客户拼团活动拼团记录
+export const getGroupBuyActivityCustomerGroupRecords = <T>({
+  pageIndex,
+  pageSize,
+  groupRecordState,
+}: {
+  pageIndex: number
+  pageSize: number
+  groupRecordState: string
+}) => {
+  return http<T>({
+    url: `/api/group/buying/activity/customer/group/records?pageIndex=${pageIndex}&pageSize=${pageSize}&groupRecordState=${groupRecordState}`,
+    method: 'POST',
+  })
+}
+// 获取当前客户活动报名记录
+export const getCustomerRegistrationRecords = <T>({
+  pageIndex,
+  pageSize,
+  activityState,
+}: {
+  pageIndex: number
+  pageSize: number
+  activityState: string
+}) => {
+  return http<T>({
+    url: `/api/registration/activity/customer/registration/records?pageIndex=${pageIndex}&pageSize=${pageSize}&activityState=${activityState}`,
+    method: 'GET',
+  })
+}
+// 获取当前客户中奖记录
+export const getCustomerWinningRecords = <T>(parms: any) => {
+  return http<T>({
+    url: `/api/raffle/activity/customer/winning/records`,
+    method: 'GET',
+    data: parms,
+  })
+}
+
+// 获取客户抽奖活动中奖记录详情
+export const getCustomerWinningRecordDetail = <T>(recordId: any) => {
+  return http<T>({
+    url: `/api/raffle/activity/customer/winning/record/${recordId}`,
+    method: 'GET',
+  })
+}
