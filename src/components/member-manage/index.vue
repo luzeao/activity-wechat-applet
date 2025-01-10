@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { onUnload, onLoad } from '@dcloudio/uni-app'
 import { useDebounce } from '@/utils/common'
 import { getCustomerStudents, deleteCustomerStudent } from '@/api/customer'
 
@@ -60,8 +61,6 @@ const input = useDebounce((val: string) => {
 const actives = ref<any>([])
 
 const itemTap = async (data: any, type: string) => {
-  console.log('itemTap', data, type)
-
   const { studentId } = data
 
   if (type === 'swipe') {
@@ -76,8 +75,12 @@ const itemTap = async (data: any, type: string) => {
     }
     return
   }
-
-  uni.navigateTo({ url: `/pages/activity/group/add-member?id=${studentId}` })
+  uni.navigateTo({
+    url: `/pages/activity/group/add-member?id=${studentId}`,
+    success: function (res) {
+      res.eventChannel.emit('acceptDataOpenerPage', data)
+    },
+  })
 }
 
 const onClick = (data: any, type: string) => {
@@ -125,6 +128,15 @@ defineExpose({
   getActiveIds: () => actives.value,
 
   init,
+})
+onLoad(() => {
+  uni.$on('update', function (data) {
+    if (data.update) init()
+  })
+})
+
+onUnload(() => {
+  uni.$off('update')
 })
 </script>
 

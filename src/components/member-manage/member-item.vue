@@ -8,21 +8,21 @@
     <view :class="['flex member-item items-center']" @click="onClick">
       <view
         class="flex items-center justify-center"
-        style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255)"
+        style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255); overflow: hidden"
       >
-        <image style="width: 100%; height: 100%" />
+        <image :src="props.data.avatarUrl" style="width: 100%; height: 100%" />
       </view>
       <view class="flex-1" style="padding-left: 22rpx">
         <view class="flex">
-          <view class="title" style="margin-right: 22rpx">{{ props.data?.name }}</view>
-          <view>13888988</view>
+          <view class="title" style="margin-right: 22rpx">{{ props.data?.studentName }}</view>
+          <view>{{ props.data.phoneNumber }}</view>
         </view>
 
         <view class="infos flex gap-8" style="padding: 8rpx 0">
-          <view>男</view>
-          <view>15岁</view>
-          <view>172cm</view>
-          <view>60kg</view>
+          <view>{{ props.data.gender ? '男' : '女' }}</view>
+          <view>{{ age }}岁</view>
+          <view>{{ props.data.height }}</view>
+          <view>{{ props.data.weight }}</view>
         </view>
       </view>
     </view>
@@ -36,32 +36,33 @@
       class="flex items-center justify-center"
       style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255)"
     >
-      <image style="width: 100%; height: 100%" />
+      <image :src="props.data.avatarUrl" style="width: 100%; height: 100%" />
     </view>
     <view class="flex-1" style="padding-left: 22rpx">
       <view class="flex">
-        <view class="title" style="margin-right: 22rpx">{{ props.data?.name }}</view>
-        <view>13888988</view>
+        <view class="title" style="margin-right: 22rpx">{{ props.data?.studentName }}</view>
+        <view>{{ props.data.phoneNumber }}</view>
       </view>
 
       <view class="infos flex gap-8" style="padding: 8rpx 0">
-        <view>男</view>
-        <view>15岁</view>
-        <view>172cm</view>
-        <view>60kg</view>
+        <view>{{ props.data.gender ? '男' : '女' }}</view>
+        <view>{{ age }}岁</view>
+        <view>{{ props.data.height }}</view>
+        <view>{{ props.data.weight }}</view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, toRaw } from 'vue'
+import { ref, watch, toRaw, computed } from 'vue'
+import dayjs from 'dayjs'
 
 interface ItemData {
   // 根据实际数据结构定义
-  id: string
+  studentId: string
   name: string
-  // 其他字段...
+  [key: string]: string
 }
 
 const props = withDefaults(
@@ -84,6 +85,9 @@ const options: any[] = [
     },
   },
 ]
+const age = computed(() => {
+  return dayjs().diff(props.data.birthday, 'year')
+})
 
 const onClick = () => {
   emits('onClick', props.data, 'view')
@@ -93,7 +97,7 @@ const onSwipeClick = () => {
   emits('onClick', props.data, 'swipe')
 }
 
-const active = ref(false)
+const active = ref<any>()
 
 watch(
   () => props.actives,

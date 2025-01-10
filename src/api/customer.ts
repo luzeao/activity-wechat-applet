@@ -14,6 +14,7 @@ export const editCustomerStudent = (data: any) => {
   return http({
     url: '/api/customer/student',
     method: 'PUT',
+    data,
   })
 }
 
