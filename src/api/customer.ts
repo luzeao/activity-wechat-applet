@@ -1,15 +1,16 @@
 import { http } from '@/utils/http'
 
 // 新增客户学员
-export const addCustomerStudent = () => {
+export const addCustomerStudent = (data: any) => {
   return http({
     url: '/api/customer/student',
     method: 'POST',
+    data,
   })
 }
 
-// 新增客户学员
-export const editCustomerStudent = () => {
+// 修改客户学员
+export const editCustomerStudent = (data: any) => {
   return http({
     url: '/api/customer/student',
     method: 'PUT',

@@ -1,5 +1,5 @@
 <template>
-  <MemberManage :hasSearch="false" ref="memberRef" @onSearch="onSearch" :items="list" @item-tap="itemTap">
+  <MemberManage :hasSearch="false" ref="memberRef" @onSearch="onSearch" :items="studentsList" @item-tap="itemTap">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
         <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
@@ -23,6 +23,7 @@ const memberRef = ref()
 const studentsList = ref()
 const addGroupUser = () => {
   console.log('addGroupUser', memberRef.value?.getActiveIds())
+  uni.navigateTo({ url: '/pages/activity/group/add-member' })
 }
 const onSearch = useDebounce((val: string) => {
   console.log('onSearch', val)
@@ -52,9 +53,7 @@ const onClick = () => {
 
 onLoad(async () => {
   const { data } = await getCustomerStudents()
-  const { items } = data
-  studentsList.value = items || []
-  console.log('res', items)
+  studentsList.value = data?.items || []
 })
 </script>
 

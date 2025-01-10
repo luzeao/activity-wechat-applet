@@ -1,14 +1,15 @@
 <template>
-  <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
-    <template #form-avatarKey>
-      <view class="avatar-box">
-        <Avatar v-model:imgKey="defaultValue.avatar" />
-      </view>
-    </template>
-    <template #footer>
-      <button type="reset" @click="submit">提交</button>
-    </template>
-  </XForm>
+  <view style="padding: 20rpx">
+    <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+      <template #form-avatarKey>
+        <view class="avatar-box">
+          <Avatar v-model:imgKey="defaultValue.avatarKey" />
+        </view>
+      </template>
+    </XForm>
+
+    <button class="btn-color btn" type="reset" @click="submit">保存成员</button>
+  </view>
 </template>
 
 <script setup lang="ts">
@@ -16,14 +17,16 @@ import { ref, reactive } from 'vue'
 import XForm from '@/components/xform/index.vue'
 import Avatar from '@/components/xform/avatar.vue'
 
+import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
+
 const formRef = ref()
 const defaultValue = reactive({
-  name: '默认值',
-  avatar: '',
+  gender: true,
+  avatarKey: '',
 })
 
 const rules = ref({
-  name: {
+  studentName: {
     rules: [
       {
         required: true,
@@ -31,15 +34,15 @@ const rules = ref({
       },
     ],
   },
-  age: {
+  phoneNumber: {
     rules: [
       {
         required: true,
-        errorMessage: '年龄不能为空',
+        errorMessage: '手机号码不能为空',
       },
       {
         format: 'number',
-        errorMessage: '年龄只能输入数字',
+        errorMessage: '手机号码只能输入数字',
       },
     ],
   },
@@ -61,7 +64,12 @@ const fields = [
     name: 'gender',
     label: '性别',
     type: 'radio',
-    required: true,
+    mode: 'selector',
+    placeholder: '请选择性别',
+    options: [
+      { value: true, text: '男' },
+      { value: false, text: '女' },
+    ],
   },
   {
     name: 'phoneNumber',
@@ -72,25 +80,41 @@ const fields = [
   {
     name: 'birthday',
     label: '出生年月',
-    type: 'input',
-    required: true,
+    type: 'date',
+    mode: 'date',
   },
   {
     name: 'height',
     label: '身高',
     type: 'input',
-    required: true,
   },
   {
-    name: 'age',
+    name: 'weight',
     label: '体重',
-    type: 'weight',
-    required: true,
+    type: 'input',
   },
 ]
 
 const submit = async () => {
-  const { state, values } = await formRef.value.validate()
-  console.log('submit', state, values)
+  const { values } = await formRef.value.validate()
+  // console.log('submit', state, values, '====', defaultValue)
+  const { code, msg } = await addCustomerStudent(values)
+  if (code === 2000) {
+    uni.navigateBack()
+    return
+  }
+  uni.showToast({
+    title: msg,
+  })
 }
 </script>
+
+<style lang="scss" scoped>
+.btn {
+  margin: 38rpx 38rpx 0;
+  height: 72rpx;
+  line-height: 72rpx;
+  font-family: 12px;
+  border-radius: 18px;
+}
+</style>

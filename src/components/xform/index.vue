@@ -1,6 +1,13 @@
 <template>
   <view class="modify-form">
-    <uni-forms ref="formRef" :modelValue="validateForm" :rules="rules" label-position="left" label-width="100">
+    <uni-forms
+      ref="formRef"
+      :modelValue="validateForm"
+      :rules="rules"
+      label-position="left"
+      label-width="100"
+      err-show-type="toast"
+    >
       <template v-for="item in staticFields" :key="item.name">
         <template v-if="$slots[`form-${item.name}`]">
           <slot :name="`form-${item.name}`" :value="validateForm[item.name]"></slot>
@@ -12,7 +19,34 @@
           class="modify-form-item"
           :required="item.required"
         >
-          <uni-data-select v-model="validateForm[item.name]" :localdata="range"></uni-data-select>
+          <view class="flex justify-end" style="height: 70rpx; line-height: 70rpx; gap: 20rpx">
+            <picker
+              @change="(e) => bindPickerChange(e, item)"
+              :value="item.options.findIndex((option) => option.value === validateForm[item.name])"
+              :range="item.options.map((item) => item.text)"
+            >
+              {{
+                item.options[item.options.findIndex((option) => option.value === validateForm[item.name])]?.text ||
+                item?.placeholder ||
+                '请选择'
+              }}
+            </picker>
+            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+          </view>
+        </uni-forms-item>
+        <uni-forms-item
+          v-else-if="item.type === 'date'"
+          :label="item.label"
+          :name="item.name"
+          class="modify-form-item"
+          :required="item.required"
+        >
+          <view class="flex justify-end" style="height: 70rpx; line-height: 70rpx; gap: 20rpx">
+            <picker :value="validateForm[item.name]" @change="(e) => bindPickerDateChange(e, item)" mode="date">
+              {{ validateForm[item.name] || item?.placeholder || '请选择' }}
+            </picker>
+            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+          </view>
         </uni-forms-item>
         <uni-forms-item v-else :label="item.label" :name="item.name" class="modify-form-item" :required="item.required">
           <uni-easyinput
@@ -25,14 +59,14 @@
         </uni-forms-item>
       </template>
     </uni-forms>
-    <view class="footer">
+    <view class="footer" v-if="$slots.footer">
       <slot name="footer"></slot>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, toRaw, watch } from 'vue'
+import { ref, reactive, computed, toRaw, watch } from 'vue'
 const props = withDefaults(
   defineProps<{
     fields: any[]
@@ -47,14 +81,9 @@ const props = withDefaults(
   },
 )
 
-const range = [
-  { value: 0, text: '篮球' },
-  { value: 1, text: '足球' },
-  { value: 2, text: '游泳' },
-]
-
 const validateForm = reactive<any>({})
 const formRef = ref<any>()
+const radioSet = reactive({})
 
 const staticFields = computed(() => {
   return props.fields.map((field) => {
@@ -65,9 +94,18 @@ const staticFields = computed(() => {
   })
 })
 
+const bindPickerChange = (e, item) => {
+  validateForm[item.name] = item.options[e.detail.value]?.value
+}
+
+const bindPickerDateChange = (e, item) => {
+  validateForm[item.name] = e.target.value
+}
+
 watch(
   () => props.defaultValue,
   (newQuestion) => {
+    console.log('wath-form', newQuestion)
     Object.assign(validateForm, newQuestion)
   },
   {
@@ -78,17 +116,16 @@ watch(
 
 defineExpose({
   validate: (callback: (valid: boolean, invalidFields?: any) => void) => {
-    console.log('formRef', formRef.value)
     // 实现表单验证逻辑
     return formRef.value
       ?.validate()
       .then((values: any) => {
-        uni.showToast({
-          title: `校验通过`,
-        })
         return {
           state: true,
-          values: values,
+          values: {
+            ...validateForm,
+            ...values,
+          },
         }
       })
       .catch((err) => {
@@ -123,6 +160,7 @@ export default {
 <style lang="scss" scoped>
 .modify-form {
   padding: 8px 16px;
+  background: white;
 }
 ::v-deep .uni-forms-item {
   min-height: 120rpx;
