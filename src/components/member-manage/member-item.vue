@@ -87,11 +87,11 @@ const options: any[] = [
 
 const onClick = () => {
   console.log('member-item-click')
-  emits('onClick', props.data.ids, 'view')
+  emits('onClick', props.data, 'view')
 }
 
-const onSwipeClick = (e) => {
-  emits('onClick', e.content.text, 'swipe')
+const onSwipeClick = () => {
+  emits('onClick', props.data, 'swipe')
 }
 
 const active = ref(false)
@@ -99,7 +99,7 @@ const active = ref(false)
 watch(
   () => props.actives,
   (val) => {
-    active.value = toRaw(val)?.includes(props.data.ids)
+    active.value = toRaw(val)?.includes(props.data.studentId)
   },
   {
     immediate: true,

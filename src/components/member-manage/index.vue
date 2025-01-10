@@ -31,16 +31,15 @@ import ManageItem from './member-item.vue'
 const props = withDefaults(
   defineProps<{
     // 最大选择人数
-    max: number
-    hasSearch: boolean
+    max?: number
+    hasSearch?: boolean
     items: Array<any>
-    itemmode: string
+    itemmode?: string
   }>(),
   {
     max: 5,
     hasSearch: true,
     items: () => [],
-    itemmode: 'primary',
   },
 )
 
@@ -49,15 +48,15 @@ const value = ref()
 const emits = defineEmits(['item-tap', 'onSearch'])
 
 const input = (val: any) => {
-  console.log('input', val)
   emits('onSearch', val)
 }
 
-const actives = ref<any[]>([])
+const actives = ref<any>([])
 
-const onClick = (ids: string, type: string) => {
-  emits('item-tap', ids, type)
-
+const onClick = (data: any, type: string) => {
+  emits('item-tap', data, type)
+  const { studentId: ids } = data
+  console.log('studentId', data)
   if (type === 'swipe' || props.itemmode === 'primary') return
   if (actives.value.includes(ids)) {
     // 如果已经存在，则移除
@@ -77,6 +76,10 @@ const onClick = (ids: string, type: string) => {
 }
 
 defineExpose({
+  getActiveStudent: () => {
+    const activeIds = actives.value
+    return props.items.filter((item) => activeIds.includes(item.studentId))
+  },
   getActiveIds: () => actives.value,
 })
 </script>
