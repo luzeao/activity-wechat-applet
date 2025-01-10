@@ -68,6 +68,9 @@ export default {
       }
     })
   },
+  onUnload() {
+    uni.$off('onPageScroll')
+  },
   methods: {
     setShowBtn() {
       const pages = getCurrentPages()

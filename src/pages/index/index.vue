@@ -1,6 +1,5 @@
 <template>
-  <page-meta :page-style="'overflow:' + (pageOverflowState ? 'hidden' : 'visible')"></page-meta>
-  <navigationBar :isFiexdShadow="true">
+  <navigationBar :isFiexdShadow="true" bakcround="white">
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view @click="onClickCity">{{ commonData?.cityName || '' }}</view>
@@ -125,13 +124,12 @@
       <view style="text-align: center; padding: 8px" v-if="finished">已加载全部内容</view>
     </view>
   </view>
-  <citySelect ref="citySelectRef" v-model:visible="pageOverflowState" @reset="reset" />
   <getPhone></getPhone>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { ref, nextTick, watch } from 'vue'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
 import { apiActivityRecords } from '@/api/activity'
@@ -142,22 +140,18 @@ import SearchIcon from '@/assets/images/search.svg'
 import SelectIcon from '@/assets/images/select.svg'
 import BlockIcon from '@/assets/images/block.svg'
 import ListIcon from '@/assets/images/list.svg'
-
-import citySelect from './city-select.vue'
+import { reactive } from 'vue'
 
 const listMode = ref('list')
 
-const citySelectRef = ref()
-
 const { getHomeCityPoint } = useCustomLocation()
-
-// popup弹窗的问题
-const pageOverflowState = ref(false)
 
 const { commonData } = useCommonStore()
 
 const onClickCity = () => {
-  citySelectRef.value?.show('top')
+  uni.navigateTo({
+    url: '/pages/index/city-select',
+  })
 }
 const onClick = (type: number, activityId: string) => {
   console.log(type, activityId, 'activityId')
@@ -187,35 +181,53 @@ const onClick = (type: number, activityId: string) => {
   }
 }
 
-const initParams: any = {
+const initParams: any = reactive({
   pageIndex: 1,
   pageSize: 10,
-}
-const { recordItems, requestList, filterParams, finished, resetFilter } = refreshPageHooks(
-  apiActivityRecords,
-  initParams,
-)
+})
+const Fixedparameters = reactive({
+  lng: commonData.lng,
+  lat: commonData.lat,
+  cityId: commonData.cityId,
+})
+const { recordItems, requestList, finished } = refreshPageHooks(apiActivityRecords, initParams, Fixedparameters)
 
-// 重新选择城市后
-const reset = async () => {
-  initParams.cityId = commonData.cityId
-  initParams.lat = commonData.lat
-  initParams.lng = commonData.lng
-  await nextTick()
-  resetFilter()
+const init = async () => {
+  await getHomeCityPoint()
+  requestList()
 }
 
 onLoad(async () => {
-  try {
-    const { lng, lat, cityId = 330100 } = await getHomeCityPoint()
-    filterParams.lng = lng
-    filterParams.lat = lat
-    filterParams.cityId = cityId
+  uni.$on('updateHome', async function (data) {
+    if (data.update) {
+      requestList()
+    }
+  })
+  if (!commonData.cityId) {
+    init()
+  } else {
     requestList()
-  } catch (e) {
-    console.log(e)
   }
 })
+
+onUnload(() => {
+  uni.$off('updateHome')
+})
+
+watch(
+  commonData,
+  (val) => {
+    console.log('watch-commonData', val)
+    Object.assign(Fixedparameters, {
+      lng: val.lng,
+      lat: val.lat,
+      cityId: val.cityId,
+    })
+  },
+  {
+    immediate: true,
+  },
+)
 </script>
 
 <style lang="scss">

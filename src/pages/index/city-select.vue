@@ -1,50 +1,45 @@
 <template>
-  <uni-popup
-    ref="popupRef"
-    @change="popupChange"
-    :is-mask-click="true"
-    :safe-area="false"
-    mask-background-color="rgba(0,0,0,0.8)"
-  >
-    <view class="dialog-view" @click.stop.prevent>
-      <view class="index-header flex items-center justify-between">
-        <view class="index-position flex">
-          <view>{{ commonStore.commonData?.cityName || '' }}</view>
-        </view>
-        <view class="index-search flex items-center">
-          <uni-icons type="search" size="20"></uni-icons>
-          <view class="index-search-input">
-            <input
-              type="text"
-              placeholder="搜索城市"
-              placeholder-style="color: #999999"
-              placeholder-class="index-search-placeholder"
-              confirm-type="search"
-            />
-          </view>
+  <view class="dialog-view" @click.stop.prevent>
+    <view class="index-header flex items-center justify-between">
+      <view class="index-position flex items-center" style="gap: 12rpx">
+        <view>{{ commonData?.cityName || '' }}</view>
+        <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+      </view>
+      <view class="index-search flex items-center">
+        <image :src="SearchIcon" mode="aspectFit" style="width: 42rpx; height: 42rpx"></image>
+        <view class="index-search-input">
+          <input
+            type="text"
+            placeholder="搜索城市"
+            placeholder-style="color: #999999"
+            placeholder-class="index-search-placeholder"
+            confirm-type="search"
+          />
         </view>
       </view>
+    </view>
 
-      <view class="refresh-pos flex justify-between">
-        <view class="left">
-          <view style="font-size: 12px"> 当前定位 </view>
-          <view class="flex items-center">
-            <uni-icons type="paperplane" size="15"></uni-icons>
-            <view style="font-weight: bold; font-size: 16px">{{ commonStore.commonData?.cityName || '' }}</view>
-          </view>
-        </view>
-        <view class="right" style="color: blue" @click="resetPos">重新定位</view>
-      </view>
-
-      <view class="hot-city city-group">
-        <view class="city-group-title">热门城市</view>
-        <view class="city-group-ul flex flex-wrap">
-          <view class="city-group-li" v-for="item in hotCity" :key="item.cityId" @click="onClick(item)">
-            {{ item.cityName }}
-          </view>
+    <view class="refresh-pos flex justify-between">
+      <view class="left flex items-center">
+        <view>当前定位：</view>
+        <view class="flex items-center">
+          <view style="font-weight: 400">{{ commonData?.cityName || '' }}</view>
+          <image :src="PosIcon" mode="aspectFit" style="width: 24rpx; height: 24rpx" />
         </view>
       </view>
+      <view class="right" style="color: blue" @click="resetPos">重新定位</view>
+    </view>
 
+    <view class="hot-city city-group">
+      <view class="city-group-title">热门城市</view>
+      <view class="city-group-ul flex flex-wrap">
+        <view class="city-group-li" v-for="item in hotCity" :key="item.cityId" @click="onClick(item)">
+          {{ item.cityName }}
+        </view>
+      </view>
+    </view>
+
+    <view style="margin-top: 12rpx; background: white">
       <view class="city-group" v-for="item in citys" :key="item.keyId">
         <view class="city-group-title">{{ item.value }}</view>
         <view class="city-group-ul flex flex-wrap">
@@ -59,7 +54,7 @@
         </view>
       </view>
     </view>
-  </uni-popup>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -69,22 +64,27 @@ import { onLoad } from '@dcloudio/uni-app'
 import { getChinaCity, getPopularCity } from '@/api/common'
 import { useCustomLocation } from '@/core/hooks/common'
 
+import SearchIcon from '@/assets/images/search.svg'
+import SelectIcon from '@/assets/images/select.svg'
+import PosIcon from '@/assets/images/pos.svg'
+
 const popupRef = ref<any>()
-const commonStore = useCommonStore()
+const { commonData, setCommonData } = useCommonStore()
+
+console.log('commonStore', commonData)
 
 const { getHomeCityPoint } = useCustomLocation()
 
 const hotCity = ref([])
 const citys = ref([])
-
-const emits = defineEmits(['update:visible', 'reset'])
-const popupChange = (e: any) => {
-  emits('update:visible', e.show)
-}
-
 const resetPos = async () => {
   await getHomeCityPoint()
-  emits('reset')
+
+  uni.navigateBack({
+    success: () => {
+      uni.$emit('updateHome', { update: true })
+    },
+  })
 }
 const init = async () => {
   getCitys()
@@ -101,9 +101,13 @@ const getPopularCitys = async () => {
 }
 
 const onClick = (item: any) => {
-  console.log('onClick', item)
-  commonStore.setCommonData(item, ['cityId', 'cityName'])
-  emits('reset')
+  setCommonData(item, ['cityId', 'cityName'])
+
+  uni.navigateBack({
+    success: () => {
+      uni.$emit('updateHome', { update: true })
+    },
+  })
 }
 
 onLoad(() => {
@@ -122,48 +126,54 @@ defineExpose({
 
 <style lang="scss" scoped>
 .dialog-view {
-  max-height: 800rpx;
   padding: 4px 8px 4px;
-  background: white;
   font-size: 14px;
   overflow: auto;
+  color: #adaab9;
+}
+.index-header,
+.refresh-pos,
+.hot-city {
+  background: white;
 }
 .hot-city {
-  border: 1px solid #e5e5e5;
+  border-top: 1px solid #f6f3ff;
 }
 .refresh-pos {
-  padding: 16px 0;
+  padding: 36rpx 10rpx;
 }
 .city-group {
   padding: 8px;
   .city-group-title {
     padding-bottom: 8px;
     font-size: 14px;
-    color: #333;
+    color: #adaab9;
   }
   .city-group-ul {
     gap: 8px;
   }
   .city-group-li {
     min-height: 40rpx;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 4px 8px;
+    background: #f6f5fb;
+    border-radius: 15px;
+    padding: 16rpx 20rpx;
+    color: #adaab9;
+    font-size: 12px;
   }
 }
 
 .index-header {
   height: 80rpx;
-  padding: 0 8px;
 }
 .index-search {
-  margin-left: 16px;
-  padding: 4px;
-  height: 35px;
-  line-height: 35px;
+  width: 380rpx;
+  height: 64rpx;
+  margin: 0 0 0 20rpx;
+  padding: 0 8rpx 0 24rpx;
+  line-height: 64rpx;
   flex: 1;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border: 1px solid #8b6ef9;
+  border-radius: 30px;
   font-size: 14px;
 
   .index-search-input {
