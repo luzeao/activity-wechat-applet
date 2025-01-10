@@ -2,23 +2,36 @@
   <view class="registration">
     <!-- 已选成员列表 -->
     <view class="member-list">
-      <view class="member-item" v-for="(member, index) in selectedMembers" :key="index">
-        <view class="member-info">
-          <image class="avatar" :src="member.avatar" mode="aspectFill" />
-          <view class="info">
-            <view class="name-phone">
-              <text class="name">{{ member.name }}</text>
-              <text class="phone">{{ member.phone }}</text>
-            </view>
-            <view class="details">
-              <text>{{ member.gender }}</text>
-              <text>{{ member.age }}岁</text>
-              <text>{{ member.height }}cm</text>
-              <text>{{ member.weight }}kg</text>
+      <uni-swipe-action>
+        <uni-swipe-action-item
+          v-for="(member, index) in selectedMembers"
+          :key="index"
+          :right-options="swipeOptions"
+          @click="handleSwipeClick($event, member)"
+        >
+          <view class="member-item">
+            <view class="member-info">
+              <image class="avatar" v-if="member.avatarUrl" :src="member.avatarUrl" mode="aspectFill" />
+
+              <view class="avatar" v-else>
+                {{ member.studentName.slice(0, 1) }}
+              </view>
+              <view class="info">
+                <view class="name-phone">
+                  <text class="name">{{ member.studentName }}</text>
+                  <text class="phone">{{ member.phoneNumber }}</text>
+                </view>
+                <view class="details">
+                  <text>{{ member.gender ? '男' : '女' }}</text>
+                  <text>{{ member.age }}岁</text>
+                  <text>{{ member.height }}cm</text>
+                  <text>{{ member.weight }}kg</text>
+                </view>
+              </view>
             </view>
           </view>
-        </view>
-      </view>
+        </uni-swipe-action-item>
+      </uni-swipe-action>
     </view>
 
     <!-- 成员选择区域 -->
@@ -30,33 +43,81 @@
     <view class="footer">
       <view class="total">
         <text>总计：</text>
-        <text class="price">{{ totalAmount }}元</text>
+        <text class="price">{{ totalAmounts }}元</text>
       </view>
-      <view class="pay-btn"> 立即支付 </view>
+      <view class="pay-btn" @click="paymentOrder"> 立即支付 </view>
     </view>
   </view>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { ref, computed } from 'vue'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
-
+import { payment } from '@/utils/common'
+import { getOrderPayment } from '@/api/group'
 const activityStore = useActivityStore()
 const { selectedMembers } = storeToRefs(activityStore)
-const { totalAmount } = storeToRefs(activityStore)
-
-onLoad((options) => {
-  console.log(activityStore.activityInfo.activityId, '存放的id和报名费')
-  console.log(selectedMembers.value, '已选成员')
-  console.log(totalAmount.value, '总金额')
+const totalAmounts = ref(0)
+onShow(() => {
+  totalAmounts.value = selectedMembers.value.length * Number(activityStore.activityInfo.registrationFee)
 })
+const paymentOrder = async () => {
+  if (selectedMembers.value.length === 0) {
+    uni.showToast({
+      title: '请选择报名成员',
+      icon: 'none',
+    })
+    return
+  }
+  const params = {
+    activityId: activityStore.activityInfo.activityId,
+    studentIds: selectedMembers.value.map((item: any) => item.studentId),
+  }
+  console.log(params, 'params')
 
+  const { data, msg, code } = (await getOrderPayment(params)) as any
+  console.log(data, 'data', msg, 'msg', code, 'code')
+
+  if (code === 2000) {
+    payment(data, '支付成功')
+    uni.navigateTo({
+      url: '/pages/activity/enroll/successful',
+    })
+  } else {
+    uni.showToast({
+      title: msg,
+    })
+  }
+}
 const handleSelect = () => {
   uni.navigateTo({
     url: '/pages/activity/enroll/addregistration',
   })
+}
+
+// 添加滑动操作配置
+const swipeOptions = ref([
+  {
+    text: '删除',
+    style: {
+      backgroundColor: '#dd524d',
+    },
+  },
+])
+
+// 添加滑动删除处理方法
+const handleSwipeClick = (e: any, member: any) => {
+  if (e.index === 0) {
+    // 删除操作
+    const index = selectedMembers.value.findIndex((item: any) => item.studentId === member.studentId)
+    if (index > -1) {
+      selectedMembers.value.splice(index, 1)
+      // 重新计算总金额
+      totalAmounts.value = selectedMembers.value.length * Number(activityStore.activityInfo.registrationFee)
+    }
+  }
 }
 </script>
 
@@ -83,6 +144,13 @@ const handleSelect = () => {
           height: 100rpx;
           border-radius: 50%;
           margin-right: 20rpx;
+          border-radius: 50%;
+          background-color: #7161ef;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          color: #fff;
+          font-size: 51rpx;
         }
 
         .info {

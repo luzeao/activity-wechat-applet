@@ -22,16 +22,23 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
         <text class="empty-text">暂无报名记录~</text>
       </view>
       <view v-else>
-        <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
+        <view
+          v-for="(item, index) in groupList"
+          :key="index"
+          :class="['record-item', item.status]"
+          @click="goToActivityDetails(item.activityId)"
+        >
           <view class="venue-tag">
-            <view class="tag-block"></view>
+            <!-- <view class="tag-block"> -->
+            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
+            <!-- </view> -->
+
             <text>{{ item.agencyName }}</text>
-            <text class="status" :class="item.statusText === '未开始' ? 'not-started' : 'finished'">
-              {{ item.statusText }}
+            <text class="status" :class="item.activityState === '待开始' ? 'not-started' : 'finished'">
+              {{ item.activityState }}
             </text>
           </view>
 
@@ -43,11 +50,11 @@
                 <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
                 {{ item.activityAddress }}
               </view>
-              <view class="participant">参与人员：{{ item.studentName }}</view>
+              <view class="participant">报名人员：{{ item.studentName }}</view>
             </view>
             <view class="bottom-info">
-              <view class="price">¥ {{ item.activityPrice }}</view>
-              <view class="actual-price">实付：¥ {{ item.orderAmount }}</view>
+              <view class="price">¥ {{ item.registrationFee }}</view>
+              <view class="actual-price">实付：¥ {{ item.registrationFee }}</view>
             </view>
           </view>
 
@@ -55,10 +62,13 @@
             <view class="activity-time">
               <view> 活动时间： </view>
               <view>
-                {{ item.activityTime }}
+                {{ item.activityDateTime }}
               </view>
             </view>
-            <view class="more-btns"> 查看更多活动 </view>
+            <view class="more-btns" @click.stop="goHome()">
+              查看更多活动
+              <uni-icons type="right" size="12"></uni-icons>
+            </view>
           </view>
         </view>
       </view>
@@ -95,7 +105,23 @@ const hasMore = ref(true)
 const loading = ref(false)
 const switchTab = (index) => {
   currentTab.value = index
+  if (index === 0) {
+    delete formModel.activityState
+  } else {
+    formModel.activityState = index + 1
+  }
   loadGroupList(index)
+}
+const goToActivityDetails = (activityId) => {
+  console.log(activityId, '活动id')
+  uni.navigateTo({
+    url: `/pages/activity/enroll/index?activityId=${activityId}`,
+  })
+}
+const goHome = () => {
+  uni.switchTab({
+    url: '/pages/index/my',
+  })
 }
 
 // 修改表单模型
@@ -207,6 +233,7 @@ onMounted(() => {
   padding: 20rpx;
   height: calc(100vh - 88rpx); // 减去顶部tab的高度
   box-sizing: border-box;
+
   .record-item {
     background: #fff;
     border-radius: 16rpx;
@@ -241,7 +268,7 @@ onMounted(() => {
   .tag-block {
     width: 24rpx;
     height: 24rpx;
-    background: #8b6ef9;
+    // background: #8b6ef9;
     margin-right: 12rpx;
     border-radius: 3rpx;
   }

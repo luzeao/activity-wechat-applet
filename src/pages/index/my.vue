@@ -126,7 +126,7 @@ onPageScroll((res) => {
 
     <!-- 功能列表 -->
     <view class="menu-list">
-      <view class="menu-item" v-for="(item, index) in menus" :key="index">
+      <view class="menu-item" v-for="(item, index) in menus" :key="index" @click="toMenu(item)">
         <view class="menu-icon">
           <image :src="item.icon" mode="aspectFit"></image>
         </view>
@@ -175,13 +175,19 @@ const records = [
 
 const menus = [
   { name: '个人资料', icon: img_menu1 },
-  { name: '成员管理', icon: img_menu2 },
+  { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
   { name: '课程表', icon: img_menu3 },
   { name: '系统设置', icon: img_menu4 },
 ]
 const login = () => {
   console.log(111)
   wxLogin()
+}
+const toMenu = (item: any) => {
+  console.log(item, 'item')
+  uni.navigateTo({
+    url: item.url,
+  })
 }
 onLoad(() => {
   getUserInfo
