@@ -1,6 +1,6 @@
 <template>
   <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
-    <template #form-avatar>
+    <template #form-avatarKey>
       <view class="avatar-box">
         <Avatar v-model:imgKey="defaultValue.avatar" />
       </view>
@@ -47,19 +47,44 @@ const rules = ref({
 
 const fields = [
   {
-    name: 'avatar',
+    name: 'avatarKey',
   },
   {
-    name: 'name',
+    name: 'studentName',
     label: '姓名',
     type: 'input',
     required: true,
     rules: [],
+    placeholder: '请输入名称',
+  },
+  {
+    name: 'gender',
+    label: '性别',
+    type: 'radio',
+    required: true,
+  },
+  {
+    name: 'phoneNumber',
+    label: '联系电话',
+    type: 'input',
+    required: true,
+  },
+  {
+    name: 'birthday',
+    label: '出生年月',
+    type: 'input',
+    required: true,
+  },
+  {
+    name: 'height',
+    label: '身高',
+    type: 'input',
+    required: true,
   },
   {
     name: 'age',
-    label: '年龄',
-    type: 'input',
+    label: '体重',
+    type: 'weight',
     required: true,
   },
 ]

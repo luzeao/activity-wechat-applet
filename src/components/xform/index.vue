@@ -1,12 +1,27 @@
 <template>
   <view class="modify-form">
-    <uni-forms ref="formRef" :modelValue="validateForm" :rules="rules" label-position="left">
+    <uni-forms ref="formRef" :modelValue="validateForm" :rules="rules" label-position="left" label-width="100">
       <template v-for="item in staticFields" :key="item.name">
-        <uni-forms-item :label="item.label" :name="item.name" class="modify-form-item" :required="item.required">
-          <template v-if="$slots[`form-${item.name}`]">
-            <slot :name="`form-${item.name}`" :value="validateForm[item.name]"></slot>
-          </template>
-          <uni-easyinput v-else v-model="validateForm[item.name]" :placeholder="item.placeholder" />
+        <template v-if="$slots[`form-${item.name}`]">
+          <slot :name="`form-${item.name}`" :value="validateForm[item.name]"></slot>
+        </template>
+        <uni-forms-item
+          v-else-if="item.type === 'radio'"
+          :label="item.label"
+          :name="item.name"
+          class="modify-form-item"
+          :required="item.required"
+        >
+          <uni-data-select v-model="validateForm[item.name]" :localdata="range"></uni-data-select>
+        </uni-forms-item>
+        <uni-forms-item v-else :label="item.label" :name="item.name" class="modify-form-item" :required="item.required">
+          <uni-easyinput
+            v-model="validateForm[item.name]"
+            :placeholder="item.placeholder"
+            suffixIcon="right"
+            :clearable="false"
+            :inputBorder="false"
+          />
         </uni-forms-item>
       </template>
     </uni-forms>
@@ -31,6 +46,12 @@ const props = withDefaults(
     layout: 'vertical',
   },
 )
+
+const range = [
+  { value: 0, text: '篮球' },
+  { value: 1, text: '足球' },
+  { value: 2, text: '游泳' },
+]
 
 const validateForm = reactive<any>({})
 const formRef = ref<any>()
@@ -88,8 +109,36 @@ defineExpose({
 })
 </script>
 
+<script lang="ts">
+/**
+ * 解除样式隔离
+ */
+export default {
+  options: {
+    styleIsolation: 'shared',
+  },
+}
+</script>
+
 <style lang="scss" scoped>
 .modify-form {
   padding: 8px 16px;
+}
+::v-deep .uni-forms-item {
+  min-height: 120rpx;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #f6f3ff;
+}
+
+::v-deep .uni-easyinput {
+  text-align: right;
+  font-size: 12px;
+}
+
+::v-deep .uni-easyinput__content {
+  background-color: transparent !important;
+  border-color: transparent !important;
 }
 </style>

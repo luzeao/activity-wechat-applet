@@ -5,22 +5,25 @@
     v-if="props.mode === 'primary'"
     style="margin-bottom: 16rpx"
   >
-    <view :class="['flex member-item items-center']" @click.stop.prevent="onClick">
+    <view :class="['flex member-item items-center']" @click="onClick">
       <view
         class="flex items-center justify-center"
         style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255)"
       >
         <image style="width: 100%; height: 100%" />
       </view>
-      <view class="flex-1" style="padding-left: 16rpx">
-        <view class="title" style="font-size: 20px; font-weight: bold">{{ props.data?.name }}</view>
-        <view class="infos flex gap-8" style="padding: 16rpx 0">
+      <view class="flex-1" style="padding-left: 22rpx">
+        <view class="flex">
+          <view class="title" style="margin-right: 22rpx">{{ props.data?.name }}</view>
+          <view>13888988</view>
+        </view>
+
+        <view class="infos flex gap-8" style="padding: 8rpx 0">
           <view>男</view>
           <view>15岁</view>
           <view>172cm</view>
           <view>60kg</view>
         </view>
-        <view>13888888</view>
       </view>
     </view>
   </uni-swipe-action-item>
