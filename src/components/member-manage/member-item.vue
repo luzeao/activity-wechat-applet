@@ -86,7 +86,6 @@ const options: any[] = [
 ]
 
 const onClick = () => {
-  console.log('member-item-click')
   emits('onClick', props.data, 'view')
 }
 

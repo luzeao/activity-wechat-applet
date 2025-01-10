@@ -5,11 +5,11 @@
     </view>
     <view :class="['grou-list', 'flex-1', 'overflow-auto']">
       <template v-if="$slots.item">
-        <slot name="item" v-for="(item, key) in items" :key="key" :item="item"></slot>
+        <slot name="item" v-for="(item, key) in recordItems" :key="key" :item="item"></slot>
       </template>
       <template v-else>
         <ManageItem
-          v-for="(item, key) in items"
+          v-for="(item, key) in recordItems"
           :key="key"
           :mode="props.itemmode"
           @onClick="onClick"
@@ -25,22 +25,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useDebounce } from '@/utils/common'
+import { getCustomerStudents, deleteCustomerStudent } from '@/api/customer'
+
 import ManageItem from './member-item.vue'
+
+const recordItems = ref<any>()
 
 const props = withDefaults(
   defineProps<{
     // 最大选择人数
     max?: number
     hasSearch?: boolean
-    items: Array<any>
     itemmode?: string
+    defaultActives?: any
   }>(),
   {
     max: 5,
     hasSearch: true,
-    items: () => [],
     itemmode: 'primary',
+    defaultActives: [],
   },
 )
 
@@ -48,16 +53,40 @@ const value = ref()
 
 const emits = defineEmits(['item-tap', 'onSearch'])
 
-const input = (val: any) => {
+const input = useDebounce((val: string) => {
   emits('onSearch', val)
-}
+}, 300)
 
 const actives = ref<any>([])
 
+const itemTap = async (data: any, type: string) => {
+  console.log('itemTap', data, type)
+
+  const { studentId } = data
+
+  if (type === 'swipe') {
+    const { code, msg } = await deleteCustomerStudent(studentId)
+    if (code === 2000) {
+      // init()
+    } else {
+      uni.showToast({
+        title: msg,
+        icon: 'none',
+      })
+    }
+    return
+  }
+
+  uni.navigateTo({ url: `/pages/activity/group/add-member?id=${studentId}` })
+}
+
 const onClick = (data: any, type: string) => {
-  emits('item-tap', data, type)
+  // emits('item-tap', data, type)
   const { studentId: ids } = data
-  if (type === 'swipe' || props.itemmode === 'primary') return
+  if (type === 'swipe' || props.itemmode === 'primary') {
+    itemTap(data, type)
+    return
+  }
   if (actives.value.includes(ids)) {
     // 如果已经存在，则移除
     actives.value = actives.value.filter((id) => id !== ids)
@@ -75,12 +104,27 @@ const onClick = (data: any, type: string) => {
   }
 }
 
+watch(
+  () => props.defaultActives,
+  (val) => {
+    actives.value = val
+  },
+  { deep: true, immediate: true },
+)
+
+const init = async () => {
+  const { data }: { data: any } = await getCustomerStudents()
+  recordItems.value = data?.items || []
+}
+
 defineExpose({
   getActiveStudent: () => {
     const activeIds = actives.value
-    return props.items.filter((item) => activeIds.includes(item.studentId))
+    return recordItems.value.filter((item: any) => activeIds.includes(item.studentId))
   },
   getActiveIds: () => actives.value,
+
+  init,
 })
 </script>
 
