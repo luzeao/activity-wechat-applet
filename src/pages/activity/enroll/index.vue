@@ -1,22 +1,39 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view class="banner" style="height: 400rpx; background: #ccc"> </view>
+      <view class="banner" style="height: 420rpx; width: 100%">
+        <swiper
+          v-if="bannerPictures && bannerPictures.length > 0"
+          class="swiperbox"
+          :indicator-dots="true"
+          circular
+          :autoplay="true"
+          :interval="3000"
+          :duration="3000"
+        >
+          <swiper-item v-for="(item, index) in bannerPictures" :key="index">
+            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+          </swiper-item>
+        </swiper>
+        <view v-else style="height: 420rpx; width: 100%">
+          <image src="../assets/quebgc.png" class="bgcimg" style="width: 100%; height: 100%"></image>
+        </view>
+      </view>
 
       <view class="content">
         <view class="details">
-          <view class="title" style="font-weight: bold; font-size: 20px">{{ details.title }}</view>
+          <view class="title" style="font-weight: bold; font-size: 32rpx">{{ details.activityTitle }}</view>
 
           <view class="info-list">
-            <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key">
-              <view class="icon">{{ item.icon }}</view>
+            <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key" style="align-items: center">
+              <image :src="item.icon" style="width: 25rpx; height: 25rpx" />
               <view class="label" v-show="item.label">{{ item.label }}:</view>
-              <view class="name">{{ item.name }}</view>
+              <view class="name" style="font-size: 24rpx; color: #332f3f">{{ item.name }}</view>
             </view>
           </view>
 
           <view class="tag-list flex gap-8">
-            <view class="tag-li" v-for="(item, key) in details.tag" :key="key">
+            <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
               {{ item.label }}
             </view>
           </view>
@@ -31,7 +48,7 @@
 
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
       <view class="actions-left flex justify-around">
-        <view class="icon-group flex flex-col">
+        <view class="icon-group flex flex-col" @click="handleToHome">
           <uni-icons type="home" size="20"></uni-icons>
           <view>首页</view>
         </view>
@@ -41,73 +58,188 @@
         </view>
       </view>
       <view class="lost-time flex" style="width: 280rpx; font-size: 12px; color: #7e7e7e; text-align: center">
-        截止至2024年12月1日17:00前可以报名
+        截止至{{ details.deadlineTime }}前可以报名
       </view>
-      <view class="btn flex items-center justify-center"> 立即报名 </view>
+      <view class="btn flex items-center justify-center" @click="handleToEnroll"> 立即报名 </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { onLoad } from '@dcloudio/uni-app'
+import {
+  getRegistrationActivityInfo,
+  getGroupBuyActivityBannerPictures,
+  getGroupBuyActivityPictures,
+} from '@/api/group'
+import shijian from '../assets/shijian.png'
+import time from '../assets/time.png'
+import money from '../assets/money.png'
+import people from '../assets/people.png'
+import leader from '../assets/leader.png'
+import phone from '../assets/phone.png'
+import address from '../assets/address.png'
+import { useActivityStore } from '@/stores/activity'
 /**
  * 报名活动详情
  */
 import { ref, reactive } from 'vue'
+const activityId = ref('')
 const count = ref(0)
+const activityStore = useActivityStore()
+onLoad((options: any) => {
+  console.log('onLoad', options)
+  activityId.value = options.activityId
+  getActivityInfo(activityId.value)
+  handleGetBannerPictures(activityId.value)
+  handleGetPictures(activityId.value)
+})
+const bannerPictures = ref([])
+const handleGetBannerPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityBannerPictures(activityId)
+  bannerPictures.value = res.data.items
+  console.log(res.data, 'banner图片')
+}
+const imageList = ref([])
+const handleGetPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityPictures(activityId)
+  imageList.value = res.data.items
+  console.log(res.data.items, '图片')
+}
+const handleToHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+const handleToEnroll = () => {
+  activityStore.setActivityInfo({
+    activityId: activityId.value,
+    registrationFee: details.value.registrationFee,
+  })
 
-const details = reactive<any>({
-  title: '江汉篮球服第十一届最强中学生比赛活动!江汉篮球服第十一届最强中学生比赛活动',
+  uni.navigateTo({
+    url: '/pages/activity/enroll/registration',
+  })
+}
+interface ActivityInfo {
+  startActivityDate: string
+  endActivityDate: string
+  deadlineTime: string
+  registrationFee: string
+  activityQuota: string
+  activityDirector: string
+  directorPhoneNumber: string
+  activityAddress: string
+  activityTags: string[]
+  activityTitle: string
+}
+
+interface DetailInfo {
+  icon: string
+  label: string
+  name: string
+}
+
+interface Details {
+  activityTitle: string
+  info: DetailInfo[]
+  activityTags: string[]
+  deadlineTime: string
+  registrationFee: string
+}
+
+const getActivityInfo = async (activityId: string) => {
+  const res = await getRegistrationActivityInfo(activityId)
+  const data = res.data as ActivityInfo
+  details.value = {
+    ...details.value,
+    activityTitle: data.activityTitle,
+    activityTags: data.activityTags,
+    deadlineTime: data.deadlineTime,
+    info: [
+      {
+        ...details.value.info[0],
+        icon: shijian,
+        name: data.startActivityDate,
+      },
+      {
+        ...details.value.info[1],
+        icon: time,
+        name: data.deadlineTime,
+      },
+      {
+        ...details.value.info[2],
+        icon: money,
+        name: '￥' + data.registrationFee + '元/人',
+      },
+      {
+        ...details.value.info[3],
+        icon: people,
+        name: data.activityQuota + '人',
+      },
+      {
+        ...details.value.info[4],
+        icon: leader,
+        name: data.activityDirector,
+      },
+      {
+        ...details.value.info[5],
+        icon: phone,
+        name: data.directorPhoneNumber,
+      },
+      {
+        ...details.value.info[6],
+        icon: address,
+        name: data.activityAddress,
+      },
+    ],
+  }
+  console.log('报名活动详情', details)
+}
+
+const details = ref<Details>({
+  activityTitle: '',
   info: [
     {
       icon: '',
       label: '活动时间',
-      name: '2024年12月1号17:00至19:00',
+      name: '',
     },
     {
       icon: '',
       label: '活动报名截至时间',
-      name: '2024年12月1号17:00至19:00',
+      name: '',
     },
     {
       icon: '',
       label: '活动费用',
-      name: '338元/人',
+      name: '',
     },
     {
       icon: '',
       label: '活动人数',
-      name: '30人',
+      name: '',
     },
     {
       icon: '',
       label: '活动负责人',
-      name: '张三',
+      name: '',
     },
     {
       icon: '',
       label: '活动负责人电话',
-      name: '13888888888',
+      name: '',
     },
     {
       icon: '',
       label: '',
-      name: '安徽省淮北市淮濉溪县恒大名都西门江汉篮球馆',
+      name: '',
     },
   ],
-  tag: [
-    {
-      label: '主题活动',
-    },
-    {
-      label: '活动标签',
-    },
-    {
-      label: '收费活动',
-    },
-  ],
+  activityTags: [],
+  deadlineTime: '',
+  registrationFee: '',
 })
-
-const imageList = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
 </script>
 
 <style setup lang="scss">
@@ -143,6 +275,11 @@ const imageList = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
 
     .info-li {
       padding: 8rpx 0;
+
+      .label {
+        font-size: 24rpx;
+        color: #332f3f;
+      }
     }
 
     .tag-list {
@@ -165,7 +302,7 @@ const imageList = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
 
   .image-li {
     margin-bottom: 8rpx;
-    height: 300rpx;
+    height: 412rpx;
     background: #ccc;
   }
 }
