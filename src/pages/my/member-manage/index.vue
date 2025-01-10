@@ -14,7 +14,7 @@ import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useDebounce } from '@/utils/common'
 
-import { getCustomerStudents } from '@/api/customer'
+import { getCustomerStudents, deleteCustomerStudent } from '@/api/customer'
 
 import MemberManage from '@/components/member-manage/index.vue'
 
@@ -22,14 +22,30 @@ const memberRef = ref()
 
 const studentsList = ref()
 const addGroupUser = () => {
-  console.log('addGroupUser', memberRef.value?.getActiveIds())
   uni.navigateTo({ url: '/pages/activity/group/add-member' })
 }
 const onSearch = useDebounce((val: string) => {
   console.log('onSearch', val)
 }, 300)
-const itemTap = (val: string, type: string) => {
-  console.log('itemTap', val, type)
+const itemTap = async (data: any, type: string) => {
+  console.log('itemTap', data, type)
+
+  const { studentId } = data
+
+  if (type === 'swipe') {
+    const { code, msg } = await deleteCustomerStudent(studentId)
+    if (code === 2000) {
+      init()
+    } else {
+      uni.showToast({
+        title: msg,
+        icon: 'none',
+      })
+    }
+    return
+  }
+
+  uni.navigateTo({ url: `/pages/activity/group/add-member?id=${studentId}` })
 }
 
 const list = [
@@ -51,9 +67,13 @@ const onClick = () => {
   uni.navigateTo({ url: `/pages/activity/group/add-member` })
 }
 
-onLoad(async () => {
+const init = async () => {
   const { data } = await getCustomerStudents()
   studentsList.value = data?.items || []
+}
+
+onLoad(() => {
+  init()
 })
 </script>
 

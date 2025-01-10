@@ -14,10 +14,13 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import XForm from '@/components/xform/index.vue'
 import Avatar from '@/components/xform/avatar.vue'
 
-import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
+import { addCustomerStudent, editCustomerStudent, getCustomerStudents } from '@/api/customer'
+
+const studentId = ref('')
 
 const formRef = ref()
 const defaultValue = reactive({
@@ -95,10 +98,31 @@ const fields = [
   },
 ]
 
+onLoad((option: any) => {
+  const { id } = option
+  studentId.value = id
+
+  if (id) {
+    // const data = await getCustomerStudents(id)
+  }
+})
+
 const submit = async () => {
   const { values } = await formRef.value.validate()
   // console.log('submit', state, values, '====', defaultValue)
-  const { code, msg } = await addCustomerStudent(values)
+
+  let res: any = {}
+
+  if (studentId.value) {
+    res = await editCustomerStudent({
+      studentId: studentId.value,
+      ...values,
+    })
+  } else {
+    res = await addCustomerStudent(values)
+  }
+
+  const { code, msg } = res
   if (code === 2000) {
     uni.navigateBack()
     return

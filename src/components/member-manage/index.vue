@@ -40,6 +40,7 @@ const props = withDefaults(
     max: 5,
     hasSearch: true,
     items: () => [],
+    itemmode: 'primary',
   },
 )
 
@@ -56,7 +57,6 @@ const actives = ref<any>([])
 const onClick = (data: any, type: string) => {
   emits('item-tap', data, type)
   const { studentId: ids } = data
-  console.log('studentId', data)
   if (type === 'swipe' || props.itemmode === 'primary') return
   if (actives.value.includes(ids)) {
     // 如果已经存在，则移除
