@@ -17,6 +17,7 @@ import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import XForm from '@/components/xform/index.vue'
 import Avatar from '@/components/xform/avatar.vue'
+import dayjs from 'dayjs'
 
 import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
 
@@ -68,7 +69,6 @@ const fields = [
     name: 'gender',
     label: '性别',
     type: 'radio',
-    mode: 'selector',
     placeholder: '请选择性别',
     options: [
       { value: true, text: '男' },
@@ -85,7 +85,7 @@ const fields = [
     name: 'birthday',
     label: '出生年月',
     type: 'date',
-    mode: 'date',
+    end: dayjs().format('YYYY-MM-DD'),
   },
   {
     name: 'height',

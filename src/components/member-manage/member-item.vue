@@ -21,8 +21,8 @@
         <view class="infos flex gap-8" style="padding: 8rpx 0">
           <view>{{ props.data.gender ? '男' : '女' }}</view>
           <view>{{ age }}岁</view>
-          <view>{{ props.data.height }}</view>
-          <view>{{ props.data.weight }}</view>
+          <view v-show="props.data.height">{{ props.data.height }}cm</view>
+          <view v-show="props.data.weight">{{ props.data.weight }}kg</view>
         </view>
       </view>
     </view>
@@ -47,8 +47,8 @@
       <view class="infos flex gap-8" style="padding: 8rpx 0">
         <view>{{ props.data.gender ? '男' : '女' }}</view>
         <view>{{ age }}岁</view>
-        <view>{{ props.data.height }}</view>
-        <view>{{ props.data.weight }}</view>
+        <view v-show="props.data.height">{{ props.data.height }}cm</view>
+        <view v-show="props.data.weight">{{ props.data.weight }}kg</view>
       </view>
     </view>
   </view>

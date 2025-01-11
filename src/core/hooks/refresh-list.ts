@@ -2,7 +2,7 @@ import { reactive, ref } from 'vue'
 import { resetObject } from '@/utils/common'
 import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 
-const refreshListHooks = (fetchItems: Function, params: any) => {
+const refreshListHooks = (fetchItems: Function, params: any, Fixedparameters: any) => {
   const recordItems = ref<any[]>([])
 
   const isLoading = ref(false)
@@ -13,13 +13,16 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
 
   const filterParams = reactive(Object.assign({}, params || {}))
   const requestList = async () => {
+    console.log('Fixedparameters', Fixedparameters)
     try {
       isLoading.value = true
-      const { data } = await fetchItems(filterParams)
+      const { data } = await fetchItems({ ...filterParams, ...Fixedparameters })
       const { items: newItems, finished: _finished } = data
       finished.value = _finished
-      console.log('newItems', newItems, lasPagesize)
-      if (!newItems) return
+      if (!newItems) {
+        recordItems.value = []
+        return
+      }
       if (lasPagesize.value > 0) {
         recordItems.value.splice(-lasPagesize.value)
       }
@@ -40,7 +43,6 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
   }
 
   const resetFilter = (cb?: Function) => {
-    console.log('resetFilter', params)
     resetObject(filterParams, params)
     lasPagesize.value = 0
     recordItems.value = []
@@ -54,11 +56,16 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
     resetObject(filterParams, queryParams)
   }
 
+  const setFilterParams = (fieldKey: string, value: any) => {
+    filterParams[fieldKey] = value
+  }
+
   return {
     recordItems,
     filterParams,
     requestList,
     resetFilter,
+    setFilterParams,
     setFilter,
     lasPagesize,
     isLoading,
@@ -66,9 +73,18 @@ const refreshListHooks = (fetchItems: Function, params: any) => {
   }
 }
 
-export const refreshPageHooks = (fetchItems: Function, params: any) => {
-  const { recordItems, filterParams, requestList, resetFilter, setFilter, lasPagesize, isLoading, finished } =
-    refreshListHooks(fetchItems, params)
+export const refreshPageHooks = (fetchItems: Function, params: any, Fixedparameters: any) => {
+  const {
+    recordItems,
+    filterParams,
+    requestList,
+    resetFilter,
+    setFilter,
+    setFilterParams,
+    lasPagesize,
+    isLoading,
+    finished,
+  } = refreshListHooks(fetchItems, params, Fixedparameters)
 
   onPullDownRefresh(() => {
     console.log('onPullDownRefresh')
@@ -85,6 +101,7 @@ export const refreshPageHooks = (fetchItems: Function, params: any) => {
     filterParams,
     requestList,
     resetFilter,
+    setFilterParams,
     setFilter,
     lasPagesize,
     isLoading,

@@ -42,7 +42,12 @@
           :required="item.required"
         >
           <view class="flex justify-end" style="height: 70rpx; line-height: 70rpx; gap: 20rpx">
-            <picker :value="validateForm[item.name]" @change="(e) => bindPickerDateChange(e, item)" mode="date">
+            <picker
+              :value="validateForm[item.name]"
+              @change="(e) => bindPickerDateChange(e, item)"
+              mode="date"
+              :end="item.end"
+            >
               {{ validateForm[item.name] || item?.placeholder || '请选择' }}
             </picker>
             <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>

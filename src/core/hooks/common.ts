@@ -12,7 +12,7 @@ export function uniGetLocation() {
         const params = { lng: res.longitude, lat: res.latitude }
         commonStore.setCommonData(params, ['lng', 'lat'])
         // 调用后端接口根据得到的经纬度获取地址
-        console.log(res, '根据经纬度获取地址')
+        // console.log(res, '根据经纬度获取地址')
         resolve(params)
       },
       // 若用户点击拒绝获取位置则弹出提示
