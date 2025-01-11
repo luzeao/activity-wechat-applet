@@ -16,20 +16,14 @@
     <!-- 底部协议 -->
     <view class="agreement-info">
       <text class="agreement-text">《系统协议1》</text>
-      <text class="agreement-text">《系统协议1》</text>
-      <text class="agreement-text">《系统协议1》</text>
+      <text class="agreement-text">《系统协议2》</text>
+      <text class="agreement-text">《系统协议3》</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack()
-}
-
 // 清除缓存
 const handleClearCache = () => {
   uni.showModal({
@@ -37,9 +31,8 @@ const handleClearCache = () => {
     content: '确定要清除缓存吗？',
     success: (res) => {
       if (res.confirm) {
+        uni.clearStorageSync()
         uni.showLoading({ title: '清除中...' })
-
-        // 这里添加清除缓存的具体逻辑
         setTimeout(() => {
           uni.hideLoading()
           uni.showToast({ title: '清除成功' })
@@ -57,10 +50,8 @@ const handleLogout = () => {
     success: (res) => {
       if (res.confirm) {
         // 这里添加退出登录的具体逻辑
-        uni.removeStorageSync('token')
-        uni.reLaunch({
-          url: '/pages/login/index',
-        })
+        // uni.removeStorageSync('token')
+        // uni.navigateBack()
       }
     },
   })
@@ -109,7 +100,7 @@ const handleLogout = () => {
 }
 
 .settings-list {
-  margin-top: 108rpx;
+  //   margin-top: 108rpx;
   background-color: #fff;
 
   .setting-item {

@@ -47,6 +47,7 @@ const userInfo = ref({
   gender: 0,
   phoneNumber: '',
 })
+const uploadAvatar = () => {}
 const genderOptions = ['未设置', '男', '女']
 // 性别选择
 const bindGenderChange = (e: any) => {

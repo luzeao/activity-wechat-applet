@@ -280,6 +280,12 @@
       "style": {
         "navigationBarTitleText": "系统设置"
       }
+    },
+    {
+      "path": "pages/activity/group/registrationGroup",
+      "style": {
+        "navigationBarTitleText": "活动报名"
+      }
     }
 
   ],

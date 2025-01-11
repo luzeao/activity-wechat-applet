@@ -143,3 +143,34 @@ export const getOrderPayment = <T>(data: any) => {
     data,
   })
 }
+// 发起拼团报名
+export const getGroupBuyActivityRegistration = <T>(data: any) => {
+  return http<T>({
+    url: `/api/group/buying/activity/initiate`,
+    method: 'POST',
+    data,
+  })
+}
+// 参与拼团报名
+export const getGroupBuyActivityRegistrationinvolved = <T>(data: any) => {
+  return http<T>({
+    url: `/api/group/buying/activity/involved`,
+    method: 'POST',
+    data,
+  })
+}
+// 原价报名
+export const getGroupBuyActivityRegistrationoriginal = <T>(data: any) => {
+  return http<T>({
+    url: `/api/group/buying/activity/original/price`,
+    method: 'POST',
+    data,
+  })
+}
+// 获取拼团活动拼团记录
+export const getGroupBuyActivityGroupRecords = <T>(activityId: any) => {
+  return http<T>({
+    url: `/api/group/buying/activity/group/records/${activityId}`,
+    method: 'GET',
+  })
+}

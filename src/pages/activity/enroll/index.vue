@@ -88,7 +88,6 @@ import { storeToRefs } from 'pinia'
  */
 import { ref, reactive } from 'vue'
 const activityId = ref('')
-const count = ref(0)
 const activityStore = useActivityStore()
 onLoad((options: any) => {
   console.log('onLoad', options)

@@ -94,25 +94,34 @@
               <view
                 class="join-li flex items-center justify-between"
                 style="height: 52rpx; margin-bottom: 52rpx"
-                v-for="(item, key) in joinList"
+                v-for="(item, key) in joinsList"
                 :key="key"
               >
-                <view class="flex gap-8" style="transform: translateX(-26rpx)">
-                  <!-- <uni-icons type="staff-filled" size="30"></uni-icons> -->
-                  <image
-                    src="../assets/header.png"
-                    mode="widthFix"
-                    style="width: 52rpx; height: 52rpx; transform: translateX(26rpx)"
-                  ></image>
-                  <image src="../assets/header.png" mode="widthFix" style="width: 52rpx; height: 52rpx"></image>
-                  <view>张**,李**</view>
+                <view>
+                  <view class="flex gap-8 classwidth" style="transform: translateX(-26rpx)">
+                    <image
+                      src="../assets/header.png"
+                      mode="widthFix"
+                      style="width: 52rpx; height: 52rpx; transform: translateX(26rpx)"
+                    ></image>
+                    <image src="../assets/header.png" mode="widthFix" style="width: 52rpx; height: 52rpx"></image>
+                    <view class="names-container">
+                      <text v-for="(i, key) in item.involvedCustomerItems" :key="key">
+                        {{ i.customerName }}{{ key !== item.involvedCustomerItems.length - 1 ? '、' : '' }}
+                      </text>
+                    </view>
+                  </view>
                 </view>
                 <view class="flex items-center gap-8" style="font-size: 12px">
-                  <view v-if="item.type === '1'">
-                    <view class="flex justify-end">还差<view style="color: red">1</view>人</view>
-                    <view style="font-size: 20rpx">还剩22:56:59</view>
+                  <view v-if="item.remainingQuantity < item.requiredQuantity">
+                    <view class="flex justify-end"
+                      >还差<view style="color: red">{{ item.remainingQuantity }}</view
+                      >人
+                    </view>
+                    <view style="font-size: 20rpx">还剩{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
                   <view
+                    @click="handleClick('2', details.coursePackageActivityPrice, item.recordId)"
                     style="
                       width: 100rpx;
                       height: 100%;
@@ -141,8 +150,9 @@
 
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
       <view class="actions-left flex justify-around">
-        <view class="icon-group flex flex-col">
+        <view class="icon-group flex flex-col" @click="goHome">
           <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
+
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col">
@@ -151,8 +161,12 @@
         </view>
       </view>
       <view class="flex flex-1">
-        <view class="btn left"> 原价购买(￥{{ details.coursePackagePrice }}) </view>
-        <view class="btn right" @click="onClick"> 立即拼单(￥{{ details.coursePackageActivityPrice }}) </view>
+        <view class="btn left" @click="handleClick('3', details.coursePackagePrice)">
+          原价购买(￥{{ details.coursePackagePrice }})
+        </view>
+        <view class="btn right" @click="handleClick('1', details.coursePackageActivityPrice)">
+          立即拼单(￥{{ details.coursePackageActivityPrice }})
+        </view>
       </view>
     </view>
   </view>
@@ -164,37 +178,42 @@
  */
 import { ref, reactive } from 'vue'
 import { onUnload, onLoad } from '@dcloudio/uni-app'
-import { getGroupBuyActivityInfo, getGroupBuyActivityPictures, getGroupBuyActivityBannerPictures } from '@/api/group'
-import { useActivityStore } from '@/stores'
+import {
+  getGroupBuyActivityInfo,
+  getGroupBuyActivityPictures,
+  getGroupBuyActivityBannerPictures,
+  getGroupBuyActivityGroupRecords,
+} from '@/api/group'
+import { useActivityStore } from '@/stores/activity'
+import { storeToRefs } from 'pinia'
 
 const useStore = useActivityStore()
+const activityId = ref('')
 onLoad((options: any) => {
   console.log(options, 'options')
-  useStore.setGroupList([
-    {
-      ids: '1',
-      name: '张三',
-    },
-    {
-      ids: '3',
-      name: '克里斯',
-    },
-  ])
   if (options.activityId) {
+    activityId.value = options.activityId
     // useStore.setActivityId(options.activityId)
     handleGetActivity(options.activityId)
     handleGetPictures(options.activityId)
     handleGetBannerPictures(options.activityId)
+    handleGetJoinList(options.activityId)
   }
 })
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
 const bannerPictures = ref([])
 const pictures = ref([])
+const joinsList = ref([])
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
   pictures.value = res.data.items
   console.log(res.data.items, '图片')
+}
+const handleGetJoinList = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityGroupRecords(activityId)
+  joinsList.value = res.data.items
+  console.log(res.data.items, '拼团记录')
 }
 const handleGetBannerPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityBannerPictures(activityId)
@@ -208,7 +227,8 @@ const handleGetActivity = async (activityId: any) => {
 
   // 计算剩余时间
   if (details.enabledActivityCountdown) {
-    let endTime = new Date(details.endActivityDateTime).getTime()
+    const formattedEndTime = details.endActivityDateTime.replace(/-/g, '/')
+    let endTime = new Date(formattedEndTime).getTime()
     let nowTime = new Date().getTime()
     let time = endTime - nowTime
     console.log(time, 'time')
@@ -233,7 +253,6 @@ const handleGetActivity = async (activityId: any) => {
 onUnload(() => {
   // 清除定时器
   clearInterval(interval)
-  useStore.clearGroupList()
 })
 
 const details = reactive<any>({
@@ -257,12 +276,50 @@ const details = reactive<any>({
     },
   ],
 })
+const activityStore = useActivityStore()
+const { selectedMembers } = storeToRefs(activityStore)
+const handleClick = (type: string, price: number, recordId: string) => {
+  console.log(recordId, ' groupRecordId')
 
-const joinList = [{ type: '1' }, {}, {}, {}, {}, {}, {}, {}]
+  const activityStore = useActivityStore()
 
-const onClick = () => {
-  console.log('onClick')
-  uni.navigateTo({ url: `/pages/activity/group/member` })
+  activityStore.setActivityInfo({
+    activityId: activityId.value,
+    registrationFee: price,
+    activityType: type,
+    groupRecordId: recordId,
+  })
+
+  activityStore.selectedMembers = []
+
+  uni.navigateTo({
+    url: '/pages/activity/group/registrationGroup',
+  })
+}
+const goHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+// 计算倒计时
+const calculateTimeLeft = (endTime: string) => {
+  // 将 "yyyy-MM-dd HH:mm:ss" 转换为 "yyyy/MM/dd HH:mm:ss"
+  const formattedEndTime = endTime.replace(/-/g, '/')
+  const end = new Date(formattedEndTime).getTime()
+  const now = new Date().getTime()
+  const diff = end - now
+
+  if (diff <= 0) {
+    return '已结束'
+  }
+
+  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000)
+
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
+    .toString()
+    .padStart(2, '0')}`
 }
 </script>
 
@@ -397,5 +454,22 @@ const onClick = () => {
 
 .swiperbox {
   height: 488rpx;
+}
+.classwidth {
+  width: 500rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.classwidth {
+  width: 500rpx;
+
+  .names-container {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
 }
 </style>
