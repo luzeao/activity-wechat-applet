@@ -4,8 +4,8 @@
       <view
         v-for="(tab, index) in tabs"
         :key="index"
-        :class="{ active: activeTab === index }"
-        @click="setActiveTab(index)"
+        :class="['tab-item', `${activeTab === index && 'active'}`]"
+        @click="setActiveTab(index, tab)"
       >
         {{ tab.title }}
       </view>
@@ -17,14 +17,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-
 let { tabs, activeTab } = defineProps<{ tabs: { title: string }[]; activeTab: number }>()
 
 const emits = defineEmits(['tab-change'])
 
-const setActiveTab = (index: number) => {
-  emits('tab-change', index)
+const setActiveTab = (index: number, tab: any) => {
+  emits('tab-change', index, tab)
 }
 </script>
 
@@ -42,9 +40,7 @@ const setActiveTab = (index: number) => {
 
 .tabs {
   display: flex;
-  border-bottom: 1px solid #ccc;
-
-  view {
+  .tab-item {
     padding: 10px 20px;
     cursor: pointer;
     position: relative; // 添加相对定位
@@ -57,19 +53,19 @@ const setActiveTab = (index: number) => {
       bottom: -1px; // 与底部边框对齐
       width: 0;
       height: 2px;
-      background-color: #007aff;
+      background-color: $uni-color-primary;
       transition:
         width 0.3s ease,
         left 0.3s ease; // 添加过渡动画效果
+    }
+
+    &.active {
+      color: $uni-color-primary;
     }
 
     &.active::after {
       width: 100%; // 选中时宽度变为100%
     }
   }
-}
-
-.tab-content {
-  padding: 20px;
 }
 </style>

@@ -1,64 +1,74 @@
 <template>
-  <navigationBar :background="'#ffffff'" :title="'课程表'"></navigationBar>
   <view class="class-table">
-    <view class="user-tab">
-      <view
-        class="user-tab-item"
-        :class="{ active: activeUserIndex == index }"
-        v-for="(item, index) in userList"
-        :key="index"
-        @click="userClick(item, index)"
-        >{{ item.studentName }}</view
-      >
-    </view>
-    <uni-calendar
-      :date="selectData"
-      :insert="true"
-      :lunar="false"
-      :start-date="'2019-3-2'"
-      :end-date="'2025-5-20'"
-      @change="change"
-      :selected="selected"
-    />
-    <view class="select">
-      <view class="select-content">
-        <view class="select-title">{{ selectData }}</view>
-        <view v-if="!currentSelInfo" class="select-not">
-          <image
-            class="select-not-icon"
-            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/not_data.png"
-          ></image>
-          今日没课，好好放松一下吧！
-        </view>
-        <template v-else>
-          <view
-            @click="goDetails(item)"
-            class="select-class-item"
-            v-for="(item, index) in currentSelInfo.data.list"
-            :key="index"
-          >
-            <view class="select-class-item-time">{{ item.date }}</view>
-            <view class="select-class-item-name">
-              <image
-                class="select-class-item-name-icon"
-                src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/icon_class.png"
-              ></image>
-              {{ item.name }}
-            </view>
+    <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange">
+      <Calendar />
+      <!-- <uni-calendar
+        :date="selectData"
+        :insert="true"
+        :lunar="false"
+        :start-date="'2019-3-2'"
+        :end-date="'2025-5-20'"
+        @change="change"
+        :selected="selected"
+        :show-week="true"
+      />
+      <view class="select">
+        <view class="select-content">
+          <view class="select-title">{{ selectData }}</view>
+          <view v-if="!currentSelInfo" class="select-not">
+            <image
+              class="select-not-icon"
+              src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/not_data.png"
+            ></image>
+            今日没课，好好放松一下吧！
           </view>
-        </template>
-      </view>
-    </view>
+          <template v-else>
+            <view
+              @click="goDetails(item)"
+              class="select-class-item"
+              v-for="(item, index) in currentSelInfo.data.list"
+              :key="index"
+            >
+              <view class="select-class-item-time">{{ item.date }}</view>
+              <view class="select-class-item-name">
+                <image
+                  class="select-class-item-name-icon"
+                  src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/class/icon_class.png"
+                ></image>
+                {{ item.name }}
+              </view>
+            </view>
+          </template>
+        </view>
+      </view> -->
+    </Tasb>
   </view>
   <dialogAgreement v-model:visible="agreementVisible" />
 </template>
 
 <script lang="ts" setup>
-import dialogAgreement from '@/components/dialog/dialog-agreement.vue'
 import { ref, computed } from 'vue'
-import dayjs from 'dayjs'
 import { onLoad } from '@dcloudio/uni-app'
+import dayjs from 'dayjs'
 import { getScheduleStudentRecords, getScheduleRecords } from '@/api/my'
+
+import dialogAgreement from '@/components/dialog/dialog-agreement.vue'
+
+import Tasb from '@/components/tabs/index.vue'
+import Calendar from '@/components/calendar/index.vue'
+
+const tabs = [
+  { title: '张三' },
+  { title: '李四' },
+  // 可以根据需要添加更多tab
+]
+const activeTab = ref(0)
+const handleTabChange = (val: number, tab: any) => {
+  console.log('handleTabChange', val, tab)
+  activeTab.value = val
+
+  // getScheduleData()
+}
 
 const selectData = ref(dayjs().format('YYYY-MM-DD'))
 const userList = ref([
@@ -133,7 +143,7 @@ const change = (e: any) => {
 }
 
 const userClick = (item: any, index: number) => {
-  activeUserIndex.value = index
+  console.log('userClick', item, index)
   getScheduleData()
 }
 //
@@ -146,7 +156,6 @@ const openAgreement = () => {
 .class-table {
   position: relative;
   width: 750rpx;
-  height: calc(100vh - 124rpx);
   background: #ffffff;
   overflow: hidden auto;
 

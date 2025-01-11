@@ -114,44 +114,6 @@ view {
   }
 }
 
-.user {
-  &-tab {
-    display: flex;
-    flex-wrap: nowrap;
-    width: 100%;
-    padding: 20rpx 30rpx;
-    height: 96rpx;
-    overflow: auto hidden;
-    box-sizing: border-box;
-    &-item {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 56rpx;
-      padding: 0 20rpx;
-      font-family:
-        PingFangSC,
-        PingFang SC;
-      font-weight: 400;
-      font-size: 26rpx;
-      color: #666666;
-      line-height: 36rpx;
-      white-space: nowrap;
-      margin: 0 10rpx;
-      // transition: all 0.3s;
-      background: #f1f1f1;
-      border-radius: 30rpx;
-      &:first-child {
-        margin-left: 0;
-      }
-      &.active {
-        background: rgba(28, 162, 255, 0.1);
-        color: #1ca2ff;
-      }
-    }
-  }
-}
-
 // 热点样式
 .flex {
   display: flex;
