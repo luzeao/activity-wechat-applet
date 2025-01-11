@@ -98,16 +98,21 @@
                 :key="key"
               >
                 <view>
-                  <view class="flex gap-8 classwidth" style="transform: translateX(-26rpx)">
+                  <view class="flex gap-8 classwidth">
                     <image
-                      src="../assets/header.png"
+                      :src="item?.involvedCustomerItems?.[0]?.customerAvatar || header"
                       mode="widthFix"
-                      style="width: 52rpx; height: 52rpx; transform: translateX(26rpx)"
+                      style="width: 52rpx; height: 52rpx; border-radius: 50%"
                     ></image>
-                    <image src="../assets/header.png" mode="widthFix" style="width: 52rpx; height: 52rpx"></image>
+                    <image
+                      v-if="item?.involvedCustomerItems?.[1]"
+                      :src="item?.involvedCustomerItems[1].customerAvatar || header"
+                      mode="widthFix"
+                      style="width: 52rpx; height: 52rpx; border-radius: 50%"
+                    ></image>
                     <view class="names-container">
-                      <text v-for="(i, key) in item.involvedCustomerItems" :key="key">
-                        {{ i.customerName }}{{ key !== item.involvedCustomerItems.length - 1 ? '、' : '' }}
+                      <text v-for="(i, key) in item?.involvedCustomerItems || []" :key="key">
+                        {{ i?.customerName }}{{ key !== (item?.involvedCustomerItems?.length || 0) - 1 ? '、' : '' }}
                       </text>
                     </view>
                   </view>
@@ -121,7 +126,7 @@
                     <view style="font-size: 20rpx">还剩{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
                   <view
-                    @click="handleClick('2', details.coursePackageActivityPrice, item.recordId)"
+                    @click="handleClick('2', details.coursePackageActivityPrice, item.recordId, item.remainingQuantity)"
                     style="
                       width: 100rpx;
                       height: 100%;
@@ -161,10 +166,13 @@
         </view>
       </view>
       <view class="flex flex-1">
-        <view class="btn left" @click="handleClick('3', details.coursePackagePrice)">
+        <view class="btn left" @click="handleClick('3', details.coursePackagePrice, '', details.requiredQuantity)">
           原价购买(￥{{ details.coursePackagePrice }})
         </view>
-        <view class="btn right" @click="handleClick('1', details.coursePackageActivityPrice)">
+        <view
+          class="btn right"
+          @click="handleClick('1', details.coursePackageActivityPrice, '', details.requiredQuantity)"
+        >
           立即拼单(￥{{ details.coursePackageActivityPrice }})
         </view>
       </view>
@@ -173,6 +181,7 @@
 </template>
 
 <script setup lang="ts">
+import header from '../assets/header.png'
 /**
  * 拼团活动详情
  */
@@ -191,9 +200,17 @@ const useStore = useActivityStore()
 const activityId = ref('')
 onLoad((options: any) => {
   console.log(options, 'options')
+  const activityStore = useActivityStore()
+  activityStore.setActivityInfo({
+    activityId: '',
+    registrationFee: 0,
+    activityType: '',
+    groupRecordId: '',
+    remainingQuantity: 0,
+  })
+
   if (options.activityId) {
     activityId.value = options.activityId
-    // useStore.setActivityId(options.activityId)
     handleGetActivity(options.activityId)
     handleGetPictures(options.activityId)
     handleGetBannerPictures(options.activityId)
@@ -278,7 +295,7 @@ const details = reactive<any>({
 })
 const activityStore = useActivityStore()
 const { selectedMembers } = storeToRefs(activityStore)
-const handleClick = (type: string, price: number, recordId: string) => {
+const handleClick = (type: string, price: number, recordId: string, remainingQuantity: number) => {
   console.log(recordId, ' groupRecordId')
 
   const activityStore = useActivityStore()
@@ -288,6 +305,7 @@ const handleClick = (type: string, price: number, recordId: string) => {
     registrationFee: price,
     activityType: type,
     groupRecordId: recordId,
+    remainingQuantity: remainingQuantity,
   })
 
   activityStore.selectedMembers = []
@@ -463,7 +481,7 @@ const calculateTimeLeft = (endTime: string) => {
 }
 
 .classwidth {
-  width: 500rpx;
+  width: 400rpx;
 
   .names-container {
     overflow: hidden;

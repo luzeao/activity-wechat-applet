@@ -107,7 +107,7 @@ const paymentOrder = async () => {
       if (isPaid) {
         // 支付成功后的业务逻辑
         uni.navigateTo({
-          url: '/pages/activity/enroll/successful',
+          url: '/pages/activity/enroll/successful?text=查看更多活动',
         })
         console.log('用户完成支付')
       } else {

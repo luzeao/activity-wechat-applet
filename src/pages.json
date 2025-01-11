@@ -286,6 +286,12 @@
       "style": {
         "navigationBarTitleText": "活动报名"
       }
+    },
+    {
+      "path": "pages/activity/vote/detail",
+      "style": {
+        "navigationBarTitleText": "投票详情"
+      }
     }
 
   ],

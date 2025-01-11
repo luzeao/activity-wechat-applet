@@ -1,5 +1,5 @@
 <template>
-  <MemberManage :hasSearch="false" ref="memberRef" itemmode="select">
+  <MemberManage :hasSearch="false" ref="memberRef" itemmode="select" :max="maxlength">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
         <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
@@ -17,7 +17,7 @@ const memberRef = ref()
 import { storeToRefs } from 'pinia'
 const activityStore = useActivityStore()
 const { selectedMembers } = storeToRefs(activityStore)
-
+const maxlength = ref(1)
 const addGroupUser = () => {
   console.log(memberRef.value?.getActiveStudent(), '0000')
   selectedMembers.value = memberRef.value?.getActiveStudent()
@@ -25,6 +25,10 @@ const addGroupUser = () => {
 }
 
 onMounted(() => {
+  console.log(activityStore.activityInfo.remainingQuantity, 'activityStore.activityInfo.remainingQuantity')
+  if (activityStore.activityInfo.remainingQuantity > 0) {
+    maxlength.value = activityStore.activityInfo.remainingQuantity
+  }
   console.log('memberRef', memberRef.value)
   memberRef.value?.init()
 })
