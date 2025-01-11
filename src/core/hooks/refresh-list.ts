@@ -13,7 +13,6 @@ const refreshListHooks = (fetchItems: Function, params: any, Fixedparameters: an
 
   const filterParams = reactive(Object.assign({}, params || {}))
   const requestList = async () => {
-    console.log('Fixedparameters', Fixedparameters)
     try {
       isLoading.value = true
       const { data } = await fetchItems({ ...filterParams, ...Fixedparameters })
@@ -42,11 +41,11 @@ const refreshListHooks = (fetchItems: Function, params: any, Fixedparameters: an
     }
   }
 
-  const resetFilter = (cb?: Function) => {
+  const resetFilter = async (cb?: Function) => {
     resetObject(filterParams, params)
     lasPagesize.value = 0
     recordItems.value = []
-    requestList()
+    await requestList()
     if (typeof cb === 'function') {
       cb()
     }
@@ -88,7 +87,9 @@ export const refreshPageHooks = (fetchItems: Function, params: any, Fixedparamet
 
   onPullDownRefresh(() => {
     console.log('onPullDownRefresh')
-    resetFilter()
+    resetFilter(() => {
+      uni.stopPullDownRefresh()
+    })
   })
 
   onReachBottom(() => {

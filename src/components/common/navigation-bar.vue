@@ -1,6 +1,6 @@
 <template>
-  <view class="headWrapper" :class="{ fixed }" :style="{ height: statusBarHeight + navHeight + 'px', background }">
-    <view :class="['fixed', { isFiexdShadow: isFiexdShadow }]">
+  <view class="headWrapper" :class="{ fixed }" :style="{ height: statusBarHeight + navHeight + 'px' }">
+    <view :class="['fixed', { isFiexdShadow: isFiexdShadow }]" :style="{ background }">
       <!-- 状态栏 -->
       <view class="status_bar" :style="{ height: statusBarHeight + 'px' }"></view>
       <!-- 导航栏 -->
@@ -30,6 +30,7 @@
   </view>
 </template>
 <script>
+import { getWindowInfo } from '@/utils/adaptive'
 export default {
   props: {
     background: {
@@ -93,30 +94,24 @@ export default {
       if (uni.getMenuButtonBoundingClientRect) {
         // 获取胶囊信息
         let menuButtonInfo = uni.getMenuButtonBoundingClientRect()
-        uni.getSystemInfo({
-          success(res) {
-            const { windowWidth, windowHeight } = uni.getSystemInfoSync() // 获取屏幕信息
-            // 状态栏高度
-            let statusBarHeight = res.statusBarHeight
-            that.statusBarHeight = statusBarHeight
+        const { windowWidth, statusBarHeight } = getWindowInfo() // 获取屏幕信息
+        that.statusBarHeight = statusBarHeight
 
-            // 导航栏高度
-            let navHeight = menuButtonInfo.height + (menuButtonInfo.top - statusBarHeight) * 2
-            that.navHeight = navHeight
+        // 导航栏高度
+        let navHeight = menuButtonInfo.height + (menuButtonInfo.top - statusBarHeight) * 2
+        that.navHeight = navHeight
 
-            // 计算导航栏右边距(胶囊宽度+胶囊距离屏幕右边距离)
-            // 胶囊宽度
-            let capsuleWidth = menuButtonInfo.width
-            // 胶囊离屏幕右边距离
-            let capsuleRight = windowWidth - menuButtonInfo.right
-            let capsuleAll = capsuleWidth + capsuleRight
-            that.publicWidthInfo = {
-              width: windowWidth - capsuleWidth - capsuleRight - capsuleRight + 'px',
-              titleWidth: windowWidth - capsuleAll - capsuleAll + 'px',
-              iconWidth: capsuleWidth - 30 + 'px',
-            }
-          },
-        })
+        // 计算导航栏右边距(胶囊宽度+胶囊距离屏幕右边距离)
+        // 胶囊宽度
+        let capsuleWidth = menuButtonInfo.width
+        // 胶囊离屏幕右边距离
+        let capsuleRight = windowWidth - menuButtonInfo.right
+        let capsuleAll = capsuleWidth + capsuleRight
+        that.publicWidthInfo = {
+          width: windowWidth - capsuleWidth - capsuleRight - capsuleRight + 'px',
+          titleWidth: windowWidth - capsuleAll - capsuleAll + 'px',
+          iconWidth: capsuleWidth - 30 + 'px',
+        }
       }
     },
   },

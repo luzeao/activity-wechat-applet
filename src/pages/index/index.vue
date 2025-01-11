@@ -1,5 +1,5 @@
 <template>
-  <navigationBar :isFiexdShadow="true" bakcround="white">
+  <navigationBar :background="'#ffffff'">
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view @click="onClickCity">{{ commonData?.cityName || '' }}</view>
@@ -14,6 +14,7 @@
             placeholder-style="color: #999999"
             placeholder-class="index-search-placeholder"
             confirm-type="search"
+            @input="onKeyInput"
           />
         </view>
       </view>
@@ -128,7 +129,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
@@ -184,14 +185,23 @@ const onClick = (type: number, activityId: string) => {
 const initParams: any = reactive({
   pageIndex: 1,
   pageSize: 10,
+  keyword: '',
 })
 const Fixedparameters = reactive({
   lng: commonData.lng,
   lat: commonData.lat,
   cityId: commonData.cityId,
 })
-const { recordItems, requestList, finished } = refreshPageHooks(apiActivityRecords, initParams, Fixedparameters)
+const { recordItems, requestList, finished, resetFilter } = refreshPageHooks(
+  apiActivityRecords,
+  initParams,
+  Fixedparameters,
+)
 
+const onKeyInput = (e: any) => {
+  initParams.keyword = e.detail.value
+  resetFilter()
+}
 const init = async () => {
   await getHomeCityPoint()
   requestList()
@@ -217,7 +227,7 @@ onUnload(() => {
 watch(
   commonData,
   (val) => {
-    console.log('watch-commonData', val)
+    console.log('index-watch-commonData', val)
     Object.assign(Fixedparameters, {
       lng: val.lng,
       lat: val.lat,
