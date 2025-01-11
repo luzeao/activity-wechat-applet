@@ -105,9 +105,11 @@ export const payment = (
   callback?: (isPaid: boolean) => void,
 ) => {
   try {
+    console.log(data, 'data')
+
     uni.requestPayment({
-      ...data?.paymentRequest,
-      package: data?.paymentRequest?.prepayPackage,
+      ...(data?.paymentRequest || data),
+      package: (data?.paymentRequest || data)?.prepayPackage,
       success() {
         uni.showToast({
           title: successMsg || '支付成功',
@@ -115,6 +117,7 @@ export const payment = (
         callback?.(true)
       },
       fail(error: any) {
+        console.log(error, 'error')
         if (error.errMsg === 'requestPayment:fail cancel') {
           uni.showToast({
             title: errorMsg || '支付已取消',

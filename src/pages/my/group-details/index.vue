@@ -28,7 +28,7 @@
 
       <!-- 拼团列表 -->
       <view v-else class="group-list">
-        <view class="group-item" v-for="(item, index) in groupList" :key="index">
+        <view class="group-item" v-for="(item, index) in groupList" :key="index" @click="goDetail(item)">
           <view class="store-info">
             <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
             <text>{{ item.agencyName }}</text>
@@ -44,11 +44,16 @@
                 class="arans-image-box"
                 style="display: flex; align-items: center; justify-content: center; transform: translateX(30rpx)"
               >
-                <image class="arans-image" :src="arans" mode="aspectFill" />
-                <image style="transform: translateX(-17rpx)" class="arans-image" :src="arans" mode="aspectFill" />
-                <image style="transform: translateX(-34rpx)" class="arans-image" :src="arans" mode="aspectFill" />
-                <image style="transform: translateX(-51rpx)" class="arans-image" :src="arans" mode="aspectFill" />
-                <image style="transform: translateX(-68rpx)" class="arans-image" :src="arans" mode="aspectFill" />
+                <image
+                  v-for="(item, index) in item.groupMemberAvatarUrls.length < 5
+                    ? [...item.groupMemberAvatarUrls, ...Array(5 - item.groupMemberAvatarUrls.length).fill(arans)]
+                    : item.groupMemberAvatarUrls.slice(0, 5)"
+                  :key="index"
+                  class="arans-image"
+                  :style="{ transform: `translateX(${-17 * index}rpx)` }"
+                  :src="item || arans"
+                  mode="aspectFill"
+                />
               </view>
             </view>
             <view class="goods-info">
@@ -81,7 +86,11 @@ const tabs = ['全部', '待成团', '已成团', '未成团']
 const groupList = ref([
   // 可以添加更多数据
 ])
-
+const goDetail = (item) => {
+  uni.navigateTo({
+    url: `/pages/activity/group/index?activityId=${item.activityId}`,
+  })
+}
 const isRefreshing = ref(false)
 const isLoading = ref(false)
 const hasMore = ref(true)
@@ -92,6 +101,11 @@ const switchTab = (index) => {
   formModel.pageIndex = 1
   formModel.pageSize = 10
   currentTab.value = index
+  if (index === 0) {
+    formModel.groupRecordState = ''
+  } else {
+    formModel.groupRecordState = index
+  }
   // 这里可以根据tab切换加载不同的数据
   loadGroupList(index)
 }
@@ -256,6 +270,7 @@ onMounted(() => {
           width: 32rpx;
           height: 32rpx;
           margin-right: 10rpx;
+          border-radius: 50%;
         }
 
         .goods-inimg {

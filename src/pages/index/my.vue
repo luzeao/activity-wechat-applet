@@ -1,100 +1,5 @@
 <template>
-  <!-- <template>
-  <navigationBar></navigationBar>
-  <view></view>
-  <view class="my">
-    <view class="my-top">
-      <image class="my-top-header" mode="widthFix"
-        src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_help.png"></image>
-      <view class="my-top-text">
-        <view class="my-top-title">张三</view>
-        <view class="my-top-tip">江汉篮球训练营</view>
-      </view>
-    </view>
-    <view class="my-code" @click="openCodeClick">
-      <image class="my-code-img" mode="widthFix" src="@/static/index/icon_qrcode.png"></image>
-    </view>
-    <view class="my-list">
-      <view class="my-list-title">服务与帮助</view>
-      <getPhone @PhoneFinsh="onListClick($event, item)" class="my-list-item" v-for="(item, index) in myList"
-        :key="index">
-        <view class="flex-center">
-          <image class="my-list-item-icon" mode="widthFix" :src="item.iconName"></image>
-          <view class="my-list-item-text">{{ item.text }}</view>
-        </view>
-        <image class="my-list-item-right" mode="widthFix"
-          src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more.png"></image>
-      </getPhone>
-    </view>
-  </view>
-  <tabber></tabber>
-</template>
-<script setup lang="ts">
-import { useUserStore } from '@/stores'
-import { getUserInfoAPI } from '@/api/user'
-import { ref } from 'vue'
-import { onLoad, onPageScroll, onShow } from '@dcloudio/uni-app'
-const myList = ref([
-  {
-    text: '课程表',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_kc.png',
-    path: '/pages/class-table/index',
-  },
-  {
-    text: '学员管理',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_use.png',
-    path: '/pages/merch/merch-in',
-  },
-  {
-    text: '订单管理',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_order.png',
-    path: '/pages/my/order/index',
-  },
-  {
-    text: '我的报名记录',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_prize.png',
-    path: '/pages/my/sign-record/index',
-  },
-  {
-    text: '我的中奖记录',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_prize.png',
-    path: '/pages/my/prize/index',
-  },
-  {
-    text: '帮助与反馈',
-    iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_help.png',
-    path: '/pages/my/help/index',
-  },
-])
-const onListClick = (checkLogin: boolean, item: any) => {
-  if (!checkLogin) return
-  uni.navigateTo({ url: item.path })
-}
-
-const userStore = useUserStore()
-
-const getUserInfo = async () => {
-  const res = await getUserInfoAPI({ id: 'weizwz' })
-  const { result } = res
-  userStore.setUserInfo(result)
-}
-
-const openCodeClick = () => {
-  uni.scanCode({
-    success: function (res) {
-      console.log('条码类型：' + res.scanType)
-      console.log('条码内容：' + res.result)
-    },
-  })
-}
-onPageScroll((res) => {
-  uni.$emit('onPageScroll', res.scrollTop)
-})
-</script> -->
-
   <view class="my-page">
-    <!-- <image class="bgcimg" src="./assets/bgc.png" mode="aspectFill"></image> -->
-    <!-- 顶部用户信息 -->
     <view class="user-info">
       <view class="avatar">
         <image src="./assets/bgc.png" mode="aspectFill"></image>
@@ -107,16 +12,7 @@ onPageScroll((res) => {
         <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
       </view>
     </view>
-    <!-- <getPhone @PhoneFinsh="onListClick($event, item)" class="my-list-item" v-for="(item, index) in myList"
-        :key="index">
-        <view class="flex-center">
-          <image class="my-list-item-icon" mode="widthFix" :src="item.iconName"></image>
-          <view class="my-list-item-text">{{ item.text }}</view>
-        </view>
-        <image class="my-list-item-right" mode="widthFix"
-          src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more.png"></image>
-      </getPhone> -->
-    <!-- 记录入口 -->
+
     <view class="record-section">
       <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
         <image :src="item.icon" mode="aspectFit"></image>
@@ -136,19 +32,6 @@ onPageScroll((res) => {
         </view>
       </view>
     </view>
-
-    <!-- 底部导航 -->
-    <!-- <view class="tab-bar">
-      <view class="tab-item">
-        <image src="/static/home.png" mode="aspectFit"></image>
-        <text>首页</text>
-      </view>
-      <view class="tab-item active">
-        <image src="/static/my-active.png" mode="aspectFit"></image>
-        <text>我的</text>
-      </view>
-    </view> -->
-    <!-- <tabber></tabber> -->
   </view>
 </template>
 
@@ -249,38 +132,6 @@ const toRecord = (item: any) => {
     url: item.url,
   })
 }
-// const myList = ref([
-//   {
-//     text: '课程表',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_kc.png',
-//     path: '/pages/class-table/index',
-//   },
-//   {
-//     text: '学员管理',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_use.png',
-//     path: '/pages/merch/merch-in',
-//   },
-//   {
-//     text: '订单管理',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_order.png',
-//     path: '/pages/my/order/index',
-//   },
-//   {
-//     text: '我的报名记录',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_prize.png',
-//     path: '/pages/my/sign-record/index',
-//   },
-//   {
-//     text: '我的中奖记录',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_prize.png',
-//     path: '/pages/my/prize/index',
-//   },
-//   {
-//     text: '帮助与反馈',
-//     iconName: 'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_help.png',
-//     path: '/pages/my/help/index',
-//   },
-// ])
 </script>
 
 <style lang="scss">

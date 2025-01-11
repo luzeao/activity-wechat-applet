@@ -85,7 +85,7 @@ const payOrder = async (item: any) => {
     if (isPaid) {
       // 支付成功，跳转到成功页面
       uni.navigateTo({
-        url: '/pages/activity/enroll/successful',
+        url: '/pages/activity/enroll/successful?text=查看更多活动',
       })
     } else {
       // 支付失败只提示，不刷新页面

@@ -5,6 +5,9 @@ export const useActivityStore = defineStore('activity', {
     activityInfo: {
       activityId: '',
       registrationFee: '',
+      activityType: '',
+      groupRecordId: '',
+      remainingQuantity: 0,
     },
     selectedMembers: [],
   }),

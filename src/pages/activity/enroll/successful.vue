@@ -8,26 +8,30 @@
         <image src="@/assets/images/success.png" mode="aspectFit"></image>
       </view>
 
-      <button class="primary-btn" @tap="viewRecord">查看报名记录</button>
+      <button class="primary-btn" @tap="viewRecord">{{ text }}</button>
       <button class="secondary-btn" @tap="stayOnPage">留在活动页</button>
     </view>
   </view>
 </template>
 
-<script>
-export default {
-  methods: {
-    viewRecord() {
-      uni.switchTab({
-        url: '/pages/index/index',
-      })
-    },
-    stayOnPage() {
-      uni.navigateBack({
-        delta: 1,
-      })
-    },
-  },
+<script setup lang="ts">
+import { onLoad } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+const text = ref('查看更多活动')
+onLoad((options: any) => {
+  console.log(options, 'options')
+  text.value = options.text || '查看更多活动'
+})
+const viewRecord = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+
+const stayOnPage = () => {
+  uni.navigateBack({
+    delta: 1,
+  })
 }
 </script>
 
