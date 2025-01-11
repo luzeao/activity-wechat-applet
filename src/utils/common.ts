@@ -98,29 +98,43 @@ export const getFileSuffix = (fileName: string) => {
   return null
 }
 // 支付
-export const payment = (data: any, successMsg: string = '', errorMsg: string = '') => {
+export const payment = (
+  data: any,
+  successMsg: string = '',
+  errorMsg: string = '',
+  callback?: (isPaid: boolean) => void,
+) => {
   try {
     uni.requestPayment({
       ...data?.paymentRequest,
       package: data?.paymentRequest?.prepayPackage,
       success() {
         uni.showToast({
-          title: successMsg,
+          title: successMsg || '支付成功',
         })
+        callback?.(true)
       },
       fail(error: any) {
         if (error.errMsg === 'requestPayment:fail cancel') {
           uni.showToast({
-            title: errorMsg,
+            title: errorMsg || '支付已取消',
+          })
+        } else {
+          uni.showToast({
+            title: '支付失败',
+            icon: 'none',
           })
         }
+        callback?.(false)
       },
+      complete() {},
     })
   } catch (e) {
     uni.showToast({
       title: '支付错误',
       icon: 'none',
     })
+    callback?.(false)
   }
 }
 

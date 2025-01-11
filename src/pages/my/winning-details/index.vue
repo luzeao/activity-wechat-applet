@@ -33,7 +33,7 @@
           @click="showPopup(item)"
         >
           <view class="venue-tag">
-            <view class="tag-block"></view>
+            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
             <text>{{ item.agencyName }}</text>
             <text class="status" :class="item.received != true ? 'not-started' : 'finished'">
               {{ item.received != true ? '未领取' : '已领取' }}
@@ -142,6 +142,8 @@ const hasMore = ref(true)
 // 添加loading状态
 const loading = ref(false)
 const switchTab = (index) => {
+  formModel.pageIndex = 1
+  formModel.pageSize = 10
   currentTab.value = index
   if (index === 0) {
     delete formModel.received
@@ -265,6 +267,7 @@ onMounted(() => {
   padding: 20rpx;
   height: calc(100vh - 88rpx); // 减去顶部tab的高度
   box-sizing: border-box;
+
   .record-item {
     background: #fff;
     border-radius: 16rpx;

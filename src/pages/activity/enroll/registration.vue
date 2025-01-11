@@ -77,17 +77,28 @@ const paymentOrder = async () => {
   }
   console.log(params, 'params')
 
-  const { data, msg, code } = (await getOrderPayment(params)) as any
-  console.log(data, 'data', msg, 'msg', code, 'code')
-
-  if (code === 2000) {
-    payment(data, '支付成功')
-    uni.navigateTo({
-      url: '/pages/activity/enroll/successful',
+  const res: any = await getOrderPayment(params)
+  if (res.code === 2000) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/enroll/successful',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          title: '支付未完成',
+        })
+        uni.reLaunch({
+          url: '/pages/my/order-details/index',
+        })
+      }
     })
   } else {
     uni.showToast({
-      title: msg,
+      title: res.msg,
     })
   }
 }

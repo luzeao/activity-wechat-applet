@@ -2,11 +2,11 @@
   <view class="success-page">
     <view class="success-card">
       <!-- 成功图标 -->
-      <view class="success-icon">
-        <image src="/static/images/success-icon.png" mode="aspectFit"></image>
-      </view>
-
       <text class="title">支付成功</text>
+
+      <view class="success-icon">
+        <image src="@/assets/images/success.png" mode="aspectFit"></image>
+      </view>
 
       <button class="primary-btn" @tap="viewRecord">查看报名记录</button>
       <button class="secondary-btn" @tap="stayOnPage">留在活动页</button>

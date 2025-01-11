@@ -81,6 +81,37 @@ export const getCustomerRegistrationRecords = <T>({
     method: 'GET',
   })
 }
+
+// 客户交易订单记录
+export const getCustomerOrderRecords = <T>({
+  pageIndex,
+  pageSize,
+  orderState,
+}: {
+  pageIndex: number
+  pageSize: number
+  orderState: string
+}) => {
+  return http<T>({
+    url: `/api/customer/transaction/order/records?pageIndex=${pageIndex}&pageSize=${pageSize}&orderState=${orderState}`,
+    method: 'GET',
+  })
+}
+//取消客户待支付订单
+export const cancelOrderpending = <T>(orderId: any) => {
+  return http<T>({
+    url: `/api/customer/cancel/pending/order/${orderId}`,
+    method: 'PUT',
+  })
+}
+// 支付客户待支付订单
+export const payOrderpending = <T>(orderId: any) => {
+  return http<T>({
+    url: `/api/customer/prepay/order/${orderId}`,
+    method: 'GET',
+  })
+}
+
 // 获取当前客户中奖记录
 export const getCustomerWinningRecords = <T>(parms: any) => {
   return http<T>({

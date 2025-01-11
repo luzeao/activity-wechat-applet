@@ -32,10 +32,7 @@
           @click="goToActivityDetails(item.activityId)"
         >
           <view class="venue-tag">
-            <!-- <view class="tag-block"> -->
             <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
-            <!-- </view> -->
-
             <text>{{ item.agencyName }}</text>
             <text class="status" :class="item.activityState === '待开始' ? 'not-started' : 'finished'">
               {{ item.activityState }}
@@ -84,16 +81,16 @@ import dizhi from '@/static/index/dizhi.png'
 const currentTab = ref(0)
 const tabs = ['全部', '未开始', '进行中', '已结束']
 const groupList = ref([
-  {
-    agencyName: '江汉篮球馆',
-    status: '拼单成功',
-    image: dizhi,
-    title: '标题名称标题名称标题名称标题名称标题名称标',
-    location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
-    participant: '张三',
-    totalPrice: '29.90',
-    actualPrice: '9.90',
-  },
+  // {
+  //   agencyName: '江汉篮球馆',
+  //   status: '拼单成功',
+  //   image: dizhi,
+  //   title: '标题名称标题名称标题名称标题名称标题名称标',
+  //   location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
+  //   participant: '张三',
+  //   totalPrice: '29.90',
+  //   actualPrice: '9.90',
+  // },
   // 可以添加更多数据
 ])
 
@@ -104,6 +101,8 @@ const hasMore = ref(true)
 // 添加loading状态
 const loading = ref(false)
 const switchTab = (index) => {
+  formModel.pageIndex = 1
+  formModel.pageSize = 10
   currentTab.value = index
   if (index === 0) {
     delete formModel.activityState
@@ -120,7 +119,7 @@ const goToActivityDetails = (activityId) => {
 }
 const goHome = () => {
   uni.switchTab({
-    url: '/pages/index/my',
+    url: '/pages/index/index',
   })
 }
 

@@ -1,0 +1,162 @@
+<template>
+  <view class="personal-info">
+    <!-- 设置列表 -->
+    <view class="settings-list">
+      <view class="setting-item" @tap="handleClearCache">
+        <text>清除缓存</text>
+        <uni-icons type="right" size="16" color="#999"></uni-icons>
+      </view>
+
+      <view class="setting-item" @tap="handleLogout">
+        <text>退出登录</text>
+        <uni-icons type="right" size="16" color="#999"></uni-icons>
+      </view>
+    </view>
+
+    <!-- 底部协议 -->
+    <view class="agreement-info">
+      <text class="agreement-text">《系统协议1》</text>
+      <text class="agreement-text">《系统协议1》</text>
+      <text class="agreement-text">《系统协议1》</text>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+// 返回上一页
+const goBack = () => {
+  uni.navigateBack()
+}
+
+// 清除缓存
+const handleClearCache = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要清除缓存吗？',
+    success: (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '清除中...' })
+
+        // 这里添加清除缓存的具体逻辑
+        setTimeout(() => {
+          uni.hideLoading()
+          uni.showToast({ title: '清除成功' })
+        }, 1000)
+      }
+    },
+  })
+}
+
+// 退出登录
+const handleLogout = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要退出登录吗？',
+    success: (res) => {
+      if (res.confirm) {
+        // 这里添加退出登录的具体逻辑
+        uni.removeStorageSync('token')
+        uni.reLaunch({
+          url: '/pages/login/index',
+        })
+      }
+    },
+  })
+}
+</script>
+
+<style lang="scss">
+.personal-info {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 88rpx;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 30rpx;
+  z-index: 100;
+
+  .back-icon {
+    width: 60rpx;
+    height: 60rpx;
+    display: flex;
+    align-items: center;
+  }
+
+  .title {
+    flex: 1;
+    text-align: center;
+    font-size: 32rpx;
+    font-weight: 500;
+  }
+
+  .more-icon {
+    width: 60rpx;
+    height: 60rpx;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+.settings-list {
+  margin-top: 108rpx;
+  background-color: #fff;
+
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100rpx;
+    padding: 0 30rpx;
+    font-size: 28rpx;
+    border-bottom: 1rpx solid #eee;
+
+    &:active {
+      background-color: #f5f5f5;
+    }
+  }
+}
+
+.agreement-info {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .agreement-text {
+    font-size: 24rpx;
+    color: #999;
+    line-height: 2;
+  }
+}
+
+// 需要在项目中引入字体图标
+.iconfont {
+  font-family: 'iconfont';
+
+  &.icon-back:before {
+    content: '\e600';
+  }
+
+  &.icon-right:before {
+    content: '\e601';
+  }
+
+  &.icon-more:before {
+    content: '\e602';
+  }
+}
+</style>

@@ -103,7 +103,7 @@ onPageScroll((res) => {
         <view class="title" @click="login">未登录</view>
         <view class="desc">点击登录享受更多精彩瞬间</view>
       </view>
-      <view class="scan-btn">
+      <view class="scan-btn" @click="openCodeClick">
         <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
       </view>
     </view>
@@ -174,14 +174,56 @@ const records = [
 ]
 
 const menus = [
-  { name: '个人资料', icon: img_menu1 },
+  { name: '个人资料', icon: img_menu1, url: '/pages/my/personal-data/index' },
   { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
   { name: '课程表', icon: img_menu3 },
-  { name: '系统设置', icon: img_menu4 },
+  { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index' },
 ]
+const openCodeClick = () => {
+  uni.authorize({
+    scope: 'scope.camera',
+    success() {
+      // 用户同意授权
+      scanQRCode()
+    },
+    fail() {
+      // 用户拒绝授权
+      uni.showToast({
+        title: '您拒绝了授权',
+        icon: 'none',
+      })
+    },
+  })
+}
+const scanQRCode = () => {
+  console.log(111)
+  uni.scanCode({
+    success(res) {
+      if (res.result) {
+        // 扫描成功，处理二维码内容
+        console.log('扫描结果：', res.result)
+        // 这里可以进行后续操作，如跳转页面、显示信息等
+      } else {
+        // 扫描失败
+        uni.showToast({
+          title: '扫描失败',
+          icon: 'none',
+        })
+      }
+    },
+    fail() {
+      // 调用相机失败
+      uni.showToast({
+        title: '调用相机失败',
+        icon: 'none',
+      })
+    },
+  })
+}
 const login = () => {
   console.log(111)
   wxLogin()
+  getUserInfo()
 }
 const toMenu = (item: any) => {
   console.log(item, 'item')
@@ -189,12 +231,15 @@ const toMenu = (item: any) => {
     url: item.url,
   })
 }
+
 onLoad(() => {
-  getUserInfo
+  getUserInfo()
 })
 const userStore = useUserStore()
 const getUserInfo = async () => {
-  const res = await getUserInfoAPI({ id: 'weizwz' })
+  const res = await getUserInfoAPI()
+  console.log(res, '获取用户信息')
+
   const { result } = res
   userStore.setUserInfo(result)
 }

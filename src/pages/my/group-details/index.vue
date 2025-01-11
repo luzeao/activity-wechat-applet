@@ -30,8 +30,8 @@
       <view v-else class="group-list">
         <view class="group-item" v-for="(item, index) in groupList" :key="index">
           <view class="store-info">
-            <view class="store-icon"></view>
-            <text class="store-name">{{ item.agencyName }}</text>
+            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
+            <text>{{ item.agencyName }}</text>
             <text :class="['status', item.status === '拼单成功' ? 'success' : 'waiting']">
               {{ item.status }}
             </text>
@@ -89,6 +89,8 @@ const hasMore = ref(true)
 // 添加loading状态
 const loading = ref(false)
 const switchTab = (index) => {
+  formModel.pageIndex = 1
+  formModel.pageSize = 10
   currentTab.value = index
   // 这里可以根据tab切换加载不同的数据
   loadGroupList(index)
