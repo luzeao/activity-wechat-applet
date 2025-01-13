@@ -85,6 +85,9 @@ const scanQRCode = () => {
       if (res.result) {
         // 扫描成功，处理二维码内容
         console.log('扫描结果：', res.result)
+        uni.navigateTo({
+          url: '/pages/my/scan-list/index?storeId=' + res.result,
+        })
         // 这里可以进行后续操作，如跳转页面、显示信息等
       } else {
         // 扫描失败

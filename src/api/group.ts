@@ -225,3 +225,25 @@ export const getGroupBuyActivityChancePackagePurchase = <T>(data: any) => {
     data,
   })
 }
+//获取扫码报名机构相关数据
+export const getCoursePackageRecords = <T>(params: any) => {
+  return http<T>({
+    url: `/api/scan/code/register/agency/course/package/records?agencyId=${params.agencyId}&storeId=${params.storeId}&coursePackageType=${params.coursePackageType}`,
+    method: 'GET',
+  })
+}
+//获取扫码报名机构相关数据
+export const getScanCodeRegisterAgencyData = <T>(storeId: any) => {
+  return http<T>({
+    url: `/api/scan/code/register/agency/info/${storeId}`,
+    method: 'GET',
+  })
+}
+//提交购买课程包
+export const CoursePackage = <T>(data: any) => {
+  return http<T>({
+    url: `/api/scan/code/register/purchase/agency/course/package`,
+    method: 'POST',
+    data,
+  })
+}

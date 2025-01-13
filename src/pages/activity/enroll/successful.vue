@@ -9,7 +9,7 @@
       </view>
 
       <button class="primary-btn" @tap="viewRecord">{{ text }}</button>
-      <button class="secondary-btn" @tap="stayOnPage">留在活动页</button>
+      <button v-if="SharedWorker === true" class="secondary-btn" @tap="stayOnPage">留在活动页</button>
     </view>
   </view>
 </template>
@@ -18,9 +18,12 @@
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 const text = ref('查看更多活动')
+const SharedWorker = ref(false)
 onLoad((options: any) => {
   console.log(options, 'options')
   text.value = options.text || '查看更多活动'
+  SharedWorker.value = options?.SharedWorker === 'true' || options?.SharedWorker === true
+  console.log(SharedWorker.value, 'SharedWorker.value')
 })
 const viewRecord = () => {
   uni.switchTab({

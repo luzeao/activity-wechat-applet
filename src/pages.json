@@ -298,6 +298,18 @@
       "style": {
         "navigationBarTitleText": "投票成功"
       }
+    },
+    {
+      "path": "pages/my/scan-list/index",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/my/scan-list/scan-details",
+      "style": {
+        "navigationBarTitleText": ""
+      }
     }
 
   ],

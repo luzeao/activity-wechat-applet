@@ -3,7 +3,7 @@
     <!-- 选手信息 -->
     <view class="player-info">
       <view class="player-header">
-        <view class="player-number">001号选手</view>
+        <view class="player-number">{{ playerInfo.playerSerialNumber }}号选手</view>
         <image class="avatar" src="@/assets/images/jiangbei.png" mode="aspectFill"></image>
         <view class="player-number"></view>
       </view>
@@ -29,7 +29,13 @@
         <text>分享</text>
       </view>
       <view class="vote-time"> 截止{{ playerInfo.deadlineTime }}前可投票 </view>
-      <button v-if="remainVotes < 0" class="vote-btn" type="primary" @click="handleVote">
+      <button
+        v-if="remainVotes > 0"
+        class="vote-btn"
+        @click="handleVote"
+        :style="{ background: isVoteExpired ? '#ccc' : '#7161ef' }"
+        :disabled="isVoteExpired"
+      >
         立即投票（剩余{{ remainVotes }}票）
       </button>
       <button v-else class="vote-btn" type="primary" @click="handleGetMoreVotes">获取更多票数</button>
@@ -68,7 +74,7 @@
 
 <script setup lang="ts">
 import { payment } from '@/utils/common'
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, computed } from 'vue'
 import {
   getGroupBuyActivityVotePlayerDetail,
   getGroupBuyActivityChancePackagePurchase,
@@ -88,7 +94,7 @@ const playerId = ref('')
 const getVotePlayerDetail = async (playerId: any) => {
   const res: any = await getGroupBuyActivityVotePlayerDetail(playerId)
   console.log('投票选手详情', res)
-  playerInfo.value = res
+  playerInfo.value = res.data
 }
 const activityId = ref('')
 const remainVotes = ref(0)
@@ -186,6 +192,10 @@ const confirmVote = async () => {
 const popupChange = (e: any) => {
   console.log('popup change', e)
 }
+
+const isVoteExpired = computed(() => {
+  return new Date(playerInfo.value.deadlineTime).getTime() < new Date().getTime()
+})
 </script>
 
 <style lang="scss" scoped>
