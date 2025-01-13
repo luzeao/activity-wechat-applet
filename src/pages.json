@@ -292,6 +292,12 @@
       "style": {
         "navigationBarTitleText": "投票详情"
       }
+    },
+    {
+      "path": "pages/activity/vote/successful",
+      "style": {
+        "navigationBarTitleText": "投票成功"
+      }
     }
 
   ],

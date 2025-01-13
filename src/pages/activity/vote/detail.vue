@@ -25,39 +25,166 @@
     <!-- 底部操作栏 -->
     <view class="footer">
       <view class="share-btn">
-        <uni-icons type="redo" size="20"></uni-icons>
+        <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
         <text>分享</text>
       </view>
-      <view class="vote-time"> 截止2024年12月1日 17:00前可投票 </view>
-      <button class="vote-btn" type="primary">立即投票（剩余5票）</button>
+      <view class="vote-time"> 截止{{ playerInfo.deadlineTime }}前可投票 </view>
+      <button v-if="remainVotes < 0" class="vote-btn" type="primary" @click="handleVote">
+        立即投票（剩余{{ remainVotes }}票）
+      </button>
+      <button v-else class="vote-btn" type="primary" @click="handleGetMoreVotes">获取更多票数</button>
     </view>
+
+    <!-- 投票弹窗 -->
+    <uni-popup ref="popup" :safe-area="false" type="bottom" @change="popupChange">
+      <view class="popup-content">
+        <view class="popup-title">获取更多票数进行投票</view>
+        <view class="vote-options">
+          <view
+            class="vote-option"
+            :class="{ selected: index === activeSelIndex }"
+            v-for="(item, index) in voteOptions"
+            :key="index"
+            @click="selectVoteOption(item, index)"
+          >
+            <text class="vote-count">
+              <text style="font-size: 44rpx; color: #7161ef">{{ item.chanceQuantity }}</text>
+              <text style="font-size: 24rpx; color: #13111a">票</text>
+            </text>
+            <text class="vote-price">售价: {{ item.chancePackagePrice }}元</text>
+          </view>
+        </view>
+        <view class="selected-info">
+          <view class="selected-info-left">
+            <text>选购票数: {{ selectedVote.chanceQuantity }}票</text>
+            <text>{{ selectedVote.chancePackagePrice }}元</text>
+          </view>
+          <button class="confirm-btn" @click="confirmVote">支付并投票</button>
+        </view>
+      </view>
+    </uni-popup>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { getGroupBuyActivityVotePlayerDetail } from '@/api/group'
+import { payment } from '@/utils/common'
+import { ref, onMounted, nextTick } from 'vue'
+import {
+  getGroupBuyActivityVotePlayerDetail,
+  getGroupBuyActivityChancePackagePurchase,
+  getGroupBuyActivityVoteChance,
+  getGroupBuyActivityVoteVoteinvolved,
+  getGroupBuyActivityChancePackageRecords,
+} from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 onLoad((options: any) => {
   console.log('options', options)
   getVotePlayerDetail(options.playerId)
+  activityId.value = options.activityId
+  playerId.value = options.playerId
+  getVoteChance(activityId.value)
 })
+const playerId = ref('')
 const getVotePlayerDetail = async (playerId: any) => {
   const res: any = await getGroupBuyActivityVotePlayerDetail(playerId)
   console.log('投票选手详情', res)
   playerInfo.value = res
 }
+const activityId = ref('')
+const remainVotes = ref(0)
+const getVoteChance = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityVoteChance(activityId)
+  console.log('投票机会', res)
+  remainVotes.value = res.data.chanceQuantity
+}
+const getChancePackageRecords = async () => {
+  const res: any = await getGroupBuyActivityChancePackageRecords()
+  console.log('投票机会包记录', res)
+  voteOptions.value = res.data?.items
+  nextTick(() => {
+    if (voteOptions.value?.length) {
+      selectedVote.value = voteOptions.value[0]
+      activeSelIndex.value = 0
+    }
+  })
+}
 // 可以添加需要的数据和方法
 const playerInfo = ref<any>({})
 
 // 投票方法
-const handleVote = () => {
-  // 处理投票逻辑
+const handleVote = async () => {
+  const params = {
+    activityId: activityId.value,
+    playerId: playerId.value,
+  }
+  console.log('投票参数', params)
+  const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
+  console.log('投票结果', res)
+  if (res.data.state) {
+    uni.showToast({
+      title: '投票成功',
+      icon: 'none',
+    })
+    getVoteChance(activityId.value)
+  } else {
+    uni.showToast({
+      title: res.msg || '投票失败',
+      icon: 'none',
+    })
+  }
+
+  // TODO: 调用投票接口
+}
+const popup = ref<any>(null)
+const voteOptions = ref<any>([])
+const selectedVote = ref<any>({})
+const handleGetMoreVotes = () => {
+  getChancePackageRecords()
+  popup.value?.open()
+}
+const activeSelIndex = ref(0)
+const selectVoteOption = (option: any, index: number) => {
+  console.log('选择的投票信息:', option)
+  activeSelIndex.value = index
+  selectedVote.value = option
 }
 
-// 分享方法
-const handleShare = () => {
-  // 处理分享逻辑
+const confirmVote = async () => {
+  const res: any = await getGroupBuyActivityChancePackagePurchase({
+    activityId: activityId.value,
+    playerId: playerId.value,
+    chancePackageId: selectedVote.value.chancePackageId,
+  })
+  if (res.code === 2000) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/vote/successful',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          title: '支付未完成',
+        })
+        uni.reLaunch({
+          url: '/pages/my/order-details/index',
+        })
+      }
+    })
+  } else {
+    uni.showToast({
+      title: res.msg,
+    })
+  }
+  console.log('购买投票机会包结果', res)
+  // 处理购买逻辑
+  popup.value?.close()
+}
+
+const popupChange = (e: any) => {
+  console.log('popup change', e)
 }
 </script>
 
@@ -84,10 +211,12 @@ const handleShare = () => {
     padding: 36rpx 40rpx 24rpx 40rpx;
     text-align: center;
     background: #fff;
+
     .player-header {
       display: flex;
       justify-content: space-between;
     }
+
     .player-number {
       font-size: 20rpx;
       color: #13111a;
@@ -126,35 +255,108 @@ const handleShare = () => {
   }
 
   .footer {
+    height: 166rpx;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     display: flex;
-    align-items: center;
+    // align-items: center;
     padding: 20rpx 30rpx;
     background: #fff;
 
     .share-btn {
+      width: 80rpx;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      text-align: left;
       font-size: 24rpx;
       color: #666;
+      display: flex;
+      flex-direction: column;
+      // align-items: center;
     }
 
     .vote-time {
       flex: 1;
-      font-size: 24rpx;
+      font-size: 20rpx;
       color: #999;
       text-align: center;
     }
 
     .vote-btn {
-      width: 300rpx;
+      width: 368rpx;
+      height: 72rpx;
       font-size: 28rpx;
       background: #7161ef;
+      border-radius: 72rpx;
     }
+  }
+}
+
+.popup-content {
+  background-color: #fff;
+  padding: 50rpx 64rpx;
+  border-radius: 34rpx 34rpx 0 0;
+
+  .popup-title {
+    font-size: 36rpx;
+    text-align: center;
+    margin-bottom: 30rpx;
+  }
+
+  .vote-options {
+    max-height: 350rpx;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20rpx;
+    margin-bottom: 30rpx;
+
+    .vote-option {
+      width: 292rpx;
+      height: 164rpx;
+      background: #f8f6ff;
+      padding: 20rpx;
+      border-radius: 10rpx;
+      text-align: center;
+
+      .vote-count {
+        display: block;
+        font-size: 32rpx;
+        color: #7161ef;
+        margin-bottom: 10rpx;
+      }
+
+      .vote-price {
+        font-size: 24rpx;
+        color: #666;
+      }
+
+      &.selected {
+        background: #ede9ff;
+        border: 2rpx solid #7161ef;
+      }
+    }
+  }
+
+  .selected-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20rpx 0;
+    font-size: 26rpx;
+    color: #333;
+  }
+
+  .confirm-btn {
+    width: 315rpx;
+    height: 72rpx;
+    line-height: 72rpx;
+    background: #7161ef;
+    color: #fff;
+    border-radius: 72rpx;
+    font-size: 28rpx;
+    margin: 0;
   }
 }
 </style>

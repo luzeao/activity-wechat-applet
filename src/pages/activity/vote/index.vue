@@ -107,7 +107,7 @@ const getActivityDetail = async (activityId: any) => {
 const handlegodetail = (item: any) => {
   console.log('详情', item)
   uni.navigateTo({
-    url: `/pages/activity/vote/detail?playerId=${item.playerId}`,
+    url: `/pages/activity/vote/detail?playerId=${item.playerId}&activityId=${activityId.value}`,
   })
 }
 
@@ -141,6 +141,7 @@ const handleVote = async (item: any) => {
         icon: 'none',
       })
       getVoteList(activityId.value)
+      getVoteChance(activityId.value)
     } else {
       uni.showToast({
         title: res.msg || '投票失败',

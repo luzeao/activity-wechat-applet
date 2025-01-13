@@ -210,3 +210,18 @@ export const getGroupBuyActivityDetail = <T>(activityId: any) => {
     method: 'GET',
   })
 }
+//获取投票活动机会包记录
+export const getGroupBuyActivityChancePackageRecords = <T>() => {
+  return http<T>({
+    url: `/api/voting/activity/chance/package/records`,
+    method: 'GET',
+  })
+}
+//购买投票活动机会包
+export const getGroupBuyActivityChancePackagePurchase = <T>(data: any) => {
+  return http<T>({
+    url: `/api/voting/activity/purchase/chance/package`,
+    method: 'POST',
+    data,
+  })
+}
