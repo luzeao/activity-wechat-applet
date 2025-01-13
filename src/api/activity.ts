@@ -252,3 +252,18 @@ export const purchasePackage = <T>(data: any) => {
     data,
   })
 }
+
+/**
+ * 获取热门活动记录
+ */
+export const getActivityPopularRecords = (cityId: string) => {
+  return http({
+    url: '/api/activity/popular/records',
+    method: 'GET',
+    data: {
+      pageIndex: 1,
+      pageSize: 15,
+      cityId,
+    },
+  })
+}

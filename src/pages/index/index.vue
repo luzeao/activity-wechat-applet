@@ -21,7 +21,13 @@
     </view>
   </navigationBar>
   <view class="home-view">
-    <view class="index-banner" style="height: 320rpx; background: white; margin-bottom: 40rpx"></view>
+    <view class="index-banner" style="height: 320rpx; background: white; margin-bottom: 40rpx">
+      <swiper style="height: 100%">
+        <swiper-item v-for="item in bannerList" :key="item.activityId">
+          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%" />
+        </swiper-item>
+      </swiper>
+    </view>
 
     <view class="list">
       <view class="flex justify-between" style="height: 50rpx; line-height: 50rpx; margin-bottom: 20rpx">
@@ -133,7 +139,8 @@ import { ref, watch } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
-import { apiActivityRecords } from '@/api/activity'
+
+import { apiActivityRecords, getActivityPopularRecords } from '@/api/activity'
 
 import { useCustomLocation } from '@/core/hooks/common'
 
@@ -144,6 +151,7 @@ import ListIcon from '@/assets/images/list.svg'
 import { reactive } from 'vue'
 
 const listMode = ref('list')
+const bannerList = ref<any[]>([])
 
 const { getHomeCityPoint } = useCustomLocation()
 
@@ -207,6 +215,16 @@ const init = async () => {
   requestList()
 }
 
+const getBanner = async (cityId: string) => {
+  if (!cityId) return
+  const { data, code } = await getActivityPopularRecords(cityId)
+
+  if (code === 2000) {
+    const { items } = data
+    bannerList.value = items
+  }
+}
+
 onLoad(async () => {
   uni.$on('updateHome', async function (data) {
     if (data.update) {
@@ -233,6 +251,7 @@ watch(
       lat: val.lat,
       cityId: val.cityId,
     })
+    getBanner(val.cityId)
   },
   {
     immediate: true,
