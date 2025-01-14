@@ -63,7 +63,7 @@
                 {{ item.prizeExpireDate }}
               </view>
             </view>
-            <view class="more-btns">
+            <view class="more-btns" @click.stop="goToActivity">
               查看更多活动
               <uni-icons type="right" size="8" color="#999"></uni-icons>
             </view>
@@ -105,6 +105,11 @@ const groupList = ref([
   // },
   // 可以添加更多数据
 ])
+const goToActivity = () => {
+  uni.navigateTo({
+    url: `/pages/index/index`,
+  })
+}
 const popup = ref(null)
 const recordDetail = reactive({
   verificationCode: '',
