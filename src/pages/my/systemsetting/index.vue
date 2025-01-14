@@ -24,6 +24,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { apiCustomerSignOut } from '@/api/sign'
 // 清除缓存
 const handleClearCache = () => {
   uni.showModal({
@@ -47,11 +48,18 @@ const handleLogout = () => {
   uni.showModal({
     title: '提示',
     content: '确定要退出登录吗？',
-    success: (res) => {
+    success: async (res: UniApp.ShowModalRes) => {
       if (res.confirm) {
-        // 这里添加退出登录的具体逻辑
-        // uni.removeStorageSync('token')
-        // uni.navigateBack()
+        await apiCustomerSignOut()
+
+        // 清除本地存储的用户信息
+        uni.removeStorageSync('token')
+        uni.removeStorageSync('userInfo')
+
+        // 跳转到登录页
+        uni.reLaunch({
+          url: '/pages/index/index',
+        })
       }
     },
   })

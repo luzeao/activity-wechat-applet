@@ -3,8 +3,8 @@ import { http } from '@/utils/http'
 // 微信小程序绑定手机号码
 export const apiCustomerBindMobile = <T>(data: any) => {
   return http<T>({
-    url: '/api/account/wechat/applet/bindMobile',
-    method: 'PUT',
+    url: '/api/customer/bind/authorized/phoneNumber',
+    method: 'POST',
     data,
   })
 }
@@ -41,5 +41,12 @@ export const apiCustomerUpdateNickName = <T>(data: any) => {
     url: '/api/account/wechat/applet/updateNickName',
     method: 'PUT',
     data,
+  })
+}
+//微信小程序退出登录
+export const apiCustomerSignOut = <T>() => {
+  return http<T>({
+    url: '/api/customer/signOut',
+    method: 'PUT',
   })
 }

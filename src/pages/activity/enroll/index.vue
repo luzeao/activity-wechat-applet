@@ -25,7 +25,6 @@
       <view class="content">
         <view class="details">
           <view class="title" style="font-weight: bold; font-size: 32rpx">{{ details.activityTitle }}</view>
-
           <view class="info-list">
             <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key" style="align-items: center">
               <image :src="item.icon" style="width: 25rpx; height: 25rpx" />
@@ -33,7 +32,6 @@
               <view class="name" style="font-size: 24rpx; color: #332f3f">{{ item.name }}</view>
             </view>
           </view>
-
           <view class="tag-list flex gap-8">
             <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
               {{ item }}
@@ -51,11 +49,13 @@
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
       <view class="actions-left flex justify-around">
         <view class="icon-group flex flex-col" @click="handleToHome">
-          <uni-icons type="home" size="20"></uni-icons>
+          <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
+
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col">
-          <uni-icons type="more" size="20"></uni-icons>
+          <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <button id="shareBtn" open-type="share" @click="handleToShare">分享</button>
           <view>分享</view>
         </view>
       </view>
@@ -83,6 +83,20 @@ import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
+const handleToShare = () => {
+  uni.share({
+    provider: 'weixin',
+    scene: 'WXSceneSession',
+    type: 1,
+    summary: '我正在使用HBuilderX开发uni-app，赶紧跟我一起来体验！',
+    success: function (res) {
+      console.log('success:' + JSON.stringify(res))
+    },
+    fail: function (err) {
+      console.log('fail:' + JSON.stringify(err))
+    },
+  })
+}
 /**
  * 报名活动详情
  */
@@ -263,7 +277,7 @@ const details = ref<Details>({
 
 // 底部样式
 .footer {
-  height: 100rpx;
+  height: 164rpx;
 
   .actions-left {
     width: 222rpx;
@@ -332,5 +346,11 @@ const details = ref<Details>({
   color: #fff;
   line-height: 64rpx;
   font-size: 20rpx;
+}
+
+#shareBtn {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
 }
 </style>

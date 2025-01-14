@@ -7,6 +7,14 @@ export const getUserInfoAPI = <T>() => {
     // data,
   })
 }
+// 更新客户基本资料
+export const updateCustomerInfoAPI = <T>(data: any) => {
+  return http<T>({
+    url: '/api/customer/info',
+    method: 'PUT',
+    data,
+  })
+}
 
 // 获取学员列表
 export const getStudentList = <T>() => {

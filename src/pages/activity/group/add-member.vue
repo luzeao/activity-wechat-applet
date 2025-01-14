@@ -128,7 +128,6 @@ const submit = async () => {
   const { code, msg } = res
   if (code === 2000) {
     uni.$emit('update', { update: true })
-
     uni.navigateBack()
     return
   }

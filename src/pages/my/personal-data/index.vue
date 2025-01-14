@@ -1,115 +1,159 @@
 <template>
-  <!-- <navigationBar :background="'#ffffff'" :title="'个人资料'"></navigationBar> -->
-  <view class="personal-data">
-    <view class="personal-list">
-      <view class="personal-item" @click="uploadAvatar">
-        <view class="personal-item-label">头像</view>
-        <view class="personal-item-right">
-          <image class="avatar" :src="userInfo.avatarUrl" mode="aspectFill"></image>
-          <uni-icons type="right" size="16" color="#999"></uni-icons>
+  <view style="padding: 20rpx">
+    <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+      <template #form-avatarKey>
+        <view class="avatar-box">
+          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
         </view>
-      </view>
-
-      <view class="personal-item">
-        <view class="personal-item-label">昵称</view>
-        <view class="personal-item-right">
-          <input type="text" v-model="userInfo.nickName" placeholder="请输入昵称" />
-          <uni-icons type="right" size="16" color="#999"></uni-icons>
+      </template>
+      <template #form-phoneNumber>
+        <view class="phone-box">
+          <view style="color: #606266"> 手机号 </view>
+          <getPhone>
+            <view class="phone-box-right">
+              <view style="font-size: 28rpx; color: #606266">{{ formatPhoneNumber(defaultValue.phoneNumber) }}</view>
+              <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+            </view>
+          </getPhone>
         </view>
-      </view>
-
-      <view class="personal-item">
-        <view class="personal-item-label">性别</view>
-        <view class="personal-item-right">
-          <picker @change="bindGenderChange" :value="userInfo.gender" :range="genderOptions">
-            <view class="picker">{{ genderOptions[userInfo.gender] || '未设置' }}</view>
-          </picker>
-          <uni-icons type="right" size="16" color="#999"></uni-icons>
-        </view>
-      </view>
-
-      <view class="personal-item">
-        <view class="personal-item-label">手机号码</view>
-        <view class="personal-item-right">
-          <input type="number" v-model="userInfo.phoneNumber" placeholder="请输入手机号码" maxlength="11" />
-          <uni-icons type="right" size="16" color="#999"></uni-icons>
-        </view>
-      </view>
+      </template>
+    </XForm>
+    <view class="btn-box">
+      <button class="btn-color btn" type="reset" @click="submit">保存资料</button>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-const userInfo = ref({
+import { ref, reactive } from 'vue'
+import { getUserInfoAPI, updateCustomerInfoAPI } from '@/api/user'
+import { onLoad } from '@dcloudio/uni-app'
+import Avatar from '@/components/xform/avatar.vue'
+import XForm from '@/components/xform/index.vue'
+const formRef = ref()
+const defaultValue = reactive({
+  gender: true,
+  avatarKey: '',
   avatarUrl: '',
   nickName: '',
-  gender: 0,
   phoneNumber: '',
 })
-const uploadAvatar = () => {}
-const genderOptions = ['未设置', '男', '女']
-// 性别选择
-const bindGenderChange = (e: any) => {
-  userInfo.value.gender = e.detail.value
+// 添加手机号格式化函数
+const formatPhoneNumber = (phone: string) => {
+  if (!phone) return ''
+  return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
+const submit = async () => {
+  const { values } = await formRef.value.validate()
+  let res: any = {}
+  res = await updateCustomerInfoAPI(values)
+  const { code, msg } = res
+  if (code === 2000) {
+    uni.navigateBack()
+    return
+  }
+  uni.showToast({
+    title: msg,
+  })
+}
+const fields = [
+  {
+    name: 'avatarKey',
+  },
+  {
+    name: 'nickName',
+    label: '昵称',
+    type: 'input',
+    required: true,
+    rules: [],
+    placeholder: '请输入名称',
+    maxLength: 10,
+  },
+  {
+    name: 'gender',
+    label: '性别',
+    type: 'radio',
+    placeholder: '请选择性别',
+    options: [
+      { value: 'true', text: '男' },
+      { value: 'false', text: '女' },
+    ],
+  },
+  {
+    name: 'phoneNumber',
+    label: '联系电话',
+    type: 'input',
+    required: true,
+  },
+]
+const rules = ref({
+  nickName: {
+    rules: [
+      {
+        required: true,
+        errorMessage: '姓名不能为空',
+      },
+    ],
+  },
+  gender: {
+    rules: [
+      {
+        required: true,
+        errorMessage: '性别不能为空',
+      },
+    ],
+  },
+  // phoneNumber: {
+  //   rules: [
+  //     {
+  //       format: 'number',
+  //       errorMessage: '手机号码只能输入数字',
+  //     },
+  //   ],
+  // },
+})
+
+onLoad(() => {
+  getUserInfoAPI().then((res) => {
+    console.log(res, '个人资料')
+    defaultValue.avatarUrl = res.data.avatarUrl
+    defaultValue.avatarKey = res.data.avatarKey
+    defaultValue.nickName = res.data.customerName
+    defaultValue.gender = res.data.gender
+    defaultValue.phoneNumber = res.data.phoneNumber
+    // userInfo.value = res.data
+  })
+})
 </script>
 
 <style lang="scss">
-.personal-data {
-  min-height: 100vh;
-  background: #f5f5f5;
-  padding: 20rpx;
+.btn {
+  width: 600rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  font-family: 12px;
+  border-radius: 18px;
+  position: fixed;
+  bottom: 72rpx;
+}
 
-  .personal-list {
-    background: #fff;
-    border-radius: 16rpx;
-    padding: 0 30rpx;
-  }
-
-  .personal-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 30rpx 0;
-    border-bottom: 1rpx solid #f5f5f5;
-
-    &:last-child {
-      border-bottom: none;
-    }
-
-    &-label {
-      font-size: 28rpx;
-      color: #333;
-    }
-
-    &-right {
-      display: flex;
-      align-items: center;
-      gap: 20rpx;
-
-      .avatar {
-        width: 100rpx;
-        height: 100rpx;
-        border-radius: 50%;
-      }
-
-      input {
-        text-align: right;
-        font-size: 28rpx;
-        color: #333;
-      }
-
-      .picker {
-        font-size: 28rpx;
-        color: #666;
-      }
-
-      .phone {
-        font-size: 28rpx;
-        color: #666;
-      }
-    }
-  }
+.phone-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f6f3ff;
+  min-height: 120rpx;
+  font-size: 28rpx;
+  color: #606266;
+}
+.phone-box-right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #606266;
+}
+.btn-box {
+  width: 600rpx;
+  margin: 0 auto;
 }
 </style>

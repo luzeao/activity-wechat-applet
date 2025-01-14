@@ -1,13 +1,21 @@
 <template>
   <view class="my-page">
     <view class="user-info">
-      <view class="avatar">
+      <view class="avatar" v-if="userInfo?.avatarUrl">
+        <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
+      </view>
+      <view class="avatar" v-else>
         <image src="./assets/bgc.png" mode="aspectFill"></image>
       </view>
-      <view class="info">
+      <view class="info" v-if="userInfo?.customerName">
+        <view class="title">{{ userInfo?.customerName }}</view>
+        <view class="desc"></view>
+      </view>
+      <view class="info" v-else>
         <view class="title" @click="login">未登录</view>
         <view class="desc">点击登录享受更多精彩瞬间</view>
       </view>
+
       <view class="scan-btn" @click="openCodeClick">
         <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
       </view>
@@ -39,7 +47,7 @@
 import { useUserStore } from '@/stores'
 import { wxLogin } from '@/core/sign/index'
 import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getUserInfoAPI } from '@/api/user'
 import img_pt from './assets/pt.png'
 import img_bm from './assets/bm.png'
@@ -63,6 +71,15 @@ const menus = [
   { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index' },
 ]
 const openCodeClick = () => {
+  console.log(userInfo.value, 'userInfo.value')
+
+  if (!userInfo.value.customerName) {
+    uni.showToast({
+      title: '请先登录',
+      icon: 'none',
+    })
+    return
+  }
   uni.authorize({
     scope: 'scope.camera',
     success() {
@@ -108,10 +125,16 @@ const scanQRCode = () => {
 }
 const login = () => {
   console.log(111)
-  wxLogin()
   getUserInfo()
 }
 const toMenu = (item: any) => {
+  if (!userInfo.value.customerName) {
+    uni.showToast({
+      title: '请先登录',
+      icon: 'none',
+    })
+    return
+  }
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,
@@ -121,15 +144,37 @@ const toMenu = (item: any) => {
 onLoad(() => {
   getUserInfo()
 })
+onShow(() => {
+  getUserInfo()
+})
+const userInfo = ref({
+  customerName: '',
+  avatarUrl: '',
+})
 const userStore = useUserStore()
 const getUserInfo = async () => {
-  const res = await getUserInfoAPI()
-  console.log(res, '获取用户信息')
-
-  const { result } = res
-  userStore.setUserInfo(result)
+  try {
+    const res = await getUserInfoAPI()
+    console.log(res, '获取用户信息')
+    wxLogin()
+    const { data } = res
+    if (data) {
+      userStore.setUserInfo(data)
+      userInfo.value.customerName = data.customerName || ''
+      userInfo.value.avatarUrl = data.avatarUrl || ''
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+  }
 }
 const toRecord = (item: any) => {
+  if (!userInfo.value.customerName) {
+    uni.showToast({
+      title: '请先登录',
+      icon: 'none',
+    })
+    return
+  }
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,
@@ -199,6 +244,7 @@ const toRecord = (item: any) => {
       font-size: 24rpx;
       color: #999;
       margin-top: 10rpx;
+      min-height: 30rpx;
     }
   }
 

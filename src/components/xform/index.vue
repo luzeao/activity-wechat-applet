@@ -57,6 +57,7 @@
           <uni-easyinput
             v-model="validateForm[item.name]"
             :placeholder="item.placeholder"
+            :maxlength="item.maxLength"
             suffixIcon="right"
             :clearable="false"
             :inputBorder="false"
