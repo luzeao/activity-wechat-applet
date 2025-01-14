@@ -57,10 +57,6 @@
                     "weixin" : {
                         "appid" : "wxa4cc898866f7ae33",
                         "UniversalLinks" : ""
-                    },
-                    "qq" : {
-                        "appid" : "wxa4cc898866f7ae33",
-                        "UniversalLinks" : ""
                     }
                 }
             }

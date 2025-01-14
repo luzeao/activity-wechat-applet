@@ -53,9 +53,8 @@
 
           <view>首页</view>
         </view>
-        <view class="icon-group flex flex-col">
+        <view class="icon-group flex flex-col" @click="showShare">
           <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
-          <button id="shareBtn" open-type="share" @click="handleToShare">分享</button>
           <view>分享</view>
         </view>
       </view>
@@ -64,6 +63,7 @@
       </view>
       <button class="btn flex items-center justify-center" @click="handleToEnroll" :disabled="isshow">立即报名</button>
     </view>
+    <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
 
@@ -83,20 +83,75 @@ import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
-const handleToShare = () => {
-  uni.share({
-    provider: 'weixin',
-    scene: 'WXSceneSession',
-    type: 1,
-    summary: '我正在使用HBuilderX开发uni-app，赶紧跟我一起来体验！',
-    success: function (res) {
-      console.log('success:' + JSON.stringify(res))
-    },
-    fail: function (err) {
-      console.log('fail:' + JSON.stringify(err))
-    },
-  })
+
+import SharePopup from '@/components/SharePopup.vue'
+
+const sharePopupRef = ref()
+const shareData = {
+  title: '分享标题',
+  path: '/pages/index/index',
+  imageUrl: '分享图片地址',
+  desc: '分享描述',
 }
+
+// 显示分享弹窗
+const showShare = () => {
+  sharePopupRef.value.open()
+}
+
+// 处理分享事件
+const onShare = ({ type, shareData }: { type: string; shareData: any }) => {
+  console.log('分享类型:', type)
+  console.log('分享数据:', shareData)
+
+  // #ifdef MP-WEIXIN
+  if (type === 'friend') {
+    uni.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage'],
+    })
+  } else {
+    uni.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareTimeline'],
+    })
+  }
+  // #endif
+}
+
+// 重要：必须使用这种方式定义分享方法
+const wxShare = {
+  onShareAppMessage(res) {
+    return {
+      title: shareData.title,
+      path: shareData.path,
+      imageUrl: shareData.imageUrl,
+      desc: shareData.desc,
+      success(res) {
+        console.log('分享成功', res)
+      },
+      fail(res) {
+        console.log('分享失败', res)
+      },
+    }
+  },
+  onShareTimeline(res) {
+    return {
+      title: shareData.title,
+      query: 'from=timeline',
+      imageUrl: shareData.imageUrl,
+      success(res) {
+        console.log('分享朋友圈成功', res)
+      },
+      fail(res) {
+        console.log('分享朋友圈失败', res)
+      },
+    }
+  },
+}
+
+// 将分享方法挂载到页面上
+defineExpose(wxShare)
 /**
  * 报名活动详情
  */
