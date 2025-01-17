@@ -194,7 +194,7 @@ const initParams: any = reactive({
   pageIndex: 1,
   pageSize: 10,
   keyword: '',
-  isAll: true,
+  isAll: process.env.NODE_ENV === 'development',
 })
 const Fixedparameters = reactive({
   lng: commonData.lng,
@@ -218,7 +218,10 @@ const init = async () => {
 
 const getBanner = async (cityId: string) => {
   if (!cityId) return
-  const { data, code } = await getActivityPopularRecords(cityId)
+  const { data, code } = await getActivityPopularRecords({
+    cityId,
+    isAll: process.env.NODE_ENV === 'development',
+  })
 
   if (code === 2000) {
     const { items } = data
