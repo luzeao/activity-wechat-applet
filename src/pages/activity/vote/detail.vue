@@ -21,10 +21,31 @@
         </view>
       </view>
     </view>
+    <view class="vote-info">
+      <view class="vote-info-item" v-for="item in playerInfo.pictureUrls" :key="item.id">
+        <image class="vote-info-img" :src="item" mode="aspectFill"></image>
+        <!-- <text class="vote-info-text">{{ item.text }}</text> -->
+      </view>
+    </view>
 
     <!-- 底部操作栏 -->
-    <view class="footer">
-      <view class="share-btn">
+    <view class="footer" v-if="!token">
+      <view class="share-btn" @click="showShare">
+        <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+        <text>分享</text>
+      </view>
+      <view class="vote-time"> 截止{{ playerInfo.deadlineTime }}前可投票 </view>
+      <button
+        class="vote-btn"
+        @click="handleVote"
+        :style="{ background: isVoteExpired ? '#ccc' : '#7161ef' }"
+        :disabled="isVoteExpired"
+      >
+        立即投票（剩余{{ remainVotes }}票）
+      </button>
+    </view>
+    <view class="footer" v-else>
+      <view class="share-btn" @click="showShare">
         <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
         <text>分享</text>
       </view>
@@ -38,7 +59,7 @@
       >
         立即投票（剩余{{ remainVotes }}票）
       </button>
-      <button v-else class="vote-btn" type="primary" @click="handleGetMoreVotes">获取更多票数</button>
+      <button v-else class="vote-btn" @click="handleGetMoreVotes">获取更多票数</button>
     </view>
 
     <!-- 投票弹窗 -->
@@ -69,12 +90,14 @@
         </view>
       </view>
     </uni-popup>
+    <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
 
 <script setup lang="ts">
 import { payment } from '@/utils/common'
-import { ref, onMounted, nextTick, computed } from 'vue'
+import SharePopup from '@/components/SharePopup.vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import {
   getGroupBuyActivityVotePlayerDetail,
   getGroupBuyActivityChancePackagePurchase,
@@ -83,6 +106,7 @@ import {
   getGroupBuyActivityChancePackageRecords,
 } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
+import { checkAndGetUserInfo } from '@/utils/user'
 onLoad((options: any) => {
   console.log('options', options)
   getVotePlayerDetail(options.playerId)
@@ -90,18 +114,32 @@ onLoad((options: any) => {
   playerId.value = options.playerId
   getVoteChance(activityId.value)
 })
+const token = ref(uni.getStorageSync('token'))
+const sharePopupRef = ref()
+// 显示分享弹窗
+const showShare = () => {
+  sharePopupRef.value.open()
+}
+const shareData = reactive({
+  title: '',
+  path: '',
+  imageUrl: '',
+})
 const playerId = ref('')
 const getVotePlayerDetail = async (playerId: any) => {
   const res: any = await getGroupBuyActivityVotePlayerDetail(playerId)
   console.log('投票选手详情', res)
   playerInfo.value = res.data
+  shareData.title = res.data.playerName
+  shareData.path = '/pages/activity/vote/detail?playerId=' + playerId
+  shareData.imageUrl = res.data.pictureUrls[0] ? res.data.pictureUrls[0] : ''
 }
 const activityId = ref('')
 const remainVotes = ref(0)
 const getVoteChance = async (activityId: any) => {
   const res: any = await getGroupBuyActivityVoteChance(activityId)
-  console.log('投票机会', res)
   remainVotes.value = res.data.chanceQuantity
+  console.log('投票机会', remainVotes.value)
 }
 const getChancePackageRecords = async () => {
   const res: any = await getGroupBuyActivityChancePackageRecords()
@@ -114,11 +152,17 @@ const getChancePackageRecords = async () => {
     }
   })
 }
+
 // 可以添加需要的数据和方法
 const playerInfo = ref<any>({})
 
 // 投票方法
 const handleVote = async () => {
+  const userInfo = await checkAndGetUserInfo(() => {
+    getVoteChance(activityId.value)
+    token.value = uni.getStorageSync('token')
+  })
+  if (!userInfo) return
   const params = {
     activityId: activityId.value,
     playerId: playerId.value,
@@ -264,6 +308,22 @@ const isVoteExpired = computed(() => {
     }
   }
 
+  .vote-info {
+    padding: 20rpx;
+    background: #fff;
+    padding-bottom: 180rpx;
+
+    .vote-info-item {
+      margin-bottom: 20rpx;
+
+      .vote-info-img {
+        width: 100%;
+        height: 412rpx;
+        border-radius: 12rpx;
+      }
+    }
+  }
+
   .footer {
     height: 166rpx;
     position: fixed;
@@ -299,6 +359,7 @@ const isVoteExpired = computed(() => {
       font-size: 28rpx;
       background: #7161ef;
       border-radius: 72rpx;
+      color: #fff;
     }
   }
 }

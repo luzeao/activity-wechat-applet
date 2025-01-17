@@ -43,7 +43,7 @@
           <view class="main-content">
             <image :src="item.agencyLogo" class="activity-image"></image>
             <view class="content-right">
-              <view class="title">{{ item.agencyName }}</view>
+              <view class="title">{{ item.prizeName }}</view>
               <view class="location goods-inimg">
                 <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
                 {{ item.activityAddress }}

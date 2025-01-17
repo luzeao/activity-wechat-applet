@@ -74,6 +74,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { checkAndGetUserInfo } from '@/utils/user'
 import {
   getGroupBuyActivityVote,
   getGroupBuyActivityVoteChance,
@@ -82,7 +83,6 @@ import {
 } from '@/api/group'
 const activityId = ref('')
 onLoad((options: any) => {
-  console.log('onLoad', options)
   activityId.value = options.activityId
   getVoteList(activityId.value)
   getVoteChance(activityId.value)
@@ -90,9 +90,11 @@ onLoad((options: any) => {
 })
 
 const getVoteChance = async (activityId: any) => {
+  const token = uni.getStorageSync('token')
+  if (!token) return
   const res: any = await getGroupBuyActivityVoteChance(activityId)
   console.log('投票机会', res)
-  remainVotes.value = res.data.chanceQuantity
+  remainVotes.value = res?.data?.chanceQuantity || 0
 }
 const getVoteList = async (activityId: any) => {
   const res: any = await getGroupBuyActivityVote(activityId)
@@ -115,41 +117,44 @@ const handlegodetail = (item: any) => {
 const activityInfo = ref<any>({})
 // 排名列表数据
 const rankList = ref<any[]>([])
-
 // 剩余票数
 const remainVotes = ref(0)
 
 // 投票方法
 const handleVote = async (item: any) => {
+  const userInfo = await checkAndGetUserInfo(() => {
+    getVoteChance(activityId.value)
+  })
+  if (!userInfo) return
+
   if (remainVotes.value <= 0) {
     uni.showToast({
       title: '已无剩余票数',
       icon: 'none',
     })
     return
-  } else {
-    const params = {
-      activityId: activityId.value,
-      playerId: item.playerId,
-    }
-    console.log('投票参数', params)
-    const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
-    console.log('投票结果', res)
-    if (res.data.state) {
-      uni.showToast({
-        title: '投票成功',
-        icon: 'none',
-      })
-      getVoteList(activityId.value)
-      getVoteChance(activityId.value)
-    } else {
-      uni.showToast({
-        title: res.msg || '投票失败',
-        icon: 'none',
-      })
-    }
   }
-  // TODO: 调用投票接口
+
+  const params = {
+    activityId: activityId.value,
+    playerId: item.playerId,
+  }
+  console.log('投票参数', params)
+  const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
+  console.log('投票结果', res)
+  if (res.data.state) {
+    uni.showToast({
+      title: '投票成功',
+      icon: 'none',
+    })
+    getVoteList(activityId.value)
+    getVoteChance(activityId.value)
+  } else {
+    uni.showToast({
+      title: res.msg || '投票失败',
+      icon: 'none',
+    })
+  }
 }
 </script>
 

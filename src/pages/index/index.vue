@@ -61,12 +61,12 @@
               </view>
               <view class="flex justify-between">
                 <view class="flex items-center gap-8">
-                  <view class="price" style="color: #8b6ef9; font-size: 18px; font-weight: bold"
-                    >￥{{ item.originalPrice }}</view
-                  >
-                  <view style="text-decoration: line-through; color: #5c5869; font-size: 10px"
-                    >￥{{ item.originalPrice }}</view
-                  >
+                  <view class="price" style="color: #8b6ef9; font-size: 18px; font-weight: bold">{{
+                    item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : ''
+                  }}</view>
+                  <view style="text-decoration: line-through; color: #5c5869; font-size: 10px">{{
+                    item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : ''
+                  }}</view>
                 </view>
 
                 <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
@@ -194,6 +194,7 @@ const initParams: any = reactive({
   pageIndex: 1,
   pageSize: 10,
   keyword: '',
+  isAll: true,
 })
 const Fixedparameters = reactive({
   lng: commonData.lng,

@@ -57,6 +57,7 @@ import img_menu1 from './assets/gr.png'
 import img_menu2 from './assets/cy.png'
 import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
+import { checkAndGetUserInfo } from '@/utils/user'
 const records = [
   { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
   { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
@@ -71,15 +72,6 @@ const menus = [
   { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index' },
 ]
 const openCodeClick = () => {
-  console.log(userInfo.value, 'userInfo.value')
-
-  if (!userInfo.value.customerName) {
-    uni.showToast({
-      title: '请先登录',
-      icon: 'none',
-    })
-    return
-  }
   uni.authorize({
     scope: 'scope.camera',
     success() {
@@ -125,25 +117,39 @@ const scanQRCode = () => {
 }
 const login = () => {
   console.log(111)
-  getUserInfo()
+  getUserInfos()
 }
-const toMenu = (item: any) => {
-  if (!userInfo.value.customerName) {
-    uni.showToast({
-      title: '请先登录',
-      icon: 'none',
+const toMenu = async (item: any) => {
+  if (item.name !== '系统设置') {
+    const userInfo = await checkAndGetUserInfo(() => {
+      getUserInfos()
     })
-    return
+    if (!userInfo) return
   }
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,
   })
 }
+const getUserInfos = async () => {
+  try {
+    const res = await getUserInfoAPI()
+    console.log(res, '获取用户信息')
+    const { data } = res
+    wxLogin()
+    if (data) {
+      userStore.setUserInfo(data)
+      userInfo.value.customerName = data.customerName || ''
+      userInfo.value.avatarUrl = data.avatarUrl || ''
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+  }
+}
+// onLoad(() => {
 
-onLoad(() => {
-  getUserInfo()
-})
+//   getUserInfo()
+// })
 onShow(() => {
   getUserInfo()
 })
@@ -156,7 +162,6 @@ const getUserInfo = async () => {
   try {
     const res = await getUserInfoAPI()
     console.log(res, '获取用户信息')
-    wxLogin()
     const { data } = res
     if (data) {
       userStore.setUserInfo(data)
@@ -167,14 +172,12 @@ const getUserInfo = async () => {
     console.error('获取用户信息失败:', error)
   }
 }
-const toRecord = (item: any) => {
-  if (!userInfo.value.customerName) {
-    uni.showToast({
-      title: '请先登录',
-      icon: 'none',
-    })
-    return
-  }
+const toRecord = async (item: any) => {
+  const userInfo = await checkAndGetUserInfo(() => {
+    getUserInfos()
+  })
+
+  if (!userInfo) return
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,

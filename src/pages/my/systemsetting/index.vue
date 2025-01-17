@@ -44,7 +44,9 @@ const handleClearCache = () => {
 }
 
 // 退出登录
-const handleLogout = () => {
+const handleLogout = async () => {
+  const token = uni.getStorageSync('token')
+  if (!token) return
   uni.showModal({
     title: '提示',
     content: '确定要退出登录吗？',

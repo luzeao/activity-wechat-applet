@@ -33,7 +33,7 @@
         <image src="../assets/button.png" class="button-img"></image>
         <button class="record-button">中奖记录</button>
       </view>
-      <view class="button-item">
+      <view class="button-item" @click="showShare">
         <image src="../assets/button.png" class="button-img"></image>
         <button class="invite-button">邀请好友</button>
       </view>
@@ -80,6 +80,7 @@
         </view>
       </uni-popup>
     </view>
+    <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
 
@@ -92,7 +93,9 @@ import {
   getGroupBuyActivityPrizeRecord,
   getGroupBuyActivityInvolved,
 } from '@/api/group'
-
+import { getActivePrizeDetail } from '@/api/activity'
+import { checkAndGetUserInfo } from '@/utils/user'
+import SharePopup from '@/components/SharePopup.vue'
 // 基础数据
 const activityId = ref('')
 const popup = ref()
@@ -102,6 +105,16 @@ const remainingTimes = ref(0)
 const currentIndex = ref(0)
 
 // 弹窗控制
+const sharePopupRef = ref()
+// 显示分享弹窗
+const showShare = () => {
+  sharePopupRef.value.open()
+}
+const shareData = reactive({
+  title: '',
+  path: '',
+  imageUrl: '',
+})
 const open = () => {
   popup.value.open()
 }
@@ -136,6 +149,7 @@ onLoad((options: any) => {
     handelChance(activityId.value)
     handelPrizePoll(activityId.value)
     handelPrizeRecord(activityId.value)
+    handelActivePrizeDetail(activityId.value)
   }
 })
 
@@ -148,7 +162,13 @@ onBeforeUnmount(() => {
     clearInterval(scrollInterval)
   }
 })
-
+const handelActivePrizeDetail = async (activityId: string) => {
+  const res: any = await getActivePrizeDetail(activityId)
+  console.log('抽奖活动详情', res)
+  shareData.title = res.data.activityTitle
+  shareData.path = '/pages/activity/prize/index?activityId=' + activityId
+  shareData.imageUrl = res.data.activityBackgroundPictureUrl
+}
 // API 调用函数
 const handelChance = async (activityId: string) => {
   const res: any = await getGroupBuyActivityChance(activityId)
@@ -217,6 +237,10 @@ function frame() {
 
 // 点击抽奖
 const handleClick = async (prize: any) => {
+  const userInfo = await checkAndGetUserInfo(() => {
+    handelChance(activityId.value)
+  })
+  if (!userInfo) return
   if (remainingTimes.value <= 0) {
     uni.showToast({
       title: '抽奖次数已用完',
@@ -351,7 +375,6 @@ const handleClick = async (prize: any) => {
   height: 570rpx;
   background: #fff;
   border-radius: 20rpx;
-  padding: 0 20rpx;
 }
 
 .scroll-content {
@@ -363,6 +386,7 @@ const handleClick = async (prize: any) => {
   justify-content: space-between;
   padding: 10rpx 20rpx;
   font-size: 24rpx;
+
   .record-nickname {
     // flex: 1;
     margin-left: 60rpx;
