@@ -194,7 +194,7 @@ const getActivityInfo = async (activityId: string) => {
   const data = res.data as ActivityInfo
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
-  shareData.imageUrl = bannerPictures?.value[0].pictureUrl ? bannerPictures.value[0].pictureUrl : ''
+  shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl ? bannerPictures.value[0]?.pictureUrl : ''
   if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
     isshow.value = true
   }

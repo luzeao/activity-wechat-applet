@@ -222,7 +222,6 @@ onLoad((options: any) => {
     activityId.value = options.activityId
     handleGetActivity(options.activityId)
     handleGetPictures(options.activityId)
-    handleGetBannerPictures(options.activityId)
     handleGetJoinList(options.activityId)
   }
 })
@@ -255,7 +254,8 @@ const handleGetActivity = async (activityId: any) => {
   const res: any = await getGroupBuyActivityInfo(activityId)
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
-  shareData.imageUrl = bannerPictures.value[0]?.pictureUrl ? bannerPictures.value[0]?.pictureUrl : ''
+  await handleGetBannerPictures(activityId)
+  shareData.imageUrl = bannerPictures.value?.[0]?.pictureUrl || ''
   Object.assign(details, res.data)
   console.log(details, '拼团活动详情')
 
