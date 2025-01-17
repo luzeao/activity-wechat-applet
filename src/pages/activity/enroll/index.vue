@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
@@ -122,7 +122,7 @@ onLoad((options: any) => {
   handleGetBannerPictures(activityId.value)
   handleGetPictures(activityId.value)
 })
-const bannerPictures = ref([])
+const bannerPictures = ref<any>([])
 const handleGetBannerPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityBannerPictures(activityId)
   bannerPictures.value = res.data.items
@@ -194,7 +194,7 @@ const getActivityInfo = async (activityId: string) => {
   const data = res.data as ActivityInfo
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
-  shareData.imageUrl = bannerPictures?.value[0].pictureUrl ? bannerPictures.value[0].pictureUrl : ''
+  shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl ? bannerPictures.value[0]?.pictureUrl : ''
   if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
     isshow.value = true
   }
