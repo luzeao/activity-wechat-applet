@@ -5,8 +5,6 @@
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
             <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
-            <!-- <view class="banner-swiper" :style="{ backgroundImage: `url(${item.pictureUrl})` }">
-          </view> -->
           </swiper-item>
         </swiper>
         <view class="banner">
@@ -62,12 +60,15 @@
           <view class="details-top">
             <view class="title flex" style="font-weight: bold; font-size: 20px">
               <view class="flex-1">{{ details.activityTitle }}</view>
-              <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+              <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
             </view>
             <view class="tag-list flex gap-8">
               <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
                 {{ item }}
               </view>
+              <!-- <view v-else>
+                <view class="tag-list">暂无标签</view>
+              </view> -->
             </view>
             <view class="info-list" style="font-size: 12px">
               <image
@@ -160,7 +161,7 @@
 
           <view>首页</view>
         </view>
-        <view class="icon-group flex flex-col">
+        <view class="icon-group flex flex-col" @click="showShare">
           <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
           <view>分享</view>
         </view>
@@ -177,11 +178,14 @@
         </view>
       </view>
     </view>
+    <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
 
 <script setup lang="ts">
 import header from '../assets/header.png'
+import { checkAndGetUserInfo } from '@/utils/user'
+import SharePopup from '@/components/SharePopup.vue'
 /**
  * 拼团活动详情
  */
@@ -195,7 +199,12 @@ import {
 } from '@/api/group'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
+// 显示分享弹窗
 
+const sharePopupRef = ref()
+const showShare = () => {
+  sharePopupRef.value.open()
+}
 const useStore = useActivityStore()
 const activityId = ref('')
 onLoad((options: any) => {
@@ -237,8 +246,16 @@ const handleGetBannerPictures = async (activityId: any) => {
   bannerPictures.value = res.data.items
   console.log(res.data.items, 'banner图片')
 }
+const shareData = reactive({
+  title: '',
+  path: '',
+  imageUrl: '',
+})
 const handleGetActivity = async (activityId: any) => {
-  const res = await getGroupBuyActivityInfo(activityId)
+  const res: any = await getGroupBuyActivityInfo(activityId)
+  shareData.title = res.data.activityTitle
+  shareData.path = '/pages/activity/group/index?activityId=' + activityId
+  shareData.imageUrl = bannerPictures.value[0]?.pictureUrl ? bannerPictures.value[0]?.pictureUrl : ''
   Object.assign(details, res.data)
   console.log(details, '拼团活动详情')
 
@@ -294,12 +311,12 @@ const details = reactive<any>({
   ],
 })
 const activityStore = useActivityStore()
-const { selectedMembers } = storeToRefs(activityStore)
-const handleClick = (type: string, price: number, recordId: string, remainingQuantity: number) => {
+// const { selectedMembers } = storeToRefs(activityStore)
+const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
+  const userInfo = await checkAndGetUserInfo()
+  if (!userInfo) return
   console.log(recordId, ' groupRecordId')
-
   const activityStore = useActivityStore()
-
   activityStore.setActivityInfo({
     activityId: activityId.value,
     registrationFee: price,
@@ -307,9 +324,7 @@ const handleClick = (type: string, price: number, recordId: string, remainingQua
     groupRecordId: recordId,
     remainingQuantity: remainingQuantity,
   })
-
   activityStore.selectedMembers = []
-
   uni.navigateTo({
     url: '/pages/activity/group/registrationGroup',
   })
@@ -422,6 +437,12 @@ const calculateTimeLeft = (endTime: string) => {
       background: #e31a36;
       font-size: 20rpx;
       color: #fefeff;
+      // border-radius: 5px;
+    }
+    .tag-list {
+      padding: 10rpx 30rpx;
+      font-size: 22rpx;
+      color: #000000;
       // border-radius: 5px;
     }
   }
