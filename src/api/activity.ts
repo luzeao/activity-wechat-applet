@@ -256,15 +256,14 @@ export const purchasePackage = <T>(data: any) => {
 /**
  * 获取热门活动记录
  */
-export const getActivityPopularRecords = (cityId: string, isAll: boolean = true) => {
+export const getActivityPopularRecords = (params: any) => {
   return http({
     url: '/api/activity/popular/records',
     method: 'GET',
     data: {
       pageIndex: 1,
       pageSize: 15,
-      cityId,
-      isAll,
+      ...params,
     },
   })
 }
