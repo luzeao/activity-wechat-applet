@@ -14,8 +14,16 @@ export const wxLogin = function () {
             .then(
               function (v: any) {
                 const userInfo = { ...v }
+                console.log(userInfo, 'userInfo')
+
+                console.log('准备存储token:', userInfo.data.token)
+
                 userStore.setToken(userInfo.data.token)
+                uni.setStorageSync('token', userInfo.data.token)
+
                 userStore.setUserInfo(userInfo.data)
+                console.log('存储后检查token:', uni.getStorageSync('token'))
+
                 resolve(res.code)
               },
               function (error) {

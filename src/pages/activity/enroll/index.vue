@@ -12,7 +12,7 @@
           :duration="3000"
         >
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
           </swiper-item>
         </swiper>
 
@@ -41,7 +41,9 @@
 
         <view class="image-list">
           <view class="title" style="padding-bottom: 16rpx">活动详情</view>
-          <view class="image-li" v-for="(item, key) in imageList" :key="key"> </view>
+          <view class="image-li" v-for="(item, key) in imageList" :key="key">
+            <image :src="item?.pictureUrl" style="width: 100%; height: 100%"></image>
+          </view>
         </view>
       </view>
     </view>
@@ -68,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
@@ -83,75 +85,30 @@ import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
-
+import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
 
 const sharePopupRef = ref()
-const shareData = {
-  title: '分享标题',
-  path: '/pages/index/index',
-  imageUrl: '分享图片地址',
-  desc: '分享描述',
-}
 
 // 显示分享弹窗
 const showShare = () => {
   sharePopupRef.value.open()
 }
-
-// 处理分享事件
-const onShare = ({ type, shareData }: { type: string; shareData: any }) => {
-  console.log('分享类型:', type)
-  console.log('分享数据:', shareData)
-
-  // #ifdef MP-WEIXIN
-  if (type === 'friend') {
-    uni.showShareMenu({
-      withShareTicket: true,
-      menus: ['shareAppMessage'],
-    })
-  } else {
-    uni.showShareMenu({
-      withShareTicket: true,
-      menus: ['shareTimeline'],
-    })
+onShareAppMessage((res: any) => {
+  console.log(res, '44444444444444444444')
+  if (res.from === 'button') {
+    console.log('来自页面内分享按钮')
   }
-  // #endif
-}
+  return {
+    title: details.value.activityTitle, //分享的名称
+    path: '/pages/activity/enroll/index?activityId=' + activityId.value, //分享详情页面时，需要把所需参数代入
+    mpId: 'wxa4cc898866f7ae33', //此处配置微信小程序的AppId
+  }
+})
+// onShareTimeline((res:any) => {
+//   console.log(res,'55555555555555555');
+// })
 
-// 重要：必须使用这种方式定义分享方法
-const wxShare = {
-  onShareAppMessage(res) {
-    return {
-      title: shareData.title,
-      path: shareData.path,
-      imageUrl: shareData.imageUrl,
-      desc: shareData.desc,
-      success(res) {
-        console.log('分享成功', res)
-      },
-      fail(res) {
-        console.log('分享失败', res)
-      },
-    }
-  },
-  onShareTimeline(res) {
-    return {
-      title: shareData.title,
-      query: 'from=timeline',
-      imageUrl: shareData.imageUrl,
-      success(res) {
-        console.log('分享朋友圈成功', res)
-      },
-      fail(res) {
-        console.log('分享朋友圈失败', res)
-      },
-    }
-  },
-}
-
-// 将分享方法挂载到页面上
-defineExpose(wxShare)
 /**
  * 报名活动详情
  */
@@ -183,7 +140,9 @@ const handleToHome = () => {
   })
 }
 const { selectedMembers } = storeToRefs(activityStore)
-const handleToEnroll = () => {
+const handleToEnroll = async () => {
+  const userInfo = await checkAndGetUserInfo()
+  if (!userInfo) return
   console.log(details.value.registrationFee, 'details.value.registrationFee')
 
   activityStore.setActivityInfo({
@@ -223,11 +182,19 @@ interface Details {
   registrationFee: string
   endActivityDate: string
 }
+const shareData = reactive({
+  title: '分享标题',
+  path: '/pages/index/index',
+  imageUrl: '分享图片地址',
+})
 const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
 
   const data = res.data as ActivityInfo
+  shareData.title = data.activityTitle
+  shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
+  shareData.imageUrl = bannerPictures?.value[0].pictureUrl ? bannerPictures.value[0].pictureUrl : ''
   if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
     isshow.value = true
   }
@@ -240,37 +207,37 @@ const getActivityInfo = async (activityId: string) => {
     endActivityDate: data.endActivityDate,
     info: [
       {
-        ...details.value.info[0],
+        ...details.value.info?.[0],
         icon: shijian,
         name: data.startActivityDate,
       },
       {
-        ...details.value.info[1],
+        ...details.value.info?.[1],
         icon: time,
         name: data.deadlineTime,
       },
       {
-        ...details.value.info[2],
+        ...details.value.info?.[2],
         icon: money,
         name: '￥' + data.registrationFee + '元/人',
       },
       {
-        ...details.value.info[3],
+        ...details.value.info?.[3],
         icon: people,
         name: data.activityQuota + '人',
       },
       {
-        ...details.value.info[4],
+        ...details.value.info?.[4],
         icon: leader,
         name: data.activityDirector,
       },
       {
-        ...details.value.info[5],
+        ...details.value.info?.[5],
         icon: phone,
         name: data.directorPhoneNumber,
       },
       {
-        ...details.value.info[6],
+        ...details.value.info?.[6],
         icon: address,
         name: data.activityAddress,
       },
