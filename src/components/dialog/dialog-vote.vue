@@ -13,7 +13,11 @@
         <view class="dialog-vote-header-left">获取更多票数</view>
         <view class="dialog-vote-header-center">投票</view>
         <view class="dialog-vote-header-right" @click="onClickClose">
-          <image class="dialog-vote-header-close" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/icon_close.png"></image
+          <image
+            class="dialog-vote-header-close"
+            mode="widthFix"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/icon_close.png"
+          ></image
         ></view>
       </view>
       <view class="dialog-vote-main">
@@ -26,7 +30,11 @@
             @click="activeSelIndex = index"
           >
             <view class="flex-center dialog-vote-list-item-title">
-              <image class="prize-icon" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/money.png"></image>
+              <image
+                class="prize-icon"
+                mode="widthFix"
+                src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/money.png"
+              ></image>
               {{ item.type === 'custom' ? '自定义' : item.num ? `${item.num}票` : '' }}
             </view>
             <view v-if="item.type !== 'custom'" class="flex-center dialog-vote-list-item-prize">
@@ -50,6 +58,7 @@
 <script lang="ts" setup>
 import { nextTick, ref, watch } from 'vue'
 import { getVotingPackage } from '@/api/activity'
+import { checkAndGetUserInfo } from '@/utils/user'
 
 const props = defineProps({
   visible: {
@@ -77,7 +86,10 @@ const voteList = ref([
 ])
 const customNum = ref(0)
 
-const onClickClose = () => {
+const onClickClose = async () => {
+  console.log('onClickClose')
+  const userInfo = await checkAndGetUserInfo()
+  if (!userInfo) return
   setVisible()
 }
 
@@ -107,11 +119,11 @@ const popupChange = (e: any) => {
 const setVisible = async (show = false) => {
   await nextTick()
   if (show) {
-	tipsPopup.value?.open('bottom')
-	const packRes = await getVotingPackage() as any;
-	voteList.value = packRes.data?.items?.map((items: any) => {
-		return { ...items, num: items.chanceFrequency, prize: items.packagePrice }
-	})
+    tipsPopup.value?.open('bottom')
+    const packRes = (await getVotingPackage()) as any
+    voteList.value = packRes.data?.items?.map((items: any) => {
+      return { ...items, num: items.chanceFrequency, prize: items.packagePrice }
+    })
   } else {
     tipsPopup.value?.close()
   }

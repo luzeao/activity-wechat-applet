@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 
 const props = defineProps({
@@ -31,27 +31,23 @@ const props = defineProps({
       title: '',
       path: '',
       imageUrl: '',
-      desc: '',
     }),
   },
 })
 
 // 分享给朋友
 onShareAppMessage(() => {
-  console.log(333333333)
+  console.log(props.shareData, 333333333)
 
   return {
     title: props.shareData.title,
     path: props.shareData.path,
     imageUrl: props.shareData.imageUrl,
-    desc: props.shareData.desc,
   }
 })
 
 // 分享到朋友圈
 onShareTimeline(() => {
-  console.log(22222)
-
   return {
     title: props.shareData.title,
     query: `path=${props.shareData.path}`,
@@ -69,14 +65,33 @@ const handleClose = () => {
   popup.value.close()
 }
 
+const initShare = () => {
+  // #ifdef MP-WEIXIN
+  uni.showShareMenu({
+    withShareTicket: true,
+    menus: ['shareAppMessage', 'shareTimeline'],
+    success() {
+      console.log('分享菜单启用成功')
+    },
+    fail(err) {
+      console.error('分享菜单启用失败', err)
+    },
+  })
+  // #endif
+}
+
+// 页面加载时初始化
+onMounted(() => {
+  initShare()
+})
+
 const handleShareTimeline = () => {
   // #ifdef MP-WEIXIN
-  wx.showShareMenu({
-    withShareTicket: true,
-    menus: ['shareTimeline'],
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
   })
-  console.log(111111111)
-
   // #endif
   handleClose()
 }
@@ -111,7 +126,7 @@ defineExpose({
 
   .share-content {
     display: flex;
-    padding: 40rpx 60rpx;
+    // padding: 40rpx 60rpx;
     justify-content: space-around;
 
     .share-item {

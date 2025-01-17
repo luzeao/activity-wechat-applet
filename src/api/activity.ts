@@ -256,7 +256,7 @@ export const purchasePackage = <T>(data: any) => {
 /**
  * 获取热门活动记录
  */
-export const getActivityPopularRecords = (cityId: string) => {
+export const getActivityPopularRecords = (cityId: string, isAll: boolean = true) => {
   return http({
     url: '/api/activity/popular/records',
     method: 'GET',
@@ -264,6 +264,7 @@ export const getActivityPopularRecords = (cityId: string) => {
       pageIndex: 1,
       pageSize: 15,
       cityId,
+      isAll,
     },
   })
 }

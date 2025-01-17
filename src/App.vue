@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onLaunch, onShow, onHide, onLoad } from '@dcloudio/uni-app'
 import { wxLogin } from '@/core/sign/index'
-onLaunch(async () => {
-  console.log('App Launch')
-  let lohin = await wxLogin()
-  console.log(lohin, 'lohin')
-})
+// onLaunch(async () => {
+//   console.log('App Launch')
+//   let lohin = await wxLogin()
+//   console.log(lohin, 'lohin')
+// })
 onShow(() => {
   console.log('App Show')
 })
