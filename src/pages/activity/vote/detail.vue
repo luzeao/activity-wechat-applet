@@ -138,7 +138,7 @@ const activityId = ref('')
 const remainVotes = ref(0)
 const getVoteChance = async (activityId: any) => {
   const res: any = await getGroupBuyActivityVoteChance(activityId)
-  remainVotes.value = res.data.chanceQuantity
+  remainVotes.value = res.data?.chanceQuantity || 0
   console.log('投票机会', remainVotes.value)
 }
 const getChancePackageRecords = async () => {
