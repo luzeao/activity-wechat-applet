@@ -42,19 +42,21 @@ const setActiveTab = (index: number, tab: any) => {
   display: flex;
   background: white;
   font-size: 28rpx;
+  overflow: auto;
   .tab-item {
     padding: 0 20px;
     height: 88rpx;
     line-height: 88rpx;
     cursor: pointer;
     position: relative; // 添加相对定位
+    white-space: nowrap;
 
     &::after {
       // 添加伪元素
       content: '';
       position: absolute;
       left: 50%;
-      bottom: -1px;
+      bottom: 0;
       transform: translateX(-36rpx);
       width: 0;
       height: 4rpx;
