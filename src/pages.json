@@ -181,12 +181,6 @@
       }
     },
     {
-      "path": "pages/activity/enroll/list",
-      "style": {
-        "navigationBarTitleText": "投票记录"
-      }
-    },
-    {
       "path": "pages/activity/group/index",
       "style": {
         "navigationBarTitleText": "活动详情"
