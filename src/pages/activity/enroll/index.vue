@@ -358,9 +358,9 @@ const details = ref<Details>({
 }
 
 .avatar {
-  position: absolute;
+  position: relative;
   width: 100%;
-  top: 356rpx;
+  // top: 356rpx;
   text-align: center;
   height: 64rpx;
   background: #30294b;
@@ -368,11 +368,17 @@ const details = ref<Details>({
   color: #fff;
   line-height: 64rpx;
   font-size: 20rpx;
+  bottom: 64rpx;
 }
 
 #shareBtn {
   position: absolute;
   z-index: 2;
   opacity: 0;
+}
+
+.swiperbox {
+  height: 420rpx;
+  width: 100%;
 }
 </style>

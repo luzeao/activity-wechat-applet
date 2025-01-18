@@ -40,7 +40,10 @@
           </view>
 
           <view class="main-content">
-            <image :src="item.activityCoverPictureUrl" class="activity-image"></image>
+            <image
+              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+              class="activity-image"
+            ></image>
             <view class="content-right">
               <view class="title">{{ item.activityTitle }}</view>
               <view class="location goods-inimg">
@@ -77,6 +80,7 @@
 import { ref, onMounted, reactive } from 'vue'
 import { getCustomerRegistrationRecords } from '@/api/group'
 import dizhi from '@/static/index/dizhi.png'
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未开始', '进行中', '已结束']

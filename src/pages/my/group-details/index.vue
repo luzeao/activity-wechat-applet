@@ -39,7 +39,11 @@
 
           <view class="group-content">
             <view class="goods-image-box">
-              <image class="goods-image" :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              <image
+                class="goods-image"
+                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                mode="aspectFill"
+              />
               <view
                 class="arans-image-box"
                 style="display: flex; align-items: center; justify-content: center; transform: translateX(30rpx)"
@@ -76,6 +80,7 @@
 </template>
 
 <script setup>
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
 import { getGroupBuyActivityCustomerGroupRecords } from '@/api/group'
 import arans from '@/static/index/arans.png'

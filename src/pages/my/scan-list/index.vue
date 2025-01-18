@@ -197,7 +197,6 @@ const selectCard = (index: number) => {
   height: calc(100vh - 275rpx);
   padding: 20rpx;
   overflow: auto;
-  border: 1rpx solid transparent;
 
   .card {
     height: 344rpx;
@@ -207,11 +206,15 @@ const selectCard = (index: number) => {
     margin-bottom: 20rpx;
     box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
     position: relative;
+    // background-image: url('@/assets/images/scanqsheng.png');
+    // background-color: no-repeat;
+    background-size: 100% 100%;
     // transition: all 0.3s ease;
+    border: 1rpx solid transparent;
 
     &.card-selected {
       border: 1rpx solid #7367f0;
-      background: rgba(115, 103, 240, 0.05);
+      // background: rgba(115, 103, 240, 0.05);
     }
 
     .card-header {

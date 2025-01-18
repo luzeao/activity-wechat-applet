@@ -35,7 +35,10 @@
           </view>
 
           <view class="main-content">
-            <image :src="item.activityCoverPictureUrl" class="activity-image"></image>
+            <image
+              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+              class="activity-image"
+            ></image>
             <view class="content-right">
               <view class="title" :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{
                 item.orderSubjectName
@@ -74,6 +77,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, reactive, onUnmounted } from 'vue'
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
 const payOrder = async (item: any) => {

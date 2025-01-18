@@ -195,7 +195,7 @@
     {
       "path": "pages/activity/group/add-member",
       "style": {
-        "navigationBarTitleText": "新增成员"
+        "navigationBarTitleText": ""
       }
     },
     {

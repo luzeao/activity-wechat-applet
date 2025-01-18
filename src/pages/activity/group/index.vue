@@ -44,11 +44,11 @@
                 <view v-if="newTime.day > 0" class="time-box">{{ newTime.day }} </view>
                 <span v-if="newTime.day > 0" style="font-size: 24rpx; padding: 2px 8rpx">天</span>
 
-                <view class="time-box">{{ newTime.hours }}</view>
+                <view class="time-box">{{ String(newTime.hours).padStart(2, '0') }}</view>
                 :
-                <view class="time-box">{{ newTime.minutes }}</view>
+                <view class="time-box">{{ String(newTime.minutes).padStart(2, '0') }}</view>
                 :
-                <view class="time-box">{{ newTime.seconds }}</view>
+                <view class="time-box">{{ String(newTime.seconds).padStart(2, '0') }}</view>
               </view>
             </view>
           </view>
@@ -118,7 +118,7 @@
                     </view>
                   </view>
                 </view>
-                <view class="flex items-center gap-8" style="font-size: 12px">
+                <view class="flex items-center gap-8" style="font-size: 24rpx">
                   <view v-if="item.remainingQuantity < item.requiredQuantity">
                     <view class="flex justify-end"
                       >还差<view style="color: red">{{ item.remainingQuantity }}</view
@@ -128,14 +128,7 @@
                   </view>
                   <view
                     @click="handleClick('2', details.coursePackageActivityPrice, item.recordId, item.remainingQuantity)"
-                    style="
-                      width: 100rpx;
-                      height: 100%;
-                      background: red;
-                      color: white;
-                      padding: 8rpx 16rpx;
-                      text-align: center;
-                    "
+                    style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
                   >
                     直接拼</view
                   >
@@ -429,7 +422,7 @@ const calculateTimeLeft = (endTime: string) => {
     }
 
     .tag-list {
-      margin-top: 16rpx;
+      margin: 16rpx 0;
     }
 
     .tag-li {
@@ -439,8 +432,9 @@ const calculateTimeLeft = (endTime: string) => {
       color: #fefeff;
       // border-radius: 5px;
     }
+
     .tag-list {
-      padding: 10rpx 30rpx;
+      // padding: 10rpx 30rpx;
       font-size: 22rpx;
       color: #000000;
       // border-radius: 5px;
@@ -460,7 +454,7 @@ const calculateTimeLeft = (endTime: string) => {
 }
 
 .details-top {
-  height: 252rpx;
+  // height: 252rpx;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -494,6 +488,7 @@ const calculateTimeLeft = (endTime: string) => {
 .swiperbox {
   height: 488rpx;
 }
+
 .classwidth {
   width: 500rpx;
   overflow: hidden;

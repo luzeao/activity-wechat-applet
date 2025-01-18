@@ -24,7 +24,13 @@
     <view class="index-banner" style="height: 320rpx; background: white; margin-bottom: 40rpx">
       <swiper style="height: 100%">
         <swiper-item v-for="item in bannerList" :key="item.activityId">
-          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%" />
+          <image
+            v-if="item.activityCoverPictureUrl"
+            :src="item.activityCoverPictureUrl"
+            mode="scaleToFill"
+            style="width: 100%; height: 100%"
+          />
+          <image v-else src="@/assets/images/lack.svg" mode="aspectFill" style="width: 100%; height: 100%" />
         </swiper-item>
       </swiper>
     </view>
@@ -52,7 +58,11 @@
               class="group-left"
               style="width: 248rpx; height: 160rpx; background: rgb(241, 239, 246); overflow: hidden"
             >
-              <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%"></image>
+              <image
+                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                mode="scaleToFill"
+                style="width: 100%; height: 100%"
+              ></image>
             </view>
             <view class="flex-1" style="padding: 8rpx">
               <view class="title">{{ item.activityTitle }}</view>
@@ -139,7 +149,7 @@ import { ref, watch } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
-
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { apiActivityRecords, getActivityPopularRecords } from '@/api/activity'
 
 import { useCustomLocation } from '@/core/hooks/common'
@@ -225,6 +235,7 @@ const getBanner = async (cityId: string) => {
 
   if (code === 2000) {
     const { items } = data
+    console.log(items, 'items')
     bannerList.value = items
   }
 }
