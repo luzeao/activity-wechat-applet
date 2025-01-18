@@ -388,7 +388,7 @@ const calculateTimeLeft = (endTime: string) => {
 
 // 底部样式
 .footer {
-  height: 100rpx;
+  height: 164rpx;
 
   .actions-left {
     width: 222rpx;
