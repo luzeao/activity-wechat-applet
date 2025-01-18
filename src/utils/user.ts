@@ -3,8 +3,9 @@ import { useUserStore } from '@/stores'
 import { wxLogin } from '@/core/sign/index'
 export const checkAndGetUserInfo = async (callback?: () => void) => {
   const token = uni.getStorageSync('token')
+  const userStore = useUserStore()
 
-  console.log(token, 'token')
+  console.log(token, userStore.userInfo, 'token')
 
   if (!token) {
     const { confirm } = await uni.showModal({
@@ -22,13 +23,17 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
     return false
   }
 
+  // 如果已经有用户信息，直接返回
+  if (userStore.userInfo) {
+    return userStore.userInfo
+  }
+
   try {
     const res = await getUserInfoAPI()
     const { data } = res
     console.log(data, 'data')
 
     if (data) {
-      const userStore = useUserStore()
       userStore.setUserInfo(data)
       return data
     }

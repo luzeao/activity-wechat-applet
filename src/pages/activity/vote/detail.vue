@@ -4,7 +4,7 @@
     <view class="player-info">
       <view class="player-header">
         <view class="player-number">{{ playerInfo.playerSerialNumber }}号选手</view>
-        <image class="avatar" src="@/assets/images/jiangbei.png" mode="aspectFill"></image>
+        <image class="avatar" :src="playerInfo.playerAvatarUrl" mode="aspectFill"></image>
         <view class="player-number"></view>
       </view>
 
@@ -34,7 +34,10 @@
         <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
         <text>分享</text>
       </view>
-      <view class="vote-time"> 截止{{ playerInfo.deadlineTime }}前可投票 </view>
+      <view class="vote-time">
+        <view>截止{{ formatDate(playerInfo.deadlineTime) }}</view>
+        <view>{{ formatTime(playerInfo.deadlineTime) }} 前可投票</view>
+      </view>
       <button
         class="vote-btn"
         @click="handleVote"
@@ -49,7 +52,10 @@
         <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
         <text>分享</text>
       </view>
-      <view class="vote-time"> 截止{{ playerInfo.deadlineTime }}前可投票 </view>
+      <view class="vote-time">
+        <view>截止{{ formatDate(playerInfo.deadlineTime) }}</view>
+        <view>{{ formatTime(playerInfo.deadlineTime) }} 前可投票</view>
+      </view>
       <button
         v-if="remainVotes > 0"
         class="vote-btn"
@@ -152,6 +158,19 @@ const getChancePackageRecords = async () => {
     }
   })
 }
+const formatDate = (dateString: string) => {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
+}
+
+const formatTime = (dateString: string) => {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  const hours = date.getHours().toString().padStart(2, '0')
+  const minutes = date.getMinutes().toString().padStart(2, '0')
+  return `${hours}:${minutes}`
+}
 
 // 可以添加需要的数据和方法
 const playerInfo = ref<any>({})
@@ -200,6 +219,8 @@ const selectVoteOption = (option: any, index: number) => {
 }
 
 const confirmVote = async () => {
+  const userInfo = await checkAndGetUserInfo()
+  if (!userInfo) return
   const res: any = await getGroupBuyActivityChancePackagePurchase({
     activityId: activityId.value,
     playerId: playerId.value,
@@ -218,7 +239,7 @@ const confirmVote = async () => {
         uni.showToast({
           title: '支付未完成',
         })
-        uni.reLaunch({
+        uni.navigateTo({
           url: '/pages/my/order-details/index',
         })
       }
@@ -245,7 +266,8 @@ const isVoteExpired = computed(() => {
 <style lang="scss" scoped>
 .vote-detail {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: #faf8fe;
+  padding: 20rpx;
 
   .header {
     display: flex;
@@ -309,8 +331,8 @@ const isVoteExpired = computed(() => {
   }
 
   .vote-info {
-    padding: 20rpx;
-    background: #fff;
+    // padding: 20rpx;
+    // background: #fff;
     padding-bottom: 180rpx;
 
     .vote-info-item {
@@ -336,7 +358,7 @@ const isVoteExpired = computed(() => {
     background: #fff;
 
     .share-btn {
-      width: 80rpx;
+      width: 90rpx;
       display: flex;
       text-align: left;
       font-size: 24rpx;
@@ -350,7 +372,8 @@ const isVoteExpired = computed(() => {
       flex: 1;
       font-size: 20rpx;
       color: #999;
-      text-align: center;
+      text-align: left;
+      margin-top: 10rpx;
     }
 
     .vote-btn {

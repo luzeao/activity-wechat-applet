@@ -41,19 +41,17 @@
           </view>
 
           <view class="main-content">
-            <image :src="item.agencyLogo" class="activity-image"></image>
+            <image
+              :src="item.prizeCoverPictureUrl ? item.prizeCoverPictureUrl : hotquesheng"
+              class="activity-image"
+            ></image>
             <view class="content-right">
               <view class="title">{{ item.prizeName }}</view>
               <view class="location goods-inimg">
                 <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
                 {{ item.activityAddress }}
               </view>
-              <!-- <view class="participant">参与人员：{{ item.studentName }}</view> -->
             </view>
-            <!-- <view class="bottom-info">
-                <view class="price">¥ {{ item.activityPrice }}</view>
-                <view class="actual-price">实付：¥ {{ item.orderAmount }}</view>
-              </view> -->
           </view>
 
           <view class="more-btn">
@@ -89,6 +87,7 @@ import { ref, onMounted, reactive, nextTick } from 'vue'
 import { getCustomerWinningRecords, getCustomerWinningRecordDetail } from '@/api/group'
 import dizhi from '@/static/index/dizhi.png'
 import UQRCode from 'uqrcodejs'
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未领取', '已领取']

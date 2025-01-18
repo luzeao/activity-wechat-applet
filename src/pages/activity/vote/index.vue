@@ -122,6 +122,7 @@ const remainVotes = ref(0)
 
 // 投票方法
 const handleVote = async (item: any) => {
+  console.log('投票', item)
   const userInfo = await checkAndGetUserInfo(() => {
     getVoteChance(activityId.value)
   })

@@ -177,4 +177,7 @@ export default {
   gap: 28rpx;
   padding-bottom: 28rpx;
 }
+.member-footer {
+  height: 164rpx;
+}
 </style>

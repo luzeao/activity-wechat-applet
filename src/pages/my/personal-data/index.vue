@@ -156,4 +156,12 @@ onLoad(() => {
   width: 600rpx;
   margin: 0 auto;
 }
+.modify-form {
+  border-radius: 24rpx;
+  // background: #fff;
+  // padding: 20rpx;
+}
+.phone-box {
+  border-bottom: 1px solid transparent;
+}
 </style>

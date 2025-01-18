@@ -36,7 +36,7 @@
       class="flex items-center justify-center"
       style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255)"
     >
-      <image :src="props.data.avatarUrl" style="width: 100%; height: 100%" />
+      <image :src="props.data.avatarUrl" style="width: 100%; height: 100%; border-radius: 50%" />
     </view>
     <view class="flex-1" style="padding-left: 22rpx">
       <view class="flex">

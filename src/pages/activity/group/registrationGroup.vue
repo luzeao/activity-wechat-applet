@@ -36,7 +36,7 @@
 
     <!-- 成员选择区域 -->
     <view class="member-select" @click="handleSelect">
-      <view class="select-box"> 请选择拼团成员 </view>
+      <view class="select-box"> 请选择参团成员 </view>
     </view>
 
     <!-- 底部支付栏 -->
@@ -246,10 +246,10 @@ const handleSwipeClick = (e: any, member: any) => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20rpx 30rpx;
+    padding: 8px;
     background-color: #fff;
     box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
-
+    height: 164rpx;
     .total {
       .price {
         font-weight: 500;

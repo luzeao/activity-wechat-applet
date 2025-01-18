@@ -115,9 +115,10 @@ const scanQRCode = () => {
     },
   })
 }
-const login = () => {
+const login = async () => {
   console.log(111)
-  getUserInfos()
+  await wxLogin()
+  await getUserInfos()
 }
 const toMenu = async (item: any) => {
   if (item.name !== '系统设置') {
@@ -136,7 +137,6 @@ const getUserInfos = async () => {
     const res = await getUserInfoAPI()
     console.log(res, '获取用户信息')
     const { data } = res
-    wxLogin()
     if (data) {
       userStore.setUserInfo(data)
       userInfo.value.customerName = data.customerName || ''
@@ -146,10 +146,6 @@ const getUserInfos = async () => {
     console.error('获取用户信息失败:', error)
   }
 }
-// onLoad(() => {
-
-//   getUserInfo()
-// })
 onShow(() => {
   getUserInfo()
 })

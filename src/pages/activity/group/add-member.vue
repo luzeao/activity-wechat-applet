@@ -110,6 +110,11 @@ onMounted(() => {
 onLoad((option: any) => {
   const { id } = option
   studentId.value = id
+  if (id) {
+    uni.setNavigationBarTitle({ title: '编辑成员' })
+  } else {
+    uni.setNavigationBarTitle({ title: '新增成员' })
+  }
 })
 
 const submit = async () => {
