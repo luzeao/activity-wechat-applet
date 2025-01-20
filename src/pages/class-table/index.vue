@@ -2,19 +2,20 @@
   <view class="class-table">
     <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange">
       <view class="tab-info">
-        <Calendar />
-
+        <Calendar @selectDay="selectDay" />
         <view class="course-list">
-          <view class="course-li flex">
-            <image class="li-image" />
-            <view class="info">
-              <view class="time-rang">09:00-10:00</view>
-              <view class="class">少儿篮球初级一班</view>
-              <view class="address">江汉篮球训练营-恒大名都店-东区A教室</view>
-            </view>
+          <LoadingView ref="loadingRef">
+            <view class="course-li flex" v-for="(item, key) in courseList" :key="key">
+              <image class="li-image" />
+              <view class="info flex-1">
+                <view class="time-rang">09:00-10:00</view>
+                <view class="class">少儿篮球初级一班</view>
+                <view class="address">江汉篮球训练营-恒大名都店-东区A教室</view>
+              </view>
 
-            <view class="state">已上课</view>
-          </view>
+              <view class="state">已上课</view>
+            </view>
+          </LoadingView>
         </view>
       </view>
     </Tasb>
@@ -22,14 +23,16 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'
 import { getScheduleStudentRecords, getScheduleRecords } from '@/api/my'
 
 import Tasb from '@/components/tabs/index.vue'
 import Calendar from '@/components/calendar/index.vue'
+import LoadingView from '@/components/loadingView/index.vue'
 
+const loadingRef = ref()
 const tabs = ref<any>([])
 const activeTab = ref(0)
 
@@ -37,6 +40,7 @@ const courseList = ref<any>([])
 const handleTabChange = (val: number, tab: any) => {
   console.log('handleTabChange', val, tab)
   activeTab.value = val
+  getRecords()
 }
 onLoad(() => {
   init()
@@ -45,19 +49,30 @@ onLoad(() => {
 // 初始化
 const init = async () => {
   const { data } = (await getScheduleStudentRecords()) as any
-  console.log('getScheduleStudentRecords', data)
   tabs.value = data.items.map((item: any) => {
     return {
       ...item,
       title: item.studentName,
     }
   })
+
+  getRecords()
+}
+
+const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) => {
+  loadingRef.value?.showLoading()
+  const studentId = tabs.value[activeTab.value].studentId
   const res = (await getScheduleRecords({
-    endDate: dayjs().format('YYYY-MM-DD'),
-    startDate: dayjs().format('YYYY-MM-DD'),
-    studentId: data.items[0].studentId,
+    endDate: date,
+    startDate: date,
+    studentId,
   })) as any
   courseList.value = res.data.items || []
+  loadingRef.value?.setEmpty(true)
+}
+
+const selectDay = (day: any) => {
+  getRecords(dayjs(day).format('YYYY-MM-DD'))
 }
 
 // 上课记录详情
@@ -71,6 +86,10 @@ const goDetails = (record: any) => {
 </script>
 
 <style scoped lang="scss">
+.empty-text {
+  color: #c0bcc9;
+  font-size: 24rpx;
+}
 .class-table {
   position: relative;
   overflow: hidden auto;
@@ -106,6 +125,7 @@ const goDetails = (record: any) => {
       display: block;
       width: 179rpx;
       height: 144rpx;
+      background: #f1eff6;
     }
 
     .time-rang {

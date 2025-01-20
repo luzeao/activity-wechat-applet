@@ -3,7 +3,8 @@
     <view v-show="!isEmpty">
       <slot></slot>
     </view>
-    <view v-if="isEmpty" class="empty-view">
+    <view v-if="loading" class="loading-spinner"></view>
+    <view v-if="isEmpty && !loading" class="empty-view">
       <image class="empty-img" :src="LockImg" />
       <view class="empty-text">{{ props.emptyText }}</view>
     </view>
@@ -32,14 +33,14 @@ const setEmpty = (val: boolean) => {
 
 const showLoading = () => {
   loading.value = true
-  uni.showLoading({
-    title: '加载中...',
-  })
+  // uni.showLoading({
+  //   title: '加载中...',
+  // })
 }
 
 const hideLoading = () => {
   loading.value = false
-  uni.hideLoading()
+  // uni.hideLoading()
 }
 
 onMounted(() => {
@@ -56,6 +57,22 @@ defineExpose({
 <style scoped lang="scss">
 .loading-view {
   height: 100%;
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-left-color: #09f;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 
   .empty-view {
     text-align: center;
