@@ -72,6 +72,7 @@ import { getScanCodeRegisterAgencyData } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
+import { checkAndGetUserInfo } from '@/utils/user'
 onLoad((options: any) => {
   console.log(options, 'options')
   storeId.value = options.storeId
@@ -121,28 +122,39 @@ const selectedCard = ref(0)
 const activityStore = useActivityStore()
 const { selectedMembers } = storeToRefs(activityStore)
 // 确认购买
-const confirmPurchase = () => {
-  if (!agreed.value) {
-    uni.showToast({
-      title: '请先同意购买协议',
-      icon: 'none',
+const confirmPurchase = async () => {
+  // 使用 await 等待用户信息检查完成
+  const userInfo = await checkAndGetUserInfo(() => {
+    if (!agreed.value) {
+      uni.showToast({
+        title: '请先同意购买协议',
+        icon: 'none',
+      })
+      return
+    }
+
+    if (!cardList.value[selectedCard.value]) {
+      uni.showToast({
+        title: '请选择课程包',
+        icon: 'none',
+      })
+      return
+    }
+
+    // 所有验证通过后，再存储信息并跳转
+    uni.setStorageSync('selectedCoursePackage', storeInfo.value)
+    uni.setStorageSync('selectedCoursePackageId', cardList.value[selectedCard.value])
+    selectedMembers.value = []
+
+    uni.navigateTo({
+      url: `/pages/my/scan-list/scan-details`,
     })
-    return
-  }
-  if (!cardList.value[selectedCard.value]) {
-    uni.showToast({
-      title: '请选择课程包',
-      icon: 'none',
-    })
-    return
-  }
-  // 存储选中的课程包信息
-  uni.setStorageSync('selectedCoursePackage', storeInfo.value)
-  uni.setStorageSync('selectedCoursePackageId', cardList.value[selectedCard.value])
-  selectedMembers.value = []
-  uni.navigateTo({
-    url: `/pages/my/scan-list/scan-details`,
   })
+
+  // 如果没有用户信息，函数会在这里返回，不会继续执行
+  if (!userInfo) {
+    return
+  }
 }
 
 // 添加切换函数
@@ -206,26 +218,18 @@ const selectCard = (index: number) => {
     margin-bottom: 20rpx;
     box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
     position: relative;
-    // background-image: url('@/assets/images/scanqsheng.png');
-    // background-color: no-repeat;
     background-size: 100% 100%;
-    // transition: all 0.3s ease;
-    border: 1rpx solid transparent;
+    border: 10rpx solid transparent;
 
     &.card-selected {
-      border: 1rpx solid #7367f0;
-      // background: rgba(115, 103, 240, 0.05);
+      border: 10rpx solid #7367f0;
     }
 
     .card-header {
       display: flex;
-      // justify-content: space-between;
-      // align-items: center;
       align-items: baseline;
       margin-bottom: 20rpx;
       padding-bottom: 20rpx;
-      // border-bottom: 1rpx solid #f5f5f5;
-
       .title {
         font-size: 32rpx;
         font-weight: 500;

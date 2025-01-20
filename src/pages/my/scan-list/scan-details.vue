@@ -222,11 +222,12 @@ const handleSwipeClick = (e: any, member: any) => {
     margin-bottom: 20rpx;
     box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
     position: relative;
+    background-size: 100% 100%;
     // transition: all 0.3s ease;
 
     &.card-selected {
       border: 1rpx solid #7367f0;
-      background: rgba(115, 103, 240, 0.05);
+      // background: rgba(115, 103, 240, 0.05);
     }
 
     .card-header {
