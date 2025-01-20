@@ -48,20 +48,28 @@ onLoad(() => {
 
 // 初始化
 const init = async () => {
+  // /api/edu/schedule/calendar/records 获取那几天有课程
+  // /api/edu/schedule/records 当天的课程记录
   const { data } = (await getScheduleStudentRecords()) as any
-  tabs.value = data.items.map((item: any) => {
-    return {
-      ...item,
-      title: item.studentName,
-    }
-  })
+  tabs.value =
+    data?.items.map((item: any) => {
+      return {
+        ...item,
+        title: item.studentName,
+      }
+    }) || []
 
   getRecords()
 }
 
 const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) => {
   loadingRef.value?.showLoading()
-  const studentId = tabs.value[activeTab.value].studentId
+  const studentId = tabs?.value[activeTab.value]?.studentId || null
+  if (!studentId) {
+    courseList.value = []
+    loadingRef.value?.setEmpty(true)
+    return
+  }
   const res = (await getScheduleRecords({
     endDate: date,
     startDate: date,
