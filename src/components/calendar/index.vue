@@ -1,6 +1,11 @@
 <template>
   <view class="weekly-calendar">
-    <view class="current-date"> {{ currentDate.format('YYYY.MM') }} </view>
+    <picker class="current-date" mode="date" fields="month" @change="bindDateChange">
+      <view class="flex items-center" style="gap: 8rpx">
+        <text>{{ currentDate.format('YYYY.MM') }}</text>
+        <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+      </view>
+    </picker>
     <view class="weekly-group flex">
       <view
         class="week-display"
@@ -9,6 +14,21 @@
         @touchmove="handleTouchMove"
         :animation="animationData"
       >
+        <view class="week-display week-absolute left">
+          <view
+            v-for="(day, index) in prevWeekData"
+            :key="index"
+            class="week-li flex flex-col items-center justify-center"
+            @click="onClick(day)"
+          >
+            <view class="month">{{ day.format('ddd') }}</view>
+            <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
+              day.format('DD')
+            }}</view>
+            <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
+            <view class="seat" v-else></view>
+          </view>
+        </view>
         <view
           v-for="(day, index) in currentWeek"
           :key="index"
@@ -22,6 +42,22 @@
           <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
           <view class="seat" v-else></view>
         </view>
+
+        <view class="week-display week-absolute right">
+          <view
+            v-for="(day, index) in nextWeekData"
+            :key="index"
+            class="week-li flex flex-col items-center justify-center"
+            @click="onClick(day)"
+          >
+            <view class="month">{{ day.format('ddd') }}</view>
+            <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
+              day.format('DD')
+            }}</view>
+            <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
+            <view class="seat" v-else></view>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -33,6 +69,8 @@ import dayjs from 'dayjs'
 
 import updateLocale from 'dayjs/plugin/updateLocale'
 
+import SelectIcon from '@/assets/images/select.svg'
+
 dayjs.extend(updateLocale)
 dayjs.updateLocale('en', {
   weekdaysShort: ['日', '一', '二', '三', '四', '五', '六'],
@@ -43,15 +81,25 @@ dayjs.updateLocale('en', {
 const currentWeek = ref<any>([])
 const currentDate = ref<any>(dayjs()) // 添加当前日期变量
 
+const nextWeekData = ref<any>([])
+const prevWeekData = ref<any>([])
+
 const activeDay = ref(dayjs())
 console.log('activeDay', activeDay.value)
 
 let startX = 0
 const animationData = ref()
 
+// 滚动的距离
+const sildeDistance = ref<number>(300)
+
 const animation = uni.createAnimation({
   duration: 300,
   timingFunction: 'ease',
+})
+
+const animationRestore = uni.createAnimation({
+  duration: 0,
 })
 
 const onClick = (day: any) => {
@@ -66,6 +114,12 @@ const generateWeek = (startDay: Date | string) => {
 const updateWeek = (startDay: Date | string) => {
   currentWeek.value = generateWeek(startDay)
   currentDate.value = startDay // 更新当前日期为当前周的第一天
+  nextWeekData.value = generateWeek(currentWeek.value[0].add(7, 'day'))
+  prevWeekData.value = generateWeek(currentWeek.value[0].subtract(7, 'day'))
+}
+
+const bindDateChange = (event: any) => {
+  console.log('bindDateChange', event.detail.value)
 }
 
 const prevWeek = () => {
@@ -80,32 +134,46 @@ const nextWeek = () => {
 
 const handleTouchStart = (event: any) => {
   startX = event.touches[0].pageX
+  console.log('handleTouchStart', startX)
 }
 
 const handleTouchMove = (event: any) => {
   const endX = event.touches[0].clientX
   const deltaX = startX - endX
+  console.log('handleTouchMove', endX, startX)
   sildeAnimation(deltaX)
 }
 
 const handleTouchEnd = (event: any) => {
-  sildeAnimation(0)
+  // sildeAnimation(0)
   const endX = event.changedTouches[0].pageX
   const deltaX = startX - endX
 
+  // 向右滑动超过50px
   if (deltaX > 50) {
-    // 向右滑动超过50px
-    nextWeek()
+    sildeAnimation(sildeDistance.value)
+    setTimeout(() => {
+      nextWeek()
+      sildeAnimationRestore(0)
+    }, 350)
   } else if (deltaX < -50) {
     // 向左滑动超过50px
+    sildeAnimation(-sildeDistance.value)
     prevWeek()
+    setTimeout(() => sildeAnimationRestore(0), 350)
+  } else {
+    sildeAnimation(0)
   }
 }
 
 const sildeAnimation = (x: number) => {
   animation.translateX(-x).step()
-
   animationData.value = animation.export()
+}
+
+const sildeAnimationRestore = (x: number) => {
+  animationRestore.translateX(-x).step()
+  animationData.value = animationRestore.export()
 }
 
 onMounted(() => {
@@ -137,13 +205,29 @@ onMounted(() => {
 }
 
 .week-display {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  // overflow-x: auto;
+  // scroll-snap-type: x mandatory;
   margin: 10px 0;
   width: 100%;
+}
+
+.week-absolute {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  top: 0;
+  margin: 0;
+
+  &.left {
+    left: -650rpx;
+  }
+  &.right {
+    right: -650rpx;
+  }
 }
 
 .week-li {
