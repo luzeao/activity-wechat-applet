@@ -106,8 +106,7 @@
     {
       "path": "pages/class-table/index",
       "style": {
-        "navigationBarTitleText": "课程表",
-        "navigationStyle": "custom"
+        "navigationBarTitleText": "课程表"
       }
     },
     {
