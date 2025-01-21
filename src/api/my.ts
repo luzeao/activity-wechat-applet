@@ -49,12 +49,12 @@ export const getOrderPayment = <T>(id: any) => {
     method: 'GET',
   })
 }
-
-// 获取课程表学员数据
-export const getScheduleStudentRecords = <T>() => {
+// 获取课程表日历记录数据
+export const getScheduleCalendarRecords = <T>(data: { endDate: string; startDate: string; studentId: string }) => {
   return http<T>({
-    url: `/api/edu/schedule/student/records`,
+    url: '/api/edu/schedule/calendar/records',
     method: 'GET',
+    data,
   })
 }
 
@@ -64,6 +64,14 @@ export const getScheduleRecords = <T>(data: any) => {
     url: `/api/edu/schedule/records`,
     method: 'GET',
     data,
+  })
+}
+
+// 获取课程表学员数据
+export const getScheduleStudentRecords = <T>() => {
+  return http<T>({
+    url: `/api/edu/schedule/student/records`,
+    method: 'GET',
   })
 }
 

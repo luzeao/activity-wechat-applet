@@ -26,7 +26,6 @@ const isEmpty = ref(false)
 const loading = ref(true)
 
 const setEmpty = (val: boolean) => {
-  console.log('setEmpty')
   isEmpty.value = val
   hideLoading()
 }

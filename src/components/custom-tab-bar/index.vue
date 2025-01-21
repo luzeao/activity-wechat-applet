@@ -87,7 +87,6 @@ onMounted(() => {
   const info = uni.getSystemInfoSync()
   const scale = 750 / info.windowWidth
   height.value = 156 / scale
-  console.log(height.value, 4433)
 })
 defineExpose()
 </script>

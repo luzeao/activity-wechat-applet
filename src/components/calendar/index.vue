@@ -25,7 +25,7 @@
             <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
               day.format('DD')
             }}</view>
-            <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
+            <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
             <view class="seat" v-else></view>
           </view>
         </view>
@@ -39,7 +39,7 @@
           <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
             day.format('DD')
           }}</view>
-          <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
+          <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
           <view class="seat" v-else></view>
         </view>
 
@@ -54,7 +54,7 @@
             <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
               day.format('DD')
             }}</view>
-            <view class="seat today" v-if="day.isSame(dayjs(), 'day')"></view>
+            <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
             <view class="seat" v-else></view>
           </view>
         </view>
@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeMount } from 'vue'
 import dayjs from 'dayjs'
 
 import updateLocale from 'dayjs/plugin/updateLocale'
@@ -77,6 +77,15 @@ dayjs.updateLocale('en', {
   weekStart: 1,
 })
 
+const props = defineProps({
+  schedule: {
+    type: Object,
+    default: () => {},
+  },
+})
+
+const emits = defineEmits(['selectDay', 'dateChange'])
+
 // 初始化当前周的第一天（周一）
 const currentWeek = ref<any>([])
 const currentDate = ref<any>(dayjs()) // 添加当前日期变量
@@ -85,8 +94,6 @@ const nextWeekData = ref<any>([])
 const prevWeekData = ref<any>([])
 
 const activeDay = ref(dayjs())
-console.log('activeDay', activeDay.value)
-
 let startX = 0
 const animationData = ref()
 
@@ -102,45 +109,62 @@ const animationRestore = uni.createAnimation({
   duration: 0,
 })
 
+const bindDateChange = (event: any) => {
+  const startOfDay: any = dayjs(event.detail.value).startOf('week')
+  updateWeek(startOfDay)
+  currentDate.value = dayjs(event.detail.value)
+  const { startDate, endDate } = getStartAndEndDate(event.detail.value)
+  emits('dateChange', { startDate, endDate })
+}
 const onClick = (day: any) => {
   console.log('点击了日期', day)
   activeDay.value = day
+  emits('selectDay', day.format('YYYY-MM-DD'))
 }
 
 const generateWeek = (startDay: Date | string) => {
   return Array.from({ length: 7 }, (_, i) => dayjs(startDay).add(i, 'day'))
 }
 
-const updateWeek = (startDay: Date | string) => {
-  currentWeek.value = generateWeek(startDay)
-  currentDate.value = startDay // 更新当前日期为当前周的第一天
-  nextWeekData.value = generateWeek(currentWeek.value[0].add(7, 'day'))
-  prevWeekData.value = generateWeek(currentWeek.value[0].subtract(7, 'day'))
+const getStartAndEndDate = (date: Date | string) => {
+  let startDate = dayjs(date).startOf('month')
+  let endDate = dayjs(date).endOf('month')
+
+  while (startDate.format('ddd') !== '一') {
+    startDate = startDate.subtract(1, 'day')
+  }
+
+  while (endDate.format('ddd') !== '日') {
+    endDate = endDate.add(1, 'day')
+  }
+  return { startDate: startDate.format('YYYY-MM-DD'), endDate: endDate.format('YYYY-MM-DD') }
 }
 
-const bindDateChange = (event: any) => {
-  console.log('bindDateChange', event.detail.value)
+const updateWeek = (startDay: Date | string) => {
+  currentWeek.value = generateWeek(startDay)
+  nextWeekData.value = generateWeek(currentWeek.value[0].add(7, 'day'))
+  prevWeekData.value = generateWeek(currentWeek.value[0].subtract(7, 'day'))
 }
 
 const prevWeek = () => {
   const newStartDay = currentWeek.value[0].subtract(7, 'day')
   updateWeek(newStartDay)
+  currentDate.value = currentWeek.value[0]
 }
 
 const nextWeek = () => {
   const newStartDay = currentWeek.value[0].add(7, 'day')
   updateWeek(newStartDay)
+  currentDate.value = currentWeek.value[currentWeek.value.length - 1]
 }
 
 const handleTouchStart = (event: any) => {
   startX = event.touches[0].pageX
-  console.log('handleTouchStart', startX)
 }
 
 const handleTouchMove = (event: any) => {
   const endX = event.touches[0].clientX
   const deltaX = startX - endX
-  console.log('handleTouchMove', endX, startX)
   sildeAnimation(deltaX)
 }
 
@@ -178,7 +202,12 @@ const sildeAnimationRestore = (x: number) => {
 
 onMounted(() => {
   const startOfDay: any = dayjs().startOf('week') // 获取当前周的周一
+  currentDate.value = dayjs() // 更新当前日期为当前周的第一天
   updateWeek(startOfDay)
+})
+
+defineExpose({
+  getStartAndEndDate,
 })
 </script>
 
@@ -268,7 +297,7 @@ onMounted(() => {
 }
 
 .current-date {
-  margin-top: 10px;
+  margin: 20rpx 0;
   font-size: 36rpx;
   font-weight: bold;
 }
