@@ -1,20 +1,20 @@
 <template>
   <view class="class-table">
-    <button @click="gopath">去登录</button>
+    <!-- <button @click="gopath">去登录</button> -->
     <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange">
       <view class="tab-info">
         <Calendar ref="calendarRef" @selectDay="selectDay" @dateChange="dateChange" :schedule="schedule" />
         <view class="course-list">
           <LoadingView ref="loadingRef">
-            <view class="course-li flex" v-for="(item, key) in courseList" :key="key">
+            <view class="course-li flex" v-for="(item, key) in courseList" :key="key" @click="goDetails(item)">
               <image class="li-image" />
               <view class="info flex-1">
-                <view class="time-rang">09:00-10:00</view>
-                <view class="class">少儿篮球初级一班</view>
-                <view class="address">江汉篮球训练营-恒大名都店-东区A教室</view>
+                <view class="time-rang">{{ item.startClassTime }}-{{ item.endClassTime }}</view>
+                <view class="class">{{ item.className }}</view>
+                <view class="address">{{ item.agencyName }}-{{ item.storeName }}-{{ item.classRoomName }}</view>
               </view>
 
-              <view class="state">已上课</view>
+              <view :class="['state', `color${getState(item)}`]">{{ item.scheduleStateDesc }}</view>
             </view>
           </LoadingView>
         </view>
@@ -41,16 +41,19 @@ const studentId = computed(() => {
   return tabs?.value[activeTab.value]?.studentId || null
 })
 
-const courseList = ref<any>([])
+const courseList = ref<any[]>([])
 
 // 课程记录
 const schedule = ref<any>({})
 
+// 测试使用
 const gopath = () => {
   uni.switchTab({ url: '/pages/index/my' })
 }
 const handleTabChange = (val: number) => {
   activeTab.value = val
+  schedule.value = []
+  getCalendarRecords()
   getRecords()
 }
 onLoad(() => {
@@ -69,14 +72,20 @@ const init = async () => {
         title: item.studentName,
       }
     }) || []
-  getCalendarRecords(calendarRef.value?.getStartAndEndDate())
+  getCalendarRecords()
   getRecords()
 }
 
-const getCalendarRecords = async (days?: any) => {
+const getCalendarRecords = async (days?: Date | string) => {
+  if (!calendarRef.value || !calendarRef.value.getStartAndEndDate) return
+  const startEndDates = calendarRef.value.getStartAndEndDate(days)
+  if (!startEndDates) return
+
+  const { startDate, endDate } = startEndDates
+
   const { data } = (await getScheduleCalendarRecords({
-    startDate: dayjs(days?.startDate).format('YYYY-MM-DD'),
-    endDate: dayjs(days?.endDate).format('YYYY-MM-DD'),
+    startDate,
+    endDate,
     studentId: studentId.value,
   })) as any
 
@@ -85,8 +94,8 @@ const getCalendarRecords = async (days?: any) => {
 
 const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) => {
   loadingRef.value?.showLoading()
+  courseList.value = []
   if (!studentId.value) {
-    courseList.value = []
     loadingRef.value?.setEmpty(true)
     return
   }
@@ -96,22 +105,41 @@ const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) =>
     studentId: studentId.value,
   })) as any
   courseList.value = res.data.items || []
-  loadingRef.value?.setEmpty(true)
+  loadingRef.value?.setEmpty(!res.data.items)
 }
 
 const selectDay = (day: any) => {
   getRecords(dayjs(day).format('YYYY-MM-DD'))
 }
 
-const dateChange = (daterang: any) => {
-  console.log('dateChange', daterang)
-  getCalendarRecords(daterang)
+const dateChange = (days: Date | string) => {
+  getCalendarRecords(days)
+}
+
+// 根据时间判断是否上课
+const getState = (schedule: any) => {
+  const now = dayjs()
+  const start = dayjs(`${schedule.scheduleDate} ${schedule.startClassTime}`)
+  const end = dayjs(`${schedule.scheduleDate} ${schedule.endClassTime}`)
+  // 待上课 上课中 上课后
+  if (now.isBefore(start)) {
+    return '1'
+  } else if (now.isAfter(start) && now.isBefore(end)) {
+    return '2'
+  } else if (now.isAfter(end)) {
+    return '3'
+  }
+
+  return ''
 }
 
 // 上课记录详情
 const goDetails = (record: any) => {
   uni.navigateTo({
-    url: `/pages/class-table/class-record?studentId=${studentId.value}&scheduleId=${record.scheduleId}`,
+    url: `/pages/class-table/class-record?scheduleId=${record.scheduleId}`,
+    success: function (res) {
+      res.eventChannel.emit('acceptDataOpenerPage', record)
+    },
   })
 }
 </script>
@@ -151,6 +179,11 @@ const goDetails = (record: any) => {
     position: absolute;
     right: 30rpx;
     top: 28rpx;
+    color: #5c5869;
+
+    &.color1 {
+      color: $uni-color-primary;
+    }
   }
 
   .li-image {

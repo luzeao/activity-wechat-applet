@@ -76,11 +76,10 @@ export const getScheduleStudentRecords = <T>() => {
 }
 
 // 获取上课记录数据
-export const getClassScheduleRecords = <T>(data: any) => {
+export const getClassScheduleRecords = <T>(scheduleId: string) => {
   return http<T>({
-    url: `/api/edu/schedule/class/records`,
+    url: `/api/edu/schedule/class/records/${scheduleId}`,
     method: 'GET',
-    data,
   })
 }
 

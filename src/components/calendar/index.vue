@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeMount } from 'vue'
+import { ref, onMounted } from 'vue'
 import dayjs from 'dayjs'
 
 import updateLocale from 'dayjs/plugin/updateLocale'
@@ -113,11 +113,15 @@ const bindDateChange = (event: any) => {
   const startOfDay: any = dayjs(event.detail.value).startOf('week')
   updateWeek(startOfDay)
   currentDate.value = dayjs(event.detail.value)
-  const { startDate, endDate } = getStartAndEndDate(event.detail.value)
-  emits('dateChange', { startDate, endDate })
+  triggerDateChange(event.detail.value)
+}
+
+// 触发datechange
+const triggerDateChange = (days: Date | string) => {
+  // const { startDate, endDate } = getStartAndEndDate(days)
+  emits('dateChange', days)
 }
 const onClick = (day: any) => {
-  console.log('点击了日期', day)
   activeDay.value = day
   emits('selectDay', day.format('YYYY-MM-DD'))
 }
@@ -127,8 +131,8 @@ const generateWeek = (startDay: Date | string) => {
 }
 
 const getStartAndEndDate = (date: Date | string) => {
-  let startDate = dayjs(date).startOf('month')
-  let endDate = dayjs(date).endOf('month')
+  let startDate = date ? dayjs(date).startOf('month') : currentDate.value.startOf('month')
+  let endDate = date ? dayjs(date).endOf('month') : currentDate.value.endOf('month')
 
   while (startDate.format('ddd') !== '一') {
     startDate = startDate.subtract(1, 'day')
@@ -144,6 +148,11 @@ const updateWeek = (startDay: Date | string) => {
   currentWeek.value = generateWeek(startDay)
   nextWeekData.value = generateWeek(currentWeek.value[0].add(7, 'day'))
   prevWeekData.value = generateWeek(currentWeek.value[0].subtract(7, 'day'))
+
+  if (props.schedule[currentWeek.value[0].format('YYYY-MM-DD')] === undefined) {
+    triggerDateChange(currentWeek.value[0].format('YYYY-MM-DD'))
+  }
+  console.log('props.schedule', props.schedule)
 }
 
 const prevWeek = () => {
@@ -200,14 +209,19 @@ const sildeAnimationRestore = (x: number) => {
   animationData.value = animationRestore.export()
 }
 
-onMounted(() => {
+const init = () => {
   const startOfDay: any = dayjs().startOf('week') // 获取当前周的周一
   currentDate.value = dayjs() // 更新当前日期为当前周的第一天
   updateWeek(startOfDay)
+}
+
+onMounted(() => {
+  init()
 })
 
 defineExpose({
   getStartAndEndDate,
+  init,
 })
 </script>
 

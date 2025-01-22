@@ -4,18 +4,19 @@
       <view class="course-li flex">
         <image class="li-image" />
         <view class="info flex-1">
-          <view class="time-rang">09:00-10:00</view>
-          <view class="class">少儿篮球初级一班</view>
-          <view class="address">江汉篮球训练营-恒大名都店-东区A教室</view>
+          <view class="time-rang">{{ state.details.startClassTime }}-{{ state.details.endClassTime }}</view>
+          <view class="class">{{ state.details.className }}</view>
+          <view class="address"
+            >{{ state.details.agencyName }}-{{ state.details.storeName }}-{{ state.details.classRoomName }}</view
+          >
         </view>
 
-        <view class="state">已上课</view>
+        <view :class="['state', `color${getState(state.details)}`]">{{ state.details.scheduleStateDesc }}</view>
       </view>
     </view>
 
     <view class="record-content">
-      <image class="record-image"></image>
-      <image class="record-image"></image>
+      <image class="record-image" v-for="(item, index) in imagesList" :key="index"></image>
     </view>
     <view class="record-share">
       <button open-type="share">分享</button>
@@ -25,32 +26,61 @@
 
 <script setup lang="ts">
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
-import { reactive } from 'vue'
+import { ref, reactive, onMounted, getCurrentInstance } from 'vue'
 import { getClassScheduleRecords } from '@/api/my'
+
+import dayjs from 'dayjs'
+
+const imagesList = ref()
 
 const state = reactive({
   queryData: {},
   details: {},
 }) as any
+
 onLoad((query) => {
   state.queryData = query
-  // init()
+  init()
 })
 
 const init = async () => {
-  const res = await getClassScheduleRecords({
-    scheduleId: state.queryData.scheduleId,
-    studentId: state.queryData.studentId,
-  })
-  state.details = res.data || {}
+  if (!state.queryData.scheduleId) return
+  const { data }: any = await getClassScheduleRecords(state.queryData.scheduleId)
+  imagesList.value = data?.items || []
 }
+
+onMounted(() => {
+  const instance: any = getCurrentInstance()?.proxy
+  const eventChannel = instance?.getOpenerEventChannel()
+  if (!eventChannel) return
+  eventChannel.on('acceptDataOpenerPage', function (data: any) {
+    Object.assign(state.details, data)
+  })
+})
 
 onShareAppMessage(() => {
   return {
-    title: state.details.coursePackageName,
+    title: `${state.details.agencyName}-${state.details.storeName}-${state.details.classRoomName}`,
     path: `/pages/class-table/class-record`,
   }
 })
+
+// 根据时间判断是否上课
+const getState = (schedule: any) => {
+  const now = dayjs()
+  const start = dayjs(`${schedule.scheduleDate} ${schedule.startClassTime}`)
+  const end = dayjs(`${schedule.scheduleDate} ${schedule.endClassTime}`)
+  // 待上课 上课中 上课后
+  if (now.isBefore(start)) {
+    return '1'
+  } else if (now.isAfter(start) && now.isBefore(end)) {
+    return '2'
+  } else if (now.isAfter(end)) {
+    return '3'
+  }
+
+  return ''
+}
 </script>
 
 <style lang="scss" scoped>
@@ -102,6 +132,10 @@ onShareAppMessage(() => {
     position: absolute;
     right: 30rpx;
     top: 28rpx;
+
+    &.color1 {
+      color: $uni-color-primary;
+    }
   }
 
   .li-image {

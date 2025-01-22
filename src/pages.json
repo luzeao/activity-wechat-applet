@@ -103,12 +103,7 @@
         "navigationStyle": "custom"
       }
     },
-    {
-      "path": "pages/class-table/index",
-      "style": {
-        "navigationBarTitleText": "课程表"
-      }
-    },
+
     {
       "path": "pages/vote/detail",
       "style": {
@@ -131,10 +126,15 @@
       }
     },
     {
+      "path": "pages/class-table/index",
+      "style": {
+        "navigationBarTitleText": "课程表"
+      }
+    },
+    {
       "path": "pages/class-table/class-record",
       "style": {
-        "navigationBarTitleText": "上课记录",
-        "navigationStyle": "custom"
+        "navigationBarTitleText": "上课记录"
       }
     },
     {
@@ -305,7 +305,6 @@
         "navigationBarTitleText": ""
       }
     }
-
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",

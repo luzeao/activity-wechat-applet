@@ -58,13 +58,13 @@ defineExpose({
   height: 100%;
 
   .loading-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-left-color: #09f;
+    width: 40rpx;
+    height: 40rpx;
+    border: 4rpx solid rgba(0, 0, 0, 0.1);
+    border-left-color: $uni-color-primary;
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    margin: 0 auto;
+    margin: 16rpx auto 0;
   }
 
   @keyframes spin {
