@@ -1,4 +1,6 @@
 import { useUserStore } from '@/stores'
+import { wxLogin } from '@/core/sign/index'
+import { isNotEmpty } from '@/utils/common'
 
 // const baseURL = process.env.NODE_ENV === 'development' ? '' : import.meta.env.VITE_HTTP
 const baseURL = import.meta.env.VITE_HTTP
@@ -42,28 +44,59 @@ type Data<T> = {
   msg: string
   data: T | Record<string, any>
 }
-export const http = <T>(options: UniApp.RequestOptions) => {
+export const http = <T>(options: UniApp.RequestOptions, navtype?: string) => {
   return new Promise<Data<T>>((resolve, reject) => {
     uni.request({
       ...options,
       // 响应成功
-      success(res) {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          resolve(res.data as Data<T>)
-        } else if (res.statusCode === 401) {
-          // 401错误  -> 清理用户信息，跳转到登录页
-          const userStore = useUserStore()
-          userStore.clearUserInfo()
-          uni.navigateTo({ url: '/pages/login' })
-          reject(res)
-        } else {
-          // 其他错误 -> 根据后端错误信息轻提示
-          uni.showToast({
-            icon: 'none',
-            title: (res.data as Data<T>).msg || '请求错误',
+      async success(response) {
+        const userStore = useUserStore()
+        const res: any = response.data
+        const { code, msg, data } = res
+        const outCode = [3003, 3004, 3005, 4004]
+        if (outCode.includes(code)) {
+          const { confirm } = await uni.showModal({
+            title: '提示',
+            content: '登录已过期',
+            confirmText: '授权登录',
           })
-          reject(res)
+
+          if (confirm) {
+            userStore.clearAll()
+            await wxLogin()
+          }
+          return reject(data)
         }
+
+        if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
+          res.data.items = isNotEmpty(data.items) ? data.items : []
+        }
+        if (data === null) {
+          res.data = {}
+        }
+
+        const successCode = [2000]
+        if (successCode.includes(code)) {
+          if (msg !== 'SUCCESS') {
+            // uni.showToast({ title: msg, icon: 'none' })
+          }
+          return resolve(res)
+        }
+
+        const warningCode = [4002, 4003]
+        if (warningCode.includes(code)) {
+          if (!msg.includes('data')) {
+            uni.showToast({ title: msg, icon: 'none' })
+          }
+          return resolve(res)
+        }
+
+        const errorCode = [2001, 3000, 3001, 3002, 3006, 3007, 4000, 4001, 4005, 4006, 4007, 5001, 5002, 5003]
+        if (errorCode.includes(code)) {
+          uni.showToast({ icon: 'none', title: msg })
+          return resolve(res)
+        }
+        return resolve(res)
       },
       // 响应失败
       fail(err) {

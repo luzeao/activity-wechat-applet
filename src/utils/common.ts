@@ -198,3 +198,49 @@ export function useThrottle<T extends (...args: any[]) => any>(func: T, wait: nu
     }
   } as T
 }
+
+/**
+ * 判断对象是否不为空
+ * @param {*} obj
+ * @returns
+ */
+export const isNotEmpty = (obj: any): boolean => {
+  return !isEmpty(obj)
+}
+
+/**
+ * 判断对象是否为空
+ * @param {*} obj
+ * @returns
+ */
+export const isEmpty = (obj: any): boolean => {
+  if (obj === null) {
+    return true
+  }
+  if (obj === 'null') {
+    return true
+  }
+  if (obj === undefined) {
+    return true
+  }
+  if (obj === 'undefined') {
+    return true
+  }
+  if (obj === '') {
+    return true
+  }
+  if (obj instanceof Date) {
+    return false
+  }
+  if (obj instanceof Array) {
+    if (obj.length === 0) {
+      return true
+    }
+  }
+  if (obj instanceof Object) {
+    if (Object.keys(obj).length === 0) {
+      return true
+    }
+  }
+  return false
+}

@@ -38,6 +38,14 @@ export const useUserStore = defineStore(
       }
     }
 
+    // 清空
+    const clearAll = () => {
+      clearUserInfo()
+      clearToken()
+      uni.removeStorageSync('token')
+      uni.removeStorageSync('userInfo')
+    }
+
     return {
       token,
       userInfo,
@@ -45,6 +53,7 @@ export const useUserStore = defineStore(
       setToken,
       clearUserInfo,
       clearToken,
+      clearAll,
     }
   },
   // TODO: 持久化
