@@ -1,7 +1,7 @@
 <template>
   <view class="registration">
     <!-- 已选成员列表 -->
-    <view class="member-list">
+    <view class="member-list" v-show="selectedMembers.length">
       <uni-swipe-action>
         <uni-swipe-action-item
           v-for="(member, index) in selectedMembers"

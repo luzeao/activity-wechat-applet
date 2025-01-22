@@ -17,9 +17,9 @@
         </swiper>
 
         <view v-else style="height: 420rpx; width: 100%">
-          <image src="../assets/quebgc.png" class="bgcimg" style="width: 100%; height: 100%"></image>
+          <image src="@/assets/images/lack.svg" class="bgcimg" style="width: 100%; height: 100%"></image>
         </view>
-        <view class="avatar" v-if="isshow"> 活动已结束 </view>
+        <view class="avatar" v-if="isshow">活动已结束</view>
       </view>
 
       <view class="content">
@@ -40,7 +40,7 @@
         </view>
 
         <view class="image-list">
-          <view class="title" style="padding-bottom: 16rpx">活动详情</view>
+          <view class="title" style="padding: 16rpx 0">活动详情</view>
           <view class="image-li" v-for="(item, key) in imageList" :key="key">
             <image :src="item?.pictureUrl" style="width: 100%; height: 100%"></image>
           </view>
@@ -48,15 +48,15 @@
       </view>
     </view>
 
-    <view class="footer flex justify-between items-center" style="padding: 16rpx">
+    <view class="footer flex justify-between">
       <view class="actions-left flex justify-around">
         <view class="icon-group flex flex-col" @click="handleToHome">
-          <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="@/static/home.png" alt="" style="width: 44rpx; height: 44rpx" />
 
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col" @click="showShare">
-          <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="@/assets/images/shouye_icon.png" alt="" style="width: 41rpx; height: 43rpx" />
           <view>分享</view>
         </view>
       </view>
@@ -116,7 +116,7 @@ import { ref, reactive } from 'vue'
 const activityId = ref('')
 const activityStore = useActivityStore()
 onLoad((options: any) => {
-  console.log('onLoad', options)
+  console.log('onLoad', options, activityStore)
   activityId.value = options.activityId
   getActivityInfo(activityId.value)
   handleGetBannerPictures(activityId.value)
@@ -128,7 +128,7 @@ const handleGetBannerPictures = async (activityId: any) => {
   bannerPictures.value = res.data.items
   console.log(res.data, 'banner图片')
 }
-const imageList = ref([])
+const imageList = ref<any>([])
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
   imageList.value = res.data.items
@@ -292,14 +292,17 @@ const details = ref<Details>({
 })
 </script>
 
-<style setup lang="scss">
+<style scoped lang="scss">
 .activity-view {
   position: relative;
 }
 
 // 底部样式
 .footer {
-  height: 164rpx;
+  height: 166rpx;
+  padding: 14rpx 20rpx 0;
+  background: white;
+  align-items: start;
 
   .actions-left {
     width: 222rpx;
@@ -310,17 +313,18 @@ const details = ref<Details>({
   }
 
   .btn {
-    width: 230rpx;
-    height: 80rpx;
-    background: #8749f5;
+    width: 324rpx;
+    height: 72rpx;
+    background: $uni-color-primary;
     color: white;
-    border-radius: 5px;
+    border-radius: 36rpx 36rpx 36rpx 36rpx;
   }
 }
 
 // 内容区域
 .content {
   .details {
+    background: white;
     padding: 32rpx;
 
     .info-li {
@@ -348,6 +352,7 @@ const details = ref<Details>({
   .image-list {
     padding: 0 16rpx;
     margin-top: 32rpx;
+    background: white;
   }
 
   .image-li {

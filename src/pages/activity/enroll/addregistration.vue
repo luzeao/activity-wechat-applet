@@ -25,7 +25,7 @@ const addGroupUser = () => {
 }
 
 onMounted(() => {
-  console.log(activityStore.activityInfo.remainingQuantity, 'activityStore.activityInfo.remainingQuantity')
+  console.log(activityStore, 'activityStore.activityInfo.remainingQuantity')
   if (activityStore.activityInfo.remainingQuantity > 0) {
     maxlength.value = activityStore.activityInfo.remainingQuantity
   }
