@@ -95,20 +95,14 @@ const showShare = () => {
   sharePopupRef.value.open()
 }
 onShareAppMessage((res: any) => {
-  console.log(res, '44444444444444444444')
   if (res.from === 'button') {
-    console.log('来自页面内分享按钮')
   }
   return {
-    title: details.value.activityTitle, //分享的名称
-    path: '/pages/activity/enroll/index?activityId=' + activityId.value, //分享详情页面时，需要把所需参数代入
-    mpId: 'wxa4cc898866f7ae33', //此处配置微信小程序的AppId
+    title: details.value.activityTitle, 
+    path: '/pages/activity/enroll/index?activityId=' + activityId.value, 
+    mpId: 'wxa4cc898866f7ae33',
   }
 })
-// onShareTimeline((res:any) => {
-//   console.log(res,'55555555555555555');
-// })
-
 /**
  * 报名活动详情
  */
@@ -116,7 +110,6 @@ import { ref, reactive } from 'vue'
 const activityId = ref('')
 const activityStore = useActivityStore()
 onLoad((options: any) => {
-  console.log('onLoad', options, activityStore)
   activityId.value = options.activityId
   getActivityInfo(activityId.value)
   handleGetBannerPictures(activityId.value)
@@ -143,11 +136,10 @@ const { selectedMembers } = storeToRefs(activityStore)
 const handleToEnroll = async () => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
-  console.log(details.value.registrationFee, 'details.value.registrationFee')
-
   activityStore.setActivityInfo({
     activityId: activityId.value,
     registrationFee: details.value.registrationFee,
+    remainingQuantity:details.value.activityQuota
   })
   selectedMembers.value = []
 
@@ -181,6 +173,7 @@ interface Details {
   deadlineTime: string
   registrationFee: string
   endActivityDate: string
+  activityQuota: string
 }
 const shareData = reactive({
   title: '分享标题',
@@ -190,8 +183,8 @@ const shareData = reactive({
 const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
-
   const data = res.data as ActivityInfo
+  
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
   shareData.imageUrl = bannerPictures?.value?.[0]?.pictureUrl || ''
@@ -205,6 +198,7 @@ const getActivityInfo = async (activityId: string) => {
     deadlineTime: data.deadlineTime,
     registrationFee: data.registrationFee,
     endActivityDate: data.endActivityDate,
+    activityQuota:data.activityQuota,
     info: [
       {
         ...details.value.info?.[0],

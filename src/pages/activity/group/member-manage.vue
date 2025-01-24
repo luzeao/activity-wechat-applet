@@ -3,7 +3,7 @@
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
         <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
-        <view style="margin-left: 8rpx">确认选择</view>
+        <view style="margin-left: 8rpx">确认选择1</view>
       </view>
     </template>
   </MemberManage>

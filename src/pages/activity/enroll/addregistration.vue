@@ -2,8 +2,7 @@
   <MemberManage :hasSearch="false" ref="memberRef" itemmode="select" :max="maxlength">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
-        <!-- <uni-icons type="personadd-filled" size="30" color="white"></uni-icons> -->
-        <view style="margin-left: 8rpx">确认选择</view>
+        <view style="margin-left: 8rpx;color: #fff;">确认选择</view>
       </view>
     </template>
   </MemberManage>
@@ -25,7 +24,7 @@ const addGroupUser = () => {
 }
 
 onMounted(() => {
-  console.log(activityStore, 'activityStore.activityInfo.remainingQuantity')
+  console.log(activityStore.activityInfo, 'activityStore.activityInfo.remainingQuantity')
   if (activityStore.activityInfo.remainingQuantity > 0) {
     maxlength.value = activityStore.activityInfo.remainingQuantity
   }
