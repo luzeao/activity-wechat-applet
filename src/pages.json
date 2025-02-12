@@ -304,6 +304,25 @@
       "style": {
         "navigationBarTitleText": ""
       }
+    },
+
+    {
+      "path": "pages/my/expert/wallet",
+      "style": {
+        "navigationBarTitleText": "钱包"
+      }
+    },
+    {
+      "path": "pages/my/expert/bankCard",
+      "style": {
+        "navigationBarTitleText": "钱包提现"
+      }
+    },
+    {
+      "path": "pages/my/expert/bandProcess",
+      "style": {
+        "navigationBarTitleText": "验证"
+      }
     }
   ],
   "globalStyle": {

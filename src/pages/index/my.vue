@@ -21,6 +21,13 @@
       </view>
     </view>
 
+    <view class="record-section" style="margin-bottom: 20rpx">
+      <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
+        <image :src="item.icon" mode="aspectFit"></image>
+        <text>{{ item.name }}</text>
+      </view>
+    </view>
+
     <view class="record-section">
       <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
         <image :src="item.icon" mode="aspectFit"></image>
@@ -58,6 +65,14 @@ import img_menu2 from './assets/cy.png'
 import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
 import { checkAndGetUserInfo } from '@/utils/user'
+
+const expertMenus = [
+  { name: '平台活动', icon: img_pt, url: '/pages/my/group-details/index' },
+  { name: '分享记录', icon: img_bm, url: '/pages/my/voting-details/index' },
+  { name: '我的钱包', icon: img_zj, url: '/pages/my/expert/wallet' },
+  { name: '帮助文档', icon: img_dd, url: '/pages/my/order-details/index' },
+]
+
 const records = [
   { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
   { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
