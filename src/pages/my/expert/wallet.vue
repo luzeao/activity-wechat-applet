@@ -85,7 +85,7 @@ const onClick = () => {
       border-radius: 52rpx;
       background: $uni-color-primary;
       color: white;
-      font-family: 28rpx;
+      font-size: 28rpx;
     }
   }
 }
