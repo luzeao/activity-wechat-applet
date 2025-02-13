@@ -5,7 +5,7 @@
       <view class="title">操作前需要验证身份</view>
     </view>
 
-    <view class="send-code flex items-center justify-between">
+    <view class="send-code flex items-center justify-between" @click="sendCode">
       <view class="flex items-center">
         <image src="@/assets/icons/phone.svg" style="width: 64rpx; height: 64rpx" />
         <view style="margin-left: 28rpx">
@@ -16,19 +16,40 @@
       <image src="@/assets/icons/arrow.svg" style="width: 32rpx; height: 32rpx" />
     </view>
 
-    <view class="input-code"></view>
+    <template v-if="isSendCode">
+      <view class="input-code">
+        <verification-code-input v-model:value="verificationCode" @valid="isCodeValid = $event" />
+      </view>
 
-    <view class="footer">
-      <view class="btn" @click="onClick">确认并继续</view>
-    </view>
+      <view class="footer">
+        <view class="btn" @click="onClick">确认并继续</view>
+      </view>
+    </template>
   </view>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
+import VerificationCodeInput from '@/components/verification-code-input.vue'
+
+const verificationCode = ref('')
+const isCodeValid = ref(false)
+
+const isSendCode = ref(false)
+
 const emits = defineEmits(['next'])
 const onClick = () => {
-  console.log('onClick')
+  if (!isCodeValid.value) {
+    uni.showToast({ title: '请输入验证码', icon: 'none' })
+    return
+  }
   emits('next')
+}
+
+const sendCode = () => {
+  console.log('sendCode')
+  isSendCode.value = true
 }
 </script>
 

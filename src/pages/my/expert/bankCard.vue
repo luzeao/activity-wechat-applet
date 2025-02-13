@@ -41,10 +41,10 @@
     </view>
 
     <view class="bind-view" v-else>
-      <view class="add-bank flex items-center justify-center" @click="bindBank">
+      <!-- <view class="add-bank flex items-center justify-center" @click="bindBank">
         <image src="@/assets/icons/plus.svg" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
         <view class="add-text">添加储蓄卡</view>
-      </view>
+      </view> -->
 
       <view class="footer">
         <view class="rule-text">
@@ -74,7 +74,6 @@ const onClick = () => {
 
 // bindBank
 const bindBank = () => {
-  console.log('bindBank')
   uni.navigateTo({
     url: '/pages/my/expert/bandProcess',
   })
