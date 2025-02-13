@@ -59,50 +59,6 @@
         "navigationStyle": "custom"
       }
     },
-    {
-      "path": "pages/my/prize/index",
-      "style": {
-        "navigationBarTitleText": "我的中奖记录",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/prize-detail/index",
-      "style": {
-        "navigationBarTitleText": "我的中奖记录",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/order/index",
-      "style": {
-        "navigationBarTitleText": "订单管理",
-        "enablePullDownRefresh": true,
-        "onReachBottomDistance": 100, //上拉刷新距离
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/order/detail",
-      "style": {
-        "navigationBarTitleText": "订单详情",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/order/sales",
-      "style": {
-        "navigationBarTitleText": "处理进度",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/help/index",
-      "style": {
-        "navigationBarTitleText": "帮助与反馈",
-        "navigationStyle": "custom"
-      }
-    },
 
     {
       "path": "pages/vote/detail",
@@ -148,13 +104,6 @@
       "path": "pages/merch/add-student",
       "style": {
         "navigationBarTitleText": "学员管理",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/my/sign-record/index",
-      "style": {
-        "navigationBarTitleText": "投票记录",
         "navigationStyle": "custom"
       }
     },
@@ -216,36 +165,6 @@
       }
     },
     {
-      "path": "pages/my/group-details/index",
-      "style": {
-        "navigationBarTitleText": "拼团记录"
-      }
-    },
-    {
-      "path": "pages/my/member-manage/index",
-      "style": {
-        "navigationBarTitleText": "成员管理"
-      }
-    },
-    {
-      "path": "pages/my/voting-details/index",
-      "style": {
-        "navigationBarTitleText": "报名记录"
-      }
-    },
-    {
-      "path": "pages/my/winning-details/index",
-      "style": {
-        "navigationBarTitleText": "中奖记录"
-      }
-    },
-    {
-      "path": "pages/my/order-details/index",
-      "style": {
-        "navigationBarTitleText": "订单详情"
-      }
-    },
-    {
       "path": "pages/activity/enroll/registration",
       "style": {
         "navigationBarTitleText": "活动报名"
@@ -261,18 +180,6 @@
       "path": "pages/activity/enroll/successful",
       "style": {
         "navigationBarTitleText": "支付成功"
-      }
-    },
-    {
-      "path": "pages/my/personal-data/index",
-      "style": {
-        "navigationBarTitleText": "个人资料"
-      }
-    },
-    {
-      "path": "pages/my/systemsetting/index",
-      "style": {
-        "navigationBarTitleText": "系统设置"
       }
     },
     {
@@ -292,55 +199,154 @@
       "style": {
         "navigationBarTitleText": "投票成功"
       }
-    },
+    }
+  ],
+  "subPackages": [
     {
-      "path": "pages/my/scan-list/index",
-      "style": {
-        "navigationBarTitleText": ""
-      }
-    },
-    {
-      "path": "pages/my/scan-list/scan-details",
-      "style": {
-        "navigationBarTitleText": ""
-      }
-    },
-
-    {
-      "path": "pages/my/expert/wallet",
-      "style": {
-        "navigationBarTitleText": "钱包"
-      }
-    },
-    {
-      "path": "pages/my/expert/bankCard",
-      "style": {
-        "navigationBarTitleText": "钱包提现"
-      }
-    },
-    {
-      "path": "pages/my/expert/bandProcess",
-      "style": {
-        "navigationBarTitleText": "验证"
-      }
-    },
-    {
-      "path": "pages/my/group-activity/index",
-      "style": {
-        "navigationBarTitleText": "平台活动"
-      }
-    },
-    {
-      "path": "pages/my/group-share/index",
-      "style": {
-        "navigationBarTitleText": "分享记录"
-      }
-    },
-    {
-      "path": "pages/my/group-word/index",
-      "style": {
-        "navigationBarTitleText": "帮助文档"
-      }
+      "root": "pages/my",
+      "pages": [
+        {
+          "path": "prize/index",
+          "style": {
+            "navigationBarTitleText": "我的中奖记录",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "prize-detail/index",
+          "style": {
+            "navigationBarTitleText": "我的中奖记录",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "order/index",
+          "style": {
+            "navigationBarTitleText": "订单管理",
+            "enablePullDownRefresh": true,
+            "onReachBottomDistance": 100, //上拉刷新距离
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "order/detail",
+          "style": {
+            "navigationBarTitleText": "订单详情",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "order/sales",
+          "style": {
+            "navigationBarTitleText": "处理进度",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "help/index",
+          "style": {
+            "navigationBarTitleText": "帮助与反馈",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "sign-record/index",
+          "style": {
+            "navigationBarTitleText": "投票记录",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "group-details/index",
+          "style": {
+            "navigationBarTitleText": "拼团记录"
+          }
+        },
+        {
+          "path": "member-manage/index",
+          "style": {
+            "navigationBarTitleText": "成员管理"
+          }
+        },
+        {
+          "path": "voting-details/index",
+          "style": {
+            "navigationBarTitleText": "报名记录"
+          }
+        },
+        {
+          "path": "winning-details/index",
+          "style": {
+            "navigationBarTitleText": "中奖记录"
+          }
+        },
+        {
+          "path": "order-details/index",
+          "style": {
+            "navigationBarTitleText": "订单详情"
+          }
+        },
+        {
+          "path": "personal-data/index",
+          "style": {
+            "navigationBarTitleText": "个人资料"
+          }
+        },
+        {
+          "path": "systemsetting/index",
+          "style": {
+            "navigationBarTitleText": "系统设置"
+          }
+        },
+        {
+          "path": "expert/wallet",
+          "style": {
+            "navigationBarTitleText": "钱包"
+          }
+        },
+        {
+          "path": "scan-list/index",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "scan-list/scan-details",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "expert/bankCard",
+          "style": {
+            "navigationBarTitleText": "钱包提现"
+          }
+        },
+        {
+          "path": "expert/bandProcess",
+          "style": {
+            "navigationBarTitleText": "验证"
+          }
+        },
+        {
+          "path": "group-activity/index",
+          "style": {
+            "navigationBarTitleText": "平台活动"
+          }
+        },
+        {
+          "path": "group-share/index",
+          "style": {
+            "navigationBarTitleText": "分享记录"
+          }
+        },
+        {
+          "path": "group-word/index",
+          "style": {
+            "navigationBarTitleText": "帮助文档"
+          }
+        }
+      ]
     }
   ],
   "globalStyle": {
