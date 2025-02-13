@@ -51,6 +51,21 @@
       </view>
     </view>
   </view>
+  <uni-popup ref="loginPopup" type="bottom" :safe-area="false" @change="popupChange">
+    <view class="auth-popup">
+      <view class="auth-header">
+        <image src="@/assets/images/logo.png" mode="aspectFit" style="width: 50rpx; height: 50rpx; border-radius: 50%">
+        </image>
+        <text>茄子有课 申请</text>
+      </view>
+      <view class="auth-content"> 获取你的授权信息 </view>
+      <view class="auth-desc"> 你的授权信息将用于小程序登录 </view>
+      <view class="auth-btns">
+        <button class="btn-refuse" @click="closePopup">拒绝</button>
+        <button class="btn-allow" @click="handleWxLogin">允许</button>
+      </view>
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -138,10 +153,17 @@ const scanQRCode = () => {
     },
   })
 }
+const popupChange = (e: any) => {
+  if (e.show) {
+    //隐藏tabbar
+    uni.hideTabBar()
+  } else {
+    //显示tabbar
+    uni.showTabBar()
+  }
+}
 const login = async () => {
-  console.log(111)
-  await wxLogin()
-  await getUserInfos()
+  loginPopup.value.open()
 }
 const toMenu = async (item: any) => {
   if (item.name !== '系统设置') {
@@ -170,7 +192,11 @@ const getUserInfos = async () => {
   }
 }
 onShow(() => {
-  getUserInfo()
+  const token = uni.getStorageSync('token')
+  console.log(token, 'token')
+  if (token) {
+    getUserInfo()
+  }
 })
 const userInfo = ref({
   customerName: '',
@@ -201,6 +227,18 @@ const toRecord = async (item: any) => {
   uni.navigateTo({
     url: item.url,
   })
+}
+const loginPopup = ref()
+
+const closePopup = async () => {
+  uni.showTabBar()
+  loginPopup.value.close()
+}
+
+const handleWxLogin = async () => {
+  await wxLogin()
+  await getUserInfos()
+  loginPopup.value.close()
 }
 </script>
 
@@ -269,6 +307,7 @@ const toRecord = async (item: any) => {
       margin-top: 10rpx;
       min-height: 30rpx;
     }
+
     .descs {
       margin-bottom: 10rpx;
       display: flex;
@@ -386,6 +425,70 @@ const toRecord = async (item: any) => {
       text {
         color: #8749f5;
       }
+    }
+  }
+}
+
+.auth-popup {
+  // width: 600rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx 30rpx;
+
+  .auth-header {
+    display: flex;
+    align-items: center;
+    // justify-content: center;
+    margin-bottom: 30rpx;
+
+    image {
+      width: 40rpx;
+      height: 40rpx;
+      margin-right: 10rpx;
+    }
+
+    text {
+      font-size: 32rpx;
+      color: #333;
+    }
+  }
+
+  .auth-content {
+    // text-align: center;
+    font-size: 32rpx;
+    color: #333;
+    margin-bottom: 20rpx;
+    font-weight: 600;
+  }
+
+  .auth-desc {
+    // text-align: center;
+    font-size: 26rpx;
+    color: #999;
+    margin-bottom: 40rpx;
+  }
+
+  .auth-btns {
+    display: flex;
+    justify-content: space-between;
+
+    button {
+      width: 240rpx;
+      height: 80rpx;
+      line-height: 80rpx;
+      text-align: center;
+      border-radius: 8rpx;
+      font-size: 28rpx;
+    }
+
+    .btn-refuse {
+      background: #f5f5f5;
+      color: #07c160;
+    }
+
+    .btn-allow {
+      background: #07c160;
+      color: #fff;
     }
   }
 }
