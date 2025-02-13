@@ -49,7 +49,7 @@
           </view>
         </view>
         <view class="activity-actions">
-          <view class="btn-qrcode" @click="getQrCode(item.id)">获取二维码</view>
+          <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
           <view class="btn-share" @click="shareActivity(item)">分享</view>
         </view>
       </view>
@@ -57,7 +57,7 @@
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
-          <view class="popup-title">获取二维码</view>
+          <view class="popup-title">请扫描二维码</view>
           <view class="popup-qrcode"></view>
         </view>
         <view class="popup-share">
@@ -295,7 +295,7 @@ onMounted(() => {
         margin-top: 12rpx;
 
         view {
-          width: 172rpx;
+          // width: 172rpx;
           height: 52rpx;
           margin-left: 20rpx;
           padding: 0 30rpx;

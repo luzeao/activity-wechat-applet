@@ -50,7 +50,7 @@
           <view> </view>
         </view>
         <view class="activity-actions">
-          <view class="btn-qrcode" @click="getQrCode(item.id)">获取二维码</view>
+          <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
           <view class="btn-share" @click="shareActivity(item)">分享</view>
         </view>
         <view class="share-records">
@@ -81,19 +81,19 @@
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
-          <view class="popup-title">获取二维码</view>
+          <view class="popup-title">请扫描二维码</view>
           <view class="popup-qrcode"></view>
         </view>
         <view class="popup-share">
-          <button open-type="share" class="share-item" @click="shareToWechat">
+          <button open-type="share" class="share-item" @click="shareToWechat" style="flex-direction: column">
             <image src="@/assets/images/pyq.svg" style="width: 100rpx; height: 100rpx" />
             <text>微信</text>
           </button>
-          <button class="share-item" @click="shareTopuq">
+          <button class="share-item" @click="shareTopuq" style="flex-direction: column">
             <image src="@/assets/images/wx.svg" style="width: 100rpx; height: 100rpx" />
             <text>朋友圈</text>
           </button>
-          <button class="share-item" @click="saveToLocal">
+          <button class="share-item" @click="saveToLocal" style="flex-direction: column">
             <image src="@/assets/images/up.svg" style="width: 100rpx; height: 100rpx" />
             <text>保存到本地</text>
           </button>
@@ -376,7 +376,7 @@ onMounted(() => {
         margin-top: 12rpx;
 
         view {
-          width: 172rpx;
+          // width: 172rpx;
           height: 52rpx;
           margin-left: 20rpx;
           padding: 0 30rpx;
@@ -441,6 +441,7 @@ onMounted(() => {
 .share-item {
   display: flex;
   justify-content: center;
+
   align-items: center;
   margin: 0;
   font-size: 24rpx;
