@@ -83,8 +83,8 @@
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
 import { getGroupBuyActivityCustomerGroupRecords } from '@/api/group'
-import arans from '@/static/index/arans.png'
-import dizhi from '@/static/index/dizhi.png'
+import arans from '@/assets/icons/avatar.svg'
+import dizhi from '@/assets/images/pos.svg'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']

@@ -35,68 +35,7 @@ view {
   color: #13111a;
   font-size: 24rpx;
 }
-.open {
-  &-tab {
-    display: flex;
-    flex-wrap: nowrap;
-    width: 100%;
-    padding: 4rpx 30rpx 0 30rpx;
-    height: 68rpx;
-    overflow: auto hidden;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    box-sizing: border-box;
-    &::-webkit-scrollbar {
-      /* ::-webkit-scrollbar webkit的伪元素，滚动条 
-        伪元素只能有一个，不能多个同时出现，且只能放在最后面	
-        两个冒号是css3的样式，主要与伪类区分。
-      */
-      width: 0;
-      height: 0;
-      background-color: transparent;
-    }
-    &-item {
-      position: relative;
-      font-family:
-        PingFangSC,
-        PingFang SC;
-      font-weight: 500;
-      font-size: 28rpx;
-      color: #222222;
-      line-height: 44rpx;
-      white-space: nowrap;
-      margin: 0 30rpx;
-      // transition: all 0.3s;
-      &:first-child {
-        margin-left: 0;
-      }
-      &::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        width: 36rpx;
-        height: 14rpx;
-        background: url('@/static/index/icon_bottom.png') no-repeat center center/100% 100%;
-        transform: translate(-50%, 0);
-        opacity: 0;
-        transition: opacity 0.1s;
-      }
-      &.active {
-        font-family:
-          PingFangSC,
-          PingFang SC;
-        font-weight: 500;
-        font-size: 32rpx;
-        color: #1ca2ff;
-        line-height: 44rpx;
-        &::after {
-          opacity: 1;
-        }
-      }
-    }
-  }
-}
+
 .open-tab-type1 {
   .open-tab-item {
     width: 50%;

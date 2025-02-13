@@ -32,14 +32,7 @@
         "navigationStyle": "custom"
       }
     },
-    {
-      "path": "pages/index/open",
-      "style": {
-        "navigationBarTitleText": "开团",
-        "enablePullDownRefresh": true,
-        "onReachBottomDistance": 100 //上拉刷新距离
-      }
-    },
+
     {
       "path": "pages/index/freemap",
       "style": {
@@ -50,13 +43,6 @@
       "path": "pages/vote/openmap",
       "style": {
         "navigationBarTitleText": "开团"
-      }
-    },
-    {
-      "path": "pages/index/detail",
-      "style": {
-        "navigationBarTitleText": "",
-        "navigationStyle": "custom"
       }
     },
 

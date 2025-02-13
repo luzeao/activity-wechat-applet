@@ -79,7 +79,7 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
 import { getCustomerRegistrationRecords } from '@/api/group'
-import dizhi from '@/static/index/dizhi.png'
+import dizhi from '@/assets/images/pos.svg'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 // 状态定义
 const currentTab = ref(0)

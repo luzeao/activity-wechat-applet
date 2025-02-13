@@ -85,7 +85,7 @@
 <script setup>
 import { ref, onMounted, reactive, nextTick } from 'vue'
 import { getCustomerWinningRecords, getCustomerWinningRecordDetail } from '@/api/group'
-import dizhi from '@/static/index/dizhi.png'
+import dizhi from '@/assets/images/pos.svg'
 import UQRCode from 'uqrcodejs'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 // 状态定义
