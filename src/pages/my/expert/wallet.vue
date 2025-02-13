@@ -13,7 +13,16 @@
       </view>
     </view>
 
-    <view class="bottom">图表</view>
+    <view class="bottom">
+      <view class="flex justify-between">
+        <view style="font-size: 32rpx">销售统计</view>
+        <view class="checkDay flex items-center">
+          <view :class="['check-li', activeDay === 7 && 'active']" @click="checkDay(7)">7天</view>
+          <view :class="['check-li', activeDay === 30 && 'active']" @click="checkDay(30)">30天</view>
+        </view>
+      </view>
+      <view style="width: 650rpx; height: 564rpx"><l-echart ref="chartRef"></l-echart></view>
+    </view>
 
     <view class="footer">
       <view class="btn" @click="onClick">立即提现</view>
@@ -22,6 +31,61 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
+
+const echarts = require('../../../uni_modules/lime-echart/static/echarts.min')
+
+const activeDay = ref(7)
+
+const chartRef = ref(null)
+const option = {
+  xAxis: {
+    type: 'category',
+    data: ['1', '2', '3', '4', '5', '6', '7'],
+  },
+  yAxis: {
+    type: 'value',
+  },
+  series: [
+    {
+      data: [820, 932, 901, 934, 1290, 1330, 1320],
+      type: 'line',
+      smooth: true,
+    },
+  ],
+}
+
+const checkDay = async (day: number) => {
+  activeDay.value = day
+  const array = Array(day).fill(1)
+  chartRef.value?.setOption({
+    xAxis: {
+      type: 'category',
+      data: array.map((item, index) => (index + 1).toString()),
+    },
+    yAxis: {
+      type: 'value',
+    },
+    series: [
+      {
+        data: array.map((item, index) => index + 158),
+        type: 'line',
+        smooth: true,
+      },
+    ],
+  })
+}
+
+onMounted(() => {
+  // 组件能被调用必须是组件的节点已经被渲染到页面上
+  setTimeout(async () => {
+    console.log('onMounted', chartRef.value)
+    if (!chartRef.value) return
+    const myChart = await chartRef.value.init(echarts)
+    myChart.setOption(option)
+  }, 300)
+})
+
 const onClick = () => {
   uni.navigateTo({
     url: '/pages/my/expert/bankCard',
@@ -86,6 +150,26 @@ const onClick = () => {
       background: $uni-color-primary;
       color: white;
       font-size: 28rpx;
+    }
+  }
+}
+
+.checkDay {
+  width: 196rpx;
+  height: 64rpx;
+  padding: 4rpx;
+  background: #f8f6fe;
+
+  .check-li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    height: 100%;
+    font-size: 20rpx;
+
+    &.active {
+      background: white;
     }
   }
 }
