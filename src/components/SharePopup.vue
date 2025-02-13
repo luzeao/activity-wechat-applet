@@ -38,7 +38,6 @@ const props = defineProps({
 // 分享给朋友
 onShareAppMessage(() => {
   console.log(props.shareData, 333333333)
-
   return {
     title: props.shareData.title,
     path: props.shareData.path,
