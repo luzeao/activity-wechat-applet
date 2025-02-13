@@ -323,6 +323,24 @@
       "style": {
         "navigationBarTitleText": "验证"
       }
+    },
+    {
+      "path": "pages/my/group-activity/index",
+      "style": {
+        "navigationBarTitleText": "平台活动"
+      }
+    },
+    {
+      "path": "pages/my/group-share/index",
+      "style": {
+        "navigationBarTitleText": "分享记录"
+      }
+    },
+    {
+      "path": "pages/my/group-word/index",
+      "style": {
+        "navigationBarTitleText": "帮助文档"
+      }
     }
   ],
   "globalStyle": {

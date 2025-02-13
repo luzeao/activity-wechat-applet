@@ -9,7 +9,10 @@
       </view>
       <view class="info" v-if="userInfo?.customerName">
         <view class="title">{{ userInfo?.customerName }}</view>
-        <view class="desc"></view>
+        <view class="descs">
+          <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
+          <text>活动达人</text>
+        </view>
       </view>
       <view class="info" v-else>
         <view class="title" @click="login">未登录</view>
@@ -64,13 +67,18 @@ import img_menu1 from './assets/gr.png'
 import img_menu2 from './assets/cy.png'
 import img_menu3 from './assets/kcb.png'
 import img_menu4 from './assets/xt.png'
+import pintai from '@/assets/icons/pintai.svg'
+import bangzhu from '@/assets/icons/bangzhu.svg'
+import fenxiang from '@/assets/icons/fenxiang.svg'
+import wendang from '@/assets/icons/wendang.svg'
+
 import { checkAndGetUserInfo } from '@/utils/user'
 
 const expertMenus = [
-  { name: '平台活动', icon: img_pt, url: '/pages/my/group-details/index' },
-  { name: '分享记录', icon: img_bm, url: '/pages/my/voting-details/index' },
-  { name: '我的钱包', icon: img_zj, url: '/pages/my/expert/wallet' },
-  { name: '帮助文档', icon: img_dd, url: '/pages/my/order-details/index' },
+  { name: '平台活动', icon: pintai, url: '/pages/my/group-activity/index' },
+  { name: '分享记录', icon: fenxiang, url: '/pages/my/group-share/index' },
+  { name: '我的钱包', icon: wendang, url: '/pages/my/expert/wallet' },
+  { name: '帮助文档', icon: bangzhu, url: '/pages/my/group-word/index' },
 ]
 
 const records = [
@@ -255,10 +263,19 @@ const toRecord = async (item: any) => {
     }
 
     .desc {
+      margin-bottom: 10rpx;
       font-size: 24rpx;
       color: #999;
       margin-top: 10rpx;
       min-height: 30rpx;
+    }
+    .descs {
+      margin-bottom: 10rpx;
+      display: flex;
+      align-items: center;
+      margin-top: 10rpx;
+      font-size: 24rpx;
+      color: #999;
     }
   }
 
