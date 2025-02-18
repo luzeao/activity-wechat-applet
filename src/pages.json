@@ -32,7 +32,6 @@
         "navigationStyle": "custom"
       }
     },
-
     {
       "path": "pages/index/freemap",
       "style": {
@@ -45,7 +44,6 @@
         "navigationBarTitleText": "开团"
       }
     },
-
     {
       "path": "pages/vote/detail",
       "style": {
@@ -144,12 +142,12 @@
         "navigationBarTitleText": "活动详情"
       }
     },
-    {
-      "path": "pages/activity/group/member",
-      "style": {
-        "navigationBarTitleText": "活动参团"
-      }
-    },
+    // {
+    //   "path": "pages/activity/group/member",
+    //   "style": {
+    //     "navigationBarTitleText": "活动参团" //TODO：暂无使用
+    //   }
+    // },
     {
       "path": "pages/activity/enroll/registration",
       "style": {
@@ -309,6 +307,12 @@
           }
         },
         {
+          "path": "expert/bankCardWeChat",
+          "style": {
+            "navigationBarTitleText": "钱包提现"
+          }
+        },
+        {
           "path": "expert/bandProcess",
           "style": {
             "navigationBarTitleText": "验证"
@@ -330,6 +334,13 @@
           "path": "group-word/index",
           "style": {
             "navigationBarTitleText": "帮助文档"
+          }
+        },
+        {
+          "path": "platformEnter/index",
+          "style": {
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
           }
         }
       ]

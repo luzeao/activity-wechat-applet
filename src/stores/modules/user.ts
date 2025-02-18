@@ -24,6 +24,9 @@ export const useUserStore = defineStore(
       token: '',
     })
 
+    //用户当前可提现余额
+    const usableAmount = ref(0)
+
     // 保存用户信息，登录时使用
     const setUserInfo = (val: any) => {
       userInfo.value = val
@@ -36,6 +39,7 @@ export const useUserStore = defineStore(
         openId: '',
         token: '',
       }
+      usableAmount.value = 0
     }
 
     // 清空
@@ -46,14 +50,20 @@ export const useUserStore = defineStore(
       uni.removeStorageSync('userInfo')
     }
 
+    const updateUsableAmount = (val: number) => {
+      usableAmount.value = val
+    }
+
     return {
       token,
       userInfo,
+      usableAmount,
       setUserInfo,
       setToken,
       clearUserInfo,
       clearToken,
       clearAll,
+      updateUsableAmount,
     }
   },
   // TODO: 持久化
