@@ -26,10 +26,8 @@
         </view>
       </view>
     </view>
-    <div class="toDeposit" @click="changePage">切换</div>
-    <!-- <view class="toDeposit" @click="toDeposit">
-            立即提现
-        </view> -->
+    <!-- <div class="toDeposit" @click="changePage">切换</div> -->
+    <view class="toDeposit" @click="toDeposit"> 立即提现 </view>
   </view>
 </template>
 
