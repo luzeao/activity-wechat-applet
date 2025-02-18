@@ -15,3 +15,12 @@ export const getPopularCity = () => {
     method: 'GET',
   })
 }
+
+// 支付
+export const getTransferBills = (data: any) => {
+  return http({
+    url: '/api/activity/transfer/bills',
+    method: 'GET',
+    data,
+  })
+}

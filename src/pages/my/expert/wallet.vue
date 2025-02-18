@@ -32,9 +32,11 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useUserStore } from '@/stores'
 
 const echarts = require('../../../uni_modules/lime-echart/static/echarts.min')
 
+const userStore = useUserStore()
 const activeDay = ref(7)
 
 const chartRef = ref(null)
@@ -86,10 +88,39 @@ onMounted(() => {
   }, 300)
 })
 
-const onClick = () => {
-  uni.navigateTo({
-    url: '/pages/my/expert/bankCard',
-  })
+const onClick = async () => {
+  // const res = await getTransferBills({
+  //   appId: wx.getAccountInfoSync().miniProgram.appId,
+  //   transfer_scene_id: 1001,
+  //   out_bill_no: 1696064530,
+  //   openid: 'oeU6f7c_b0_dsLZKCWUXIUH5Tti0',
+  // })
+  // console.log('res', userStore)
+
+  if (wx.canIUse('requestMerchantTransfer')) {
+    wx.requestMerchantTransfer({
+      mchId: '1696064530',
+      appId: wx.getAccountInfoSync().miniProgram.appId,
+      package:
+        'ABBQO+oYAAABAAAAAACsduL07ICsG8E7lA2zZxAAAADnGpepZahT9IkJjn90+1qgsrlbkoD2CgADPt/DLDDigt4snh7CuUNmAe3I2WiYWxTrjwGlaQhZxEwbMLmszmBywZ67WQSYkENuRSw3wASSK/oOfDk=',
+      success: (res) => {
+        // res.err_msg将在页面展示成功后返回应用时返回ok，并不代表付款成功
+        console.log('success:', res)
+      },
+      fail: (res) => {
+        console.log('fail:', res)
+      },
+    })
+  } else {
+    wx.showModal({
+      content: '你的微信版本过低，请更新至最新版本。',
+      showCancel: false,
+    })
+  }
+
+  // uni.navigateTo({
+  //   url: '/pages/my/expert/bankCard',
+  // })
 }
 </script>
 
