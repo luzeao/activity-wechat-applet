@@ -44,7 +44,6 @@ type Data<T> = {
   data: T | Record<string, any>
 }
 export const http = <T>(options: UniApp.RequestOptions, navtype?: string) => {
-  console.log('4', import.meta.env, import.meta.env.MODE)
   return new Promise<Data<T>>((resolve, reject) => {
     uni.request({
       ...options,

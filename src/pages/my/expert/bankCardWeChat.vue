@@ -35,7 +35,7 @@
 import { useUserStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import weChatPayIcon from '@/assets/images/weChatPay.svg'
+import weChatPayIcon from '@/pages/my/static/images/weChatPay.svg'
 const userStore = useUserStore()
 
 const payMentIndex = ref(0)

@@ -6,12 +6,12 @@
     </view>
 
     <view class="noticeCard">
-      <image src="@/assets/images/expertInviteCard.png" class="img" mode="widthFix"></image>
+      <image src="@/pages/my/static/images/expertInviteCard.png" class="img" mode="widthFix"></image>
     </view>
     <view class="welfare">
-      <image class="welfareTitle" src="@/assets/images/expertEnterWelfare.png" mode="widthFix"></image>
+      <image class="welfareTitle" src="@/pages/my/static/images/expertEnterWelfare.png" mode="widthFix"></image>
       <view class="welfareCard">
-        <image src="@/assets/images/expertEnterWelfareCardBg.png" class="bg" mode="center"></image>
+        <image src="@/pages/my/static/images/expertEnterWelfareCardBg.png" class="bg" mode="center"></image>
         <view class="item">
           <view class="sTitle">流量扶持：</view>
           <view class="sText">“专属流量推荐”“首页曝光机会”。</view>
