@@ -2,9 +2,7 @@
   <view class="group-word">
     <view class="group-word-header">
       <view class="group-word-header-title">
-        <scroll-view scroll-y class="scroll-container">
-          <image src="@/assets/images/pthuodong.png" mode="widthFix" class="full-height-image"></image>
-        </scroll-view>
+        <scroll-view scroll-y class="scroll-container">帮助文档添加中...</scroll-view>
       </view>
     </view>
   </view>

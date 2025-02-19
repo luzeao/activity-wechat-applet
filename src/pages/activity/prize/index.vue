@@ -213,8 +213,14 @@ function frame() {
   let currentpos = order[startIndex % order.length]
   currentIndex.value = currentpos
 
-  if (startIndex == totalCount) {
+  // 当达到总圈数时停止
+  if (startIndex >= totalCount) {
     clearTimeout(timer)
+    // 随机选择一个位置停止
+    const randomIndex = getRandomNumber(0, order.length - 1)
+    console.log('随机数', randomIndex)
+
+    currentIndex.value = order[randomIndex]
     nextTick(() => {
       open()
     })
@@ -222,12 +228,12 @@ function frame() {
   }
 
   startIndex++
-  let percent = Math.floor((startIndex / totalCount) * 100)
 
-  if (percent <= 50 && speed > 6) {
-    speed--
-  } else {
-    speed += 15
+  // 调整速度变化
+  if (startIndex < totalCount * 0.3) {
+    speed = Math.max(30, speed - 5) // 加速阶段
+  } else if (startIndex > totalCount * 0.8) {
+    speed = Math.min(300, speed + 20) // 减速阶段
   }
 
   timer = setTimeout(() => {
@@ -250,6 +256,7 @@ const handleClick = async (prize: any) => {
   }
 
   const res: any = await getGroupBuyActivityInvolved(activityId.value)
+  console.log('中奖记录', res)
   Object.assign(winningval, res.data.data)
   let prizeId = 0
   remainingTimes.value--
@@ -261,9 +268,9 @@ const handleClick = async (prize: any) => {
     }
   })
 
-  targetIndex = getRandomNumber(0, order.length - 1)
-  baseTarget = getRandomNumber(4, 6) * order.length
-  totalCount = prizeId * order.length - 1
+  targetIndex = order.findIndex((i) => i === prizeId)
+  baseTarget = 10 * order.length
+  totalCount = baseTarget + targetIndex
   startIndex = 0
   speed = 80
   frame()

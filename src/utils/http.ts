@@ -3,8 +3,7 @@ import { wxLogin } from '@/core/sign/index'
 import { isNotEmpty } from '@/utils/common'
 
 // const baseURL = process.env.NODE_ENV === 'development' ? '' : import.meta.env.VITE_HTTP
-const baseURL = import.meta.env.VITE_HTTP
-
+const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
 // 拦截器配置
 const httpInterceptor = {
   // 拦截前触发
