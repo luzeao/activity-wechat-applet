@@ -9,7 +9,7 @@
       </view>
       <view class="info" v-if="userInfo?.customerName">
         <view class="title">{{ userInfo?.customerName }}</view>
-        <view class="descs">
+        <view class="descs" v-if="userInfo?.promoter">
           <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
           <text>活动达人</text>
         </view>
@@ -24,7 +24,7 @@
       </view>
     </view>
 
-    <view class="record-section" style="margin-bottom: 20rpx">
+    <view class="record-section" style="margin-bottom: 20rpx" v-if="userInfo?.promoter">
       <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
         <image :src="item.icon" mode="aspectFit"></image>
         <text>{{ item.name }}</text>
@@ -179,13 +179,14 @@ const toMenu = async (item: any) => {
 }
 const getUserInfos = async () => {
   try {
-    const res = await getUserInfoAPI()
+    const res: any = await getUserInfoAPI()
     console.log(res, '获取用户信息')
     const { data } = res
     if (data) {
       userStore.setUserInfo(data)
       userInfo.value.customerName = data.customerName || ''
       userInfo.value.avatarUrl = data.avatarUrl || ''
+      userInfo.value.promoter = data.promoter
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)
@@ -201,17 +202,19 @@ onShow(() => {
 const userInfo = ref({
   customerName: '',
   avatarUrl: '',
+  promoter: false,
 })
 const userStore = useUserStore()
 const getUserInfo = async () => {
   try {
-    const res = await getUserInfoAPI()
+    const res: any = await getUserInfoAPI()
     console.log(res, '获取用户信息')
     const { data } = res
     if (data) {
       userStore.setUserInfo(data)
       userInfo.value.customerName = data.customerName || ''
       userInfo.value.avatarUrl = data.avatarUrl || ''
+      userInfo.value.promoter = data.promoter
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)
@@ -291,8 +294,12 @@ const handleWxLogin = async () => {
 
   .info {
     z-index: 9;
+    height: 104rpx;
     flex: 1;
     padding-left: 20rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 
     .title {
       font-size: 32rpx;

@@ -67,6 +67,9 @@ const totalAmounts = ref(0)
 onShow(() => {
   totalAmounts.value = selectedMembers.value.length * Number(activityStore.activityInfo.registrationFee)
 })
+
+const shareRecordId = ref(null)
+
 const paymentOrder = async () => {
   if (selectedMembers.value.length === 0) {
     uni.showToast({
@@ -76,11 +79,14 @@ const paymentOrder = async () => {
     return
   }
   console.log(activityStore.activityInfo, 'activityStore.activityInfo')
-  const params = {
+  const params: any = {
     activityId: activityStore.activityInfo.activityId,
     studentIds: selectedMembers.value.map((item: any) => item.studentId),
     activityType: activityStore.activityInfo.activityType,
     groupRecordId: activityStore.activityInfo.activityType === '2' ? activityStore.activityInfo.groupRecordId : '',
+  }
+  if (shareRecordId.value) {
+    params.shareRecordId = shareRecordId.value
   }
   console.log(params, 'params')
 
@@ -159,6 +165,12 @@ const handleSwipeClick = (e: any, member: any) => {
     }
   }
 }
+
+onLoad((options: any) => {
+  if (options.shareRecordId) {
+    shareRecordId.value = options.shareRecordId
+  }
+})
 </script>
 
 <style lang="scss" scoped>
@@ -250,6 +262,7 @@ const handleSwipeClick = (e: any, member: any) => {
     background-color: #fff;
     box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
     height: 164rpx;
+
     .total {
       .price {
         font-weight: 500;

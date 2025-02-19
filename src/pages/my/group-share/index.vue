@@ -12,7 +12,7 @@
 
     <view class="activity-list">
       <view class="activityItemContainer" v-for="item in activityList" :key="item.id">
-        <view class="activity-item">
+        <view class="activity-item" @click="toDetail(item)">
           <view class="activity-content">
             <view class="activity-img-box">
               <image class="activity-img" :src="item.image" style="width: 132rpx; height: 132rpx; margin-right: 20rpx">
@@ -46,8 +46,8 @@
             <view> </view>
           </view>
           <view class="activity-actions">
-            <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
-            <view class="btn-share" @click="shareToolsPopupFlag = true">分享</view>
+            <view class="btn-qrcode" @click.stop="getQrCode(item)">活动二维码</view>
+            <view class="btn-share" @click.stop="getQrCode(item, 2)">分享</view>
           </view>
           <view class="share-records">
             <view class="share-stats">
@@ -55,7 +55,7 @@
               <text class="li">成交{{ item.dealCount }}次</text>
               <text class="li">分享佣金 ¥{{ item.commission }}</text>
             </view>
-            <view class="expand-btn" @click="toggleRecords(item)">
+            <view class="expand-btn" @click.stop="toggleRecords(item)">
               {{ item.showRecords ? '收起分享记录' : '展开查看分享记录' }}
               <uni-icons :type="item.showRecords ? 'top' : 'bottom'" size="12"></uni-icons>
             </view>
@@ -84,7 +84,7 @@
           <view class="popup-qrcode"></view>
         </view>
         <view class="popup-share">
-          <button open-type="share" class="share-item" @click="shareToWechat" style="flex-direction: column">
+          <button open-type="share" class="share-item" style="flex-direction: column">
             <image src="@/assets/images/pyq.svg" style="width: 100rpx; height: 100rpx" />
             <text>微信</text>
           </button>
@@ -99,89 +99,24 @@
         </view>
       </uni-popup>
     </view>
-    <ShareToolsPopup :shareToolsPopupFlag="shareToolsPopupFlag" @close="shareToolsPopupFlag = false"></ShareToolsPopup>
-    <SharePopup ref="sharePopupRef" />
+    <ShareToolsPopup
+      :shareToolsPopupFlag="shareToolsPopupFlag"
+      :shareData="shareData"
+      @close="shareToolsPopupFlag = false"
+    ></ShareToolsPopup>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import SharePopup from '@/components/SharePopup.vue'
+import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
+import { distributionShareRecordHandle, getActivityQRCodeHandle, getActivityRecordsHandle } from '@/api/activity'
 
 const currentCity = ref('淮北市')
 const searchKey = ref('')
-const activityList = ref<any[]>([
-  {
-    id: 1,
-    title: '活动1活动1活动1活动1活动1活动1活动1活活动1活动1活动1活动1活动1活动1活动1活',
-    image: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-    price: 100,
-    location: '淮北市',
-    showRecords: false,
-    shareCount: 3,
-    dealCount: 1,
-    commission: 20.0,
-    shareRecords: [
-      {
-        id: 1,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-      {
-        id: 2,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-      {
-        id: 3,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-    ],
-  },
-  {
-    id: 2,
-    title: '活动1活动1活动1活动1活动1活动1活动1活活动1活动1活动1活动1活动1活动1活动1活',
-    image: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-    price: 100,
-    location: '淮北市',
-    showRecords: false,
-    shareCount: 3,
-    dealCount: 1,
-    commission: 20.0,
-    shareRecords: [
-      {
-        id: 1,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-      {
-        id: 2,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-      {
-        id: 3,
-        username: '张小威',
-        avatar: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-        time: '2024-12-12 14:56:59',
-        status: '已购买',
-      },
-    ],
-  },
-])
+const activityList = ref<any[]>([{}])
 
 const saveToLocal = () => {
   uni.downloadFile({
@@ -210,19 +145,37 @@ const saveToLocal = () => {
     },
   })
 }
+const qrCodeUrl = ref<any>(null)
 
-const shareToWechat = () => {
-  console.log('分享到微信')
-  onShareAppMessage(() => {
-    return {
-      title: '分享到微信',
-      path: '/pages/index/index',
-    }
-  })
-}
+const shareData = ref({
+  title: '',
+  imageUrl: '',
+  shareRecordId: '',
+  activityId: 0,
+})
+onShareAppMessage(() => {
+  const params = {
+    title: shareData.value.title,
+    path:
+      '/pages/activity/group/index?activityId=' +
+      shareData.value.activityId +
+      '&shareRecordId=' +
+      shareData.value.shareRecordId,
+    imageUrl: shareData.value.imageUrl,
+  }
 
+  return {
+    ...params,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.value.title,
+    query: `shareRecordId=${shareData.value.shareRecordId}&activityId=${shareData.value.activityId}`,
+    imageUrl: shareData.value.imageUrl,
+  }
+})
 const shareTopuq = () => {
-  console.log('分享到朋友圈')
   uni.showModal({
     title: '提示',
     content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
@@ -230,35 +183,118 @@ const shareTopuq = () => {
   })
 }
 
+const currentPage = ref(1)
+const finished = ref(true)
+
 // 获取活动列表
-const getActivityList = async () => {}
+const getActivityList = async () => {
+  const res: any = await distributionShareRecordHandle({
+    pageIndex: currentPage.value,
+    pageSize: 10,
+  })
+  if (res.code === 2000) {
+    activityList.value = res.data.items.map((item: any) => {
+      return {
+        id: item.activityId,
+        title: item.activityTitle,
+        image: item.activityCoverPictureUrl,
+        price: item.activityPrice,
+        location: '淮北市',
+        showRecords: false,
+        shareCount: item.shareQuantity || 0,
+        dealCount: item.dealQuantity || 0,
+        commission: item.shareRebateAmount || 0,
+        activityTypeCode: item.activityTypeCode,
+      }
+    })
+    finished.value = res.data.finished
+  } else {
+    uni.showToast({
+      title: res.msg,
+      icon: 'none',
+    })
+  }
+}
 const popup = ref<any>(null)
 // 获取二维码
-const getQrCode = (id: string) => {
-  popup.value.open()
+const getQrCode = async (item: any, type = 1) => {
+  if (!item.canShared)
+    return uni.showToast({
+      title: '活动已结束',
+      icon: 'none',
+    })
+  shareData.value.imageUrl = item.imageUrl
+  shareData.value.title = item.title
+  shareData.value.activityId = item.id
+  const res: any = await getActivityQRCodeHandle(item.id)
+
+  if (res.code === 2000) {
+    qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
+    shareData.value.shareRecordId = res.data.shareRecordId
+  }
+  if (type === 1) {
+    popup.value.open()
+  } else {
+    shareToolsPopupFlag.value = true
+  }
 }
 
-// 分享活动
-const shareActivity = (item: any) => {
-  // uni.share({
-  //     provider: 'weixin',
-  //     scene: 'WXSceneSession',
-  //     type: 0,
-  //     title: item.title,
-  //     success: function () {
-  //         console.log('分享成功')
-  //     }
-  // })
+const toDetail = (item: any) => {
+  let baseUrl = ''
+  switch (item.activityTypeCode) {
+    case 1:
+      // 拼团
+      baseUrl = '/pages/activity/group/index'
+      break
+    case 2:
+      // 报名
+      baseUrl = '/pages/activity/enroll/index'
+      break
+    case 3:
+      // 抽奖
+      baseUrl = '/pages/activity/prize/index'
+
+      break
+    case 4:
+      // 投票
+      baseUrl = '/pages/activity/vote/index'
+      break
+    default:
+      break
+  }
+  uni.navigateTo({
+    url: baseUrl + '?activityId=' + item.id + '&shareRecordId=' + shareData.value.shareRecordId,
+  })
 }
 //分享弹窗
 const shareToolsPopupFlag = ref(false)
 
 // 切换分享记录显示状态
-const toggleRecords = (item: any) => {
+const toggleRecords = async (item: any) => {
+  if (!item.showRecords) {
+    const res: any = await getActivityRecordsHandle(item.id)
+    if (res.code === 2000) {
+      console.log(res)
+      item.shareRecords = res.data.items.map((e: any) => {
+        return {
+          id: e.customerAvatarUrl,
+          username: e.customerName,
+          avatar: e.avatar,
+          time: e.latestViewTime,
+          status: e.transacted ? '已购买' : '未购买',
+        }
+      })
+    }
+  }
   item.showRecords = !item.showRecords
 }
 
-onMounted(() => {
+onLoad((options: any) => {
+  if (options.activityId) {
+    uni.navigateTo({
+      url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
+    })
+  }
   getActivityList()
 })
 </script>
@@ -336,6 +372,10 @@ onMounted(() => {
           overflow: hidden;
         }
 
+        .activity-content-info {
+          flex: 1;
+        }
+
         .activity-info {
           display: flex;
           justify-content: space-between;
@@ -382,7 +422,7 @@ onMounted(() => {
         margin-top: 12rpx;
 
         view {
-          width: 172rpx;
+          width: 175rpx;
           height: 52rpx;
           margin-left: 20rpx;
           padding: 0 30rpx;
@@ -427,6 +467,12 @@ onMounted(() => {
     width: 504rpx;
     height: 504rpx;
     background: #e4e4e4;
+    .qrcode {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
   }
 }
 

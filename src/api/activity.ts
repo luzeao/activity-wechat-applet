@@ -269,6 +269,64 @@ export const getActivityPopularRecords = (params: any) => {
 }
 
 /**
+ * 获取分销活动记录
+ * @param data
+ * @returns
+ */
+export const distributionRecordHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/rebate/activity/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 获取分销活动分享记录
+ * @param data
+ * @returns
+ */
+export const distributionShareRecordHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/share/rebate/activity/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 获取活动分享二维码
+ * @param data
+ * @returns
+ */
+export const getActivityQRCodeHandle = <T>(activityId?: any) => {
+  return http<T>({
+    url: '/api/activity/share/qrcode/' + activityId,
+    method: 'GET',
+  })
+}
+/**
+ * 获取活动分享记录
+ * @param data
+ * @returns
+ */
+export const getActivityRecordsHandle = <T>(activityId?: any) => {
+  return http<T>({
+    url: '/api/expert/rebate/activity/share/records/' + activityId,
+    method: 'GET',
+  })
+}
+/**
+ * 达人申请加入
+ * @param data
+ * @returns
+ */
+export const expertJoinHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/apply/join/mp/expert',
+    method: 'POST',
+    data,
+  })
+}
+/**
  * 获取达人钱包流水
  * @param data
  * @returns
@@ -289,6 +347,18 @@ export const expertWalletInfoHandle = <T>(data?: any) => {
   return http<T>({
     url: '/api/expert/wallet/info',
     method: 'GET',
+    data,
+  })
+}
+/**
+ * 申请提现
+ * @param data
+ * @returns
+ */
+export const requestWithdrawalHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/apply/wallet/withdraw/reward',
+    method: 'POST',
     data,
   })
 }

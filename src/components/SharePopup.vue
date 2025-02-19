@@ -35,24 +35,24 @@ const props = defineProps({
   },
 })
 
-// 分享给朋友
-onShareAppMessage(() => {
-  console.log(props.shareData, 333333333)
-  return {
-    title: props.shareData.title,
-    path: props.shareData.path,
-    imageUrl: props.shareData.imageUrl,
-  }
-})
+// // 分享给朋友
+// onShareAppMessage(() => {
+//   console.log(props.shareData, 333333333)
+//   return {
+//     title: props.shareData.title,
+//     path: props.shareData.path,
+//     imageUrl: props.shareData.imageUrl,
+//   }
+// })
 
-// 分享到朋友圈
-onShareTimeline(() => {
-  return {
-    title: props.shareData.title,
-    query: `path=${props.shareData.path}`,
-    imageUrl: props.shareData.imageUrl,
-  }
-})
+// // 分享到朋友圈
+// onShareTimeline(() => {
+//   return {
+//     title: props.shareData.title,
+//     query: `path=${props.shareData.path}`,
+//     imageUrl: props.shareData.imageUrl,
+//   }
+// })
 
 const popup = ref()
 
@@ -81,7 +81,7 @@ const initShare = () => {
 
 // 页面加载时初始化
 onMounted(() => {
-  initShare()
+  // initShare()
 })
 
 const handleShareTimeline = () => {

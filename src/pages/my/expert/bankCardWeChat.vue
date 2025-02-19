@@ -36,6 +36,8 @@ import { useUserStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import weChatPayIcon from '@/assets/images/weChatPay.svg'
+import { requestWithdrawalHandle } from '@/api/activity'
+
 const userStore = useUserStore()
 
 const payMentIndex = ref(0)
@@ -53,17 +55,33 @@ const changePage = () => {
 }
 
 const toDeposit = async () => {
-  if (wx.canIUse('requestMerchantTransfer')) {
-    wx.requestMerchantTransfer({
-      mchId: '1696064530',
-      appId: wx.getAccountInfoSync().miniProgram.appId,
-      package:
-        'ABBQO+oYAAABAAAAAACsduL07ICsG8E7lA2zZxAAAADnGpepZahT9IkJjn90+1qgsrlbkoD2CgADPt/DLDDigt4snh7CuUNmAe3I2WiYWxTrjwGlaQhZxEwbMLmszmBywZ67WQSYkENuRSw3wASSK/oOfDk=',
-      success: (res) => {
+  const res: any = await requestWithdrawalHandle()
+  console.log(res)
+  let data: any = {}
+  let canMerChant = false
+  if (res.code === 2000 && res.data.successful) {
+    data = {
+      ...res.data,
+    }
+    canMerChant = true
+  } else {
+    uni.showToast({
+      title: res.data.message,
+      icon: 'none',
+    })
+  }
+
+  if (wx.canIUse('requestMerchantTransfer') && canMerChant) {
+    const WX: any = wx
+    WX.requestMerchantTransfer({
+      mchId: data.mchId,
+      appId: data.appId,
+      package: data.packageInfo,
+      success: (res: any) => {
         // res.err_msg将在页面展示成功后返回应用时返回ok，并不代表付款成功
         console.log('success:', res)
       },
-      fail: (res) => {
+      fail: (res: any) => {
         console.log('fail:', res)
       },
     })

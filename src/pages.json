@@ -321,7 +321,8 @@
         {
           "path": "group-activity/index",
           "style": {
-            "navigationBarTitleText": "平台活动"
+            "navigationBarTitleText": "平台活动",
+            "onReachBottomDistance": 100
           }
         },
         {

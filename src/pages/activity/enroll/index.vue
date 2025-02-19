@@ -95,22 +95,25 @@ const showShare = () => {
   sharePopupRef.value.open()
 }
 onShareAppMessage((res: any) => {
-  if (res.from === 'button') {
-  }
+  // if (res.from === 'button') {
+  // }
   return {
-    title: details.value.activityTitle, 
-    path: '/pages/activity/enroll/index?activityId=' + activityId.value, 
+    title: details.value.activityTitle,
+    path: '/pages/activity/enroll/index?activityId=' + activityId.value,
     mpId: 'wxa4cc898866f7ae33',
   }
 })
+
 /**
  * 报名活动详情
  */
 import { ref, reactive } from 'vue'
 const activityId = ref('')
+const shareRecordId = ref(null)
 const activityStore = useActivityStore()
 onLoad((options: any) => {
   activityId.value = options.activityId
+  shareRecordId.value = options.shareRecordId
   getActivityInfo(activityId.value)
   handleGetBannerPictures(activityId.value)
   handleGetPictures(activityId.value)
@@ -139,12 +142,12 @@ const handleToEnroll = async () => {
   activityStore.setActivityInfo({
     activityId: activityId.value,
     registrationFee: details.value.registrationFee,
-    remainingQuantity:details.value.activityQuota
+    remainingQuantity: details.value.activityQuota,
   })
   selectedMembers.value = []
 
   uni.navigateTo({
-    url: '/pages/activity/enroll/registration',
+    url: '/pages/activity/enroll/registration' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
   })
 }
 interface ActivityInfo {
@@ -184,7 +187,7 @@ const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
   const data = res.data as ActivityInfo
-  
+
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
   shareData.imageUrl = bannerPictures?.value?.[0]?.pictureUrl || ''
@@ -198,7 +201,7 @@ const getActivityInfo = async (activityId: string) => {
     deadlineTime: data.deadlineTime,
     registrationFee: data.registrationFee,
     endActivityDate: data.endActivityDate,
-    activityQuota:data.activityQuota,
+    activityQuota: data.activityQuota,
     info: [
       {
         ...details.value.info?.[0],
@@ -240,7 +243,7 @@ const getActivityInfo = async (activityId: string) => {
   console.log('报名活动详情', details)
 }
 
-const details = ref<Details>({
+const details = ref<any>({
   activityTitle: '',
   info: [
     {

@@ -11,7 +11,7 @@
     </view>
 
     <view class="activity-list">
-      <view class="activity-item" v-for="item in activityList" :key="item.id">
+      <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
         <view class="activity-content">
           <view class="activity-img-box">
             <image class="activity-img" :src="item.image" style="width: 132rpx; height: 132rpx; margin-right: 20rpx">
@@ -44,8 +44,8 @@
           </view>
         </view>
         <view class="activity-actions">
-          <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
-          <view class="btn-share" @click="shareToolsPopupFlag = true">分享</view>
+          <view class="btn-qrcode" @click.stop="getQrCode(item)">活动二维码</view>
+          <view class="btn-share" @click.stop="getQrCode(item, 2)">分享</view>
         </view>
       </view>
     </view>
@@ -53,10 +53,12 @@
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
           <view class="popup-title">请扫描二维码</view>
-          <view class="popup-qrcode"></view>
+          <view class="popup-qrcode">
+            <img :src="qrCodeUrl" alt="" class="qrcode" v-if="qrCodeUrl" />
+          </view>
         </view>
         <view class="popup-share">
-          <button open-type="share" class="share-item" @click="shareToWechat">
+          <button open-type="share" class="share-item">
             <image src="@/assets/images/pyq.svg" style="width: 100rpx; height: 100rpx" />
             <text>微信</text>
           </button>
@@ -72,37 +74,46 @@
       </uni-popup>
     </view>
 
-    <ShareToolsPopup :shareToolsPopupFlag="shareToolsPopupFlag" @close="shareToolsPopupFlag = false"></ShareToolsPopup>
-    <SharePopup ref="sharePopupRef" />
+    <ShareToolsPopup
+      :shareToolsPopupFlag="shareToolsPopupFlag"
+      :shareData="shareData"
+      @close="shareToolsPopupFlag = false"
+    ></ShareToolsPopup>
+    <!-- <SharePopup ref="sharePopupRef" /> -->
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import SharePopup from '@/components/SharePopup.vue'
+import { ref } from 'vue'
+import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+// import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
+import { apiHomeCityPoint, distributionRecordHandle, getActivityQRCodeHandle } from '@/api/activity'
 
 const currentCity = ref('淮北市')
 const searchKey = ref('')
-const activityList = ref<any[]>([
-  {
-    id: 1,
-    title:
-      '活动1活动1活动1活动1活动1活动1活动1活活动1活动1活动1活动1活动1活动1活动1活活动1活动1活动1活动1活动1活动1活动1活',
-    image: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-    price: 100,
-    location: '淮北市',
-  },
-  {
-    id: 2,
-    title: '活动2活动1活动1活动1活动1活动1活动1活动1',
-    image: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
-    price: 100,
-    location: '淮北市',
-  },
-])
+const activityList = ref<List>([])
+const shareData = ref({
+  title: '',
+  imageUrl: '',
+  shareRecordId: '',
+  activityId: 0,
+})
+type List = ListItem[]
+
+interface ListItem {
+  id: number
+  title: string
+  image: string
+  price: number
+  location: string
+}
+
+const qrCodeUrl = ref<any>(null)
+
+const currentPage = ref(1)
+const finished = ref(true)
 
 const saveToLocal = () => {
   uni.downloadFile({
@@ -132,18 +143,29 @@ const saveToLocal = () => {
   })
 }
 
-const shareToWechat = () => {
-  console.log('分享到微信')
-  onShareAppMessage(() => {
-    return {
-      title: '分享到微信',
-      path: '/pages/index/index',
-    }
-  })
-}
+onShareAppMessage(() => {
+  const params = {
+    title: shareData.value.title,
+    path:
+      '/pages/activity/group/index?activityId=' +
+      shareData.value.activityId +
+      '&shareRecordId=' +
+      shareData.value.shareRecordId, // 路径+参数直接拼接到 path
+    imageUrl: shareData.value.imageUrl,
+  }
 
+  return {
+    ...params,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.value.title,
+    query: `shareRecordId=${shareData.value.shareRecordId}&activityId=${shareData.value.activityId}`,
+    imageUrl: shareData.value.imageUrl,
+  }
+})
 const shareTopuq = () => {
-  console.log('分享到朋友圈')
   uni.showModal({
     title: '提示',
     content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
@@ -152,30 +174,116 @@ const shareTopuq = () => {
 }
 
 // 获取活动列表
-const getActivityList = async () => {}
-const popup = ref<any>(null)
-// 获取二维码
-const getQrCode = (id: string) => {
-  popup.value.open()
+const getActivityList = async () => {
+  const res: any = await distributionRecordHandle({
+    pageIndex: currentPage.value,
+    pageSize: 10,
+  })
+  if (res.code === 2000) {
+    activityList.value = res.data.items.map((item: any) => {
+      return {
+        id: item.activityId,
+        title: item.activityTitle,
+        image: item.activityCoverPictureUrl,
+        price: item.activityPrice,
+        location: item.provinceCity,
+        activityTypeCode: item.activityTypeCode,
+      }
+    })
+    finished.value = res.data.finished
+  } else {
+    uni.showToast({
+      title: res.msg,
+      icon: 'none',
+    })
+  }
 }
 
-// 分享活动
-const shareActivity = (item: any) => {
-  // uni.share({
-  //     provider: 'weixin',
-  //     scene: 'WXSceneSession',
-  //     type: 0,
-  //     title: item.title,
-  //     success: function () {
-  //         console.log('分享成功')
-  //     }
-  // })
+const toDetail = (item: any) => {
+  let baseUrl = ''
+  switch (item.activityTypeCode) {
+    case 1:
+      // 拼团
+      baseUrl = '/pages/activity/group/index'
+      break
+    case 2:
+      // 报名
+      baseUrl = '/pages/activity/enroll/index'
+      break
+    case 3:
+      // 抽奖
+      baseUrl = '/pages/activity/prize/index'
+
+      break
+    case 4:
+      // 投票
+      baseUrl = '/pages/activity/vote/index'
+      break
+    default:
+      break
+  }
+  uni.navigateTo({
+    url: baseUrl + '?activityId=' + item.id + '&shareRecordId=' + shareData.value.shareRecordId,
+  })
+}
+
+const popup = ref<any>(null)
+// 获取二维码
+const getQrCode = async (item: any, type = 1) => {
+  shareData.value.imageUrl = item.imageUrl
+  shareData.value.title = item.title
+  shareData.value.activityId = item.id
+  const res: any = await getActivityQRCodeHandle(item.id)
+
+  if (res.code === 2000) {
+    qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
+    shareData.value.shareRecordId = res.data.shareRecordId
+  }
+  if (type === 1) {
+    popup.value.open()
+  } else {
+    shareToolsPopupFlag.value = true
+  }
 }
 
 //分享弹窗
 const shareToolsPopupFlag = ref(false)
 
-onMounted(() => {
+const getCity = async () => {
+  const location = {
+    lat: 0,
+    lng: 0,
+  }
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      location.lat = res.latitude
+      location.lng = res.longitude
+    },
+  })
+
+  const res: any = await apiHomeCityPoint({
+    ...location,
+  })
+  if (res.code === 2000) {
+    currentCity.value = res.data.cityName
+  }
+}
+
+onReachBottom(() => {
+  if (!finished.value) {
+    currentPage.value++
+    getActivityList()
+    console.log(currentPage.value)
+  }
+})
+onLoad((options: any) => {
+  if (options.activityId) {
+    uni.navigateTo({
+      url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
+    })
+  }
+  getCity()
   getActivityList()
 })
 </script>
@@ -249,6 +357,10 @@ onMounted(() => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
+        }
+
+        .activity-content-info {
+          flex: 1;
         }
 
         .activity-info {
@@ -342,6 +454,12 @@ onMounted(() => {
     width: 504rpx;
     height: 504rpx;
     background: #e4e4e4;
+    .qrcode {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
   }
 }
 

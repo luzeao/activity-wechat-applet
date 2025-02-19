@@ -102,20 +102,25 @@ const share = (item: ListItem) => {
       break
   }
 }
-// 分享给朋友
 onShareAppMessage(() => {
-  return {
+  const params = {
     title: props.shareData.title,
-    path: props.shareData.path,
+    path:
+      '/pages/activity/group/index?activityId=' +
+      props.shareData.activityId +
+      '&shareRecordId=' +
+      props.shareData.shareRecordId,
     imageUrl: props.shareData.imageUrl,
   }
-})
 
-// 分享到朋友圈
+  return {
+    ...params,
+  }
+})
 onShareTimeline(() => {
   return {
     title: props.shareData.title,
-    query: `path=${props.shareData.path}`,
+    query: `shareRecordId=${props.shareData.shareRecordId}&activityId=${props.shareData.activityId}`,
     imageUrl: props.shareData.imageUrl,
   }
 })

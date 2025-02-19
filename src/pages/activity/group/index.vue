@@ -194,6 +194,8 @@ import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 // 显示分享弹窗
 
+const shareRecordId = ref(null)
+
 const sharePopupRef = ref()
 const showShare = () => {
   sharePopupRef.value.open()
@@ -216,6 +218,9 @@ onLoad((options: any) => {
     handleGetActivity(options.activityId)
     handleGetPictures(options.activityId)
     handleGetJoinList(options.activityId)
+  }
+  if (options.shareRecordId) {
+    shareRecordId.value = options.shareRecordId
   }
 })
 let interval: any
@@ -319,7 +324,8 @@ const handleClick = async (type: string, price: number, recordId: string, remain
   })
   activityStore.selectedMembers = []
   uni.navigateTo({
-    url: '/pages/activity/group/registrationGroup',
+    url:
+      '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
   })
 }
 const goHome = () => {

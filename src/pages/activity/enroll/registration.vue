@@ -63,6 +63,9 @@ const totalAmounts = ref(0)
 onShow(() => {
   totalAmounts.value = selectedMembers.value.length * Number(activityStore.activityInfo.registrationFee)
 })
+
+const shareRecordId = ref(null)
+
 const paymentOrder = async () => {
   if (selectedMembers.value.length === 0) {
     uni.showToast({
@@ -71,9 +74,12 @@ const paymentOrder = async () => {
     })
     return
   }
-  const params = {
+  const params: any = {
     activityId: activityStore.activityInfo.activityId,
     studentIds: selectedMembers.value.map((item: any) => item.studentId),
+  }
+  if (shareRecordId.value) {
+    params.shareRecordId = shareRecordId.value
   }
   console.log(params, 'params')
 
@@ -130,6 +136,10 @@ const handleSwipeClick = (e: any, member: any) => {
     }
   }
 }
+
+onLoad((options: any) => {
+  shareRecordId.value = options.shareRecordId
+})
 </script>
 
 <style lang="scss" scoped>
