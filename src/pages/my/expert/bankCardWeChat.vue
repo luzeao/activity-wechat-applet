@@ -35,7 +35,7 @@
 import { useUserStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import weChatPayIcon from '@/assets/images/weChatPay.svg'
+import weChatPayIcon from '@/pages/my/static/images/weChatPay.svg'
 import { requestWithdrawalHandle } from '@/api/activity'
 
 const userStore = useUserStore()
