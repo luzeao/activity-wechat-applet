@@ -94,7 +94,10 @@
             <view class="join-list">
               <view
                 class="join-li flex items-center justify-between"
-                style="height: 52rpx; margin-bottom: 52rpx"
+                :style="{
+                  height: '52rpx',
+                  marginBottom: joinsList.length > 1 && key !== joinsList.length - 1 ? '52rpx' : '0',
+                }"
                 v-for="(item, key) in joinsList"
                 :key="key"
               >
@@ -461,7 +464,7 @@ const calculateTimeLeft = (endTime: string) => {
 }
 
 .join-group {
-  height: 400rpx;
+  max-height: 400rpx;
 }
 
 .flex-1 {
@@ -476,7 +479,7 @@ const calculateTimeLeft = (endTime: string) => {
 }
 
 .join-list {
-  height: 300rpx;
+  max-height: 300rpx;
   overflow: auto;
 }
 

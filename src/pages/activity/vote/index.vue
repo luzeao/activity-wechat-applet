@@ -228,7 +228,7 @@ const handleVote = async (item: any) => {
 .rank-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 24rpx;
+  gap: 22rpx;
   justify-content: flex-start;
   overflow: auto;
   max-height: calc(100vh - 400rpx);
