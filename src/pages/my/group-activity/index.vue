@@ -14,11 +14,8 @@
       <view class="activity-item" v-for="item in activityList" :key="item.id">
         <view class="activity-content">
           <view class="activity-img-box">
-            <image
-              class="activity-img"
-              :src="item.image"
-              style="width: 132rpx; height: 132rpx; margin-right: 20rpx"
-            ></image>
+            <image class="activity-img" :src="item.image" style="width: 132rpx; height: 132rpx; margin-right: 20rpx">
+            </image>
           </view>
           <view class="activity-content-info">
             <view class="activity-title">{{ item.title }}</view>
@@ -29,10 +26,8 @@
                   <text class="number">{{ item.price }}</text>
                 </view>
                 <view class="location">
-                  <image
-                    src="@/assets/icons/dizhi_icon.svg"
-                    style="width: 20rpx; height: 20rpx; margin-right: 10rpx"
-                  ></image>
+                  <image src="@/assets/icons/dizhi_icon.svg" style="width: 20rpx; height: 20rpx; margin-right: 10rpx">
+                  </image>
                   <text style="font-size: 20rpx">{{ item.location }}</text>
                 </view>
               </view>
@@ -50,7 +45,7 @@
         </view>
         <view class="activity-actions">
           <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
-          <view class="btn-share" @click="shareActivity(item)">分享</view>
+          <view class="btn-share" @click="shareToolsPopupFlag = true">分享</view>
         </view>
       </view>
     </view>
@@ -76,6 +71,8 @@
         </view>
       </uni-popup>
     </view>
+
+    <ShareToolsPopup :shareToolsPopupFlag="shareToolsPopupFlag" @close="shareToolsPopupFlag = false"></ShareToolsPopup>
     <SharePopup ref="sharePopupRef" />
   </view>
 </template>
@@ -85,6 +82,8 @@ import { ref, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
+
 const currentCity = ref('淮北市')
 const searchKey = ref('')
 const activityList = ref<any[]>([
@@ -172,6 +171,9 @@ const shareActivity = (item: any) => {
   //     }
   // })
 }
+
+//分享弹窗
+const shareToolsPopupFlag = ref(false)
 
 onMounted(() => {
   getActivityList()

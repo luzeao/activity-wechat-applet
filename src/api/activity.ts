@@ -267,3 +267,28 @@ export const getActivityPopularRecords = (params: any) => {
     },
   })
 }
+
+/**
+ * 获取达人钱包流水
+ * @param data
+ * @returns
+ */
+export const expertWalletHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/daily/reward/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 获取达人钱包信息
+ * @param data
+ * @returns
+ */
+export const expertWalletInfoHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/wallet/info',
+    method: 'GET',
+    data,
+  })
+}

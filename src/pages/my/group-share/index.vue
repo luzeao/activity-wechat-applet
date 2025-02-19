@@ -11,69 +11,68 @@
     </view>
 
     <view class="activity-list">
-      <view class="activity-item" v-for="item in activityList" :key="item.id">
-        <view class="activity-content">
-          <view class="activity-img-box">
-            <image
-              class="activity-img"
-              :src="item.image"
-              style="width: 132rpx; height: 132rpx; margin-right: 20rpx"
-            ></image>
-          </view>
-          <view class="activity-content-info">
-            <view class="activity-title">{{ item.title }}</view>
-            <view class="activity-info">
-              <view>
-                <view class="price">
-                  <text class="symbol">¥</text>
-                  <text class="number">{{ item.price }}</text>
+      <view class="activityItemContainer" v-for="item in activityList" :key="item.id">
+        <view class="activity-item">
+          <view class="activity-content">
+            <view class="activity-img-box">
+              <image class="activity-img" :src="item.image" style="width: 132rpx; height: 132rpx; margin-right: 20rpx">
+              </image>
+            </view>
+            <view class="activity-content-info">
+              <view class="activity-title">{{ item.title }}</view>
+              <view class="activity-info">
+                <view>
+                  <view class="price">
+                    <text class="symbol">¥</text>
+                    <text class="number">{{ item.price }}</text>
+                  </view>
+                  <view class="location">
+                    <image src="@/assets/icons/dizhi_icon.svg" style="width: 20rpx; height: 20rpx; margin-right: 10rpx">
+                    </image>
+                    <text style="font-size: 20rpx">{{ item.location }}</text>
+                  </view>
                 </view>
-                <view class="location">
-                  <image
-                    src="@/assets/icons/dizhi_icon.svg"
-                    style="width: 20rpx; height: 20rpx; margin-right: 10rpx"
-                  ></image>
-                  <text style="font-size: 20rpx">{{ item.location }}</text>
-                </view>
-              </view>
-              <view>
-                <view class="prices">
-                  <text class="symbol">¥</text>
-                  <text class="number">{{ item.price }}</text>
-                </view>
-                <view class="location">
-                  <text style="color: #5c5869">{{ '分佣价格' }}</text>
+                <view>
+                  <view class="prices">
+                    <text class="symbol">¥</text>
+                    <text class="number">{{ item.price }}</text>
+                  </view>
+                  <view class="location">
+                    <text style="color: #5c5869">{{ '分佣价格' }}</text>
+                  </view>
                 </view>
               </view>
             </view>
+            <view> </view>
           </view>
-          <view> </view>
-        </view>
-        <view class="activity-actions">
-          <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
-          <view class="btn-share" @click="shareActivity(item)">分享</view>
-        </view>
-        <view class="share-records">
-          <view class="share-stats">
-            <text>分享{{ item.shareCount }}次</text>
-            <text>成交{{ item.dealCount }}次</text>
-            <text>分享佣金 ¥{{ item.commission }}</text>
+          <view class="activity-actions">
+            <view class="btn-qrcode" @click="getQrCode(item.id)">活动二维码</view>
+            <view class="btn-share" @click="shareToolsPopupFlag = true">分享</view>
           </view>
-          <view class="share-list" v-if="item.showRecords">
-            <view class="share-item" v-for="record in item.shareRecords" :key="record.id">
-              <view class="user-info">
-                <image :src="record.avatar" class="avatar" />
-                <view class="user-detail">
-                  <text class="username">{{ record.username }}</text>
-                  <text class="time">{{ record.time }}</text>
-                </view>
-              </view>
-              <text class="status">{{ record.status }}</text>
+          <view class="share-records">
+            <view class="share-stats">
+              <text class="li">分享{{ item.shareCount }}次</text>
+              <text class="li">成交{{ item.dealCount }}次</text>
+              <text class="li">分享佣金 ¥{{ item.commission }}</text>
+            </view>
+            <view class="expand-btn" @click="toggleRecords(item)">
+              {{ item.showRecords ? '收起分享记录' : '展开查看分享记录' }}
+              <uni-icons :type="item.showRecords ? 'top' : 'bottom'" size="12"></uni-icons>
             </view>
           </view>
-          <view class="expand-btn" @click="toggleRecords(item)">
-            {{ item.showRecords ? '收起' : '展开查看分享记录' }}
-            <uni-icons :type="item.showRecords ? 'top' : 'bottom'" size="12"></uni-icons>
+
+          <!-- <view class="share-list" v-if="item.showRecords"> -->
+        </view>
+        <view :class="['share-list', { active: item.showRecords }]">
+          <view class="share-item" v-for="record in item.shareRecords" :key="record.id">
+            <view class="user-info">
+              <image :src="record.avatar" class="avatar" />
+              <view class="user-detail">
+                <text class="username">{{ record.username }}</text>
+                <text class="time">{{ record.time }}</text>
+              </view>
+            </view>
+            <text class="status">{{ record.status }}</text>
           </view>
         </view>
       </view>
@@ -100,6 +99,7 @@
         </view>
       </uni-popup>
     </view>
+    <ShareToolsPopup :shareToolsPopupFlag="shareToolsPopupFlag" @close="shareToolsPopupFlag = false"></ShareToolsPopup>
     <SharePopup ref="sharePopupRef" />
   </view>
 </template>
@@ -108,6 +108,8 @@
 import { ref, onMounted } from 'vue'
 import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
+
 const currentCity = ref('淮北市')
 const searchKey = ref('')
 const activityList = ref<any[]>([
@@ -248,6 +250,8 @@ const shareActivity = (item: any) => {
   //     }
   // })
 }
+//分享弹窗
+const shareToolsPopupFlag = ref(false)
 
 // 切换分享记录显示状态
 const toggleRecords = (item: any) => {
@@ -298,11 +302,13 @@ onMounted(() => {
   }
 
   .activity-list {
-    height: 274rpx;
+    // height: 274rpx;
     padding: 28rpx 16rpx 10rpx 16rpx;
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
 
     .activity-item {
-      margin-bottom: 20rpx;
       padding: 20rpx;
       background: #fff;
       border-radius: 12rpx;
@@ -376,7 +382,7 @@ onMounted(() => {
         margin-top: 12rpx;
 
         view {
-          // width: 172rpx;
+          width: 172rpx;
           height: 52rpx;
           margin-left: 20rpx;
           padding: 0 30rpx;
@@ -452,61 +458,24 @@ onMounted(() => {
 }
 
 .share-records {
-  border-top: 1rpx solid #f6f3ff;
-  margin-top: 20rpx;
+  border-top: 2rpx solid #f6f3ff;
+  margin-top: 12rpx;
   padding-top: 16rpx;
   // height: 118rpx;
 
   .share-stats {
     display: flex;
     justify-content: space-between;
-    color: #666;
+    color: #5c5869;
     font-size: 24rpx;
-    margin-bottom: 20rpx;
-  }
+    // margin-bottom: 20rpx;
+    position: relative;
 
-  .share-list {
-    .share-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 30rpx 0;
-      border-bottom: 1rpx solid #f6f3ff;
-      height: 164rpx;
-      margin: 12rpx 0;
-      border-radius: 12rpx;
-
-      .user-info {
-        display: flex;
-        align-items: center;
-
-        .avatar {
-          width: 104rpx;
-          height: 104rpx;
-          border-radius: 50%;
-          margin-right: 20rpx;
-        }
-
-        .user-detail {
-          display: flex;
-          flex-direction: column;
-
-          .username {
-            font-size: 32rpx;
-            color: #333;
-          }
-
-          .time {
-            font-size: 28rpx;
-            color: #999;
-            margin-top: 8rpx;
-          }
-        }
-      }
-
-      .status {
-        font-size: 28rpx;
-        color: #666;
+    .li {
+      &:nth-child(2) {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
       }
     }
   }
@@ -516,10 +485,70 @@ onMounted(() => {
     align-items: center;
     justify-content: center;
     font-size: 24rpx;
-    padding: 20rpx 0;
+    padding: 20rpx 0 0;
+    color: #5c5869;
 
     .uni-icons {
       margin-left: 8rpx;
+    }
+  }
+}
+
+.share-list {
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background-color: #faf8fe;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+
+  &.active {
+    max-height: 100vh;
+    margin-top: 12rpx;
+  }
+
+  .share-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30rpx 28rpx;
+    border-bottom: 1rpx solid #f6f3ff;
+    height: 164rpx;
+    border-radius: 12rpx;
+    background-color: #fff;
+
+    .user-info {
+      display: flex;
+      align-items: center;
+
+      .avatar {
+        width: 104rpx;
+        height: 104rpx;
+        border-radius: 50%;
+        margin-right: 20rpx;
+      }
+
+      .user-detail {
+        display: flex;
+        flex-direction: column;
+
+        .username {
+          font-size: 32rpx;
+          color: #333;
+        }
+
+        .time {
+          font-size: 28rpx;
+          color: #999;
+          margin-top: 8rpx;
+        }
+      }
+    }
+
+    .status {
+      font-size: 28rpx;
+      color: #666;
     }
   }
 }
