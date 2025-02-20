@@ -60,7 +60,7 @@
         </label>
         <text class="agreement-text">您已阅读并同意《在线购买课程协议》</text>
       </label>
-      <button class="confirm-btn" @tap="confirmPurchase" :disabled="!agreed">确认购买</button>
+      <button class="confirm-btn" @click.stop="confirmPurchase" :disabled="!agreed">确认购买</button>
     </view>
   </view>
 </template>
@@ -74,8 +74,9 @@ import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
 onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
   console.log(options, 'options')
-  storeId.value = options.storeId
+  storeId.value = scene || options.storeId
   getstoreinfo(storeId.value)
 })
 const agencyId = ref('')
@@ -124,7 +125,12 @@ const { selectedMembers } = storeToRefs(activityStore)
 // 确认购买
 const confirmPurchase = async () => {
   // 使用 await 等待用户信息检查完成
-  const userInfo = await checkAndGetUserInfo(() => {
+  const userInfo = await checkAndGetUserInfo()
+
+  // 如果没有用户信息，函数会在这里返回，不会继续执行
+  if (!userInfo) {
+    return
+  } else {
     if (!agreed.value) {
       uni.showToast({
         title: '请先同意购买协议',
@@ -149,11 +155,6 @@ const confirmPurchase = async () => {
     uni.navigateTo({
       url: `/pages/my/scan-list/scan-details`,
     })
-  })
-
-  // 如果没有用户信息，函数会在这里返回，不会继续执行
-  if (!userInfo) {
-    return
   }
 }
 
@@ -230,6 +231,7 @@ const selectCard = (index: number) => {
       align-items: baseline;
       margin-bottom: 20rpx;
       padding-bottom: 20rpx;
+
       .title {
         font-size: 32rpx;
         font-weight: 500;

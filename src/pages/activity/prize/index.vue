@@ -86,14 +86,14 @@
 
 <script setup lang="ts">
 import { nextTick, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
-import { onUnload, onLoad } from '@dcloudio/uni-app'
+import { onUnload, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityChance,
   getGroupBuyActivityPrizePoll,
   getGroupBuyActivityPrizeRecord,
   getGroupBuyActivityInvolved,
 } from '@/api/group'
-import { getActivePrizeDetail } from '@/api/activity'
+import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
 // 基础数据
@@ -140,17 +140,6 @@ const winningval = reactive({
   prizeName: '',
   prizePictureUrl: '',
   prizeId: '',
-})
-
-// 生命周期钩子
-onLoad((options: any) => {
-  if (options.activityId) {
-    activityId.value = options.activityId
-    handelChance(activityId.value)
-    handelPrizePoll(activityId.value)
-    handelPrizeRecord(activityId.value)
-    handelActivePrizeDetail(activityId.value)
-  }
 })
 
 onMounted(() => {
@@ -275,6 +264,50 @@ const handleClick = async (prize: any) => {
   speed = 80
   frame()
 }
+
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+
+// 生命周期钩子
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+  if (scene !== undefined && scene !== '' && scene !== null && scene !== 'undefined') {
+    getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+    handelChance(activityId.value)
+    handelPrizePoll(activityId.value)
+    handelPrizeRecord(activityId.value)
+    handelActivePrizeDetail(activityId.value)
+  }
+})
 </script>
 
 <style lang="scss" scoped>

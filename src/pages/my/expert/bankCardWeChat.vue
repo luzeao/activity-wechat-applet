@@ -69,6 +69,7 @@ const toDeposit = async () => {
       title: res.data.message,
       icon: 'none',
     })
+    return
   }
 
   if (wx.canIUse('requestMerchantTransfer') && canMerChant) {

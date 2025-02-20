@@ -1,6 +1,17 @@
 <template>
   <view class="page">
-    <navigationBar :background="'transparent'" :title="'平台达人邀约入驻'"></navigationBar>
+    <navigationBar :background="'transparent'" :title="'平台达人邀约入驻'">
+      <template>
+        <view class="backHome">
+          <image
+            class="left_icon_home"
+            mode="widthFix"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_home.png"
+            @click="onHomeClick"
+          ></image>
+        </view>
+      </template>
+    </navigationBar>
     <view class="topPie">
       <image class="pies" src="@/assets/images/pies.svg" mode="widthFix"></image>
     </view>
@@ -35,45 +46,27 @@
 </template>
 
 <script setup lang="ts">
-import { apiHomeCityPoint } from '@/api/activity'
 import { expertJoinHandle } from '@/api/activity'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 const cityId = ref(0)
-
 const join = async () => {
   const res = await expertJoinHandle({
     cityId: cityId.value,
   })
   if (res.code === 2000) {
-    console.log(res)
-    uni.switchTab({ url: '/pages/index/index' })
-  }
-}
-const getCity = async () => {
-  const location = {
-    lat: 0,
-    lng: 0,
-  }
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      location.lat = res.latitude
-      location.lng = res.longitude
-    },
-  })
-
-  const res: any = await apiHomeCityPoint({
-    ...location,
-  })
-  if (res.code === 2000) {
-    cityId.value = res.data.cityId
+    uni.switchTab({ url: '/pages/index/my' })
   }
 }
 
-onLoad(() => {
-  getCity()
+const onHomeClick = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+onLoad((options: any) => {
+  cityId.value = options.cityId
 })
 </script>
 
@@ -82,6 +75,18 @@ onLoad(() => {
   color: #fff !important;
   font-size: 34rpx !important;
   font-weight: lighter !important;
+}
+
+.backHome {
+  width: 100%;
+  display: flex;
+  width: 694rpx;
+  margin: auto;
+  align-items: center;
+
+  .left_icon_home {
+    width: 38rpx;
+  }
 }
 
 .page {

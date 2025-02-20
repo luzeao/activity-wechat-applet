@@ -12,7 +12,7 @@
           :duration="3000"
         >
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
           </swiper-item>
         </swiper>
 
@@ -42,7 +42,7 @@
         <view class="image-list">
           <view class="title" style="padding: 16rpx 0">活动详情</view>
           <view class="image-li" v-for="(item, key) in imageList" :key="key">
-            <image :src="item?.pictureUrl" style="width: 100%; height: 100%"></image>
+            <image :src="item?.pictureUrl" style="width: 100%; height: 100%" mode="widthFix"></image>
           </view>
         </view>
       </view>
@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
@@ -94,30 +94,16 @@ const sharePopupRef = ref()
 const showShare = () => {
   sharePopupRef.value.open()
 }
-onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
-  return {
-    title: details.value.activityTitle,
-    path: '/pages/activity/enroll/index?activityId=' + activityId.value,
-    mpId: 'wxa4cc898866f7ae33',
-  }
-})
 
 /**
  * 报名活动详情
  */
 import { ref, reactive } from 'vue'
+import { getActivityBySceneHandle } from '@/api/activity'
 const activityId = ref('')
 const shareRecordId = ref(null)
 const activityStore = useActivityStore()
-onLoad((options: any) => {
-  activityId.value = options.activityId
-  shareRecordId.value = options.shareRecordId
-  getActivityInfo(activityId.value)
-  handleGetBannerPictures(activityId.value)
-  handleGetPictures(activityId.value)
-})
+
 const bannerPictures = ref<any>([])
 const handleGetBannerPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityBannerPictures(activityId)
@@ -287,6 +273,50 @@ const details = ref<any>({
   registrationFee: '',
   endActivityDate: '',
 })
+
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+  if (options.shareRecordId) {
+    shareRecordId.value = options.shareRecordId
+  }
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+  if (scene !== 'undefined') {
+    getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+    getActivityInfo(activityId.value)
+    handleGetBannerPictures(activityId.value)
+    handleGetPictures(activityId.value)
+  }
+})
 </script>
 
 <style scoped lang="scss">
@@ -354,7 +384,7 @@ const details = ref<any>({
 
   .image-li {
     margin-bottom: 8rpx;
-    height: 412rpx;
+    // height: 412rpx;
     background: #ccc;
   }
 }

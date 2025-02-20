@@ -27,8 +27,13 @@
           @click="handlegodetail(item)"
           :class="index < 3 ? `ranks-${index + 1}` : 'ranks-0'"
         >
+          <view class="rightTopTag">
+            {{ item.playerSerialNumber }}
+          </view>
           <view class="number-box">
-            <view class="rank-tag" :class="index < 3 ? `rank-${index + 1}` : 'rank-0'"> 第{{ item.ranking }}名 </view>
+            <view class="rank-tag" :class="index < 3 ? `rank-${index + 1}` : 'rank-0'">
+              第 {{ numberToChinese(item.ranking + 1) }}名
+            </view>
             <text class="number">{{ item.number }}</text>
           </view>
           <view class="card-content">
@@ -73,7 +78,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { checkAndGetUserInfo } from '@/utils/user'
 import {
   getGroupBuyActivityVote,
@@ -81,14 +86,15 @@ import {
   getGroupBuyActivityVoteVoteinvolved,
   getGroupBuyActivityDetail,
 } from '@/api/group'
+import { getActivityBySceneHandle } from '@/api/activity'
+import { reactive } from 'vue'
 const activityId = ref('')
-onLoad((options: any) => {
-  activityId.value = options.activityId
-  getVoteList(activityId.value)
-  getVoteChance(activityId.value)
-  getActivityDetail(activityId.value)
-})
 
+const shareData = reactive({
+  title: '',
+  path: '',
+  imageUrl: '',
+})
 const getVoteChance = async (activityId: any) => {
   const token = uni.getStorageSync('token')
   if (!token) return
@@ -100,11 +106,16 @@ const getVoteList = async (activityId: any) => {
   const res: any = await getGroupBuyActivityVote(activityId)
   console.log('投票记录', res)
   rankList.value = res.data.items
+  shareData.imageUrl = rankList.value[0].playerAvatarUrl
 }
 const getActivityDetail = async (activityId: any) => {
   const res: any = await getGroupBuyActivityDetail(activityId)
   console.log('活动详情', res)
-  activityInfo.value = res.data
+  if (res.code === 2000) {
+    activityInfo.value = res.data
+    activityId.value = res.data.activityId
+    shareData.title = res.data.activityTitle
+  }
 }
 const handlegodetail = (item: any) => {
   console.log('详情', item)
@@ -157,6 +168,86 @@ const handleVote = async (item: any) => {
     })
   }
 }
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+
+const numberToChinese = (num: any) => {
+  const chineseNumbers = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+  const chineseUnits = ['', '十', '百', '千']
+
+  if (num === 0) {
+    return chineseNumbers[0]
+  }
+
+  let result = ''
+  let strNum = num.toString()
+  let length = strNum.length
+
+  for (let i = 0; i < length; i++) {
+    let digit = parseInt(strNum[i])
+    let unit = chineseUnits[length - i - 1]
+
+    if (digit === 0) {
+      // 避免重复的“零”
+      if (result[result.length - 1] !== chineseNumbers[0]) {
+        result += chineseNumbers[digit]
+      }
+    } else {
+      result += chineseNumbers[digit] + unit
+    }
+  }
+
+  // 处理以“一十”开头的特殊情况，通常简化为“十”
+  if (result.startsWith('一十')) {
+    result = result.substring(1)
+  }
+
+  // 去除末尾的“零”
+  if (result.endsWith('零')) {
+    result = result.substring(0, result.length - 1)
+  }
+
+  return result
+}
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: '/pages/activity/vote/index?activityId' + activityId.value,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+  if (scene !== 'undefined') {
+    getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+    getVoteList(activityId.value)
+    getVoteChance(activityId.value)
+    getActivityDetail(activityId.value)
+  }
+})
 </script>
 
 <style lang="scss">
@@ -260,6 +351,16 @@ const handleVote = async (item: any) => {
     flex: 0 0 calc(50% - 12rpx);
     border-radius: 12rpx;
     box-sizing: border-box;
+    position: relative;
+
+    .rightTopTag {
+      font-size: 20rpx;
+      position: absolute;
+      top: 9rpx;
+      right: 24rpx;
+      width: fit-content;
+      color: #13111a;
+    }
 
     .rank-tag {
       width: 116rpx;

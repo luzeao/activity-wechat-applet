@@ -3,7 +3,11 @@
     <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
+          <Avatar
+            :imgurl="defaultValue.avatarUrl"
+            :nick="defaultValue.studentName[0]"
+            v-model:imgKey="defaultValue.avatarKey"
+          />
         </view>
       </template>
     </XForm>
@@ -24,7 +28,7 @@ import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
 const studentId = ref('')
 
 const formRef = ref()
-const defaultValue = reactive({
+const defaultValue: any = reactive({
   gender: true,
   avatarKey: '',
   avatarUrl: '',

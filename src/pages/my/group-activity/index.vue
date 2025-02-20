@@ -91,7 +91,7 @@ import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
 import { apiHomeCityPoint, distributionRecordHandle, getActivityQRCodeHandle } from '@/api/activity'
 
-const currentCity = ref('淮北市')
+const currentCity = ref('')
 const searchKey = ref('')
 const activityList = ref<List>([])
 const shareData = ref({
@@ -117,7 +117,7 @@ const finished = ref(true)
 
 const saveToLocal = () => {
   uni.downloadFile({
-    url: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
+    url: qrCodeUrl.value,
     success: (res) => {
       console.log(res, '00000000000')
 

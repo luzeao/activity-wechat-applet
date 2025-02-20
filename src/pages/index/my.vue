@@ -6,6 +6,7 @@
       </view>
       <view class="avatar" v-else>
         <image src="./assets/bgc.png" mode="aspectFill"></image>
+        <view class="text">{{ userInfo?.customerName[0] }}</view>
       </view>
       <view class="info" v-if="userInfo?.customerName">
         <view class="title">{{ userInfo?.customerName }}</view>
@@ -183,10 +184,8 @@ const getUserInfos = async () => {
     console.log(res, '获取用户信息')
     const { data } = res
     if (data) {
-      userStore.setUserInfo(data)
-      userInfo.value.customerName = data.customerName || ''
-      userInfo.value.avatarUrl = data.avatarUrl || ''
-      userInfo.value.promoter = data.promoter
+      userStore.setUserInfo({ ...data, ...userStore.userInfo })
+      userInfo.value = data
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)
@@ -211,10 +210,9 @@ const getUserInfo = async () => {
     console.log(res, '获取用户信息')
     const { data } = res
     if (data) {
-      userStore.setUserInfo(data)
-      userInfo.value.customerName = data.customerName || ''
-      userInfo.value.avatarUrl = data.avatarUrl || ''
-      userInfo.value.promoter = data.promoter
+      userStore.setUserInfo({ ...data, ...userStore.userInfo })
+      userInfo.value = data
+      console.log(userStore.userInfo, '1111111111111111111111')
     }
   } catch (error) {
     console.error('获取用户信息失败:', error)
@@ -285,6 +283,16 @@ const handleWxLogin = async () => {
     width: 104rpx;
     height: 104rpx;
     background: #8b6ef9;
+    position: relative;
+
+    .text {
+      position: absolute;
+      font-size: 52rpx;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+    }
 
     image {
       width: 100%;

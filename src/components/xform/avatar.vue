@@ -2,8 +2,9 @@
   <button class="avatar-view" hover-class="none" open-type="chooseAvatar" @chooseavatar="chooseavatar">
     <view class="avatar-btn">
       <image :src="imageUrl" mode="aspectFill" />
+      <div class="text">{{ nick }}</div>
     </view>
-    <image class="avatar-bg" :src="AvatarBg"></image>
+    <image class="avatar-bg" :src="AvatarBg" v-if="!imageUrl"></image>
   </button>
 </template>
 
@@ -15,6 +16,7 @@ import AvatarBg from '@/assets/images/avatar-bg.png'
 
 const props = defineProps<{
   imgurl: string
+  nick: string
 }>()
 
 const imageUrl = ref('')
@@ -72,6 +74,15 @@ watch(
   background: #8b6ef9;
   box-shadow: 0 0 4px #ccc;
   border-radius: 50%;
+
+  .text {
+    position: absolute;
+    font-size: 52rpx;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+  }
 
   image {
     width: 100%;

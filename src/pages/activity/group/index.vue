@@ -4,7 +4,7 @@
       <view style="position: relative; height: 488rpx">
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
           </swiper-item>
         </swiper>
         <view class="banner">
@@ -144,7 +144,7 @@
         <view class="image-list">
           <view class="title" style="font-size: 32rpx; padding-bottom: 32rpx">活动详情</view>
           <view class="image-li" v-for="(item, index) in pictures" :key="index">
-            <img :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" />
+            <image :src="item.pictureUrl" alt="" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
@@ -186,13 +186,14 @@ import SharePopup from '@/components/SharePopup.vue'
  * 拼团活动详情
  */
 import { ref, reactive } from 'vue'
-import { onUnload, onLoad } from '@dcloudio/uni-app'
+import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityInfo,
   getGroupBuyActivityPictures,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityGroupRecords,
 } from '@/api/group'
+import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 // 显示分享弹窗
@@ -204,31 +205,10 @@ const showShare = () => {
   sharePopupRef.value.open()
 }
 const useStore = useActivityStore()
-const activityId = ref('')
-onLoad((options: any) => {
-  console.log(options, 'options')
-  const activityStore = useActivityStore()
-  activityStore.setActivityInfo({
-    activityId: '',
-    registrationFee: 0,
-    activityType: '',
-    groupRecordId: '',
-    remainingQuantity: 0,
-  })
 
-  if (options.activityId) {
-    activityId.value = options.activityId
-    handleGetActivity(options.activityId)
-    handleGetPictures(options.activityId)
-    handleGetJoinList(options.activityId)
-  }
-  if (options.shareRecordId) {
-    shareRecordId.value = options.shareRecordId
-  }
-})
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
-const bannerPictures = ref([])
+const bannerPictures = ref<any>([])
 const pictures = ref([])
 const joinsList = ref([])
 const handleGetPictures = async (activityId: any) => {
@@ -356,6 +336,62 @@ const calculateTimeLeft = (endTime: string) => {
     .toString()
     .padStart(2, '0')}`
 }
+
+const activityId = ref('')
+
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+
+  const activityStore = useActivityStore()
+  activityStore.setActivityInfo({
+    activityId: '',
+    registrationFee: 0,
+    activityType: '',
+    groupRecordId: '',
+    remainingQuantity: 0,
+  })
+  if (options.shareRecordId) {
+    shareRecordId.value = options.shareRecordId
+  }
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+  if (scene !== 'undefined') {
+    getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+    handleGetActivity(options.activityId)
+    handleGetPictures(options.activityId)
+    handleGetJoinList(options.activityId)
+  }
+})
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
 </script>
 
 <style setup lang="scss">
@@ -457,8 +493,13 @@ const calculateTimeLeft = (endTime: string) => {
 
   .image-li {
     margin-bottom: 20rpx;
-    height: 412rpx;
+    width: 100%;
+
+    // height: 412rpx;
     // background: #ccc;
+    .img {
+      width: 100%;
+    }
   }
 }
 

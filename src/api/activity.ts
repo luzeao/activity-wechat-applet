@@ -269,6 +269,17 @@ export const getActivityPopularRecords = (params: any) => {
 }
 
 /**
+ * 获取活动二维码场景值信息
+ * @param data
+ * @returns
+ */
+export const getActivityBySceneHandle = <T>(sceneRecordId?: any) => {
+  return http<T>({
+    url: '/api/activity/qrcode/scene/' + sceneRecordId,
+    method: 'GET',
+  })
+}
+/**
  * 获取分销活动记录
  * @param data
  * @returns

@@ -3,7 +3,20 @@
     <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
+          <Avatar
+            :imgurl="defaultValue.avatarUrl"
+            v-model:imgKey="defaultValue.avatarKey"
+            :nick="defaultValue.nickName[0]"
+          />
+        </view>
+      </template>
+      <template #form-nickName>
+        <view class="nickname-box">
+          <view class="label"> 昵称 </view>
+          <div class="nickname-box-right">
+            <input class="nickname-input" type="nickname" v-model="defaultValue.nickName" />
+            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+          </div>
         </view>
       </template>
       <template #form-phoneNumber>
@@ -54,6 +67,7 @@ const submit = async () => {
   }
   uni.showToast({
     title: msg,
+    icon: 'none',
   })
 }
 const fields = [
@@ -137,6 +151,32 @@ onLoad(() => {
   bottom: 72rpx;
 }
 
+.nickname-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f6f3ff;
+  min-height: 120rpx;
+  font-size: 28rpx;
+  color: #606266;
+
+  .label {
+    width: fit-content;
+  }
+
+  .nickname-box-right {
+    display: flex;
+    align-items: center;
+  }
+
+  .nickname-input {
+    flex: 1;
+    text-align: right;
+    font-size: 28rpx;
+    line-height: 1;
+  }
+}
+
 .phone-box {
   display: flex;
   justify-content: space-between;
@@ -146,21 +186,25 @@ onLoad(() => {
   font-size: 28rpx;
   color: #606266;
 }
+
 .phone-box-right {
   display: flex;
   justify-content: center;
   align-items: center;
   color: #606266;
 }
+
 .btn-box {
   width: 600rpx;
   margin: 0 auto;
 }
+
 .modify-form {
   border-radius: 24rpx;
   // background: #fff;
   // padding: 20rpx;
 }
+
 .phone-box {
   border-bottom: 1px solid transparent;
 }
