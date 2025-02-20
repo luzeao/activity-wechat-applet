@@ -6,7 +6,7 @@
           <Avatar
             :imgurl="defaultValue.avatarUrl"
             v-model:imgKey="defaultValue.avatarKey"
-            :nick="defaultValue.nickName[0]"
+            :nick="defaultValue.avatarUrl ? '' : defaultValue.nickName[0]"
           />
         </view>
       </template>
@@ -57,6 +57,21 @@ const formatPhoneNumber = (phone: string) => {
   return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
 const submit = async () => {
+  if (!defaultValue.nickName?.trim()) {
+    uni.showToast({
+      title: '请输入昵称',
+      icon: 'none',
+    })
+    return
+  }
+  // if (!defaultValue.phoneNumber) {
+  //   uni.showToast({
+  //     title: '请输入手机号',
+  //     icon: 'none'
+  //   })
+  //   return
+  // }
+
   const { values } = await formRef.value.validate()
   let res: any = {}
   res = await updateCustomerInfoAPI(values)
@@ -89,8 +104,8 @@ const fields = [
     type: 'radio',
     placeholder: '请选择性别',
     options: [
-      { value: 'true', text: '男' },
-      { value: 'false', text: '女' },
+      { value: true, text: '男' },
+      { value: false, text: '女' },
     ],
   },
   {
