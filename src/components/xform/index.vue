@@ -81,10 +81,7 @@ const props = withDefaults(
     defaultValue: any
     attributes?: any
     layout?: string
-    inputType?: {
-      type: any
-      default: 'text'
-    }
+    inputType?: any
   }>(),
   {
     // horizontal | vertical | inline
