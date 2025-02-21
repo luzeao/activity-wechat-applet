@@ -20,7 +20,7 @@
 import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import XForm from '@/components/xform/index.vue'
-import Avatar from '@/components/xform/avatar.vue'
+import Avatar from '@/components/xform/avatar_student.vue'
 import dayjs from 'dayjs'
 
 import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
