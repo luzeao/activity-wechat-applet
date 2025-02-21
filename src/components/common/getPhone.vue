@@ -53,6 +53,9 @@ const getPhoneNumber = function (event: any) {
               // wx.setStorageSync('mobile', mobile)
               if (v.code === 2000) {
                 uni.showToast({ title: v.msg, icon: 'none' })
+                setTimeout(() => {
+                  uni.switchTab({ url: '/pages/index/index' })
+                }, 500)
               }
               resolve(phone)
               userStore.setToken(v.data?.phoneNumber)

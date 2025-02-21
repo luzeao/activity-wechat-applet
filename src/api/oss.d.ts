@@ -9,7 +9,7 @@ export enum ProjectFileDirectoryEnums {
   /**
    * 平台客户用户头像
    */
-  AgencyMerchantCAvatar = 101,
+  AgencyMerchantCAvatar = 100,
   /**
    * 商家机构logo
    */

@@ -40,7 +40,7 @@
             <image :src="PosIcon" mode="aspectFit" style="width: 24rpx; height: 24rpx" />
           </view>
         </view>
-        <view class="right" style="color: blue" @click="resetPos">重新定位</view>
+        <view class="right" @click="resetPos">重新定位</view>
       </view>
 
       <view class="hot-city city-group">
@@ -195,6 +195,12 @@ defineExpose({
 .refresh-pos {
   padding-top: 36rpx;
   padding-bottom: 36rpx;
+  .left {
+    color: #adaab9;
+  }
+  .right {
+    color: #8b6ef9;
+  }
 }
 .city-group {
   padding-top: 20rpx;
