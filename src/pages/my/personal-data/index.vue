@@ -3,11 +3,7 @@
     <XForm ref="formRef" :fields="fields" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar
-            :imgurl="defaultValue.avatarUrl"
-            v-model:imgKey="defaultValue.avatarKey"
-            :nick="defaultValue.nickName[0]"
-          />
+          <Avatar :imgurl="newValue.avatarUrl" v-model:imgKey="newValue.avatarKey" :nick="newValue.nickName[0]" />
         </view>
       </template>
       <template #form-nickName>
@@ -179,8 +175,8 @@ const rules = ref({
   // },
 })
 
-const changeGemder = async () => {
-  newValue.value.gender = !newValue.value.gender
+const changeGemder = async (val: any) => {
+  newValue.value.gender = JSON.parse(val.detail.value) === 0
   const res: any = await updateCustomerInfoAPI({
     gender: newValue.value.gender,
   })
@@ -216,6 +212,8 @@ const changeNickName = async () => {
 watch(
   () => newValue.value.avatarKey,
   async (avatarKey) => {
+    console.log(avatarKey, 'avatarKey')
+
     if (avatarKey) {
       const res: any = await updateCustomerInfoAPI({ avatarKey })
       if (res.code !== 2000) {
@@ -284,6 +282,7 @@ onLoad(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid #f6f3ff;
 
   .label {
     width: fit-content;
