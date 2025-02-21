@@ -1,6 +1,6 @@
 <template>
   <view style="padding: 20rpx">
-    <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+    <XForm ref="formRef" :fields="fields" :inputType="'number'" :rules="rules" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
           <Avatar

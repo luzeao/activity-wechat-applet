@@ -54,11 +54,11 @@ const getPhoneNumber = function (event: any) {
               if (v.code === 2000) {
                 uni.showToast({ title: v.msg, icon: 'none' })
                 setTimeout(() => {
-                  uni.switchTab({ url: '/pages/index/index' })
+                  uni.switchTab({ url: '/pages/index/my' })
                 }, 500)
               }
               resolve(phone)
-              userStore.setToken(v.data?.phoneNumber)
+              userStore.setUserInfo({ ...userStore.userInfo, bindMobile: true })
               uni.$emit('bindPhoneFinsh', true)
               callback()
             },

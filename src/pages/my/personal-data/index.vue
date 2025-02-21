@@ -283,6 +283,7 @@ onLoad(() => {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid #f6f3ff;
+  min-height: 120rpx;
 
   .label {
     width: fit-content;
