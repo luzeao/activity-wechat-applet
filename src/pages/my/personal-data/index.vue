@@ -3,7 +3,11 @@
     <XForm ref="formRef" :fields="fields" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar :imgurl="newValue.avatarUrl" v-model:imgKey="newValue.avatarKey" :nick="newValue.nickName[0]" />
+          <Avatar
+            :imgurl="defaultValue.avatarUrl"
+            v-model:imgKey="defaultValue.avatarKey"
+            :nick="defaultValue.nickName[0]"
+          />
         </view>
       </template>
       <template #form-nickName>
@@ -137,8 +141,8 @@ const fields: any = [
     type: 'radio',
     placeholder: '请选择性别',
     options: [
-      { value: 'true', text: '男' },
-      { value: 'false', text: '女' },
+      { value: true, text: '男' },
+      { value: false, text: '女' },
     ],
   },
   {
