@@ -55,7 +55,7 @@
         </uni-forms-item>
         <uni-forms-item v-else :label="item.label" :name="item.name" class="modify-form-item" :required="item.required">
           <uni-easyinput
-            :type="inputType"
+            :type="inputType || 'text'"
             v-model="validateForm[item.name]"
             :placeholder="item.placeholder"
             :maxlength="item.maxLength"

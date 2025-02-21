@@ -5,7 +5,7 @@
         <view class="avatar-box">
           <Avatar
             :imgurl="defaultValue.avatarUrl"
-            :nick="defaultValue.studentName[0]"
+            :nick="defaultValue?.studentName[0]"
             v-model:imgKey="defaultValue.avatarKey"
           />
         </view>
@@ -32,6 +32,7 @@ const defaultValue: any = reactive({
   gender: true,
   avatarKey: '',
   avatarUrl: '',
+  studentName: '',
 })
 
 const rules = ref({

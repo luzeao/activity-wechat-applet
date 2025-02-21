@@ -2,7 +2,7 @@
   <button class="avatar-view" hover-class="none" open-type="chooseAvatar" @chooseavatar="chooseavatar">
     <view class="avatar-btn">
       <image :src="imageUrl" mode="aspectFill" />
-      <div class="text" v-if="!imageUrl">{{ nick }}</div>
+      <div class="text" v-if="!imageUrl && nick">{{ nick }}</div>
     </view>
     <image class="avatar-bg" :src="AvatarBg" v-if="!imageUrl"></image>
   </button>
