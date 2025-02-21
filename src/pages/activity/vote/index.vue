@@ -88,6 +88,7 @@ import {
 } from '@/api/group'
 import { getActivityBySceneHandle } from '@/api/activity'
 import { reactive } from 'vue'
+import { onUnmounted } from 'vue'
 const activityId = ref('')
 
 const shareData = reactive({
@@ -213,6 +214,23 @@ const numberToChinese = (num: any) => {
 
   return result
 }
+
+let audio: any = {}
+const initAudio = () => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+}
+const disposeAudio = () => {
+  if (audio) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+  }
+}
+
 onShareAppMessage((res: any) => {
   // if (res.from === 'button') {
   // }
@@ -231,6 +249,7 @@ onShareTimeline(() => {
 })
 
 onLoad((options: any) => {
+  initAudio()
   const scene = decodeURIComponent(options.scene)
   // if (options.sceneRecordId) {
   //   getActivityId(options.sceneRecordId)
@@ -247,6 +266,9 @@ onLoad((options: any) => {
     getVoteChance(activityId.value)
     getActivityDetail(activityId.value)
   }
+})
+onUnmounted(() => {
+  disposeAudio()
 })
 </script>
 

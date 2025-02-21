@@ -2,17 +2,19 @@
   <view class="dialog-view" @click.stop.prevent>
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
-        <view>{{ commonData?.cityName || '' }}</view>
-        <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+        <view class="labelText">{{ commonData?.cityName || '请选择城市' }}</view>
+        <image :src="SelectIcon" mode="widthFix" class="selectIcon"></image>
       </view>
       <view class="index-search flex items-center">
-        <image :src="SearchIcon" mode="aspectFit" style="width: 42rpx; height: 42rpx"></image>
+        <image :src="SearchIcon" mode="aspectFit" class="searchIcon"></image>
         <view class="index-search-input">
           <input
             type="text"
             placeholder="搜索城市"
-            placeholder-style="color: #999999"
+            v-model="searchKey"
+            placeholder-style="color: #c7c2ca"
             placeholder-class="index-search-placeholder"
+            class="input"
             confirm-type="search"
             @input="onKeyInput"
           />
@@ -20,39 +22,58 @@
       </view>
     </view>
 
-    <view class="search-result" v-show="searchCitys.length">
-      <view
-        class="search-result-li"
-        v-for="item in searchCitys"
-        :key="item.keyId"
-        @click="onClick({ cityId: item.keyId, cityName: item.value })"
-      >
-        {{ item.value }}
-      </view>
+    <view class="search-result" v-if="searchKey !== ''">
+      <template v-if="searchCitys.length">
+        <view
+          class="search-result-li"
+          v-for="item in searchCitys"
+          :key="item.keyId"
+          @click="onClick({ cityId: item.keyId, cityName: item.value })"
+        >
+          {{ item.value }}
+          <text v-for="i in item.value.split('')" :class="[{ theme: searchKey.includes(i) }]" :key="i">
+            {{ i }}
+          </text>
+        </view>
+      </template>
+      <template v-else>
+        <image src="@/assets/images/searchEmpty.svg" mode="widthFix" class="empty"></image>
+        <view class="emptyText">搜索失败</view>
+      </template>
     </view>
 
-    <view v-show="!searchCitys.length">
-      <view class="refresh-pos flex justify-between">
-        <view class="left flex items-center">
-          <view>当前定位：</view>
-          <view class="flex items-center">
-            <view style="font-weight: 400">{{ commonData?.cityName || '' }}</view>
-            <image :src="PosIcon" mode="aspectFit" style="width: 24rpx; height: 24rpx" />
+    <view v-else>
+      <view class="refresh-pos">
+        <view class="refreshTitle"> 定位 </view>
+        <view class="refreshContent flex justify-between">
+          <view class="left flex items-center">
+            <image :src="PosIcon" mode="widthFix" class="posIcon" />
+            <view class="cityName" :class="`type${positonState}`" @click="positionToHome">
+              {{
+                positonState === 0
+                  ? '当前无定位'
+                  : positonState === 1
+                    ? '定位中...'
+                    : positonState === 2
+                      ? '定位失败'
+                      : currencyCity.cityName
+              }}
+            </view>
           </view>
+          <view class="right" @click="resetPos">重新定位</view>
         </view>
-        <view class="right" @click="resetPos">重新定位</view>
       </view>
 
-      <view class="hot-city city-group">
+      <!-- <view class="hot-city city-group">
         <view class="city-group-title">热门城市</view>
         <view class="city-group-ul flex flex-wrap">
           <view class="city-group-li" v-for="item in hotCity" :key="item.cityId" @click="onClick(item)">
             {{ item.cityName }}
           </view>
         </view>
-      </view>
+      </view> -->
 
-      <view class="city-content" style="margin-top: 12rpx; background: white">
+      <view class="city-content">
         <view class="city-group" v-for="item in citys" :key="item.keyId">
           <view class="city-group-title">{{ item.value }}</view>
           <view class="city-group-ul flex flex-wrap">
@@ -67,6 +88,20 @@
           </view>
         </view>
       </view>
+      <uni-popup ref="positionFail" type="bottom">
+        <view class="positionFail">
+          <view class="content">
+            <view class="postionHeader">
+              <view class="positionFail-title">定位失败</view>
+              <view class="positionFail-content">网络连接异常，无法获取位置，请检查网络后重试</view>
+            </view>
+            <view class="setting">
+              <view class="positionFail-btn" @click="positionFail.close()">取消</view>
+              <view class="positionFail-btn confirm" @click="positionFail.close()">确定</view>
+            </view>
+          </view>
+        </view>
+      </uni-popup>
     </view>
   </view>
 </template>
@@ -81,27 +116,92 @@ import { useCustomLocation } from '@/core/hooks/common'
 import SearchIcon from '@/assets/images/search.svg'
 import SelectIcon from '@/assets/images/select.svg'
 import PosIcon from '@/assets/images/pos.svg'
+import { apiHomeCityPoint } from '@/api/activity'
+
+const positionFail = ref<any>(null)
+type positionState = 0 | 1 | 2 | 3 // 定位状态
+const positonState = ref<positionState>(1) //定位状态
+const currencyCity = ref<any>({
+  cityName: '',
+  cityId: 0,
+})
+const searchKey = ref('')
 
 const popupRef = ref<any>()
 const { commonData, setCommonData } = useCommonStore()
 
-console.log('commonStore', commonData)
-
-const { getHomeCityPoint } = useCustomLocation()
+// const { getHomeCityPoint } = useCustomLocation()
 
 const hotCity = ref()
 const citys = ref()
 const searchCitys = ref<any>([])
-const resetPos = async () => {
-  await getHomeCityPoint()
 
-  uni.navigateBack({
-    success: () => {
-      uni.$emit('updateHome', { update: true })
+//获取当前城市
+const getCity = async () => {
+  const location = {
+    lat: 0,
+    lng: 0,
+  }
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      location.lat = res.latitude
+      location.lng = res.longitude
     },
   })
+
+  const res: any = await apiHomeCityPoint({
+    ...location,
+  })
+  if (res.code === 2000) {
+    return res.data
+  } else {
+    return {}
+  }
+}
+const resetPos = async () => {
+  // const res = await getHomeCityPoint()
+  const city = await getCity()
+
+  if (city) {
+    currencyCity.value = city
+    positonState.value = 1
+    setTimeout(() => {
+      positonState.value = 3
+    }, 1500)
+  } else {
+    positonState.value = 2
+    positionFail.value.open()
+  }
+  // uni.navigateBack({
+  //   success: () => {
+  //     uni.$emit('updateHome', { update: true })
+  //   },
+  // })
+}
+const positionToHome = () => {
+  if (positonState.value === 3) {
+    setCommonData(currencyCity.value, ['cityId', 'cityName'])
+
+    uni.navigateBack({
+      success: () => {
+        uni.$emit('updateHome', { update: true })
+      },
+    })
+  }
 }
 const init = async () => {
+  currencyCity.value.cityName = commonData?.cityName
+  if (currencyCity.value.cityName !== '') {
+    setTimeout(() => {
+      positonState.value = 3
+    }, 1500)
+  } else {
+    setTimeout(() => {
+      positonState.value = 2
+      positionFail.value.open()
+    }, 1500)
+  }
   getCitys()
   getPopularCitys()
 }
@@ -177,68 +277,245 @@ defineExpose({
 .refresh-pos,
 .hot-city,
 .city-content {
-  padding: 0 20rpx;
+  padding: 0 30rpx;
   background: white;
 }
 
 .search-result {
   padding-bottom: 16rpx;
+  height: calc(100vh - 120rpx);
+  background-color: #fff;
+  overflow-y: scroll;
+
+  .empty {
+    display: block;
+    width: 400rpx;
+    margin: auto;
+    margin-top: 260rpx;
+  }
+
+  .emptyText {
+    text-align: center;
+    padding-top: 46rpx;
+    color: #0d0919;
+    font-size: 28rpx;
+  }
+
   .search-result-li {
-    height: 60rpx;
-    line-height: 60rpx;
-    border-bottom: 1px solid #ccc;
+    height: 100rpx;
+    border-bottom: 2rpx solid #eeecf3;
+    display: flex;
+    align-items: center;
+    padding: 0 24rpx;
+    font-size: 28rpx;
+
+    .theme {
+      color: #8041e6;
+    }
   }
 }
+
 .hot-city {
   border-top: 1px solid #f6f3ff;
 }
+
 .refresh-pos {
-  padding-top: 36rpx;
-  padding-bottom: 36rpx;
+  padding-top: 8rpx;
+  padding-bottom: 40rpx;
+
+  .refreshContent {
+    min-width: 334rpx;
+  }
+
+  .refreshTitle {
+    padding-bottom: 8rpx;
+    line-height: 1.42;
+    color: #0d0919;
+    font-size: 28rpx;
+    font-weight: bold;
+    font-family:
+      PingFangSC,
+      PingFang SC;
+  }
+
   .left {
     color: #adaab9;
+    padding: 16rpx 20rpx;
+    background-color: #f8f7fa;
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    min-width: 334rpx;
+    border-radius: 8rpx;
+
+    .posIcon {
+      width: 32rpx;
+    }
+
+    .cityName {
+      color: #c7c2ca;
+      font-size: 24rpx;
+      font-weight: 400;
+      line-height: 1;
+      font-family:
+        PingFangSC,
+        PingFang SC;
+
+      &.type1 {
+        color: #0d0919;
+      }
+
+      &.type2 {
+        color: #e65757;
+      }
+
+      &.type3 {
+        color: #0d0919;
+      }
+    }
   }
+
   .right {
     color: #8b6ef9;
+    font-family:
+      PingFangSC,
+      PingFang SC;
+    font-size: 28rpx;
+    display: flex;
+    align-items: center;
+    width: fit-content;
   }
 }
+
 .city-group {
-  padding-top: 20rpx;
+  padding-top: 40rpx;
   padding-bottom: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+
   .city-group-title {
-    padding-bottom: 8px;
-    font-size: 14px;
-    color: #adaab9;
+    font-size: 28rpx;
+    color: #0d0919;
   }
+
   .city-group-ul {
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20rpx;
   }
+
   .city-group-li {
-    min-height: 40rpx;
-    background: #f6f5fb;
-    border-radius: 15px;
-    padding: 16rpx 20rpx;
-    color: #adaab9;
-    font-size: 12px;
+    height: 46rpx;
+    min-width: calc((100% - 60rpx) / 4);
+    background: #f8f7fa;
+    border-radius: 8rpx;
+    color: #4d4b53;
+    font-size: 22rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
 .index-header {
-  height: 80rpx;
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 24rpx 30rpx;
+
+  .labelText {
+    color: #13111a;
+    max-width: 140rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 28rpx;
+  }
+
+  .selectIcon {
+    width: 14rpx;
+    margin-left: 8rpx;
+  }
 }
+
 .index-search {
-  width: 380rpx;
-  height: 64rpx;
-  margin: 0 0 0 20rpx;
-  padding: 0 8rpx 0 24rpx;
+  width: 502rpx;
+  height: 72rpx;
+  padding: 18rpx 24rpx;
+  box-sizing: border-box;
   line-height: 64rpx;
-  flex: 1;
-  border: 1px solid #8b6ef9;
-  border-radius: 30px;
-  font-size: 14px;
+  background-color: #f8f7fa;
+  border-radius: 40rpx;
+  font-size: 24rpx;
+
+  .searchIcon {
+    width: 36rpx;
+    height: 36rpx;
+  }
 
   .index-search-input {
-    margin-left: 8px;
+    .input {
+      font-size: 24rpx;
+    }
+
+    margin-left: 8rpx;
+  }
+}
+
+.positionFail {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .content {
+    background-color: #fff;
+    width: 640rpx;
+    height: 416rpx;
+    border-radius: 16rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .postionHeader {
+      padding: 64rpx 48rpx;
+
+      .positionFail-title {
+        color: #0d0919;
+        text-align: center;
+        font-size: 34rpx;
+        font-weight: 500;
+      }
+
+      .positionFail-content {
+        color: #4d4b53;
+        font-size: 28rpx;
+        padding-top: 48rpx;
+      }
+    }
+  }
+
+  .setting {
+    border-top: 2rpx solid #edebf2;
+    display: flex;
+
+    .positionFail-btn {
+      width: 50%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgb(128, 65, 230);
+      font-size: 34rpx;
+      height: 112rpx;
+
+      &:nth-child(1) {
+        border-right: 2rpx solid #edebf2;
+        color: #0d0919;
+      }
+    }
   }
 }
 </style>

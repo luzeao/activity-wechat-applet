@@ -105,8 +105,8 @@ const groupList = ref([
   // 可以添加更多数据
 ])
 const goToActivity = () => {
-  uni.navigateTo({
-    url: `/pages/index/index`,
+  uni.switchTab({
+    url: '/pages/index/index',
   })
 }
 const popup = ref(null)

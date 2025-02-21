@@ -6,7 +6,7 @@
         <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
       </view>
       <view class="index-search flex items-center">
-        <image :src="SearchIcon" mode="aspectFit" style="width: 42rpx; height: 42rpx"></image>
+        <image :src="SearchIcon" mode="widthFix" style="width: 36rpx"></image>
         <view class="index-search-input">
           <input
             type="text"

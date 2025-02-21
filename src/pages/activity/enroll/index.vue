@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
@@ -87,7 +87,7 @@ import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
-
+import { onUnmounted } from 'vue'
 const sharePopupRef = ref()
 
 // 显示分享弹窗
@@ -296,7 +296,40 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
+
+// const showPlayButton = ref(true);
+
+// // 播放音频的方法
+// const playAudio = () => {
+//   audio.value.play();
+// };
+
+// // 处理用户触摸事件
+// const handleTouchStart = () => {
+//   if (!audio.value.paused) return;
+//   audio.value.play().catch(() => {
+//     showPlayButton.value = true;
+//   });
+// };
+
+let audio: any = {}
+const initAudio = () => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+}
+const disposeAudio = () => {
+  if (audio) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+  }
+}
+
 onLoad((options: any) => {
+  initAudio()
   const scene = decodeURIComponent(options.scene)
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
@@ -316,6 +349,10 @@ onLoad((options: any) => {
     handleGetBannerPictures(activityId.value)
     handleGetPictures(activityId.value)
   }
+})
+
+onUnmounted(() => {
+  disposeAudio()
 })
 </script>
 

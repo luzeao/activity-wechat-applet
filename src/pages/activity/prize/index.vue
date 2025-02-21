@@ -96,6 +96,7 @@ import {
 import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
+import { onUnmounted } from 'vue'
 // 基础数据
 const activityId = ref('')
 const popup = ref()
@@ -287,9 +288,24 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
-
+let audio: any = {}
+const initAudio = () => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+}
+const disposeAudio = () => {
+  if (audio) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+  }
+}
 // 生命周期钩子
 onLoad((options: any) => {
+  initAudio()
   const scene = decodeURIComponent(options.scene)
   // if (options.sceneRecordId) {
   //   getActivityId(options.sceneRecordId)
@@ -307,6 +323,9 @@ onLoad((options: any) => {
     handelPrizeRecord(activityId.value)
     handelActivePrizeDetail(activityId.value)
   }
+})
+onUnmounted(() => {
+  disposeAudio()
 })
 </script>
 

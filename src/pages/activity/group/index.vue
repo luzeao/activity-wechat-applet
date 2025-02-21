@@ -123,15 +123,18 @@
                 </view>
                 <view class="flex items-center gap-8" style="font-size: 24rpx">
                   <view v-if="item.remainingQuantity < item.requiredQuantity">
-                    <view class="flex justify-end"
-                      >还差<view style="color: red">{{ item.remainingQuantity }}</view
-                      >人
+                    <view class="flex justify-end">
+                      <view v-if="calculateTimeLeft(item.endTime) != '已结束'"
+                        >还差<view style="color: red">{{ item.remainingQuantity }}</view
+                        >人</view
+                      >
                     </view>
-                    <view style="font-size: 20rpx">还剩{{ calculateTimeLeft(item.endTime) }}</view>
+                    <view style="font-size: 20rpx">{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
                   <view
                     @click="handleClick('2', details.coursePackageActivityPrice, item.recordId, item.remainingQuantity)"
                     style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
+                    v-if="calculateTimeLeft(item.endTime) != '已结束'"
                   >
                     直接拼</view
                   >
@@ -185,7 +188,7 @@ import SharePopup from '@/components/SharePopup.vue'
 /**
  * 拼团活动详情
  */
-import { ref, reactive } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityInfo,
@@ -210,7 +213,7 @@ let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
 const bannerPictures = ref<any>([])
 const pictures = ref([])
-const joinsList = ref([])
+const joinsList = ref<any>([])
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
   pictures.value = res.data.items
@@ -332,7 +335,7 @@ const calculateTimeLeft = (endTime: string) => {
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
   const seconds = Math.floor((diff % (1000 * 60)) / 1000)
 
-  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
+  return `还剩${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
     .toString()
     .padStart(2, '0')}`
 }
@@ -346,7 +349,24 @@ const getActivityId = async (sceneRecordId: any) => {
   }
 }
 
+let audio: any = {}
+const initAudio = () => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+}
+const disposeAudio = () => {
+  if (audio) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+  }
+}
+
 onLoad((options: any) => {
+  initAudio()
   const scene = decodeURIComponent(options.scene)
 
   const activityStore = useActivityStore()
@@ -391,6 +411,9 @@ onShareTimeline(() => {
     query: `activityId=${activityId.value}`,
     imageUrl: shareData.imageUrl || '',
   }
+})
+onUnmounted(() => {
+  disposeAudio()
 })
 </script>
 
