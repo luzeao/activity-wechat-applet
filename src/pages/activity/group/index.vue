@@ -74,8 +74,8 @@
             </view>
 
             <view class="enableJoin">
-              <view class="text" v-if="details.onlyNew === true">老学员不可参加</view>
-              <view class="text" v-else>本活动老学员可参加</view>
+              <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
+              <view class="text type_2" v-else>本活动老学员可参加</view>
             </view>
 
             <view class="tag-list flex gap-8" v-if="details.activityTags?.length">
@@ -649,11 +649,11 @@ onUnmounted(() => {
       font-size: 24rpx;
       line-height: 32rpx;
 
-      &:nth-child(1) {
+      &.type_1 {
         color: #e48304;
       }
 
-      &:nth-child(2) {
+      &.type_2 {
         color: #13b108;
       }
     }

@@ -64,14 +64,14 @@
         </view>
       </view>
 
-      <!-- <view class="hot-city city-group">
+      <view class="hot-city city-group">
         <view class="city-group-title">热门城市</view>
         <view class="city-group-ul flex flex-wrap">
           <view class="city-group-li" v-for="item in hotCity" :key="item.cityId" @click="onClick(item)">
             {{ item.cityName }}
           </view>
         </view>
-      </view> -->
+      </view>
 
       <view class="city-content">
         <view class="city-group" v-for="item in citys" :key="item.keyId">
@@ -316,12 +316,12 @@ defineExpose({
 }
 
 .hot-city {
-  border-top: 1px solid #f6f3ff;
+  // border-top: 1px solid #f6f3ff;
 }
 
 .refresh-pos {
   padding-top: 8rpx;
-  padding-bottom: 40rpx;
+  // padding-bottom: 40rpx;
 
   .refreshContent {
     min-width: 334rpx;
@@ -389,7 +389,6 @@ defineExpose({
 
 .city-group {
   padding-top: 40rpx;
-  padding-bottom: 20rpx;
   display: flex;
   flex-direction: column;
   gap: 24rpx;
