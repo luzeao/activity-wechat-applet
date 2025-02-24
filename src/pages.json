@@ -282,6 +282,12 @@
           }
         },
         {
+          "path": "systemsetting/outLine",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
           "path": "expert/wallet",
           "style": {
             "navigationBarTitleText": "钱包"

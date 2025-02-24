@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="tabs">
-      <div class="item" v-for="item in tabsList" :key="item.id">全部</div>
+    <div class="tabs type_1">
+      <div class="item" v-for="item in tabsList" :key="item.id">{{ item.name }}</div>
     </div>
   </div>
 </template>
@@ -41,4 +41,14 @@ const tabsList = ref([
 ])
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.tabs {
+  display: flex;
+  overflow-x: scroll;
+  height: 88rpx;
+
+  &::-webkit-scrollbar {
+    width: 0;
+  }
+}
+</style>

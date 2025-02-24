@@ -152,11 +152,11 @@ const handleToEnroll = async () => {
   })
   // selectedMembers.value = []
 
-  // if (details.value.moreOrganization) {
-  // uni.navigateTo({
-  //   url:'/pages/activity/enroll/selectOrganization'
-  // })
-  // }
+  if (details.value.moreOrganization) {
+    // uni.navigateTo({
+    // url:'/pages/activity/enroll/selectOrganization'
+    // })
+  }
 
   // return
   const params: any = {

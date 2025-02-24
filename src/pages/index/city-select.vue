@@ -130,7 +130,7 @@ const searchKey = ref('')
 const popupRef = ref<any>()
 const { commonData, setCommonData } = useCommonStore()
 
-// const { getHomeCityPoint } = useCustomLocation()
+const { getHomeCityPoint } = useCustomLocation()
 
 const hotCity = ref()
 const citys = ref()
@@ -138,25 +138,37 @@ const searchCitys = ref<any>([])
 
 //获取当前城市
 const getCity = async () => {
-  const location = {
-    lat: 0,
-    lng: 0,
-  }
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      location.lat = res.latitude
-      location.lng = res.longitude
-    },
-  })
+  // const location = {
+  //   lat: 0,
+  //   lng: 0,
+  // }
+  // uni.getLocation({
+  //   type: 'wgs84',
+  //   success: (res) => {
+  //     location.lat = res.latitude
+  //     location.lng = res.longitude
+  //     console.log(res);
 
-  const res: any = await apiHomeCityPoint({
-    ...location,
-  })
-  if (res.code === 2000) {
-    return res.data
+  //   },
+  //   fail: (err) => {
+  //     console.log(err);
+
+  //   }
+  // })
+  const { lat, lng } = await getHomeCityPoint()
+  console.log(lat, lng)
+  if (lat && lng) {
+    const res: any = await apiHomeCityPoint({
+      lat,
+      lng,
+    })
+    if (res.code === 2000) {
+      return res.data
+    } else {
+      return false
+    }
   } else {
-    return {}
+    return false
   }
 }
 const resetPos = async () => {
