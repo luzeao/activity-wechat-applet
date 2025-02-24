@@ -106,7 +106,7 @@ const records = [
 
 const menus = [
   { name: '个人资料', icon: img_menu1, url: '/pages/my/personal-data/index' },
-  { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
+  // { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
   { name: '课程表', icon: img_menu3, url: '/pages/class-table/index' },
   { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index' },
 ]

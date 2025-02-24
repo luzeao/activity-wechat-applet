@@ -30,7 +30,7 @@
           :key="item.keyId"
           @click="onClick({ cityId: item.keyId, cityName: item.value })"
         >
-          {{ item.value }}
+          <!-- {{ item.value }} -->
           <text v-for="i in item.value.split('')" :class="[{ theme: searchKey.includes(i) }]" :key="i">
             {{ i }}
           </text>
@@ -46,9 +46,9 @@
       <view class="refresh-pos">
         <view class="refreshTitle"> 定位 </view>
         <view class="refreshContent flex justify-between">
-          <view class="left flex items-center">
+          <view class="left flex items-center" @click="positionToHome">
             <image :src="PosIcon" mode="widthFix" class="posIcon" />
-            <view class="cityName" :class="`type${positonState}`" @click="positionToHome">
+            <view class="cityName" :class="`type${positonState}`">
               {{
                 positonState === 0
                   ? '当前无定位'

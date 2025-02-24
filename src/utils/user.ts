@@ -22,7 +22,22 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
     }
     return false
   }
+  console.log('userStore.userInfo.bindMobile', userStore.userInfo.bindMobile)
 
+  if (!userStore.userInfo.bindMobile) {
+    return uni.showModal({
+      title: '提示',
+      content: '请先绑定手机号',
+      confirmText: '前往绑定',
+      success: (res) => {
+        if (res.confirm) {
+          uni.navigateTo({
+            url: '/pages/my/personal-data/index',
+          })
+        }
+      },
+    })
+  }
   // 如果已经有用户信息，直接返回
   if (userStore.userInfo) {
     return userStore.userInfo

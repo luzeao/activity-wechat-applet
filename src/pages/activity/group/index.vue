@@ -2,6 +2,16 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view style="position: relative; height: 488rpx">
+        <view class="video">
+          <image
+            :class="['img', { active: musicActive }]"
+            src="@/assets/images/music.svg"
+            mode="widthFix"
+            @click="changeStateMusic"
+            v-if="hasBackgroundMusic"
+          >
+          </image>
+        </view>
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
             <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
@@ -58,11 +68,17 @@
       <view class="content">
         <view class="details">
           <view class="details-top">
-            <view class="title flex" style="font-weight: bold; font-size: 20px">
-              <view class="flex-1">{{ details.activityTitle }}</view>
-              <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+            <view class="flex">
+              <view class="flex-1 title">{{ details.activityTitle }}</view>
+              <!-- <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" /> -->
             </view>
-            <view class="tag-list flex gap-8">
+
+            <view class="enableJoin">
+              <view class="text" v-if="details.onlyNew === true">老学员不可参加</view>
+              <view class="text" v-else>本活动老学员可参加</view>
+            </view>
+
+            <view class="tag-list flex gap-8" v-if="details.activityTags?.length">
               <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
                 {{ item }}
               </view>
@@ -124,10 +140,13 @@
                 <view class="flex items-center gap-8" style="font-size: 24rpx">
                   <view v-if="item.remainingQuantity < item.requiredQuantity">
                     <view class="flex justify-end">
-                      <view v-if="calculateTimeLeft(item.endTime) != '已结束'"
-                        >还差<view style="color: red">{{ item.remainingQuantity }}</view
-                        >人</view
-                      >
+                      <view v-if="calculateTimeLeft(item.endTime) != '已结束'" class="flex">
+                        还差
+                        <view style="color: red">
+                          {{ item.remainingQuantity }}
+                        </view>
+                        人
+                      </view>
                     </view>
                     <view style="font-size: 20rpx">{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
@@ -136,8 +155,8 @@
                     style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
                     v-if="calculateTimeLeft(item.endTime) != '已结束'"
                   >
-                    直接拼</view
-                  >
+                    直接拼
+                  </view>
                 </view>
               </view>
             </view>
@@ -154,14 +173,14 @@
     </view>
 
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
-      <view class="actions-left flex justify-around">
+      <view class="actions-left flex">
         <view class="icon-group flex flex-col" @click="goHome">
-          <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="../assets/shouyeicon.png" alt="" class="img" />
 
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col" @click="showShare">
-          <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="../assets/shouye_icon.png" alt="" class="img" />
           <view>分享</view>
         </view>
       </view>
@@ -195,10 +214,14 @@ import {
   getGroupBuyActivityPictures,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityGroupRecords,
+  getGroupBuyActivityRegistration,
+  getGroupBuyActivityRegistrationinvolved,
+  getGroupBuyActivityRegistrationoriginal,
 } from '@/api/group'
 import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
+import { payment } from '@/utils/common'
 // 显示分享弹窗
 
 const shareRecordId = ref(null)
@@ -208,6 +231,9 @@ const showShare = () => {
   sharePopupRef.value.open()
 }
 const useStore = useActivityStore()
+
+const hasBackgroundMusic = ref(false)
+const musicActive = ref(false)
 
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -239,10 +265,13 @@ const handleGetActivity = async (activityId: any) => {
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
   await handleGetBannerPictures(activityId)
-  shareData.imageUrl = bannerPictures.value?.[0]?.pictureUrl || ''
+  shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
   Object.assign(details, res.data)
   console.log(details, '拼团活动详情')
-
+  if (details.backgroundMusic) {
+    initAudio(details.backgroundMusic)
+    hasBackgroundMusic.value = true
+  }
   // 计算剩余时间
   if (details.enabledActivityCountdown) {
     const formattedEndTime = details.endActivityDateTime.replace(/-/g, '/')
@@ -299,20 +328,70 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
-  console.log(recordId, ' groupRecordId')
-  const activityStore = useActivityStore()
-  activityStore.setActivityInfo({
+  // console.log(recordId, ' groupRecordId')
+  // const activityStore = useActivityStore()
+  // activityStore.setActivityInfo({
+  //   activityId: activityId.value,
+  //   registrationFee: price,
+  //   activityType: type,
+  //   groupRecordId: recordId,
+  //   remainingQuantity: remainingQuantity,
+  // })
+  // activityStore.selectedMembers = []
+
+  const params: any = {
     activityId: activityId.value,
-    registrationFee: price,
-    activityType: type,
-    groupRecordId: recordId,
-    remainingQuantity: remainingQuantity,
-  })
-  activityStore.selectedMembers = []
-  uni.navigateTo({
-    url:
-      '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
-  })
+  }
+  if (shareRecordId.value) {
+    params.shareRecordId = shareRecordId.value
+  }
+  let res
+  switch (type) {
+    case '1': //发起拼团报名
+      res = await getGroupBuyActivityRegistration(params)
+      break //参与拼团报名
+    case '2':
+      res = await getGroupBuyActivityRegistrationinvolved({ ...params, groupRecordId: recordId })
+
+      break
+    case '3': //原价报名
+      res = await getGroupBuyActivityRegistrationoriginal(params)
+      break
+    default:
+      break
+  }
+  if (res?.code === 2000) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/enroll/successful?text=查看更多活动',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          icon: 'error',
+          title: res?.data.message || '支付未完成',
+          duration: 2000, // 显示2秒
+          complete: () => {
+            // Toast完成后再跳转
+            uni.reLaunch({
+              url: '/pages/my/order-details/index',
+            })
+          },
+        })
+      }
+    })
+  } else {
+    uni.showToast({
+      title: res?.msg || '操作失败',
+    })
+  }
+  // uni.navigateTo({
+  //   url:
+  //     '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
+  // })
 }
 const goHome = () => {
   uni.switchTab({
@@ -350,23 +429,45 @@ const getActivityId = async (sceneRecordId: any) => {
 }
 
 let audio: any = {}
-const initAudio = () => {
+const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
-  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.src = src
   audio.onPlay(() => {})
   audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
 }
 const disposeAudio = () => {
-  if (audio) {
+  if (audio && hasBackgroundMusic.value) {
     audio.stop()
     audio.destroy()
     audio = null
+    musicActive.value = false
   }
 }
-
+const init = async (scene: string, options: any) => {
+  if (scene !== 'undefined') {
+    await getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+  }
+  handleGetActivity(activityId.value)
+  handleGetPictures(activityId.value)
+  handleGetJoinList(activityId.value)
+}
 onLoad((options: any) => {
-  initAudio()
   const scene = decodeURIComponent(options.scene)
 
   const activityStore = useActivityStore()
@@ -380,21 +481,13 @@ onLoad((options: any) => {
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
   }
+  init(scene, options)
   // if (options.sceneRecordId) {
   //   getActivityId(options.sceneRecordId)
   // }
   // if (options.scene) {
   //   getActivityId(options.scene)
   // }
-  if (scene !== 'undefined') {
-    getActivityId(scene)
-  }
-  if (options.activityId) {
-    activityId.value = options.activityId
-    handleGetActivity(options.activityId)
-    handleGetPictures(options.activityId)
-    handleGetJoinList(options.activityId)
-  }
 })
 onShareAppMessage((res: any) => {
   // if (res.from === 'button') {
@@ -450,9 +543,18 @@ onUnmounted(() => {
 // 底部样式
 .footer {
   height: 164rpx;
+  gap: 54rpx;
 
   .actions-left {
-    width: 222rpx;
+    width: 128rpx;
+    gap: 32rpx;
+
+    .icon-group {
+      .img {
+        width: 48rpx;
+        height: 48rpx;
+      }
+    }
   }
 
   .icon-group {
@@ -531,6 +633,31 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
+  .title {
+    color: #13111a;
+    font-size: 32rpx;
+  }
+
+  .enableJoin {
+    padding: 12rpx 0;
+    display: flex;
+    align-items: center;
+    gap: 18rpx;
+
+    .text {
+      font-size: 24rpx;
+      line-height: 32rpx;
+
+      &:nth-child(1) {
+        color: #e48304;
+      }
+
+      &:nth-child(2) {
+        color: #13b108;
+      }
+    }
+  }
 }
 
 .join-group {
@@ -577,6 +704,32 @@ onUnmounted(() => {
     text-overflow: ellipsis;
     white-space: nowrap;
     flex: 1;
+  }
+}
+
+.video {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+
+  .img {
+    width: 64rpx;
+    display: block;
+
+    &.active {
+      animation: rotate 5s linear infinite;
+    }
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
   }
 }
 </style>

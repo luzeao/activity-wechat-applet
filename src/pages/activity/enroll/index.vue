@@ -2,6 +2,16 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view class="banner" style="height: 420rpx; width: 100%">
+        <view class="video">
+          <image
+            :class="['img', { active: musicActive }]"
+            src="@/assets/images/music.svg"
+            mode="widthFix"
+            @click="changeStateMusic"
+            v-if="hasBackgroundMusic"
+          >
+          </image>
+        </view>
         <swiper
           v-if="bannerPictures && bannerPictures.length > 0"
           class="swiperbox"
@@ -24,7 +34,11 @@
 
       <view class="content">
         <view class="details">
-          <view class="title" style="font-weight: bold; font-size: 32rpx">{{ details.activityTitle }}</view>
+          <view class="title" style="font-size: 32rpx">{{ details.activityTitle }}</view>
+          <view class="enableJoin">
+            <view class="text" v-if="details.onlyNew === true">老学员不可参加</view>
+            <view class="text" v-else>本活动老学员可参加</view>
+          </view>
           <view class="info-list">
             <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key" style="align-items: center">
               <image :src="item.icon" style="width: 25rpx; height: 25rpx" />
@@ -42,7 +56,7 @@
         <view class="image-list">
           <view class="title" style="padding: 16rpx 0">活动详情</view>
           <view class="image-li" v-for="(item, key) in imageList" :key="key">
-            <image :src="item?.pictureUrl" style="width: 100%; height: 100%" mode="widthFix"></image>
+            <image :src="item?.pictureUrl" style="width: 100%" mode="widthFix"></image>
           </view>
         </view>
       </view>
@@ -75,6 +89,7 @@ import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityPictures,
+  getOrderPayment,
 } from '@/api/group'
 import shijian from '../assets/shijian.png'
 import time from '../assets/time.png'
@@ -100,9 +115,13 @@ const showShare = () => {
  */
 import { ref, reactive } from 'vue'
 import { getActivityBySceneHandle } from '@/api/activity'
+import { payment } from '@/utils/common'
 const activityId = ref('')
 const shareRecordId = ref(null)
 const activityStore = useActivityStore()
+
+const musicActive = ref(false)
+const hasBackgroundMusic = ref(false)
 
 const bannerPictures = ref<any>([])
 const handleGetBannerPictures = async (activityId: any) => {
@@ -132,9 +151,39 @@ const handleToEnroll = async () => {
   })
   selectedMembers.value = []
 
-  uni.navigateTo({
-    url: '/pages/activity/enroll/registration' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
-  })
+  const params: any = {
+    activityId: activityId.value,
+  }
+  if (shareRecordId.value) {
+    params.shareRecordId = shareRecordId.value
+  }
+  const res: any = await getOrderPayment(params)
+  if (res.code === 2000) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/enroll/successful',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          title: '支付未完成',
+        })
+        uni.reLaunch({
+          url: '/pages/my/order-details/index',
+        })
+      }
+    })
+  } else {
+    uni.showToast({
+      title: res.msg,
+    })
+  }
+  // uni.navigateTo({
+  //   url: '/pages/activity/enroll/registration' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
+  // })
 }
 interface ActivityInfo {
   startActivityDate: string
@@ -147,6 +196,7 @@ interface ActivityInfo {
   activityAddress: string
   activityTags: string[]
   activityTitle: string
+  backgroundMusic: string
 }
 
 interface DetailInfo {
@@ -173,10 +223,16 @@ const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
   const data = res.data as ActivityInfo
-
+  console.log(data, '-----------------------------------------')
+  // initAudio('https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3')
+  // hasBackgroundMusic.value = true
+  if (data.backgroundMusic) {
+    initAudio(data.backgroundMusic)
+    hasBackgroundMusic.value = true
+  }
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
-  shareData.imageUrl = bannerPictures?.value?.[0]?.pictureUrl || ''
+  shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl || ''
   if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
     isshow.value = true
   }
@@ -313,23 +369,46 @@ onShareTimeline(() => {
 // };
 
 let audio: any = {}
-const initAudio = () => {
+const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
-  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.src = src
   audio.onPlay(() => {})
   audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
 }
 const disposeAudio = () => {
-  if (audio) {
+  if (audio && hasBackgroundMusic.value) {
     audio.stop()
     audio.destroy()
     audio = null
+    musicActive.value = false
   }
+}
+const init = async (scene: string, options: any) => {
+  if (scene !== 'undefined') {
+    await getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+  }
+  getActivityInfo(activityId.value)
+  handleGetBannerPictures(activityId.value)
+  handleGetPictures(activityId.value)
 }
 
 onLoad((options: any) => {
-  initAudio()
   const scene = decodeURIComponent(options.scene)
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
@@ -340,15 +419,7 @@ onLoad((options: any) => {
   // if (options.scene) {
   //   getActivityId(options.scene)
   // }
-  if (scene !== 'undefined') {
-    getActivityId(scene)
-  }
-  if (options.activityId) {
-    activityId.value = options.activityId
-    getActivityInfo(activityId.value)
-    handleGetBannerPictures(activityId.value)
-    handleGetPictures(activityId.value)
-  }
+  init(scene, options)
 })
 
 onUnmounted(() => {
@@ -391,6 +462,10 @@ onUnmounted(() => {
     background: white;
     padding: 32rpx;
 
+    .title {
+      color: #13111a;
+    }
+
     .info-li {
       padding: 8rpx 0;
 
@@ -410,6 +485,26 @@ onUnmounted(() => {
       font-size: 12px;
       color: white;
       border-radius: 5px;
+    }
+  }
+
+  .enableJoin {
+    padding: 12rpx 0;
+    display: flex;
+    align-items: center;
+    gap: 18rpx;
+
+    .text {
+      font-size: 24rpx;
+      line-height: 32rpx;
+
+      &:nth-child(1) {
+        color: #e48304;
+      }
+
+      &:nth-child(2) {
+        color: #13b108;
+      }
     }
   }
 
@@ -449,5 +544,35 @@ onUnmounted(() => {
 .swiperbox {
   height: 420rpx;
   width: 100%;
+}
+
+.banner {
+  position: relative;
+
+  .video {
+    position: absolute;
+    top: 20rpx;
+    right: 20rpx;
+    z-index: 99;
+
+    .img {
+      width: 64rpx;
+      display: block;
+
+      &.active {
+        animation: rotate 5s linear infinite;
+      }
+    }
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
