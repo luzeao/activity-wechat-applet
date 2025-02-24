@@ -130,6 +130,12 @@
       }
     },
     {
+      "path": "pages/activity/group/index",
+      "style": {
+        "navigationBarTitleText": "拼团活动详情"
+      }
+    },
+    {
       "path": "pages/activity/prize/index",
       "style": {
         "navigationBarTitleText": "活动详情"
