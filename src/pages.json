@@ -108,14 +108,13 @@
     {
       "path": "pages/activity/enroll/index",
       "style": {
-        "navigationBarTitleText": "报名活动详情",
-        "enableShareAppMessage": true
+        "navigationBarTitleText": "报名活动详情"
       }
     },
     {
-      "path": "pages/activity/group/index",
+      "path": "pages/activity/enroll/selectOrganization",
       "style": {
-        "navigationBarTitleText": "活动详情"
+        "navigationBarTitleText": "商家列表"
       }
     },
     {

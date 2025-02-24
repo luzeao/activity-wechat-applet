@@ -63,19 +63,20 @@
     </view>
 
     <view class="footer flex justify-between">
-      <view class="actions-left flex justify-around">
-        <view class="icon-group flex flex-col" @click="handleToHome">
-          <img src="@/static/home.png" alt="" style="width: 44rpx; height: 44rpx" />
-
-          <view>首页</view>
-        </view>
-        <view class="icon-group flex flex-col" @click="showShare">
+      <view class="flex footer-left">
+        <view class="actions-left flex justify-around">
+          <view class="icon-group flex flex-col" @click="handleToHome">
+            <img src="@/static/home.png" alt="" style="width: 48rpx; height: 48rpx" />
+            <view>首页</view>
+          </view>
+          <!-- <view class="icon-group flex flex-col" @click="showShare">
           <img src="@/assets/images/shouye_icon.png" alt="" style="width: 41rpx; height: 43rpx" />
           <view>分享</view>
+        </view> -->
         </view>
-      </view>
-      <view class="lost-time flex" style="width: 280rpx; font-size: 12px; color: #7e7e7e; text-align: center">
-        截止至{{ details.deadlineTime }}前可以报名
+        <view class="lost-time flex" style="font-size: 20rpx; color: #5c5869">
+          截止至{{ details.deadlineTime }}前可以报名
+        </view>
       </view>
       <button class="btn flex items-center justify-center" @click="handleToEnroll" :disabled="isshow">立即报名</button>
     </view>
@@ -140,7 +141,7 @@ const handleToHome = () => {
     url: '/pages/index/index',
   })
 }
-const { selectedMembers } = storeToRefs(activityStore)
+// const { selectedMembers } = storeToRefs(activityStore)//添加成员
 const handleToEnroll = async () => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
@@ -149,8 +150,15 @@ const handleToEnroll = async () => {
     registrationFee: details.value.registrationFee,
     remainingQuantity: details.value.activityQuota,
   })
-  selectedMembers.value = []
+  // selectedMembers.value = []
 
+  // if (details.value.moreOrganization) {
+  // uni.navigateTo({
+  //   url:'/pages/activity/enroll/selectOrganization'
+  // })
+  // }
+
+  // return
   const params: any = {
     activityId: activityId.value,
   }
@@ -439,12 +447,20 @@ onUnmounted(() => {
   background: white;
   align-items: start;
 
+  .footer-left {
+    gap: 32rpx;
+    align-items: center;
+  }
+
   .actions-left {
-    width: 222rpx;
   }
 
   .icon-group {
     font-size: 12px;
+  }
+
+  .lost-time {
+    max-width: 192rpx;
   }
 
   .btn {
@@ -452,7 +468,8 @@ onUnmounted(() => {
     height: 72rpx;
     background: $uni-color-primary;
     color: white;
-    border-radius: 36rpx 36rpx 36rpx 36rpx;
+    border-radius: 36rpx;
+    margin: 0;
   }
 }
 

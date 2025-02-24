@@ -55,7 +55,10 @@ export function uniGetLocation() {
             }
           },
         })
-        reject(err)
+        const params: any = { lng: null, lat: null }
+        commonStore.setCommonData(params, ['lng', 'lat'])
+        // reject(err)
+        resolve(params)
       },
     })
   })
