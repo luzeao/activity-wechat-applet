@@ -51,7 +51,6 @@ const emit = defineEmits(['update:currentTab'])
   height: 88rpx;
   box-sizing: border-box;
   background-color: #fff;
-  justify-content: center;
 
   &.type_1 {
     padding: 0 36rpx;
@@ -126,6 +125,7 @@ const emit = defineEmits(['update:currentTab'])
 
   &::-webkit-scrollbar {
     width: 0;
+    display: none;
   }
 }
 </style>
