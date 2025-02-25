@@ -147,36 +147,38 @@ const getMerchantList = async (type = 1) => {
   }
   console.log(params, 'params')
 
-  const res: any = await getActivityManyMerchantHandle(params)
-  if (res.code === 2000) {
-    if (type === 1) {
-      merchantList.value.push(...res.data.items)
-    } else {
-      merchantList.value = res.data.items
-    }
-
-    if (res.data.total === '0') {
-      merchantList.value = []
-      loadMoreState.value = LoadMoreState.NO_MORE_DATA
-    }
-
-    finished.value = res.data.finished
-  } else {
-    if (res.data.total === '0') {
-      merchantList.value = []
-      loadMoreState.value = LoadMoreState.NO_MORE_DATA
-    }
-  }
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
   } else {
     loadMoreState.value = LoadMoreState.LOADING_MORE
+
+    const res: any = await getActivityManyMerchantHandle(params)
+    if (res.code === 2000) {
+      if (type === 1) {
+        merchantList.value.push(...res.data.items)
+      } else {
+        merchantList.value = res.data.items
+      }
+
+      if (res.data.total === '0') {
+        merchantList.value = []
+        loadMoreState.value = LoadMoreState.NO_MORE_DATA
+      }
+
+      finished.value = res.data.finished
+    } else {
+      if (res.data.total === '0') {
+        merchantList.value = []
+        loadMoreState.value = LoadMoreState.NO_MORE_DATA
+      }
+    }
   }
 }
 
 watch(
   [currentTab_course, currentTab_area],
   () => {
+    finished.value = false
     getMerchantList(2)
   },
   { immediate: true },
