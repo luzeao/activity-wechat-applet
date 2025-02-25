@@ -7,7 +7,7 @@
       @click="$emit('selectMerchant', item)"
     >
       <view class="imgBox">
-        <image class="image" :src="item.agencyLogoUrl" mode="center" />
+        <image class="image" :src="item.agencyLogoUrl" mode="aspectFit" />
       </view>
       <view class="describe">
         <view class="nameAndTags">

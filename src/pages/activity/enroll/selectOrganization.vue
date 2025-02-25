@@ -147,31 +147,36 @@ const getMerchantList = async (type = 1) => {
   }
   console.log(params, 'params')
 
+  const res: any = await getActivityManyMerchantHandle(params)
+  if (res.code === 2000) {
+    if (type === 1) {
+      merchantList.value.push(...res.data.items)
+    } else {
+      merchantList.value = res.data.items
+    }
+
+    if (res.data.total === '0') {
+      merchantList.value = []
+      loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    }
+
+    finished.value = res.data.finished
+  } else {
+    if (res.data.total === '0') {
+      merchantList.value = []
+      loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    }
+  }
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
   } else {
     loadMoreState.value = LoadMoreState.LOADING_MORE
-    const res: any = await getActivityManyMerchantHandle(params)
-    if (res.code === 2000) {
-      if (type === 1) {
-        merchantList.value.push(...res.data.items)
-      } else {
-        merchantList.value = res.data.items
-      }
-      if (res.data.items === null) {
-        merchantList.value = []
-      }
-      console.log(merchantList.value, res.data.items)
-
-      finished.value = res.data.finished
-    }
   }
 }
 
 watch(
   [currentTab_course, currentTab_area],
   () => {
-    finished.value = false
     getMerchantList(2)
   },
   { immediate: true },
@@ -188,7 +193,7 @@ const selectMerchant = (item: any) => {
     selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
       (selected) => selected.agencyId !== item.agencyId,
     )
-    if (selectMerchantListIndex.value.length < 6) {
+    if (selectMerchantListIndex.value.length < courseNum.value) {
       selectMerchantListIndex.value.push({ agencyId: item.agencyId, storeId: item.storeId })
     }
   }
@@ -217,7 +222,7 @@ const deleteMerchant = (item: any) => {
     success: (res) => {
       if (res.confirm) {
         selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
-          (e: any) => e.agencyId !== item.agencyId && e.storeId === item.storeId,
+          (e: any) => e.agencyId !== item.agencyId && e.storeId !== item.storeId,
         )
       }
     },

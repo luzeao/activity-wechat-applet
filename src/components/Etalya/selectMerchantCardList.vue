@@ -3,7 +3,7 @@
     <view class="selectMerchantList">
       <view class="selectMerchantCard" v-for="item in selectMerchantList" :key="item.agencyId">
         <view class="imgBox">
-          <image :src="item.agencyLogoUrl" mode="center" class="img" />
+          <image :src="item.agencyLogoUrl" mode="aspectFit" class="img" />
         </view>
         <view class="describeAndActions">
           <view class="describe">
@@ -65,9 +65,11 @@ defineProps({
     padding: 30rpx;
     display: flex;
     gap: 28rpx;
+    box-sizing: border-box;
 
     .imgBox {
       width: 128rpx;
+      flex-shrink: 0;
       height: 96rpx;
 
       .img {
@@ -82,7 +84,6 @@ defineProps({
       justify-content: space-between;
       align-items: center;
       gap: 28rpx;
-
       .describe {
         display: flex;
         flex-direction: column;
@@ -151,7 +152,7 @@ defineProps({
           display: flex;
           align-items: center;
           gap: 12rpx;
-          width: 100%;
+          max-width: 450rpx;
 
           .icon {
             width: 22rpx;

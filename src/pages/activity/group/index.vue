@@ -151,7 +151,7 @@
                     <view style="font-size: 20rpx">{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
                   <view
-                    @click="handleClick('2', details.coursePackageActivityPrice, item.recordId, item.remainingQuantity)"
+                    @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
                     style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
                     v-if="calculateTimeLeft(item.endTime) != '已结束'"
                   >
@@ -185,14 +185,11 @@
         </view>
       </view>
       <view class="flex flex-1">
-        <view class="btn left" @click="handleClick('3', details.coursePackagePrice, '', details.requiredQuantity)">
-          原价购买(￥{{ details.coursePackagePrice }})
+        <view class="btn left" @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)">
+          原价购买(￥{{ details.originalPrice }})
         </view>
-        <view
-          class="btn right"
-          @click="handleClick('1', details.coursePackageActivityPrice, '', details.requiredQuantity)"
-        >
-          立即拼单(￥{{ details.coursePackageActivityPrice }})
+        <view class="btn right" @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)">
+          立即拼单(￥{{ details.activityPrice }})
         </view>
       </view>
     </view>
