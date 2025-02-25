@@ -201,6 +201,7 @@ const handleToEnroll = async () => {
   // })
 }
 interface ActivityInfo {
+  activityDate: string
   startActivityDate: string
   endActivityDate: string
   deadlineTime: string
@@ -258,7 +259,7 @@ const getActivityInfo = async (activityId: string) => {
     {
       ...details.value.info?.[0],
       icon: shijian,
-      name: data.startActivityDate,
+      name: data.activityDate,
     },
     {
       ...details.value.info?.[1],
@@ -275,11 +276,11 @@ const getActivityInfo = async (activityId: string) => {
       icon: people,
       name: data.activityQuota + '人',
     },
-    {
-      ...details.value.info?.[4],
-      icon: leader,
-      name: data.activityDirector,
-    },
+    // {
+    //   ...details.value.info?.[4],
+    //   icon: leader,
+    //   name: data.activityDirector,
+    // },
     {
       ...details.value.info?.[5],
       icon: phone,
@@ -307,11 +308,11 @@ const getActivityInfo = async (activityId: string) => {
   if (details.value.isOptionalMerchant) {
     details.value.info = [
       ...baseInfo.slice(0, 3),
-      {
-        icon: leader,
-        label: '活动负责人',
-        name: data.activityDirector,
-      },
+      // {
+      //   icon: leader,
+      //   label: '活动负责人',
+      //   name: data.activityDirector,
+      // },
       {
         label: '',
         icon: organization,
