@@ -81,7 +81,7 @@ const emit = defineEmits(['update:currentTab'])
         width: 0;
         background-color: #8b6ef9;
         transition: all 0.3s ease;
-        z-index: 3;
+        z-index: 1;
       }
 
       &.active {

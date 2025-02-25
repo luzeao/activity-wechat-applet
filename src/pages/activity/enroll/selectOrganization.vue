@@ -4,30 +4,12 @@
     <EtalyaTabs :type="2" :tabsList="tabsList_area" v-model:currentTab="currentTab_area" />
 
     <view class="content">
-      <view
-        :class="['merchantCard', { active: selectMerchantList.includes(item.id) }]"
-        v-for="(item, index) in filterList"
-        :key="index"
-        @click="selectMerchant(item)"
-      >
-        <view class="imgBox">
-          <image class="image" :src="item.src" mode="center" />
-        </view>
-        <view class="describe">
-          <view class="nameAndTags">
-            <view class="name">{{ item.name }}</view>
-            <view class="tags">
-              <view class="item" v-for="(tag, i) in item.tags" :key="i">{{ tag }}</view>
-            </view>
-          </view>
-          <view class="address">
-            <view class="icon">
-              <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
-            </view>
-            <view class="text">{{ item.address }}</view>
-          </view>
-        </view>
-      </view>
+      <EtalyaMerchantCard
+        :filterList="filterList"
+        :gap="20"
+        :selectMerchantList="selectMerchantListIndex"
+        @selectMerchant="selectMerchant"
+      />
     </view>
 
     <view :class="['subTab', { openPopup: subTabPopupFlag }]">
@@ -44,15 +26,16 @@
             <view class="icon">
               <image class="img" src="@/assets/images/selectedOrganization.svg" mode="widthFix" />
             </view>
-            <view class="text">已选 {{ selectMerchantList.length }} / 6</view>
+            <view class="text">已选 {{ selectMerchantListIndex.length }} / {{ merchantList.length }}</view>
           </view>
-          <view class="toPay btn"> 去支付 </view>
+          <view :class="['toPay', 'btn', { active: selectMerchantListIndex.length > 0 }]"> 去支付 </view>
         </view>
       </view>
     </view>
-    <view class="mask" v-show="subTabPopupFlag"> </view>
+    <view class="mask" v-show="subTabPopupFlag" @click="subTabPopupFlag = false"> </view>
     <view :class="['subTabPopup', { active: subTabPopupFlag }]">
       <view class="title"> 已选商家 </view>
+      <selectMerchantCardList :selectMerchantList="selectMerchantList" @deleteMerchant="deleteMerchant" />
     </view>
   </view>
 </template>
@@ -60,9 +43,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import EtalyaTabs, { TabItem } from '@/components/Etalya/tabs.vue'
+import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
+import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
 import { computed } from 'vue'
-const currentTab_course = ref(-1)
+const currentTab_course = ref(-1) //课程列表选中值
 const tabsList_course = ref<TabItem[]>([
+  //课程列表原始值
   {
     id: -1,
     name: '全部',
@@ -92,8 +78,9 @@ const tabsList_course = ref<TabItem[]>([
     name: '编程',
   },
 ])
-const currentTab_area = ref(-1)
+const currentTab_area = ref(-1) //地区列表选中值
 const tabsList_area = ref<TabItem[]>([
+  //地区列表原始值
   {
     id: -1,
     name: '全部',
@@ -118,9 +105,8 @@ const tabsList_area = ref<TabItem[]>([
 
 const subTabPopupFlag = ref(false) //查看选中商家
 
-const selectMerchantList = ref<number[]>([])
-
-const merchantList = ref([
+const merchantList = ref<MerchantItem[]>([
+  //商家列表原始值
   {
     id: 0,
     course: '篮球',
@@ -169,6 +155,7 @@ const merchantList = ref([
 ])
 
 const filterList = computed(() => {
+  //筛选地区列表
   // 初始化为完整列表
   let filtered = [...merchantList.value]
 
@@ -191,14 +178,39 @@ const filterList = computed(() => {
   return filtered
 })
 
+const selectMerchantListIndex = ref<number[]>([]) //已选商家索引
 const selectMerchant = (item: any) => {
-  if (selectMerchantList.value.includes(item.id)) {
-    selectMerchantList.value = selectMerchantList.value.filter((id) => id !== item.id)
+  //切换已选商家
+  if (selectMerchantListIndex.value.includes(item.id)) {
+    selectMerchantListIndex.value = selectMerchantListIndex.value.filter((id) => id !== item.id)
   } else {
-    if (selectMerchantList.value.length < 6) {
-      selectMerchantList.value.push(item.id)
+    if (selectMerchantListIndex.value.length < 6) {
+      selectMerchantListIndex.value.push(item.id)
     }
   }
+}
+
+const selectMerchantList = computed(() => {
+  //已选商家列表
+  let data: any = []
+
+  if (selectMerchantListIndex.value.length > 0) {
+    data = merchantList.value.filter((item) => selectMerchantListIndex.value.includes(item.id))
+  }
+  return data
+})
+
+const deleteMerchant = (item: any) => {
+  //删除已选商家
+  uni.showModal({
+    title: '提示',
+    content: '确定要删除吗？',
+    success: (res) => {
+      if (res.confirm) {
+        selectMerchantListIndex.value = selectMerchantListIndex.value.filter((id) => id !== item.id)
+      }
+    },
+  })
 }
 </script>
 
@@ -211,90 +223,6 @@ const selectMerchant = (item: any) => {
     height: calc(100vh - 176rpx - 98rpx - env(safe-area-inset-bottom));
     overflow-x: scroll;
     padding: 20rpx 26rpx 50rpx;
-    display: flex;
-    flex-direction: column;
-    gap: 20rpx;
-
-    .merchantCard {
-      padding: 30rpx;
-      background-color: #fff;
-      display: flex;
-      border-radius: 16rpx;
-      gap: 28rpx;
-      box-sizing: border-box;
-      transition: all 0.3s ease;
-      border: 2rpx solid transparent;
-
-      .imgBox {
-        background-color: #707070;
-        width: 128rpx;
-        height: 96rpx;
-
-        .image {
-          width: 100%;
-          height: 100%;
-        }
-      }
-
-      .describe {
-        display: flex;
-        flex-direction: column;
-        gap: 22rpx;
-
-        .nameAndTags {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 8rpx;
-
-          .name {
-            font-size: 28rpx;
-            color: #13111a;
-          }
-
-          .tags {
-            display: flex;
-            align-items: center;
-            gap: 8rpx;
-
-            .item {
-              padding: 0 16rpx;
-              height: 36rpx;
-              background-color: #f6f4ff;
-              color: #8b6ef9;
-              font-size: 24rpx;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              border-radius: 24rpx;
-            }
-          }
-        }
-
-        .address {
-          display: flex;
-          align-items: center;
-          gap: 8rpx;
-
-          .icon {
-            width: 28rpx;
-
-            .img {
-              width: 100%;
-            }
-          }
-
-          .text {
-            color: #707070;
-            font-size: 24rpx;
-          }
-        }
-      }
-
-      &.active {
-        border-color: #8b6ef9;
-      }
-    }
 
     &::-webkit-scrollbar {
       width: 0;
@@ -394,13 +322,17 @@ const selectMerchant = (item: any) => {
         }
 
         .toPay {
-          background-color: #8b6ef9;
           border-radius: 0 36rpx 36rpx 0;
           color: #fff;
           font-size: 28rpx;
           min-width: 196rpx;
           flex: 1;
           transition: all 0.6s;
+          background-color: #c5c5c5;
+
+          &.active {
+            background-color: #8b6ef9;
+          }
         }
       }
     }
@@ -426,10 +358,6 @@ const selectMerchant = (item: any) => {
 
         .actions {
           max-width: 100vw;
-
-          .toPay {
-            background-color: #c5c5c5;
-          }
         }
       }
     }
@@ -452,15 +380,13 @@ const selectMerchant = (item: any) => {
     background-color: #fff;
     border-radius: 24rpx 24rpx 0 0;
     z-index: 2;
-    bottom: 0;
+    bottom: 154rpx;
     left: 0;
     transition: all 0.6s;
-    transform: translateY(-100%);
+    transform: translateY(100%);
 
     &.active {
       transform: translateY(0);
-      bottom: 154rpx;
-      top: auto;
       padding: 40rpx 0;
     }
 
