@@ -99,6 +99,8 @@ import people from '../assets/people.png'
 import leader from '../assets/leader.png'
 import phone from '../assets/phone.png'
 import address from '../assets/address.png'
+import organization from '@/assets/images/organization.svg'
+import course from '@/assets/images/course.svg'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
@@ -152,13 +154,18 @@ const handleToEnroll = async () => {
   })
   // selectedMembers.value = []
 
-  // if (details.value.moreOrganization) {
-  // uni.navigateTo({
-  // url: '/pages/activity/enroll/selectOrganization',
-  // })
+  if (details.value.isOptionalMerchant) {
+    uni.navigateTo({
+      // url: '/pages/activity/enroll/selectOrganization?activityId=' + '75300977901569' + (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') + `&courseNum=2`
+      url:
+        '/pages/activity/enroll/selectOrganization?activityId=' +
+        activityId.value +
+        (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
+        `&endActivityDate=${details.value.endActivityDate}`,
+    })
 
-  // return
-  // }
+    return
+  }
   const params: any = {
     activityId: activityId.value,
   }
@@ -197,7 +204,7 @@ interface ActivityInfo {
   startActivityDate: string
   endActivityDate: string
   deadlineTime: string
-  registrationFee: string
+  activityPrice: string
   activityQuota: string
   activityDirector: string
   directorPhoneNumber: string
@@ -205,6 +212,9 @@ interface ActivityInfo {
   activityTags: string[]
   activityTitle: string
   backgroundMusic: string
+  optionalMerchantQuantity: number
+  merchantCourseQuantity: number
+  isOptionalMerchant: boolean
 }
 
 interface DetailInfo {
@@ -244,52 +254,77 @@ const getActivityInfo = async (activityId: string) => {
   if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
     isshow.value = true
   }
+  const baseInfo = [
+    {
+      ...details.value.info?.[0],
+      icon: shijian,
+      name: data.startActivityDate,
+    },
+    {
+      ...details.value.info?.[1],
+      icon: time,
+      name: data.deadlineTime,
+    },
+    {
+      ...details.value.info?.[2],
+      icon: money,
+      name: '￥' + data.activityPrice + '元/人',
+    },
+    {
+      ...details.value.info?.[3],
+      icon: people,
+      name: data.activityQuota + '人',
+    },
+    {
+      ...details.value.info?.[4],
+      icon: leader,
+      name: data.activityDirector,
+    },
+    {
+      ...details.value.info?.[5],
+      icon: phone,
+      name: data.directorPhoneNumber,
+    },
+    {
+      ...details.value.info?.[6],
+      icon: address,
+      name: data.activityAddress,
+    },
+  ]
+
   details.value = {
     ...details.value,
     activityTitle: data.activityTitle,
     activityTags: data.activityTags,
     deadlineTime: data.deadlineTime,
-    registrationFee: data.registrationFee,
+    registrationFee: data.activityPrice,
     endActivityDate: data.endActivityDate,
     activityQuota: data.activityQuota,
-    info: [
+    isOptionalMerchant: data.isOptionalMerchant,
+    info: baseInfo,
+  }
+
+  if (!details.value.isOptionalMerchant) {
+    details.value.info = [
+      ...baseInfo.slice(0, 3),
       {
-        ...details.value.info?.[0],
-        icon: shijian,
-        name: data.startActivityDate,
-      },
-      {
-        ...details.value.info?.[1],
-        icon: time,
-        name: data.deadlineTime,
-      },
-      {
-        ...details.value.info?.[2],
-        icon: money,
-        name: '￥' + data.registrationFee + '元/人',
-      },
-      {
-        ...details.value.info?.[3],
-        icon: people,
-        name: data.activityQuota + '人',
-      },
-      {
-        ...details.value.info?.[4],
         icon: leader,
+        label: '活动负责人',
         name: data.activityDirector,
       },
       {
-        ...details.value.info?.[5],
-        icon: phone,
-        name: data.directorPhoneNumber,
+        label: '',
+        icon: organization,
+        name: '任选' + data.optionalMerchantQuantity + '家机构',
       },
       {
-        ...details.value.info?.[6],
-        icon: address,
-        name: data.activityAddress,
+        label: '',
+        icon: course,
+        name: '每家结构提供' + data.merchantCourseQuantity + '节课程',
       },
-    ],
+    ]
   }
+
   console.log('报名活动详情', details)
 }
 

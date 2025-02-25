@@ -2,12 +2,12 @@
   <div>
     <view :class="['tabs', `type_${type}`, { bottomLine }]">
       <view
-        :class="['item', { active: currentTab === item.id }]"
+        :class="['item', { active: currentTab === item.keyId }]"
         v-for="item in tabsList"
-        :key="`${item.id}`"
-        @click="() => emit('update:currentTab', item.id)"
+        :key="`${item.keyId}`"
+        @click="() => emit('update:currentTab', item.keyId)"
       >
-        {{ item.name }}
+        {{ item.value }}
       </view>
     </view>
   </div>
@@ -17,8 +17,10 @@
 import { defineProps, defineEmits } from 'vue'
 
 export interface TabItem {
-  id: Number
-  name: String
+  keyId: number
+  value: string
+  disabled: boolean
+  children: any
 }
 
 defineProps({

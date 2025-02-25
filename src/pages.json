@@ -299,18 +299,19 @@
             "navigationBarTitleText": "钱包"
           }
         },
-        {
-          "path": "scan-list/index",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
-        {
-          "path": "scan-list/scan-details",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
+        //扫码报名
+        // {
+        //   "path": "scan-list/index",
+        //   "style": {
+        //     "navigationBarTitleText": ""
+        //   }
+        // },
+        // {
+        //   "path": "scan-list/scan-details",
+        //   "style": {
+        //     "navigationBarTitleText": ""
+        //   }
+        // },
         {
           "path": "expert/bankCard",
           "style": {

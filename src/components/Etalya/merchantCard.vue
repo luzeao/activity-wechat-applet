@@ -1,26 +1,34 @@
 <template>
   <div class="page" :style="`gap: ${gap}rpx;`">
     <view
-      :class="['merchantCard', { active: selectMerchantList.includes(item.id) }]"
+      :class="['merchantCard', { active: isActive(item.agencyId, item.storeId) }]"
       v-for="(item, index) in filterList"
       :key="index"
       @click="$emit('selectMerchant', item)"
     >
       <view class="imgBox">
-        <image class="image" :src="item.src" mode="center" />
+        <image class="image" :src="item.agencyLogoUrl" mode="center" />
       </view>
       <view class="describe">
         <view class="nameAndTags">
-          <view class="name">{{ item.name }}</view>
+          <view class="name">{{ item.agencyName }}</view>
           <view class="tags">
-            <view class="item" v-for="(tag, i) in item.tags" :key="i">{{ tag }}</view>
+            <view class="item age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+            <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
+          </view>
+        </view>
+        <view class="storeInfo">
+          <view class="storeName">{{ item.storeName }}</view>
+          <view class="storeTime">
+            <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
+            <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
           </view>
         </view>
         <view class="address">
           <view class="icon">
             <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
           </view>
-          <view class="text">{{ item.address }}</view>
+          <view class="text">{{ item.storeAddress }}</view>
         </view>
       </view>
     </view>
@@ -30,23 +38,42 @@
 <script setup lang="ts">
 import { defineProps } from 'vue'
 
+/**
+ *  agencyId	            商家机构编号
+    agencyLogoUrl	        商家机构Logo
+    agencyName	            商家机构名称
+    childMaxAge	            适龄年龄段-最大年龄
+    childMinAge	            适龄年龄段-最小年龄
+    courseQuantity	        课程数量
+    industryCategoryNames	行业类型
+    singleCourseDuration	单节课程时长
+    storeAddress	        门店地址
+    storeId	                门店编号
+    storeName	            门店名称
+ */
 export interface MerchantItem {
-  id: number
+  agencyId: number
+  storeId: number
   course: string
   area: string
-  src: string
-  name: string
-  tags: string[]
-  address: string
+  agencyLogoUrl: string
+  agencyName: string
+  storeName: string
+  industryCategoryNames: string[]
+  storeAddress: string
+  childMinAge: number
+  childMaxAge: number
+  courseQuantity: number
+  singleCourseDuration: number
 }
 
-defineProps({
+const props = defineProps({
   filterList: {
     type: Array<MerchantItem>,
     default: () => [],
   },
   selectMerchantList: {
-    type: Array<number>,
+    type: Array<{ agencyId: number; storeId: number }>,
     default: () => [],
   },
   /**
@@ -57,6 +84,9 @@ defineProps({
     default: 0,
   },
 })
+
+const isActive = (agencyId: number, storeId: number) =>
+  props.selectMerchantList.some((item) => item.agencyId === agencyId && item.storeId === storeId)
 </script>
 
 <style scoped lang="scss">
@@ -74,6 +104,7 @@ defineProps({
   box-sizing: border-box;
   transition: all 0.3s ease;
   border: 2rpx solid transparent;
+  width: 100%;
 
   .imgBox {
     background-color: #707070;
@@ -89,23 +120,29 @@ defineProps({
   .describe {
     display: flex;
     flex-direction: column;
-    gap: 22rpx;
+    gap: 15rpx;
+    flex: 1;
 
     .nameAndTags {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 8rpx;
 
       .name {
         font-size: 28rpx;
         color: #13111a;
+        max-width: 200rpx;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .tags {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 8rpx;
+        flex: 1;
 
         .item {
           padding: 0 16rpx;
@@ -117,6 +154,31 @@ defineProps({
           align-items: center;
           justify-content: center;
           border-radius: 24rpx;
+        }
+
+        .age {
+          color: #048aff;
+          background-color: #f1f8ff;
+        }
+      }
+    }
+
+    .storeInfo {
+      display: flex;
+      align-items: center;
+      gap: 28rpx;
+
+      .storeName {
+        font-size: 24rpx;
+        color: #13111a;
+      }
+
+      .storeTime {
+        display: flex;
+
+        .text {
+          font-size: 20rpx;
+          color: #999999;
         }
       }
     }

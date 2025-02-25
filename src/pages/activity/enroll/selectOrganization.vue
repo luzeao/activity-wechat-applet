@@ -3,32 +3,41 @@
     <EtalyaTabs :type="1" :tabsList="tabsList_course" v-model:currentTab="currentTab_course" :bottom-line="true" />
     <EtalyaTabs :type="2" :tabsList="tabsList_area" v-model:currentTab="currentTab_area" />
 
-    <view class="content">
+    <scroll-view class="content" scroll-y :lower-threshold="100" :show-scrollbar="false" @scrolltolower="loadMore">
       <EtalyaMerchantCard
-        :filterList="filterList"
+        :filterList="merchantList"
         :gap="20"
         :selectMerchantList="selectMerchantListIndex"
         @selectMerchant="selectMerchant"
       />
-    </view>
+      <view class="loadMore">
+        {{ loadMoreStateText }}
+      </view>
+    </scroll-view>
 
     <view :class="['subTab', { openPopup: subTabPopupFlag }]">
-      <view class="toHome">
+      <view class="toHome" @click="toHome">
         <view class="icon">
           <image class="img" src="@/static/home.png" mode="widthFix" />
         </view>
         <view class="text">首页</view>
       </view>
       <view class="actionAndDescribe">
-        <view class="describe"> 截止2025年02月20日 17:00前可报名 </view>
+        <view class="describe" v-if="endActivityDate"> 截止{{ endActivityDate }}前可报名 </view>
+        <view class="describe" v-else> 不可报名</view>
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
             <view class="icon">
               <image class="img" src="@/assets/images/selectedOrganization.svg" mode="widthFix" />
             </view>
-            <view class="text">已选 {{ selectMerchantListIndex.length }} / {{ merchantList.length }}</view>
+            <view class="text">已选 {{ selectMerchantListIndex.length }} / {{ courseNum }}</view>
           </view>
-          <view :class="['toPay', 'btn', { active: selectMerchantListIndex.length > 0 }]"> 去支付 </view>
+          <view
+            :class="['toPay', 'btn', { active: selectMerchantListIndex.length === Number(courseNum) }]"
+            @click="toPay"
+          >
+            去支付
+          </view>
         </view>
       </view>
     </view>
@@ -41,151 +50,142 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import EtalyaTabs, { TabItem } from '@/components/Etalya/tabs.vue'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { computed } from 'vue'
+import { useCustomLocation } from '@/core/hooks/common'
+import {
+  getActivityManyMerchantHandle,
+  getActivityIndustryHandle,
+  getActivityCityAreaHandle,
+  getActivityManyMerchantApplyHandle,
+} from '@/api/activity'
+import { payment } from '@/utils/common'
+
+const { getHomeCityPoint } = useCustomLocation()
+
+const activityId = ref(0) //活动id
+const shareRecordId = ref(0) //分享id
+const courseNum = ref(0) //可选课程数量
+const endActivityDate = ref('')
+
+const pageIndex = ref(1) //页码
+const pageSize = ref(10) //每页显示
+const finished = ref(false) //是否结束
+
+enum LoadMoreState {
+  LOADING_MORE = 0, // 下拉加载更多
+  LOADING = 1, // 加载中
+  NO_MORE_DATA = 2, // 暂无更多数据
+}
+const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE)
+const loadMoreStateText = computed(() => {
+  //下拉加载更多组合
+  switch (loadMoreState.value) {
+    case LoadMoreState.LOADING_MORE:
+      return '上拉加载更多'
+    case LoadMoreState.LOADING:
+      return '加载中'
+    case LoadMoreState.NO_MORE_DATA:
+      return '暂无更多数据'
+    default:
+      return ''
+  }
+})
+
+const loadMore = () => {
+  loadMoreState.value = LoadMoreState.LOADING
+  pageIndex.value++
+  setTimeout(() => {
+    getMerchantList()
+  }, 500)
+}
 const currentTab_course = ref(-1) //课程列表选中值
 const tabsList_course = ref<TabItem[]>([
-  //课程列表原始值
   {
-    id: -1,
-    name: '全部',
-  },
-  {
-    id: 0,
-    name: '篮球',
-  },
-  {
-    id: 1,
-    name: '美术',
-  },
-  {
-    id: 2,
-    name: '音乐',
-  },
-  {
-    id: 3,
-    name: '书法',
-  },
-  {
-    id: 4,
-    name: '游泳',
-  },
-  {
-    id: 5,
-    name: '编程',
+    keyId: -1,
+    value: '全部',
+    disabled: false,
+    children: null,
   },
 ])
 const currentTab_area = ref(-1) //地区列表选中值
 const tabsList_area = ref<TabItem[]>([
   //地区列表原始值
   {
-    id: -1,
-    name: '全部',
-  },
-  {
-    id: 0,
-    name: '濉溪县',
-  },
-  {
-    id: 1,
-    name: '烈山区',
-  },
-  {
-    id: 2,
-    name: '杜基区',
-  },
-  {
-    id: 3,
-    name: '相山区',
+    keyId: -1,
+    value: '全部',
+    disabled: false,
+    children: null,
   },
 ])
 
 const subTabPopupFlag = ref(false) //查看选中商家
 
-const merchantList = ref<MerchantItem[]>([
-  //商家列表原始值
-  {
-    id: 0,
-    course: '篮球',
-    area: '濉溪县',
-    src: '',
-    name: '江翰篮球',
-    tags: ['篮球', '6-12岁'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  },
-  {
-    id: 1,
-    course: '篮球',
-    area: '濉溪县',
-    src: '',
-    name: '江翰篮球',
-    tags: ['篮球', '6-12岁'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  },
-  {
-    id: 2,
-    course: '美术',
-    area: '烈山区',
-    src: '',
-    name: '江翰篮球',
-    tags: ['篮球', '6-12岁'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  },
-  {
-    id: 3,
-    course: '美术',
-    area: '烈山区',
-    src: '',
-    name: '江翰篮球',
-    tags: ['篮球', '6-12岁'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  },
-  {
-    id: 4,
-    course: '音乐',
-    area: '杜基区',
-    src: '',
-    name: '江翰篮球',
-    tags: ['篮球', '6-12岁'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  },
-])
+const merchantList = ref<MerchantItem[]>([])
 
-const filterList = computed(() => {
-  //筛选地区列表
-  // 初始化为完整列表
-  let filtered = [...merchantList.value]
-
-  // 课程筛选（当未选"全部"时生效）
-  if (currentTab_course.value !== -1) {
-    const courseName = tabsList_course.value.find((t) => t.id === currentTab_course.value)?.name
-    if (courseName) {
-      filtered = filtered.filter((item) => item.course === courseName)
-    }
+const getMerchantList = async (type = 1) => {
+  //获取商家列表
+  const params: any = {
+    activityId: activityId.value,
+    pageIndex: pageIndex.value,
+    pageSize: pageSize.value,
   }
-
-  // 地区筛选（当未选"全部"时生效）
   if (currentTab_area.value !== -1) {
-    const areaName = tabsList_area.value.find((t) => t.id === currentTab_area.value)?.name
-    if (areaName) {
-      filtered = filtered.filter((item) => item.area === areaName)
+    params.districtIds = tabsList_area.value
+      .filter((item) => item.keyId === currentTab_area.value)
+      .map((item) => item.keyId)
+      .join(',')
+  }
+  if (currentTab_course.value !== -1) {
+    params.industryCategoryIds = tabsList_course.value
+      .filter((item) => item.keyId === currentTab_course.value)
+      .map((item) => item.keyId)
+      .join(',')
+  }
+  console.log(params, 'params')
+
+  if (finished.value) {
+    loadMoreState.value = LoadMoreState.NO_MORE_DATA
+  } else {
+    loadMoreState.value = LoadMoreState.LOADING_MORE
+    const res: any = await getActivityManyMerchantHandle(params)
+    if (res.code === 2000) {
+      if (type === 1) {
+        merchantList.value.push(...res.data.items)
+      } else {
+        merchantList.value = res.data.items
+      }
+      console.log(res.data, '-----')
+
+      finished.value = res.data.finished
     }
   }
+}
 
-  return filtered
-})
+watch(
+  [currentTab_course, currentTab_area],
+  () => {
+    getMerchantList(2)
+  },
+  { immediate: true },
+)
 
-const selectMerchantListIndex = ref<number[]>([]) //已选商家索引
+const selectMerchantListIndex = ref<{ agencyId: number; storeId: number }[]>([]) // 已选商家索引
 const selectMerchant = (item: any) => {
-  //切换已选商家
-  if (selectMerchantListIndex.value.includes(item.id)) {
-    selectMerchantListIndex.value = selectMerchantListIndex.value.filter((id) => id !== item.id)
+  const existingIndex = selectMerchantListIndex.value.findIndex(
+    (selected) => selected.agencyId === item.agencyId && selected.storeId === item.storeId,
+  )
+  if (existingIndex !== -1) {
+    selectMerchantListIndex.value.splice(existingIndex, 1)
   } else {
+    selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
+      (selected) => selected.agencyId !== item.agencyId,
+    )
     if (selectMerchantListIndex.value.length < 6) {
-      selectMerchantListIndex.value.push(item.id)
+      selectMerchantListIndex.value.push({ agencyId: item.agencyId, storeId: item.storeId })
     }
   }
 }
@@ -195,8 +195,13 @@ const selectMerchantList = computed(() => {
   let data: any = []
 
   if (selectMerchantListIndex.value.length > 0) {
-    data = merchantList.value.filter((item) => selectMerchantListIndex.value.includes(item.id))
+    data = merchantList.value.filter((item: any) =>
+      selectMerchantListIndex.value.some(
+        (selected) => selected.agencyId === item.agencyId && selected.storeId === item.storeId,
+      ),
+    )
   }
+
   return data
 })
 
@@ -207,11 +212,83 @@ const deleteMerchant = (item: any) => {
     content: '确定要删除吗？',
     success: (res) => {
       if (res.confirm) {
-        selectMerchantListIndex.value = selectMerchantListIndex.value.filter((id) => id !== item.id)
+        selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
+          (e: any) => e.agencyId !== item.agencyId && e.storeId === item.storeId,
+        )
       }
     },
   })
 }
+
+const toHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+
+const init = async () => {
+  try {
+    const { cityId } = await getHomeCityPoint()
+    const area: any = await getActivityCityAreaHandle(cityId)
+    if (area.code === 2000) {
+      tabsList_area.value.push(...area.data.items)
+      console.log(tabsList_area.value)
+    }
+    const course: any = await getActivityIndustryHandle()
+    if (course.code === 2000) {
+      tabsList_course.value.push(...course.data.items)
+    }
+
+    getMerchantList()
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+const toPay = async () => {
+  uni.showLoading()
+  if (selectMerchantListIndex.value.length === Number(courseNum.value)) {
+    const res = await getActivityManyMerchantApplyHandle({
+      activityId: activityId.value,
+      shareRecordId: shareRecordId.value,
+      businessItems: selectMerchantListIndex.value.map((item: any) => {
+        return {
+          agencyId: item.agencyId,
+          storeId: item.storeId,
+        }
+      }),
+    })
+    console.log(res)
+    if (res.code === 2000) {
+      payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+        if (isPaid) {
+          // 支付成功后的业务逻辑
+          uni.navigateTo({
+            url: '/pages/activity/enroll/successful',
+          })
+          console.log('用户完成支付')
+        } else {
+          // 支付失败后的业务逻辑
+          uni.showToast({
+            title: '支付未完成',
+          })
+          uni.reLaunch({
+            url: '/pages/my/order-details/index',
+          })
+        }
+        uni.hideLoading()
+      })
+    }
+  }
+}
+
+onLoad((options: any) => {
+  activityId.value = options.activityId
+  shareRecordId.value = options.shareRecordId
+  courseNum.value = options.courseNum
+  endActivityDate.value = options.endActivityDate
+  init()
+})
 </script>
 
 <style scoped lang="scss">
@@ -222,7 +299,15 @@ const deleteMerchant = (item: any) => {
   .content {
     height: calc(100vh - 176rpx - 98rpx - env(safe-area-inset-bottom));
     overflow-x: scroll;
-    padding: 20rpx 26rpx 50rpx;
+    padding: 20rpx 26rpx 0;
+    box-sizing: border-box;
+
+    .loadMore {
+      font-size: 20rpx;
+      text-align: center;
+      padding: 30rpx 0;
+      color: #13111a;
+    }
 
     &::-webkit-scrollbar {
       width: 0;

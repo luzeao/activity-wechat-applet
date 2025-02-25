@@ -10,7 +10,7 @@
       </view>
     </view>
 
-    <view class="activity-list">
+    <view class="activity-list" v-if="activityList.length > 0">
       <view class="activityItemContainer" v-for="item in filterData" :key="item.id">
         <view class="activity-item" @click="toDetail(item)">
           <view class="activity-content">
@@ -77,6 +77,7 @@
         </view>
       </view>
     </view>
+    <view class="empty" v-else> 暂无平台活动~ </view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
@@ -226,10 +227,10 @@ const getActivityList = async () => {
     })
     finished.value = res.data.finished
   } else {
-    uni.showToast({
-      title: res.msg,
-      icon: 'none',
-    })
+    // uni.showToast({
+    //   title: res.msg,
+    //   icon: 'none',
+    // })
   }
 }
 const popup = ref<any>(null)
@@ -338,6 +339,11 @@ onLoad((options: any) => {
 </script>
 
 <style lang="scss" scoped>
+.empty {
+  padding-top: 10vh;
+  text-align: center;
+  font-size: 28rpx;
+}
 .group-activity {
   min-height: 100vh;
   background: #faf8fe;

@@ -1,23 +1,31 @@
 <template>
   <div>
     <view class="selectMerchantList">
-      <view class="selectMerchantCard" v-for="item in selectMerchantList" :key="item.id">
+      <view class="selectMerchantCard" v-for="item in selectMerchantList" :key="item.agencyId">
         <view class="imgBox">
-          <image :src="item.src" mode="center" class="img" />
+          <image :src="item.agencyLogoUrl" mode="center" class="img" />
         </view>
         <view class="describeAndActions">
           <view class="describe">
             <view class="nameAndTags">
-              <view class="name"> {{ item.name }}</view>
+              <view class="name"> {{ item.agencyName }}</view>
               <view class="tags">
-                <view class="tag" v-for="tag in item.tags" :key="tag">{{ tag }}</view>
+                <view class="tag age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+                <view class="tag" v-for="tag in item.industryCategoryNames" :key="tag">{{ tag }}</view>
+              </view>
+            </view>
+            <view class="storeInfo">
+              <view class="storeName">{{ item.storeName }}</view>
+              <view class="storeTime">
+                <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
+                <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
               </view>
             </view>
             <view class="address">
               <view class="icon">
                 <image src="@/assets/images/address_icon.svg" mode="widthFix" class="img" />
               </view>
-              <view class="text">{{ item.address }}</view>
+              <view class="text">{{ item.storeAddress }}</view>
             </view>
           </view>
           <view class="actions">
@@ -78,33 +86,63 @@ defineProps({
       .describe {
         display: flex;
         flex-direction: column;
-        gap: 22rpx;
+        gap: 15rpx;
 
         .nameAndTags {
           display: flex;
-          flex-wrap: wrap;
-          align-items: center;
           gap: 8rpx;
 
           .name {
             font-size: 28rpx;
             color: #13111a;
+            max-width: 200rpx;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex-shrink: 0;
           }
 
           .tags {
             display: flex;
             gap: 8rpx;
+            flex-wrap: wrap;
             align-items: center;
 
             .tag {
               padding: 0 16rpx;
               height: 36rpx;
               display: flex;
+              border-radius: 24rpx;
               align-items: center;
               justify-content: center;
               background-color: #f6f4ff;
               color: #8b6ef9;
               font-size: 24rpx;
+            }
+
+            .age {
+              color: #048aff;
+              background-color: #f1f8ff;
+            }
+          }
+        }
+
+        .storeInfo {
+          display: flex;
+          align-items: center;
+          gap: 28rpx;
+
+          .storeName {
+            font-size: 24rpx;
+            color: #13111a;
+          }
+
+          .storeTime {
+            display: flex;
+
+            .text {
+              font-size: 20rpx;
+              color: #999999;
             }
           }
         }

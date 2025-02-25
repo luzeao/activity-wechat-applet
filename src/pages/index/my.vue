@@ -94,7 +94,7 @@ const expertMenus = [
   { name: '平台活动', icon: pintai, url: '/pages/my/group-activity/index' },
   { name: '分享记录', icon: fenxiang, url: '/pages/my/group-share/index' },
   { name: '我的钱包', icon: wendang, url: '/pages/my/expert/wallet' },
-  { name: '帮助文档', icon: bangzhu, url: '/pages/my/group-word/index' },
+  // { name: '帮助文档', icon: bangzhu, url: '/pages/my/group-word/index' },
 ]
 
 const records = [
