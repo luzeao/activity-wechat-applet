@@ -158,7 +158,10 @@ const getMerchantList = async (type = 1) => {
       } else {
         merchantList.value = res.data.items
       }
-      console.log(res.data, '-----')
+      if (res.data.items === null) {
+        merchantList.value = []
+      }
+      console.log(merchantList.value, res.data.items)
 
       finished.value = res.data.finished
     }
@@ -168,6 +171,7 @@ const getMerchantList = async (type = 1) => {
 watch(
   [currentTab_course, currentTab_area],
   () => {
+    finished.value = false
     getMerchantList(2)
   },
   { immediate: true },

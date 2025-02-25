@@ -21,7 +21,7 @@
           <view class="banner-tag flex items-center justify-between">
             <view style="padding-left: 32rpx">
               <view class="price-group flex gap-8" style="margin-bottom: 16rpx">
-                <view style="font-size: 36rpx; color: white">￥{{ details.coursePackageActivityPrice }}</view>
+                <view style="font-size: 36rpx; color: white">￥{{ details.activityPrice }}</view>
                 <view
                   style="
                     color: #bab7d4;
@@ -31,7 +31,7 @@
                     text-decoration: line-through;
                   "
                 >
-                  ￥{{ details.coursePackagePrice }}</view
+                  ￥{{ details.originalPrice }}</view
                 >
               </view>
               <view

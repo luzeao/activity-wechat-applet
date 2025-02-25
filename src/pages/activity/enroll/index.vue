@@ -144,6 +144,8 @@ const handleToHome = () => {
   })
 }
 // const { selectedMembers } = storeToRefs(activityStore)//添加成员
+
+const courseNum = ref(0)
 const handleToEnroll = async () => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
@@ -161,7 +163,7 @@ const handleToEnroll = async () => {
         '/pages/activity/enroll/selectOrganization?activityId=' +
         activityId.value +
         (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-        `&endActivityDate=${details.value.endActivityDate}`,
+        `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}`,
     })
 
     return
@@ -306,6 +308,7 @@ const getActivityInfo = async (activityId: string) => {
   }
 
   if (details.value.isOptionalMerchant) {
+    courseNum.value = data.optionalMerchantQuantity
     details.value.info = [
       ...baseInfo.slice(0, 3),
       // {
