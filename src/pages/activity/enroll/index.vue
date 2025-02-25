@@ -304,7 +304,7 @@ const getActivityInfo = async (activityId: string) => {
     info: baseInfo,
   }
 
-  if (!details.value.isOptionalMerchant) {
+  if (details.value.isOptionalMerchant) {
     details.value.info = [
       ...baseInfo.slice(0, 3),
       {
