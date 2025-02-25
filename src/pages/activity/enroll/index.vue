@@ -320,7 +320,7 @@ const getActivityInfo = async (activityId: string) => {
       {
         label: '',
         icon: course,
-        name: '每家结构提供' + data.merchantCourseQuantity + '节课程',
+        name: '每家机构提供' + data.merchantCourseQuantity + '节课程',
       },
     ]
   }

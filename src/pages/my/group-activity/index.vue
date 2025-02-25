@@ -49,7 +49,7 @@
         </view>
       </view>
     </view>
-    <view class="empty" v-else> 暂无平台活动~ </view>
+    <view class="empty" v-else> 暂无分享记录~ </view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
