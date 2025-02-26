@@ -27,18 +27,21 @@
       <view v-else>
         <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
           <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
-            <text :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{ item.orderSubjectName }}</text>
+            <image
+              :src="item.agencyLogo"
+              mode="aspectFill"
+              style="width: 24rpx; height: 24rpx; margin-right: 12rpx"
+              v-if="item.agencyLogo"
+            />
+            <view class="emptyLogo" v-else>{{ item.agencyName[0] }}</view>
+            <text :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{ item.agencyName }}</text>
             <text class="status" :class="key_map[item.orderStateCode]">
               {{ item.orderStateDesc }}
             </text>
           </view>
 
           <view class="main-content">
-            <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
-              class="activity-image"
-            ></image>
+            <image :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" class="activity-image"></image>
             <view class="content-right">
               <view class="title" :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{
                 item.orderSubjectName
@@ -56,7 +59,7 @@
               <!-- <view class="actual-price">实付：¥ {{ item.orderAmount }}</view> -->
             </view>
           </view>
-
+          <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
           <view class="more-btn" v-if="item.orderStateCode === 1">
             <view class="activity-time">
               <text>剩余支付时间：</text>
@@ -254,6 +257,26 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.emptyLogo {
+  width: 30rpx;
+  height: 30rpx;
+  font-size: 18rpx;
+  color: #fff;
+  background-color: #8b6ef9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12rpx;
+}
+
+.payed {
+  color: #5c5869;
+  padding: 28rpx 0 8rpx;
+  text-align: center;
+  font-size: 20rpx;
+  border-top: 2rpx solid #f7f4ff;
+}
+
 .voting-details {
   min-height: 100vh;
   background: #f5f5f5;

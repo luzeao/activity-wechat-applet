@@ -145,43 +145,37 @@ const getMerchantList = async (type = 1) => {
       .map((item) => item.keyId)
       .join(',')
   }
-  console.log(params, 'params')
-
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
-  } else {
-    loadMoreState.value = LoadMoreState.LOADING_MORE
+    return
+  }
+  loadMoreState.value = LoadMoreState.LOADING_MORE
 
-    const res: any = await getActivityManyMerchantHandle(params)
-    if (res.code === 2000) {
-      if (type === 1) {
-        merchantList.value.push(...res.data.items)
-      } else {
-        merchantList.value = res.data.items
-      }
-
-      if (res.data.total === '0') {
-        merchantList.value = []
-        loadMoreState.value = LoadMoreState.NO_MORE_DATA
-      }
-
-      finished.value = res.data.finished
+  const res: any = await getActivityManyMerchantHandle(params)
+  if (res.code === 2000) {
+    if (type === 1) {
+      merchantList.value.push(...res.data.items)
     } else {
-      if (res.data.total === '0') {
-        merchantList.value = []
-        loadMoreState.value = LoadMoreState.NO_MORE_DATA
-      }
+      merchantList.value = res.data.items
     }
+  }
+  finished.value = res.data.finished
+  if (res.data.total === '0') {
+    merchantList.value = []
+  }
+  if (res.data.finished) {
+    loadMoreState.value = LoadMoreState.NO_MORE_DATA
   }
 }
 
 watch(
   [currentTab_course, currentTab_area],
   () => {
+    pageIndex.value = 1
     finished.value = false
     getMerchantList(2)
   },
-  { immediate: true },
+  { immediate: false },
 )
 
 const selectMerchantListIndex = ref<{ agencyId: number; storeId: number }[]>([]) // 已选商家索引

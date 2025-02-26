@@ -272,7 +272,7 @@
         {
           "path": "order-details/index",
           "style": {
-            "navigationBarTitleText": "订单详情"
+            "navigationBarTitleText": "订单记录"
           }
         },
         {

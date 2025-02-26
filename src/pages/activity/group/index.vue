@@ -37,7 +37,7 @@
               <view
                 style="
                   background: #e31a36;
-                  width: 116rpx;
+                  width: 150rpx;
                   height: 40rpx;
                   font-size: 28rpx;
                   border-radius: 4rpx 4rpx 4rpx 4rpx;
@@ -96,7 +96,7 @@
             </view>
           </view>
 
-          <view class="join-group" style="padding: 16rpx 0">
+          <view class="join-group" style="padding: 16rpx 0" v-if="joinsList.length > 0">
             <view
               class="top flex items-center justify-between"
               style="height: 50rpx; font-size: 14px; margin-bottom: 40rpx"
