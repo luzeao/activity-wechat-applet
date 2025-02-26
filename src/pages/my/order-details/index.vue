@@ -79,10 +79,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, onUnmounted } from 'vue'
+import { ref, onMounted, reactive, onUnmounted, watch } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
+import { useUserStore } from '@/stores'
+import { storeToRefs } from 'pinia'
+
+const { userInfo } = storeToRefs(useUserStore())
+
 const payOrder = async (item: any) => {
   const res: any = await payOrderpending(item.orderId)
   console.log(res, 'res')
@@ -197,8 +202,11 @@ const loadMore = async () => {
   isLoading.value = false
 }
 
+const reFetch = ref(false)
 // 修改加载列表方法
 const loadGroupList = async (tabIndex, isLoadMore = false) => {
+  console.log('-----------------------------2')
+
   try {
     loading.value = true
     console.log(formModel, 'formModel')
@@ -217,10 +225,18 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
       title: '加载失败',
       icon: 'none',
     })
+    reFetch.value = true
   } finally {
     loading.value = false
   }
 }
+watch(
+  [reFetch],
+  () => {
+    loadGroupList(currentTab.value)
+  },
+  { immediate: false },
+)
 
 const timer = ref(null)
 
