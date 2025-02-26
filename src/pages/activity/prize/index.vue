@@ -39,7 +39,7 @@
     </view>
 
     <view class="button-container">
-      <view class="button-item">
+      <view class="button-item" @click="toWinningPrize">
         <image src="../assets/button.png" class="button-img"></image>
         <button class="record-button">中奖记录</button>
       </view>
@@ -165,6 +165,12 @@ onBeforeUnmount(() => {
     clearInterval(scrollInterval)
   }
 })
+
+const toWinningPrize = () => {
+  uni.navigateTo({
+    url: '/pages/my/winning-details/index',
+  })
+}
 const handelActivePrizeDetail = async (activityId: string) => {
   const res: any = await getActivePrizeDetail(activityId)
   console.log('抽奖活动详情', res)
@@ -579,6 +585,7 @@ onUnmounted(() => {
     }
   }
 }
+
 @keyframes rotate {
   0% {
     transform: rotate(0deg);
