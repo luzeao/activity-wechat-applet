@@ -300,18 +300,31 @@
           }
         },
         //扫码报名
-        // {
-        //   "path": "scan-list/index",
-        //   "style": {
-        //     "navigationBarTitleText": ""
-        //   }
-        // },
-        // {
-        //   "path": "scan-list/scan-details",
-        //   "style": {
-        //     "navigationBarTitleText": ""
-        //   }
-        // },
+        {
+          "path": "scan-list/index",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "scan-list/scan-details",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "scan-list/orderConfirm",
+          "style": {
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "scan-list/payStatus",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
         {
           "path": "expert/bankCard",
           "style": {
