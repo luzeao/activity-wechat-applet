@@ -1,6 +1,7 @@
 <template>
   <view class="course-list">
     <!-- 顶部标签页 -->
+
     <view class="tabs">
       <view
         v-for="(tab, index) in tabs"

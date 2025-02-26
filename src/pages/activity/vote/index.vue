@@ -1,6 +1,16 @@
 <template>
   <view class="vote-page">
     <!-- 活动名称区域 -->
+    <view class="audio">
+      <image
+        :class="['img', { active: musicActive }]"
+        src="@/assets/images/music.svg"
+        mode="widthFix"
+        @click="changeStateMusic"
+        v-if="hasBackgroundMusic"
+      >
+      </image>
+    </view>
     <view class="activity-name">
       <view class="name-box">
         <text class="name">{{ activityInfo.activityTitle }}</text>
@@ -96,26 +106,30 @@ const shareData = reactive({
   path: '',
   imageUrl: '',
 })
-const getVoteChance = async (activityId: any) => {
+const getVoteChance = async (activityIdPrivate: any) => {
   const token = uni.getStorageSync('token')
   if (!token) return
-  const res: any = await getGroupBuyActivityVoteChance(activityId)
+  const res: any = await getGroupBuyActivityVoteChance(activityIdPrivate)
   console.log('投票机会', res)
   remainVotes.value = res?.data?.chanceQuantity || 0
 }
-const getVoteList = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityVote(activityId)
+const getVoteList = async (activityIdPrivate: any) => {
+  const res: any = await getGroupBuyActivityVote(activityIdPrivate)
   console.log('投票记录', res)
   rankList.value = res.data.items
   shareData.imageUrl = rankList.value[0].playerAvatarUrl
 }
-const getActivityDetail = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityDetail(activityId)
+const getActivityDetail = async (activityIdPrivate: any) => {
+  const res: any = await getGroupBuyActivityDetail(activityIdPrivate)
   console.log('活动详情', res)
   if (res.code === 2000) {
     activityInfo.value = res.data
     activityId.value = res.data.activityId
     shareData.title = res.data.activityTitle
+    if (res.data.backgroundMusic) {
+      initAudio(res.data.backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
   }
 }
 const handlegodetail = (item: any) => {
@@ -215,19 +229,35 @@ const numberToChinese = (num: any) => {
   return result
 }
 
+const musicActive = ref(true)
+const hasBackgroundMusic = ref()
+
 let audio: any = {}
-const initAudio = () => {
+const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
-  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.src = src
   audio.onPlay(() => {})
   audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
 }
 const disposeAudio = () => {
-  if (audio) {
+  if (audio && hasBackgroundMusic.value) {
     audio.stop()
     audio.destroy()
     audio = null
+    musicActive.value = false
   }
 }
 
@@ -249,7 +279,6 @@ onShareTimeline(() => {
 })
 
 onLoad((options: any) => {
-  initAudio()
   const scene = decodeURIComponent(options.scene)
   // if (options.sceneRecordId) {
   //   getActivityId(options.sceneRecordId)
@@ -464,6 +493,32 @@ onUnmounted(() => {
   .number {
     font-size: 24rpx;
     color: #999;
+  }
+}
+
+.audio {
+  position: fixed;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+
+  .img {
+    width: 64rpx;
+    display: block;
+
+    &.active {
+      animation: rotate 5s linear infinite;
+    }
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
   }
 }
 </style>

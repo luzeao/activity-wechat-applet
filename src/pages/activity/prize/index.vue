@@ -1,5 +1,15 @@
 <template>
   <view class="container">
+    <view class="audio">
+      <image
+        :class="['img', { active: musicActive }]"
+        src="@/assets/images/music.svg"
+        mode="widthFix"
+        @click="changeStateMusic"
+        v-if="hasBackgroundMusic"
+      >
+      </image>
+    </view>
     <view class="prize-container">
       <image src="../assets/bgcbg.png" class="bgcimg"></image>
       <view class="prize-item-container" style="margin: 60rpx">
@@ -105,6 +115,9 @@ const prizeList = ref([])
 const remainingTimes = ref(0)
 const currentIndex = ref(0)
 
+const musicActive = ref(true)
+const hasBackgroundMusic = ref(false)
+
 // 弹窗控制
 const sharePopupRef = ref()
 // 显示分享弹窗
@@ -155,6 +168,10 @@ onBeforeUnmount(() => {
 const handelActivePrizeDetail = async (activityId: string) => {
   const res: any = await getActivePrizeDetail(activityId)
   console.log('抽奖活动详情', res)
+  if (res.data.backgroundMusic) {
+    initAudio(res.data.backgroundMusic)
+    hasBackgroundMusic.value = true
+  }
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/prize/index?activityId=' + activityId
   shareData.imageUrl = res.data.activityBackgroundPictureUrl
@@ -288,24 +305,37 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
+
 let audio: any = {}
-const initAudio = () => {
+const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
-  audio.src = 'https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3'
+  audio.src = src
   audio.onPlay(() => {})
   audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
 }
 const disposeAudio = () => {
-  if (audio) {
+  if (audio && hasBackgroundMusic.value) {
     audio.stop()
     audio.destroy()
     audio = null
+    musicActive.value = false
   }
 }
 // 生命周期钩子
 onLoad((options: any) => {
-  initAudio()
   const scene = decodeURIComponent(options.scene)
   // if (options.sceneRecordId) {
   //   getActivityId(options.sceneRecordId)
@@ -532,5 +562,30 @@ onUnmounted(() => {
   border-radius: 52rpx;
   height: 96rpx;
   line-height: 96rpx;
+}
+
+.audio {
+  position: fixed;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+
+  .img {
+    width: 64rpx;
+    display: block;
+
+    &.active {
+      animation: rotate 5s linear infinite;
+    }
+  }
+}
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
