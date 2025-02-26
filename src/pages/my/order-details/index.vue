@@ -221,10 +221,10 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
       hasMore.value = res.data.total
     }
   } catch (error) {
-    uni.showToast({
-      title: '加载失败',
-      icon: 'none',
-    })
+    // uni.showToast({
+    //   title: '加载失败',
+    //   icon: 'none',
+    // })
     reFetch.value = true
   } finally {
     loading.value = false
