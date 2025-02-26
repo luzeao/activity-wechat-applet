@@ -83,10 +83,7 @@ import { ref, onMounted, reactive, onUnmounted, watch } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
-import { useUserStore } from '@/stores'
-import { storeToRefs } from 'pinia'
-
-const { userInfo } = storeToRefs(useUserStore())
+import { checkAndGetUserInfo } from '@/utils/user'
 
 const payOrder = async (item: any) => {
   const res: any = await payOrderpending(item.orderId)
@@ -230,13 +227,13 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
     loading.value = false
   }
 }
-watch(
-  [reFetch],
-  () => {
-    loadGroupList(currentTab.value)
-  },
-  { immediate: false },
-)
+// watch(
+//   [reFetch],
+//   () => {
+//     loadGroupList(currentTab.value)
+//   },
+//   { immediate: false },
+// )
 
 const timer = ref(null)
 
@@ -254,9 +251,18 @@ const getCountdownTime = (expireTime) => {
   return `${minutes}分${seconds}秒`
 }
 
+const init = async () => {
+  const userInfo: any = await checkAndGetUserInfo(() => {
+    loadGroupList(currentTab.value)
+  })
+  if (userInfo) {
+    loadGroupList(currentTab.value)
+  }
+}
 // 生命周期
 onMounted(() => {
-  loadGroupList(currentTab.value)
+  init()
+
   // 每秒更新倒计时
   timer.value = setInterval(() => {
     // 强制更新组件
