@@ -2,16 +2,26 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view style="position: relative; height: 488rpx">
+        <view class="video">
+          <image
+            :class="['img', { active: musicActive }]"
+            src="@/assets/images/music.svg"
+            mode="widthFix"
+            @click="changeStateMusic"
+            v-if="hasBackgroundMusic"
+          >
+          </image>
+        </view>
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%"></image>
+            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
           </swiper-item>
         </swiper>
         <view class="banner">
           <view class="banner-tag flex items-center justify-between">
             <view style="padding-left: 32rpx">
               <view class="price-group flex gap-8" style="margin-bottom: 16rpx">
-                <view style="font-size: 36rpx; color: white">￥{{ details.coursePackageActivityPrice }}</view>
+                <view style="font-size: 36rpx; color: white">￥{{ details.activityPrice }}</view>
                 <view
                   style="
                     color: #bab7d4;
@@ -21,13 +31,13 @@
                     text-decoration: line-through;
                   "
                 >
-                  ￥{{ details.coursePackagePrice }}</view
+                  ￥{{ details.originalPrice }}</view
                 >
               </view>
               <view
                 style="
                   background: #e31a36;
-                  width: 116rpx;
+                  width: 150rpx;
                   height: 40rpx;
                   font-size: 28rpx;
                   border-radius: 4rpx 4rpx 4rpx 4rpx;
@@ -58,11 +68,17 @@
       <view class="content">
         <view class="details">
           <view class="details-top">
-            <view class="title flex" style="font-weight: bold; font-size: 20px">
-              <view class="flex-1">{{ details.activityTitle }}</view>
-              <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+            <view class="flex">
+              <view class="flex-1 title">{{ details.activityTitle }}</view>
+              <!-- <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" /> -->
             </view>
-            <view class="tag-list flex gap-8">
+
+            <view class="enableJoin">
+              <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
+              <view class="text type_2" v-else>本活动老学员可参加</view>
+            </view>
+
+            <view class="tag-list flex gap-8" v-if="details.activityTags?.length">
               <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
                 {{ item }}
               </view>
@@ -80,7 +96,7 @@
             </view>
           </view>
 
-          <view class="join-group" style="padding: 16rpx 0">
+          <view class="join-group" style="padding: 16rpx 0" v-if="joinsList.length > 0">
             <view
               class="top flex items-center justify-between"
               style="height: 50rpx; font-size: 14px; margin-bottom: 40rpx"
@@ -123,18 +139,24 @@
                 </view>
                 <view class="flex items-center gap-8" style="font-size: 24rpx">
                   <view v-if="item.remainingQuantity < item.requiredQuantity">
-                    <view class="flex justify-end"
-                      >还差<view style="color: red">{{ item.remainingQuantity }}</view
-                      >人
+                    <view class="flex justify-end">
+                      <view v-if="calculateTimeLeft(item.endTime) != '已结束'" class="flex">
+                        还差
+                        <view style="color: red">
+                          {{ item.remainingQuantity }}
+                        </view>
+                        人
+                      </view>
                     </view>
-                    <view style="font-size: 20rpx">还剩{{ calculateTimeLeft(item.endTime) }}</view>
+                    <view style="font-size: 20rpx">{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
                   <view
-                    @click="handleClick('2', details.coursePackageActivityPrice, item.recordId, item.remainingQuantity)"
+                    @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
                     style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
+                    v-if="calculateTimeLeft(item.endTime) != '已结束'"
                   >
-                    直接拼</view
-                  >
+                    直接拼
+                  </view>
                 </view>
               </view>
             </view>
@@ -144,33 +166,30 @@
         <view class="image-list">
           <view class="title" style="font-size: 32rpx; padding-bottom: 32rpx">活动详情</view>
           <view class="image-li" v-for="(item, index) in pictures" :key="index">
-            <img :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" />
+            <image :src="item.pictureUrl" alt="" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
     </view>
 
     <view class="footer flex justify-between items-center" style="padding: 16rpx">
-      <view class="actions-left flex justify-around">
+      <view class="actions-left flex">
         <view class="icon-group flex flex-col" @click="goHome">
-          <img src="../assets/shouyeicon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="../assets/shouyeicon.png" alt="" class="img" />
 
           <view>首页</view>
         </view>
         <view class="icon-group flex flex-col" @click="showShare">
-          <img src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
+          <img src="../assets/shouye_icon.png" alt="" class="img" />
           <view>分享</view>
         </view>
       </view>
       <view class="flex flex-1">
-        <view class="btn left" @click="handleClick('3', details.coursePackagePrice, '', details.requiredQuantity)">
-          原价购买(￥{{ details.coursePackagePrice }})
+        <view class="btn left" @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)">
+          原价购买(￥{{ details.originalPrice }})
         </view>
-        <view
-          class="btn right"
-          @click="handleClick('1', details.coursePackageActivityPrice, '', details.requiredQuantity)"
-        >
-          立即拼单(￥{{ details.coursePackageActivityPrice }})
+        <view class="btn right" @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)">
+          立即拼单(￥{{ details.activityPrice }})
         </view>
       </view>
     </view>
@@ -185,16 +204,21 @@ import SharePopup from '@/components/SharePopup.vue'
 /**
  * 拼团活动详情
  */
-import { ref, reactive } from 'vue'
-import { onUnload, onLoad } from '@dcloudio/uni-app'
+import { ref, reactive, onUnmounted } from 'vue'
+import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityInfo,
   getGroupBuyActivityPictures,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityGroupRecords,
+  getGroupBuyActivityRegistration,
+  getGroupBuyActivityRegistrationinvolved,
+  getGroupBuyActivityRegistrationoriginal,
 } from '@/api/group'
+import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
+import { payment } from '@/utils/common'
 // 显示分享弹窗
 
 const shareRecordId = ref(null)
@@ -204,33 +228,15 @@ const showShare = () => {
   sharePopupRef.value.open()
 }
 const useStore = useActivityStore()
-const activityId = ref('')
-onLoad((options: any) => {
-  console.log(options, 'options')
-  const activityStore = useActivityStore()
-  activityStore.setActivityInfo({
-    activityId: '',
-    registrationFee: 0,
-    activityType: '',
-    groupRecordId: '',
-    remainingQuantity: 0,
-  })
 
-  if (options.activityId) {
-    activityId.value = options.activityId
-    handleGetActivity(options.activityId)
-    handleGetPictures(options.activityId)
-    handleGetJoinList(options.activityId)
-  }
-  if (options.shareRecordId) {
-    shareRecordId.value = options.shareRecordId
-  }
-})
+const hasBackgroundMusic = ref(false)
+const musicActive = ref(false)
+
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
-const bannerPictures = ref([])
+const bannerPictures = ref<any>([])
 const pictures = ref([])
-const joinsList = ref([])
+const joinsList = ref<any>([])
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
   pictures.value = res.data.items
@@ -256,10 +262,13 @@ const handleGetActivity = async (activityId: any) => {
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
   await handleGetBannerPictures(activityId)
-  shareData.imageUrl = bannerPictures.value?.[0]?.pictureUrl || ''
+  shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
   Object.assign(details, res.data)
   console.log(details, '拼团活动详情')
-
+  if (details.backgroundMusic) {
+    initAudio(details.backgroundMusic)
+    hasBackgroundMusic.value = true
+  }
   // 计算剩余时间
   if (details.enabledActivityCountdown) {
     const formattedEndTime = details.endActivityDateTime.replace(/-/g, '/')
@@ -316,20 +325,70 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
-  console.log(recordId, ' groupRecordId')
-  const activityStore = useActivityStore()
-  activityStore.setActivityInfo({
+  // console.log(recordId, ' groupRecordId')
+  // const activityStore = useActivityStore()
+  // activityStore.setActivityInfo({
+  //   activityId: activityId.value,
+  //   registrationFee: price,
+  //   activityType: type,
+  //   groupRecordId: recordId,
+  //   remainingQuantity: remainingQuantity,
+  // })
+  // activityStore.selectedMembers = []
+
+  const params: any = {
     activityId: activityId.value,
-    registrationFee: price,
-    activityType: type,
-    groupRecordId: recordId,
-    remainingQuantity: remainingQuantity,
-  })
-  activityStore.selectedMembers = []
-  uni.navigateTo({
-    url:
-      '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
-  })
+  }
+  if (shareRecordId.value) {
+    params.shareRecordId = shareRecordId.value
+  }
+  let res
+  switch (type) {
+    case '1': //发起拼团报名
+      res = await getGroupBuyActivityRegistration(params)
+      break //参与拼团报名
+    case '2':
+      res = await getGroupBuyActivityRegistrationinvolved({ ...params, groupRecordId: recordId })
+
+      break
+    case '3': //原价报名
+      res = await getGroupBuyActivityRegistrationoriginal(params)
+      break
+    default:
+      break
+  }
+  if (res?.code === 2000) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/enroll/successful?text=查看更多活动',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          icon: 'error',
+          title: res?.data.message || '支付未完成',
+          duration: 2000, // 显示2秒
+          complete: () => {
+            // Toast完成后再跳转
+            uni.reLaunch({
+              url: '/pages/my/order-details/index',
+            })
+          },
+        })
+      }
+    })
+  } else {
+    uni.showToast({
+      title: res?.msg || '操作失败',
+    })
+  }
+  // uni.navigateTo({
+  //   url:
+  //     '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
+  // })
 }
 const goHome = () => {
   uni.switchTab({
@@ -352,10 +411,100 @@ const calculateTimeLeft = (endTime: string) => {
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
   const seconds = Math.floor((diff % (1000 * 60)) / 1000)
 
-  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
+  return `还剩${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
     .toString()
     .padStart(2, '0')}`
 }
+
+const activityId = ref('')
+
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+
+let audio: any = {}
+const initAudio = (src: string) => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = src
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
+}
+const disposeAudio = () => {
+  if (audio && hasBackgroundMusic.value) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+    musicActive.value = false
+  }
+}
+const init = async (scene: string, options: any) => {
+  if (scene !== 'undefined') {
+    await getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+  }
+  handleGetActivity(activityId.value)
+  handleGetPictures(activityId.value)
+  handleGetJoinList(activityId.value)
+}
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+
+  const activityStore = useActivityStore()
+  activityStore.setActivityInfo({
+    activityId: '',
+    registrationFee: 0,
+    activityType: '',
+    groupRecordId: '',
+    remainingQuantity: 0,
+  })
+  if (options.shareRecordId) {
+    shareRecordId.value = options.shareRecordId
+  }
+  init(scene, options)
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+})
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+onUnmounted(() => {
+  disposeAudio()
+})
 </script>
 
 <style setup lang="scss">
@@ -391,9 +540,18 @@ const calculateTimeLeft = (endTime: string) => {
 // 底部样式
 .footer {
   height: 164rpx;
+  gap: 54rpx;
 
   .actions-left {
-    width: 222rpx;
+    width: 128rpx;
+    gap: 32rpx;
+
+    .icon-group {
+      .img {
+        width: 48rpx;
+        height: 48rpx;
+      }
+    }
   }
 
   .icon-group {
@@ -457,8 +615,13 @@ const calculateTimeLeft = (endTime: string) => {
 
   .image-li {
     margin-bottom: 20rpx;
-    height: 412rpx;
+    width: 100%;
+
+    // height: 412rpx;
     // background: #ccc;
+    .img {
+      width: 100%;
+    }
   }
 }
 
@@ -467,6 +630,31 @@ const calculateTimeLeft = (endTime: string) => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
+  .title {
+    color: #13111a;
+    font-size: 32rpx;
+  }
+
+  .enableJoin {
+    padding: 12rpx 0;
+    display: flex;
+    align-items: center;
+    gap: 18rpx;
+
+    .text {
+      font-size: 24rpx;
+      line-height: 32rpx;
+
+      &.type_1 {
+        color: #e48304;
+      }
+
+      &.type_2 {
+        color: #13b108;
+      }
+    }
+  }
 }
 
 .join-group {
@@ -513,6 +701,32 @@ const calculateTimeLeft = (endTime: string) => {
     text-overflow: ellipsis;
     white-space: nowrap;
     flex: 1;
+  }
+}
+
+.video {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+
+  .img {
+    width: 64rpx;
+    display: block;
+
+    &.active {
+      animation: rotate 5s linear infinite;
+    }
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
   }
 }
 </style>

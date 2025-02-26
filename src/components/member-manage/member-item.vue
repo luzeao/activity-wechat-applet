@@ -7,10 +7,11 @@
   >
     <view :class="['flex member-item items-center']" @click="onClick">
       <view
-        class="flex items-center justify-center"
+        class="flex items-center justify-center avatar"
         style="width: 104rpx; height: 104rpx; border-radius: 50%; background: rgb(51, 111, 255); overflow: hidden"
       >
         <image :src="props.data.avatarUrl" style="width: 100%; height: 100%" />
+        <view class="text" v-if="!props.data.avatarUrl">{{ props.data?.studentName[0] }}</view>
       </view>
       <view class="flex-1" style="padding-left: 22rpx">
         <view class="flex">
@@ -24,6 +25,9 @@
           <view v-show="props.data.height">{{ props.data.height }}cm</view>
           <view v-show="props.data.weight">{{ props.data.weight }}kg</view>
         </view>
+      </view>
+      <view class="icon" v-if="linkIcon">
+        <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
       </view>
     </view>
   </uni-swipe-action-item>
@@ -70,6 +74,7 @@ const props = withDefaults(
     data: ItemData
     actives?: []
     mode: string
+    linkIcon?: Boolean
   }>(),
   {
     mode: 'primary',
@@ -112,6 +117,19 @@ watch(
 </script>
 
 <style scoped lang="scss">
+.avatar {
+  position: relative;
+
+  .text {
+    position: absolute;
+    font-size: 52rpx;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+  }
+}
+
 .member-item {
   padding: 30rpx 26rpx;
   border: 1px solid transparent;

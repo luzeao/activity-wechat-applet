@@ -27,18 +27,21 @@
       <view v-else>
         <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
           <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
-            <text :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{ item.orderSubjectName }}</text>
+            <image
+              :src="item.agencyLogo"
+              mode="aspectFill"
+              style="width: 24rpx; height: 24rpx; margin-right: 12rpx"
+              v-if="item.agencyLogo"
+            />
+            <view class="emptyLogo" v-else>{{ item.agencyName[0] }}</view>
+            <text :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{ item.agencyName }}</text>
             <text class="status" :class="key_map[item.orderStateCode]">
               {{ item.orderStateDesc }}
             </text>
           </view>
 
           <view class="main-content">
-            <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
-              class="activity-image"
-            ></image>
+            <image :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" class="activity-image"></image>
             <view class="content-right">
               <view class="title" :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{
                 item.orderSubjectName
@@ -56,7 +59,7 @@
               <!-- <view class="actual-price">实付：¥ {{ item.orderAmount }}</view> -->
             </view>
           </view>
-
+          <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
           <view class="more-btn" v-if="item.orderStateCode === 1">
             <view class="activity-time">
               <text>剩余支付时间：</text>
@@ -76,10 +79,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, onUnmounted } from 'vue'
+import { ref, onMounted, reactive, onUnmounted, watch } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
+import { checkAndGetUserInfo } from '@/utils/user'
+
 const payOrder = async (item: any) => {
   const res: any = await payOrderpending(item.orderId)
   console.log(res, 'res')
@@ -194,8 +199,11 @@ const loadMore = async () => {
   isLoading.value = false
 }
 
+const reFetch = ref(false)
 // 修改加载列表方法
 const loadGroupList = async (tabIndex, isLoadMore = false) => {
+  console.log('-----------------------------2')
+
   try {
     loading.value = true
     console.log(formModel, 'formModel')
@@ -210,14 +218,22 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
       hasMore.value = res.data.total
     }
   } catch (error) {
-    uni.showToast({
-      title: '加载失败',
-      icon: 'none',
-    })
+    // uni.showToast({
+    //   title: '加载失败',
+    //   icon: 'none',
+    // })
+    reFetch.value = true
   } finally {
     loading.value = false
   }
 }
+// watch(
+//   [reFetch],
+//   () => {
+//     loadGroupList(currentTab.value)
+//   },
+//   { immediate: false },
+// )
 
 const timer = ref(null)
 
@@ -235,9 +251,18 @@ const getCountdownTime = (expireTime) => {
   return `${minutes}分${seconds}秒`
 }
 
+const init = async () => {
+  const userInfo: any = await checkAndGetUserInfo(() => {
+    loadGroupList(currentTab.value)
+  })
+  if (userInfo) {
+    loadGroupList(currentTab.value)
+  }
+}
 // 生命周期
 onMounted(() => {
-  loadGroupList(currentTab.value)
+  init()
+
   // 每秒更新倒计时
   timer.value = setInterval(() => {
     // 强制更新组件
@@ -254,6 +279,26 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.emptyLogo {
+  width: 30rpx;
+  height: 30rpx;
+  font-size: 18rpx;
+  color: #fff;
+  background-color: #8b6ef9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12rpx;
+}
+
+.payed {
+  color: #5c5869;
+  padding: 28rpx 0 8rpx;
+  text-align: center;
+  font-size: 20rpx;
+  border-top: 2rpx solid #f7f4ff;
+}
+
 .voting-details {
   min-height: 100vh;
   background: #f5f5f5;

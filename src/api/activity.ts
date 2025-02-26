@@ -269,6 +269,17 @@ export const getActivityPopularRecords = (params: any) => {
 }
 
 /**
+ * 获取活动二维码场景值信息
+ * @param data
+ * @returns
+ */
+export const getActivityBySceneHandle = <T>(sceneRecordId?: any) => {
+  return http<T>({
+    url: '/api/activity/qrcode/scene/' + sceneRecordId,
+    method: 'GET',
+  })
+}
+/**
  * 获取分销活动记录
  * @param data
  * @returns
@@ -360,5 +371,55 @@ export const requestWithdrawalHandle = <T>(data?: any) => {
     url: '/api/expert/apply/wallet/withdraw/reward',
     method: 'POST',
     data,
+  })
+}
+
+// 多商家活动
+
+/**
+ * 获取活动可选商家记录
+ * @param data
+ * @returns
+ */
+export const getActivityManyMerchantHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/activity/merchant/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 参与活动可选商家报名
+ * @param data
+ * @returns
+ */
+export const getActivityManyMerchantApplyHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/registration/activity/involved/optional/merchant',
+    method: 'POST',
+    data,
+  })
+}
+/**
+ * 获取行业类目数据
+ * @param data
+ * @returns
+ */
+export const getActivityIndustryHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/component/industry/category',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 获取城市区县
+ * @param data
+ * @returns
+ */
+export const getActivityCityAreaHandle = <T>(cityId?: any) => {
+  return http<T>({
+    url: `/api/component/city/district/${cityId}`,
+    method: 'GET',
   })
 }

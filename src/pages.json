@@ -108,14 +108,13 @@
     {
       "path": "pages/activity/enroll/index",
       "style": {
-        "navigationBarTitleText": "报名活动详情",
-        "enableShareAppMessage": true
+        "navigationBarTitleText": "报名活动详情"
       }
     },
     {
-      "path": "pages/activity/group/index",
+      "path": "pages/activity/enroll/selectOrganization",
       "style": {
-        "navigationBarTitleText": "活动详情"
+        "navigationBarTitleText": "商家列表"
       }
     },
     {
@@ -128,6 +127,12 @@
       "path": "pages/activity/group/add-member",
       "style": {
         "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/activity/group/index",
+      "style": {
+        "navigationBarTitleText": "拼团活动详情"
       }
     },
     {
@@ -267,7 +272,7 @@
         {
           "path": "order-details/index",
           "style": {
-            "navigationBarTitleText": "订单详情"
+            "navigationBarTitleText": "订单记录"
           }
         },
         {
@@ -283,11 +288,18 @@
           }
         },
         {
+          "path": "systemsetting/outLine",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
           "path": "expert/wallet",
           "style": {
             "navigationBarTitleText": "钱包"
           }
         },
+        //扫码报名
         {
           "path": "scan-list/index",
           "style": {
@@ -296,6 +308,19 @@
         },
         {
           "path": "scan-list/scan-details",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "scan-list/orderConfirm",
+          "style": {
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "scan-list/payStatus",
           "style": {
             "navigationBarTitleText": ""
           }

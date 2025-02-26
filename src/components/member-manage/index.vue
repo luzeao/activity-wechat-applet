@@ -15,6 +15,7 @@
           @onClick="onClick"
           :data="item"
           :actives="actives"
+          linkIcon
         />
       </template>
     </view>
@@ -164,19 +165,23 @@ export default {
   border: 1px solid #8b6ef9;
   border-radius: 40rpx;
 }
+
 ::v-deep .is-input-border {
   border-radius: 40rpx;
 }
+
 ::v-deep .uni-easyinput__content-input {
   height: 80rpx;
   line-height: 80rpx;
 }
+
 .grou-list {
   display: flex;
   flex-direction: column;
   gap: 28rpx;
   padding-bottom: 28rpx;
 }
+
 .member-footer {
   height: 164rpx;
 }

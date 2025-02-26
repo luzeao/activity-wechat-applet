@@ -10,8 +10,8 @@
       </view>
     </view>
 
-    <view class="activity-list">
-      <view class="activityItemContainer" v-for="item in activityList" :key="item.id">
+    <view class="activity-list" v-if="activityList.length > 0">
+      <view class="activityItemContainer" v-for="item in filterData" :key="item.id">
         <view class="activity-item" @click="toDetail(item)">
           <view class="activity-content">
             <view class="activity-img-box">
@@ -77,11 +77,14 @@
         </view>
       </view>
     </view>
+    <view class="empty" v-else>  暂无分享记录~</view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
           <view class="popup-title">请扫描二维码</view>
-          <view class="popup-qrcode"></view>
+          <view class="popup-qrcode">
+            <img :src="qrCodeUrl" alt="" class="qrcode" v-if="qrCodeUrl" />
+          </view>
         </view>
         <view class="popup-share">
           <button open-type="share" class="share-item" style="flex-direction: column">
@@ -108,19 +111,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
-import { distributionShareRecordHandle, getActivityQRCodeHandle, getActivityRecordsHandle } from '@/api/activity'
+import {
+  apiHomeCityPoint,
+  distributionShareRecordHandle,
+  getActivityQRCodeHandle,
+  getActivityRecordsHandle,
+} from '@/api/activity'
 
-const currentCity = ref('淮北市')
+const currentCity = ref('')
 const searchKey = ref('')
-const activityList = ref<any[]>([{}])
+const activityList = ref<any[]>([])
+
+const filterData = computed(() => {
+  if (searchKey.value) {
+    return activityList.value.filter((item) => {
+      return item.title.includes(searchKey.value)
+    })
+  } else {
+    return activityList.value
+  }
+})
 
 const saveToLocal = () => {
   uni.downloadFile({
-    url: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
+    url: qrCodeUrl.value,
     success: (res) => {
       console.log(res, '00000000000')
 
@@ -209,16 +227,16 @@ const getActivityList = async () => {
     })
     finished.value = res.data.finished
   } else {
-    uni.showToast({
-      title: res.msg,
-      icon: 'none',
-    })
+    // uni.showToast({
+    //   title: res.msg,
+    //   icon: 'none',
+    // })
   }
 }
 const popup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
-  if (!item.canShared)
+  if (item.canShared)
     return uni.showToast({
       title: '活动已结束',
       icon: 'none',
@@ -289,17 +307,43 @@ const toggleRecords = async (item: any) => {
   item.showRecords = !item.showRecords
 }
 
+const getCity = async () => {
+  const location = {
+    lat: 0,
+    lng: 0,
+  }
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      location.lat = res.latitude
+      location.lng = res.longitude
+    },
+  })
+
+  const res: any = await apiHomeCityPoint({
+    ...location,
+  })
+  if (res.code === 2000) {
+    currentCity.value = res.data.cityName
+  }
+}
 onLoad((options: any) => {
   if (options.activityId) {
     uni.navigateTo({
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
     })
   }
+  getCity()
   getActivityList()
 })
 </script>
 
 <style lang="scss" scoped>
+.empty {
+  padding-top: 10vh;
+  text-align: center;
+  font-size: 28rpx;
+}
 .group-activity {
   min-height: 100vh;
   background: #faf8fe;

@@ -55,6 +55,7 @@
         </uni-forms-item>
         <uni-forms-item v-else :label="item.label" :name="item.name" class="modify-form-item" :required="item.required">
           <uni-easyinput
+            :type="inputType || 'text'"
             v-model="validateForm[item.name]"
             :placeholder="item.placeholder"
             :maxlength="item.maxLength"
@@ -80,6 +81,7 @@ const props = withDefaults(
     defaultValue: any
     attributes?: any
     layout?: string
+    inputType?: any
   }>(),
   {
     // horizontal | vertical | inline
@@ -168,6 +170,7 @@ export default {
   padding: 8px 16px;
   background: white;
 }
+
 ::v-deep .uni-forms-item {
   min-height: 120rpx;
   margin: 0;

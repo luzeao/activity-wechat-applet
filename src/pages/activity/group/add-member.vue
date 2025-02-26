@@ -1,9 +1,13 @@
 <template>
   <view style="padding: 20rpx">
-    <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+    <XForm ref="formRef" :fields="fields" :inputType="'number'" :rules="rules" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
+          <Avatar
+            :imgurl="defaultValue.avatarUrl"
+            :nick="defaultValue?.studentName[0]"
+            v-model:imgKey="defaultValue.avatarKey"
+          />
         </view>
       </template>
     </XForm>
@@ -16,7 +20,7 @@
 import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import XForm from '@/components/xform/index.vue'
-import Avatar from '@/components/xform/avatar.vue'
+import Avatar from '@/components/xform/avatar_student.vue'
 import dayjs from 'dayjs'
 
 import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
@@ -24,10 +28,11 @@ import { addCustomerStudent, editCustomerStudent } from '@/api/customer'
 const studentId = ref('')
 
 const formRef = ref()
-const defaultValue = reactive({
+const defaultValue: any = reactive({
   gender: true,
   avatarKey: '',
   avatarUrl: '',
+  studentName: '',
 })
 
 const rules = ref({

@@ -1,5 +1,15 @@
 <template>
   <view class="container">
+    <view class="audio">
+      <image
+        :class="['img', { active: musicActive }]"
+        src="@/assets/images/music.svg"
+        mode="widthFix"
+        @click="changeStateMusic"
+        v-if="hasBackgroundMusic"
+      >
+      </image>
+    </view>
     <view class="prize-container">
       <image src="../assets/bgcbg.png" class="bgcimg"></image>
       <view class="prize-item-container" style="margin: 60rpx">
@@ -86,16 +96,17 @@
 
 <script setup lang="ts">
 import { nextTick, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
-import { onUnload, onLoad } from '@dcloudio/uni-app'
+import { onUnload, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityChance,
   getGroupBuyActivityPrizePoll,
   getGroupBuyActivityPrizeRecord,
   getGroupBuyActivityInvolved,
 } from '@/api/group'
-import { getActivePrizeDetail } from '@/api/activity'
+import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
+import { onUnmounted } from 'vue'
 // 基础数据
 const activityId = ref('')
 const popup = ref()
@@ -103,6 +114,9 @@ const recordList = ref([])
 const prizeList = ref([])
 const remainingTimes = ref(0)
 const currentIndex = ref(0)
+
+const musicActive = ref(true)
+const hasBackgroundMusic = ref(false)
 
 // 弹窗控制
 const sharePopupRef = ref()
@@ -142,17 +156,6 @@ const winningval = reactive({
   prizeId: '',
 })
 
-// 生命周期钩子
-onLoad((options: any) => {
-  if (options.activityId) {
-    activityId.value = options.activityId
-    handelChance(activityId.value)
-    handelPrizePoll(activityId.value)
-    handelPrizeRecord(activityId.value)
-    handelActivePrizeDetail(activityId.value)
-  }
-})
-
 onMounted(() => {
   startScrolling()
 })
@@ -165,6 +168,10 @@ onBeforeUnmount(() => {
 const handelActivePrizeDetail = async (activityId: string) => {
   const res: any = await getActivePrizeDetail(activityId)
   console.log('抽奖活动详情', res)
+  if (res.data.backgroundMusic) {
+    initAudio(res.data.backgroundMusic)
+    hasBackgroundMusic.value = true
+  }
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/prize/index?activityId=' + activityId
   shareData.imageUrl = res.data.activityBackgroundPictureUrl
@@ -275,6 +282,81 @@ const handleClick = async (prize: any) => {
   speed = 80
   frame()
 }
+
+const getActivityId = async (sceneRecordId: any) => {
+  const res: any = await getActivityBySceneHandle(sceneRecordId)
+  if (res.code === 2000) {
+    activityId.value = res.data.activityId
+  }
+}
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: `activityId=${activityId.value}`,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+
+let audio: any = {}
+const initAudio = (src: string) => {
+  audio = uni.createInnerAudioContext()
+  audio.autoplay = true
+  audio.src = src
+  audio.onPlay(() => {})
+  audio.onError((res: any) => {})
+  musicActive.value = true
+}
+const changeStateMusic = () => {
+  if (audio) {
+    if (musicActive.value) {
+      musicActive.value = false
+      audio.pause()
+    } else {
+      musicActive.value = true
+      audio.play()
+    }
+  }
+}
+const disposeAudio = () => {
+  if (audio && hasBackgroundMusic.value) {
+    audio.stop()
+    audio.destroy()
+    audio = null
+    musicActive.value = false
+  }
+}
+// 生命周期钩子
+onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
+  // if (options.sceneRecordId) {
+  //   getActivityId(options.sceneRecordId)
+  // }
+  // if (options.scene) {
+  //   getActivityId(options.scene)
+  // }
+  if (scene !== undefined && scene !== '' && scene !== null && scene !== 'undefined') {
+    getActivityId(scene)
+  }
+  if (options.activityId) {
+    activityId.value = options.activityId
+    handelChance(activityId.value)
+    handelPrizePoll(activityId.value)
+    handelPrizeRecord(activityId.value)
+    handelActivePrizeDetail(activityId.value)
+  }
+})
+onUnmounted(() => {
+  disposeAudio()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -480,5 +562,30 @@ const handleClick = async (prize: any) => {
   border-radius: 52rpx;
   height: 96rpx;
   line-height: 96rpx;
+}
+
+.audio {
+  position: fixed;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+
+  .img {
+    width: 64rpx;
+    display: block;
+
+    &.active {
+      animation: rotate 5s linear infinite;
+    }
+  }
+}
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>

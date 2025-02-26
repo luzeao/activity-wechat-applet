@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><defs><style>.a{fill:#fff;opacity:0.01;}.b,.e{fill:none;}.b{stroke:#8b6ef9;stroke-width:2px;}.c{fill:#8b6ef9;}.d{stroke:none;}</style></defs><g transform="translate(-23 -106)"><rect class="a" width="24" height="24" transform="translate(23 106)"/><g transform="translate(-1.074 0.286)"><g class="b" transform="translate(25.074 118.789) rotate(-49)"><circle class="d" cx="8" cy="8" r="8"/><circle class="e" cx="8" cy="8" r="7"/></g><rect class="c" width="2" height="6" rx="1" transform="translate(40.987 123.347) rotate(-49)"/></g></g></svg>
+<svg width="13.542480" height="12.654785" viewBox="0 0 13.5425 12.6548" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>
+			Created with Pixso.
+	</desc>
+	<defs/>
+	<g style="mix-blend-mode:normal">
+		<circle id="椭圆 6" r="6.000000" transform="matrix(0.656059 -0.75471 0.75471 0.656059 6.00006 6.00006)" fill="#FFFFFF" fill-opacity="0"/>
+		<circle id="椭圆 6" r="5.000000" transform="matrix(0.656059 -0.75471 0.75471 0.656059 6.00006 6.00006)" stroke="#8B6EF9" stroke-opacity="1.000000" stroke-width="2.000000"/>
+	</g>
+	<g style="mix-blend-mode:normal">
+		<rect id="矩形 32" x="9.470276" y="10.010559" rx="0.750000" width="1.500000" height="4.500000" transform="rotate(-49 9.470276 10.010559)" fill="#8041E6" fill-opacity="1.000000"/>
+		<rect id="矩形 32" x="10.175659" y="9.961182" rx="0.250000" width="0.500000" height="3.500000" transform="rotate(-49 10.175659 9.961182)" stroke="#707070" stroke-opacity="0" stroke-width="1.000000"/>
+	</g>
+</svg>

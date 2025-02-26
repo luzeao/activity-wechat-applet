@@ -19,7 +19,7 @@
       <image class="record-image" v-for="(item, index) in imagesList" :key="index"></image>
     </view>
     <view class="record-share">
-      <button open-type="share">分享</button>
+      <button open-type="share">分享上课记录</button>
     </view>
   </view>
 </template>

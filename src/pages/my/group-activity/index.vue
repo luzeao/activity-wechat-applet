@@ -10,7 +10,7 @@
       </view>
     </view>
 
-    <view class="activity-list">
+    <view class="activity-list" v-if="activityList.length > 0">
       <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
         <view class="activity-content">
           <view class="activity-img-box">
@@ -49,6 +49,7 @@
         </view>
       </view>
     </view>
+    <view class="empty" v-else> 暂无平台活动~ </view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
@@ -91,7 +92,7 @@ import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
 import { apiHomeCityPoint, distributionRecordHandle, getActivityQRCodeHandle } from '@/api/activity'
 
-const currentCity = ref('淮北市')
+const currentCity = ref('')
 const searchKey = ref('')
 const activityList = ref<List>([])
 const shareData = ref({
@@ -117,7 +118,7 @@ const finished = ref(true)
 
 const saveToLocal = () => {
   uni.downloadFile({
-    url: 'https://www.baidu.com/img/flexible/logo/pc/result.png',
+    url: qrCodeUrl.value,
     success: (res) => {
       console.log(res, '00000000000')
 
@@ -192,10 +193,10 @@ const getActivityList = async () => {
     })
     finished.value = res.data.finished
   } else {
-    uni.showToast({
-      title: res.msg,
-      icon: 'none',
-    })
+    // uni.showToast({
+    //   title: res.msg,
+    //   icon: 'none',
+    // })
   }
 }
 
@@ -289,6 +290,11 @@ onLoad((options: any) => {
 </script>
 
 <style lang="scss" scoped>
+.empty {
+  padding-top: 10vh;
+  text-align: center;
+  font-size: 28rpx;
+}
 .group-activity {
   min-height: 100vh;
   background: #faf8fe;
@@ -454,6 +460,7 @@ onLoad((options: any) => {
     width: 504rpx;
     height: 504rpx;
     background: #e4e4e4;
+
     .qrcode {
       width: 100%;
       height: 100%;

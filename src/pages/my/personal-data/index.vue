@@ -1,9 +1,36 @@
 <template>
   <view style="padding: 20rpx">
-    <XForm ref="formRef" :fields="fields" :rules="rules" :defaultValue="defaultValue">
+    <XForm ref="formRef" :fields="fields" :defaultValue="defaultValue">
       <template #form-avatarKey>
         <view class="avatar-box">
-          <Avatar :imgurl="defaultValue.avatarUrl" v-model:imgKey="defaultValue.avatarKey" />
+          <Avatar :imgurl="newValue.avatarUrl" v-model:imgKey="newValue.avatarKey" :nick="newValue.nickName[0]" />
+        </view>
+      </template>
+      <template #form-nickName>
+        <view class="nickname-box">
+          <view class="label"> 昵称 </view>
+          <div class="nickname-box-right">
+            <input class="nickname-input" type="nickname" v-model="newValue.nickName" @blur="changeNickName" />
+            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+          </div>
+        </view>
+      </template>
+      <template #form-gender>
+        <view class="gender-box">
+          <view class="label"> 性别 </view>
+          <view class="flex justify-end" style="height: 70rpx; line-height: 70rpx; gap: 20rpx">
+            <picker
+              @change="changeGemder"
+              :value="newValue.genderOptions.findIndex((option) => option.value === newValue.gender)"
+              :range="fields[2].options?.map((item: any) => item.text)"
+            >
+              {{
+                fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)]
+                  .text || '请选择'
+              }}
+            </picker>
+            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+          </view>
         </view>
       </template>
       <template #form-phoneNumber>
@@ -18,14 +45,14 @@
         </view>
       </template>
     </XForm>
-    <view class="btn-box">
+    <!-- <view class="btn-box">
       <button class="btn-color btn" type="reset" @click="submit">保存资料</button>
-    </view>
+    </view> -->
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { getUserInfoAPI, updateCustomerInfoAPI } from '@/api/user'
 import { onLoad } from '@dcloudio/uni-app'
 import Avatar from '@/components/xform/avatar.vue'
@@ -37,26 +64,61 @@ const defaultValue = reactive({
   avatarUrl: '',
   nickName: '',
   phoneNumber: '',
+  genderOptions: [
+    {
+      text: '男',
+      value: true,
+    },
+    {
+      text: '女',
+      value: false,
+    },
+  ],
+})
+
+const newValue = ref({
+  gender: true,
+  avatarKey: '',
+  avatarUrl: '',
+  nickName: '',
+  phoneNumber: '',
+  genderOptions: [
+    {
+      text: '男',
+      value: true,
+    },
+    {
+      text: '女',
+      value: false,
+    },
+  ],
 })
 // 添加手机号格式化函数
-const formatPhoneNumber = (phone: string) => {
-  if (!phone) return ''
-  return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
-}
-const submit = async () => {
-  const { values } = await formRef.value.validate()
-  let res: any = {}
-  res = await updateCustomerInfoAPI(values)
-  const { code, msg } = res
-  if (code === 2000) {
-    uni.navigateBack()
-    return
+const formatPhoneNumber = (phone: string): string => {
+  if (!phone) {
+    return ''
+  } else {
+    return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
   }
-  uni.showToast({
-    title: msg,
-  })
 }
-const fields = [
+// const submit = async () => {
+//   const { values } = await formRef.value.validate()
+
+//   console.log(values, 'values');
+//   return
+//   let res: any = {}
+//   res = await updateCustomerInfoAPI(values)
+//   const { code, msg } = res
+//   if (code === 2000) {
+//     uni.navigateBack()
+//     return
+//   }
+//   uni.showToast({
+//     title: msg,
+//     icon: 'none',
+//   })
+// }
+const fields: any = [
   {
     name: 'avatarKey',
   },
@@ -75,8 +137,8 @@ const fields = [
     type: 'radio',
     placeholder: '请选择性别',
     options: [
-      { value: 'true', text: '男' },
-      { value: 'false', text: '女' },
+      { value: true, text: '男' },
+      { value: false, text: '女' },
     ],
   },
   {
@@ -113,8 +175,60 @@ const rules = ref({
   // },
 })
 
+const changeGemder = async (val: any) => {
+  newValue.value.gender = JSON.parse(val.detail.value) === 0
+  const res: any = await updateCustomerInfoAPI({
+    gender: newValue.value.gender,
+  })
+  if (res.code !== 2000) {
+    newValue.value.gender = defaultValue.gender
+  }
+  uni.showToast({
+    title: res.msg,
+    icon: 'none',
+  })
+}
+const changeNickName = async () => {
+  if (!newValue.value.nickName) {
+    uni.showToast({
+      title: '昵称不能为空',
+      icon: 'none',
+    })
+    newValue.value.nickName = defaultValue.nickName
+    return
+  }
+  const res: any = await updateCustomerInfoAPI({
+    nickName: newValue.value.nickName,
+  })
+  if (res.code !== 2000) {
+    newValue.value.nickName = defaultValue.nickName
+  }
+  uni.showToast({
+    title: res.msg,
+    icon: 'none',
+  })
+}
+
+watch(
+  () => newValue.value.avatarKey,
+  async (avatarKey) => {
+    console.log(avatarKey, 'avatarKey')
+
+    if (avatarKey) {
+      const res: any = await updateCustomerInfoAPI({ avatarKey })
+      if (res.code !== 2000) {
+        newValue.value.avatarKey = defaultValue.avatarKey
+      }
+      uni.showToast({
+        title: res.msg,
+        icon: 'none',
+      })
+    }
+  },
+)
+
 onLoad(() => {
-  getUserInfoAPI().then((res) => {
+  getUserInfoAPI().then((res: any) => {
     console.log(res, '个人资料')
     defaultValue.avatarUrl = res.data.avatarUrl
     defaultValue.avatarKey = res.data.avatarKey
@@ -122,6 +236,7 @@ onLoad(() => {
     defaultValue.gender = res.data.gender
     defaultValue.phoneNumber = res.data.phoneNumber
     // userInfo.value = res.data
+    newValue.value = { ...defaultValue }
   })
 })
 </script>
@@ -137,6 +252,44 @@ onLoad(() => {
   bottom: 72rpx;
 }
 
+.nickname-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f6f3ff;
+  min-height: 120rpx;
+  font-size: 28rpx;
+  color: #606266;
+
+  .label {
+    width: fit-content;
+  }
+
+  .nickname-box-right {
+    display: flex;
+    align-items: center;
+  }
+
+  .nickname-input {
+    flex: 1;
+    text-align: right;
+    font-size: 28rpx;
+    line-height: 1;
+  }
+}
+
+.gender-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f6f3ff;
+  min-height: 120rpx;
+
+  .label {
+    width: fit-content;
+  }
+}
+
 .phone-box {
   display: flex;
   justify-content: space-between;
@@ -146,21 +299,25 @@ onLoad(() => {
   font-size: 28rpx;
   color: #606266;
 }
+
 .phone-box-right {
   display: flex;
   justify-content: center;
   align-items: center;
   color: #606266;
 }
+
 .btn-box {
   width: 600rpx;
   margin: 0 auto;
 }
+
 .modify-form {
   border-radius: 24rpx;
   // background: #fff;
   // padding: 20rpx;
 }
+
 .phone-box {
   border-bottom: 1px solid transparent;
 }

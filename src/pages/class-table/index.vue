@@ -64,7 +64,7 @@ onLoad(() => {
 const init = async () => {
   // /api/edu/schedule/calendar/records 获取哪几天有课程
   // /api/edu/schedule/records 当天的课程记录
-  const { data } = (await getScheduleStudentRecords()) as any
+  const { data }: any = await getScheduleStudentRecords()
   tabs.value =
     data?.items.map((item: any) => {
       return {
@@ -82,12 +82,12 @@ const getCalendarRecords = async (days?: Date | string) => {
   if (!startEndDates) return
 
   const { startDate, endDate } = startEndDates
-
-  const { data } = (await getScheduleCalendarRecords({
+  if (!studentId.value) return
+  const { data }: any = await getScheduleCalendarRecords({
     startDate,
     endDate,
     studentId: studentId.value,
-  })) as any
+  })
 
   data?.items.map((item: any) => (schedule.value[item.scheduleDate] = item.existedSchedule))
 }
@@ -99,6 +99,7 @@ const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) =>
     loadingRef.value?.setEmpty(true)
     return
   }
+
   const res = (await getScheduleRecords({
     endDate: date,
     startDate: date,
@@ -113,6 +114,7 @@ const selectDay = (day: any) => {
 }
 
 const dateChange = (days: Date | string) => {
+  if (!studentId.value) return
   getCalendarRecords(days)
 }
 
@@ -149,11 +151,16 @@ const goDetails = (record: any) => {
   color: #c0bcc9;
   font-size: 24rpx;
 }
+
 .class-table {
   position: relative;
   overflow: hidden auto;
   height: 100vh;
   width: 100%;
+
+  :deep(.tabs) {
+    justify-content: center;
+  }
 
   .tab-info {
     padding: 20rpx 22rpx 80rpx;

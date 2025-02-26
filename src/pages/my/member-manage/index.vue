@@ -2,8 +2,8 @@
   <MemberManage :hasSearch="false" ref="memberRef">
     <template #footer>
       <view class="btn flex items-center justify-center" @click="addGroupUser">
-        <uni-icons type="personadd-filled" size="30" color="white"></uni-icons>
-        <view style="margin-left: 8rpx">添加学员</view>
+        <!-- <uni-icons type="personadd-filled" size="30" color="white"></uni-icons> -->
+        <view class="text" style="margin-left: 8rpx">添加成员</view>
       </view>
     </template>
   </MemberManage>
@@ -24,11 +24,16 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .btn {
-  height: 80rpx;
+  width: 632rpx;
+  height: 72rpx;
   margin-bottom: 16rpx;
-  background: rgb(51, 111, 255);
-  color: white;
-  font-size: 14px;
-  border-radius: 5px;
+  background: #8b6ef9;
+  border-radius: 36rpx;
+  margin: auto;
+
+  .text {
+    font-size: 24rpx;
+    color: white;
+  }
 }
 </style>

@@ -29,14 +29,16 @@ const props = defineProps({
     type: Boolean,
   },
 })
-const emit = defineEmits(['PhoneFinsh']);
+const emit = defineEmits(['PhoneFinsh'])
 
 const callback = () => {
-	emit('PhoneFinsh', true)
+  emit('PhoneFinsh', true)
 }
 // // 获取手机号授权
 const getPhoneNumber = function (event: any) {
   let code = event.detail.code //获取手机code
+  console.log(userStore)
+
   var promise = new Promise(function (resolve, reject) {
     uni.checkSession({
       success: (res) => {
@@ -49,10 +51,16 @@ const getPhoneNumber = function (event: any) {
               let phone = v.data?.phoneNumber
               // let useInfo = uni.getStorageSync('useInfo')
               // wx.setStorageSync('mobile', mobile)
+              if (v.code === 2000) {
+                uni.showToast({ title: v.msg, icon: 'none' })
+                setTimeout(() => {
+                  uni.switchTab({ url: '/pages/index/my' })
+                }, 500)
+              }
               resolve(phone)
-              userStore.setToken(v.data?.phoneNumber)
+              userStore.setUserInfo({ ...userStore.userInfo, bindMobile: true })
               uni.$emit('bindPhoneFinsh', true)
-			  callback()
+              callback()
             },
             function (error) {
               reject(error)
@@ -73,10 +81,12 @@ defineExpose()
 <style lang="scss" scoped>
 .list-item {
 }
+
 button {
   padding: 0;
   background-color: transparent;
   border: none;
+
   &::after {
     border: 0;
   }

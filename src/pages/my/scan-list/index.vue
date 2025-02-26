@@ -1,6 +1,7 @@
 <template>
   <view class="course-list">
     <!-- 顶部标签页 -->
+
     <view class="tabs">
       <view
         v-for="(tab, index) in tabs"
@@ -15,67 +16,82 @@
     <!-- 课程卡片列表 -->
     <view class="card-list" v-if="cardList.length > 0">
       <view
-        class="card"
         v-for="(item, index) in cardList"
         :key="index"
         :style="
           item.coursePackageCoverPictureUrl ? { backgroundImage: `url(${item.coursePackageCoverPictureUrl})` } : ''
         "
-        :class="{ 'card-selected': selectedCard === index }"
+        :class="['card', `type_${item.coursePackageTypeCode}`, { 'card-selected': selectedCard === index }]"
         @tap="selectCard(index)"
       >
+        <view class="status">{{ item.coursePackageTypeDesc }}</view>
         <view class="card-header">
           <view class="title">{{ item.coursePackageName }}</view>
-          <view class="status">{{ item.coursePackageTypeDesc }}</view>
         </view>
         <view class="card-content">
           <view class="info">
-            <view v-if="item.coursePackageTypeDesc === '课时卡'">总课时：{{ item.coursePackageClassTimes }}课时 </view>
-            <view>支持类目：{{ item?.industryCategoryNames?.join(',') || '-' }}</view>
-            <view>支持门店：{{ item?.storeNames?.join(',') || '-' }}</view>
+            <view class="text" v-if="item.coursePackageTypeCode === 1">
+              总课时：{{ item.coursePackageClassTimes }}课时 / {{ item.validDuration }} 天
+            </view>
+            <view class="text" v-if="item.coursePackageTypeCode === 2"> 总课时：{{ item.validDuration }} 天 </view>
+            <view class="text">
+              支持类目：
+              <view class="tags">
+                <view class="tag" v-for="e in item?.industryCategoryNames" :key="e">{{ e }}</view>
+              </view>
+            </view>
+            <view class="text">支持门店：{{ item?.storeNames?.join(',') || '-' }}</view>
           </view>
           <view class="price">
             <text class="symbol">¥</text>
             <text class="amount">{{
               item.coursePackageClassifyDesc === '活动卡' ? item.coursePackageActivityPrice : item.coursePackagePrice
             }}</text>
-            <view v-if="item.coursePackageTypeDesc != '储值卡'" class="validity"
-              >有效期：{{ item.validDuration }}天
-            </view>
+            <!-- <view v-if="item.coursePackageTypeDesc != '储值卡'" class="validity">有效期：{{ item.validDuration }}天
+            </view> -->
           </view>
         </view>
       </view>
     </view>
     <view v-else>
       <view class="loading-status">
-        <view>没有课程包~</view>
+        <view>
+          <image class="img" mode="widthFit" src="@/assets/images/ScanCodeRegistrationEmpty.svg" />
+          <view class="text">暂无数据</view>
+        </view>
       </view>
     </view>
 
     <!-- 底部确认按钮 -->
     <view class="footer">
-      <label class="agreement-label" @click="toggleAgreed">
+      <!-- <label class="agreement-label" @click="toggleAgreed">
         <label style="transform: scale(0.7)" class="radio">
           <radio color="#8B6EF9;" value="" :checked="agreed" />
         </label>
         <text class="agreement-text">您已阅读并同意《在线购买课程协议》</text>
-      </label>
-      <button class="confirm-btn" @tap="confirmPurchase" :disabled="!agreed">确认购买</button>
+      </label> -->
+      <!-- <button class="confirm-btn" @click.stop="confirmPurchase" :disabled="!agreed">确认购买</button> -->
+      <button class="confirm-btn" @click.stop="confirmPurchase">确认购买</button>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { getCoursePackageRecords } from '@/api/group'
-import { getScanCodeRegisterAgencyData } from '@/api/group'
+import { getCoursePackageRecords, getScanCodeRegisterAgencyData } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
 onLoad((options: any) => {
+  const scene = decodeURIComponent(options.scene)
   console.log(options, 'options')
-  storeId.value = options.storeId
+  console.log(scene, 'scene')
+  if (scene !== 'undefined') {
+    storeId.value = scene
+  } else {
+    storeId.value = options.storeId
+  }
   getstoreinfo(storeId.value)
 })
 const agencyId = ref('')
@@ -116,7 +132,7 @@ const tabs = ref([
   { name: '储值卡', type: '3' },
 ])
 const currentTab = ref(0)
-const cardList = ref([])
+const cardList = ref<any>([])
 const agreed = ref(false)
 const selectedCard = ref(0)
 const activityStore = useActivityStore()
@@ -124,14 +140,19 @@ const { selectedMembers } = storeToRefs(activityStore)
 // 确认购买
 const confirmPurchase = async () => {
   // 使用 await 等待用户信息检查完成
-  const userInfo = await checkAndGetUserInfo(() => {
-    if (!agreed.value) {
-      uni.showToast({
-        title: '请先同意购买协议',
-        icon: 'none',
-      })
-      return
-    }
+  const userInfo = await checkAndGetUserInfo()
+
+  // 如果没有用户信息，函数会在这里返回，不会继续执行
+  if (!userInfo) {
+    return
+  } else {
+    // if (!agreed.value) {
+    //   uni.showToast({
+    //     title: '请先同意购买协议',
+    //     icon: 'none',
+    //   })
+    //   return
+    // }
 
     if (!cardList.value[selectedCard.value]) {
       uni.showToast({
@@ -147,13 +168,8 @@ const confirmPurchase = async () => {
     selectedMembers.value = []
 
     uni.navigateTo({
-      url: `/pages/my/scan-list/scan-details`,
+      url: `/pages/my/scan-list/orderConfirm?storeId=${storeId.value}`,
     })
-  })
-
-  // 如果没有用户信息，函数会在这里返回，不会继续执行
-  if (!userInfo) {
-    return
   }
 }
 
@@ -178,27 +194,40 @@ const selectCard = (index: number) => {
 .tabs {
   display: flex;
   background: #fff;
-  padding: 20rpx 0;
+  height: 88rpx;
+  // padding: 20rpx 0;
+  gap: 22rpx;
 
   .tab-item {
-    flex: 1;
+    width: 171rpx;
+    height: 100%;
     text-align: center;
     font-size: 28rpx;
     color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.3s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      height: 8rpx;
+      border-radius: 4rpx;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 0;
+      transition: all 0.3s ease;
+      background-color: #8041e6;
+    }
 
     &.active {
-      color: #7367f0;
-      position: relative;
+      color: #8041e6;
 
       &::after {
-        content: '';
-        position: absolute;
-        bottom: -10rpx;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 40rpx;
-        height: 4rpx;
-        background: #7367f0;
+        width: 48rpx;
       }
     }
   }
@@ -211,71 +240,99 @@ const selectCard = (index: number) => {
   overflow: auto;
 
   .card {
-    height: 344rpx;
     background: #fff;
-    border-radius: 12rpx;
-    padding: 40rpx;
+    border-radius: 16rpx;
+    padding: 30rpx;
     margin-bottom: 20rpx;
     box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
     position: relative;
     background-size: 100% 100%;
-    border: 10rpx solid transparent;
+    border: 2rpx solid transparent;
+    transition: all 0.3s ease;
 
     &.card-selected {
-      border: 10rpx solid #7367f0;
+      border-color: #8041e6;
+    }
+
+    .status {
+      position: absolute;
+      width: 112rpx;
+      height: 50rpx;
+      top: 2rpx;
+      right: 30rpx;
+      border-radius: 8rpx;
+      background-color: #edf7ff;
+      color: #4cabfe;
+      font-size: 24rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .card-header {
-      display: flex;
-      align-items: baseline;
-      margin-bottom: 20rpx;
-      padding-bottom: 20rpx;
       .title {
         font-size: 32rpx;
-        font-weight: 500;
-        color: #333;
-      }
-
-      .status {
-        font-size: 24rpx;
-        align-items: flex-end;
-        margin-left: 20rpx;
+        line-height: 28rpx;
+        font-weight: bold;
+        color: #13111a;
       }
     }
 
     .card-content {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      gap: 12rpx;
+      position: relative;
+      padding-top: 30rpx;
 
       .info {
         flex: 1;
-        height: 200rpx;
-        font-size: 26rpx;
-        color: #666;
-        line-height: 1.8;
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
+        gap: 22rpx;
 
-        view {
-          margin-bottom: 8rpx;
+        .text {
+          color: #4d4b53;
+          font-size: 24rpx;
+          line-height: 1;
+          display: flex;
+          gap: 6rpx;
+
+          .tags {
+            display: flex;
+            align-items: center;
+
+            .tag {
+              gap: 8rpx;
+              height: 28rpx;
+              border-radius: 14rpx;
+              background-color: rgba(77, 75, 83, 0.05);
+              padding: 0 12rpx;
+              color: #4d4b53;
+              font-size: 20rpx;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+          }
         }
       }
 
       .price {
+        // position: absolute;
+        // right: 0;
+        // top: 20rpx;
         text-align: right;
-        margin-left: 20rpx;
+        // margin-left: 20rpx;
 
         .symbol {
-          font-size: 40rpx;
-          color: #ffdf09;
+          font-size: 32rpx;
+          color: rgb(76, 171, 254);
         }
 
         .amount {
-          font-size: 40rpx;
-          font-weight: bold;
-          color: #ffdf09;
+          font-size: 32rpx;
+          color: rgb(76, 171, 254);
         }
 
         .validity {
@@ -286,14 +343,63 @@ const selectCard = (index: number) => {
         }
       }
     }
+
+    &.type_2 {
+      .status {
+        background-color: #f2ecfd;
+        color: #8041e6;
+      }
+
+      .card-content {
+        .price {
+          .symbol {
+            color: #8041e6;
+          }
+
+          .amount {
+            color: #8041e6;
+          }
+        }
+      }
+    }
+
+    &.type_3 {
+      .status {
+        background-color: #eef9eb;
+        color: #76cb5d;
+      }
+
+      .card-content {
+        .price {
+          .symbol {
+            color: #76cb5d;
+          }
+
+          .amount {
+            color: #76cb5d;
+          }
+        }
+      }
+    }
   }
 }
 
 .loading-status {
-  text-align: center;
-  padding: 40rpx 0;
-  color: #999;
-  font-size: 26rpx;
+  padding-top: 110rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 38rpx;
+  align-items: center;
+
+  .img {
+    width: 400rpx;
+  }
+
+  .text {
+    font-size: 32rpx;
+    color: #0d0919;
+    text-align: center;
+  }
 }
 
 .footer {
@@ -319,7 +425,7 @@ const selectCard = (index: number) => {
 
   .confirm-btn {
     margin-top: 20rpx;
-    background: #7367f0;
+    background: #8041e6;
     color: #fff;
     border-radius: 40rpx;
     font-size: 32rpx;

@@ -7,9 +7,13 @@ export enum ProjectFileDirectoryEnums {
    */
   AgencyMerchantCBanner = 100,
   /**
+   * 平台学员用户头像
+   */
+  AgencyMerchantCStudentAvatar = 101,
+  /**
    * 平台客户用户头像
    */
-  AgencyMerchantCAvatar = 101,
+  AgencyMerchantCAvatar = 100,
   /**
    * 商家机构logo
    */

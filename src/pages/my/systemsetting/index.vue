@@ -15,9 +15,16 @@
 
     <!-- 底部协议 -->
     <view class="agreement-info">
-      <text class="agreement-text">《系统协议1》</text>
-      <text class="agreement-text">《系统协议2》</text>
-      <text class="agreement-text">《系统协议3》</text>
+      <text
+        class="agreement-text"
+        @click="nextPage('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')"
+        >《隐私协议》</text
+      >
+      <text
+        class="agreement-text"
+        @click="nextPage('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
+        >《用户协议》</text
+      >
     </view>
   </view>
 </template>
@@ -25,6 +32,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { apiCustomerSignOut } from '@/api/sign'
+const nextPage = (title: string, src: string) => {
+  uni.navigateTo({
+    url: '/pages/my/systemsetting/outLine?title=' + title + '&src=' + src,
+  })
+}
 // 清除缓存
 const handleClearCache = () => {
   uni.showModal({
