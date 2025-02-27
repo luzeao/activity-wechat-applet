@@ -52,11 +52,18 @@ import { ref } from 'vue'
 
 const cityId = ref(0)
 const join = async () => {
-  const res = await expertJoinHandle({
+  const res: any = await expertJoinHandle({
     cityId: cityId.value,
   })
   if (res.code === 2000) {
-    uni.switchTab({ url: '/pages/index/my' })
+    uni.showToast({
+      title: res.data.state,
+      icon: 'none',
+      duration: 1500,
+    })
+    setTimeout(() => {
+      uni.switchTab({ url: '/pages/index/my' })
+    }, 1500)
   }
 }
 

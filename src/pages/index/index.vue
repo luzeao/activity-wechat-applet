@@ -146,7 +146,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { onLoad, onUnload } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
@@ -262,6 +262,30 @@ watch(
     immediate: false,
   },
 )
+
+const shareData = reactive({
+  title: '',
+  path: '/pages/index/index',
+  imageUrl: '',
+})
+
+onShareAppMessage((res: any) => {
+  // if (res.from === 'button') {
+  // }
+  return {
+    title: shareData.title,
+    path: shareData.path,
+    imageUrl: shareData.imageUrl,
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: shareData.title,
+    query: ``,
+    imageUrl: shareData.imageUrl || '',
+  }
+})
+
 onLoad(async () => {
   uni.$on('updateHome', async function (data) {
     if (data.update) {

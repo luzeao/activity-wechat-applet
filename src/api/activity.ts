@@ -389,6 +389,29 @@ export const getActivityManyMerchantHandle = <T>(data?: any) => {
   })
 }
 /**
+ * 获取活动商家详情
+ * @param data
+ * @returns
+ */
+export const getMerchantDetailHandle = <T>(agencyId?: any) => {
+  return http<T>({
+    url: `/api/activity/merchant/info/${agencyId}`,
+    method: 'GET',
+  })
+}
+/**
+ * 获取活动商家门店列表
+ * @param data
+ * @returns
+ */
+export const getMerchantStoreListHandle = <T>(data?: any) => {
+  return http<T>({
+    url: `/api/activity/merchant/stores`,
+    method: 'GET',
+    data,
+  })
+}
+/**
  * 参与活动可选商家报名
  * @param data
  * @returns

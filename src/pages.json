@@ -118,6 +118,12 @@
       }
     },
     {
+      "path": "pages/activity/enroll/organizationDetail",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
       "path": "pages/activity/group/member-manage",
       "style": {
         "navigationBarTitleText": "成员管理"

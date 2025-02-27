@@ -9,6 +9,7 @@
         :gap="20"
         :selectMerchantList="selectMerchantListIndex"
         @selectMerchant="selectMerchant"
+        @merchantDetail="merchantDetail"
       />
       <view class="loadMore">
         {{ loadMoreStateText }}
@@ -165,6 +166,14 @@ const getMerchantList = async (type = 1) => {
   }
   if (res.data.finished) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
+  }
+}
+
+const merchantDetail = (item: MerchantItem) => {
+  if (item.existedDetails) {
+    uni.navigateTo({
+      url: `/pages/activity/enroll/organizationDetail?agencyId=${item.agencyId}`,
+    })
   }
 }
 

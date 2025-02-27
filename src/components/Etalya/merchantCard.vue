@@ -9,26 +9,32 @@
       <view class="imgBox">
         <image class="image" :src="item.agencyLogoUrl" mode="aspectFit" />
       </view>
-      <view class="describe">
-        <view class="nameAndTags">
-          <view class="name">{{ item.agencyName }}</view>
-          <view class="tags">
-            <view class="item age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
-            <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
+      <view class="describeAndActions">
+        <view class="describe">
+          <view class="nameAndTags">
+            <view class="name">{{ item.agencyName }}</view>
+            <view class="tags">
+              <view class="item age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+              <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
+            </view>
+          </view>
+          <view class="storeInfo">
+            <view class="storeName">{{ item.storeName }}</view>
+            <view class="storeTime">
+              <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
+              <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
+            </view>
+          </view>
+          <view class="address">
+            <view class="icon">
+              <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
+            </view>
+            <view class="text">{{ item.storeAddress }}</view>
           </view>
         </view>
-        <view class="storeInfo">
-          <view class="storeName">{{ item.storeName }}</view>
-          <view class="storeTime">
-            <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
-            <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
-          </view>
-        </view>
-        <view class="address">
-          <view class="icon">
-            <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
-          </view>
-          <view class="text">{{ item.storeAddress }}</view>
+        <view class="actions" @click.stop="$emit('merchantDetail', item)">
+          商家
+          <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
         </view>
       </view>
     </view>
@@ -65,6 +71,7 @@ export interface MerchantItem {
   childMaxAge: number
   courseQuantity: number
   singleCourseDuration: number
+  existedDetails: boolean
 }
 
 const props = defineProps({
@@ -114,6 +121,24 @@ const isActive = (agencyId: number, storeId: number) =>
     .image {
       width: 100%;
       height: 100%;
+    }
+  }
+
+  .describeAndActions {
+    display: flex;
+    flex: 1;
+    gap: 18rpx;
+    align-items: center;
+
+    .actions {
+      font-size: 20rpx;
+      color: #999999;
+      display: flex;
+      align-items: center;
+
+      .icon {
+        width: 20rpx;
+      }
     }
   }
 
