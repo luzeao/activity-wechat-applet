@@ -162,6 +162,7 @@ import { reactive } from 'vue'
 
 const listMode = ref('list')
 const bannerList = ref<any[]>([])
+const watchFlag = ref(false) //监听城市变化的开关，初始化之后再开始监听
 
 const { getHomeCityPoint } = useCustomLocation()
 
@@ -222,7 +223,9 @@ const onKeyInput = (e: any) => {
   resetFilter()
 }
 const init = async () => {
-  await getHomeCityPoint()
+  const city = await getHomeCityPoint() //会触发watch
+  getBanner(city.cityId)
+  watchFlag.value = true
   requestList()
 }
 
@@ -239,7 +242,26 @@ const getBanner = async (cityId: string) => {
     bannerList.value = items
   }
 }
-
+watch(
+  commonData,
+  (val) => {
+    console.log('index-watch-commonData', val)
+    Object.assign(Fixedparameters, {
+      lng: val.lng,
+      lat: val.lat,
+      cityId: val.cityId,
+    })
+    if (watchFlag.value) {
+      getBanner(val.cityId)
+      if (val.cityId) {
+        resetFilter()
+      }
+    }
+  },
+  {
+    immediate: false,
+  },
+)
 onLoad(async () => {
   uni.$on('updateHome', async function (data) {
     if (data.update) {
@@ -256,25 +278,6 @@ onLoad(async () => {
 onUnload(() => {
   uni.$off('updateHome')
 })
-
-watch(
-  commonData,
-  (val) => {
-    console.log('index-watch-commonData', val)
-    Object.assign(Fixedparameters, {
-      lng: val.lng,
-      lat: val.lat,
-      cityId: val.cityId,
-    })
-    getBanner(val.cityId)
-    if (val.cityId) {
-      resetFilter()
-    }
-  },
-  {
-    immediate: true,
-  },
-)
 </script>
 
 <style lang="scss">
