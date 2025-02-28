@@ -325,6 +325,7 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
+
   // console.log(recordId, ' groupRecordId')
   // const activityStore = useActivityStore()
   // activityStore.setActivityInfo({
@@ -335,56 +336,21 @@ const handleClick = async (type: string, price: number, recordId: string, remain
   //   remainingQuantity: remainingQuantity,
   // })
   // activityStore.selectedMembers = []
+  uni.navigateTo({
+    url:
+      '/pages/activity/orderConfirm/index?activityId=' +
+      activityId.value +
+      '&shareRecordId=' +
+      shareRecordId.value +
+      '&type=' +
+      type +
+      '&price=' +
+      price +
+      '&recordId=' +
+      recordId +
+      '&activityType=1',
+  })
 
-  const params: any = {
-    activityId: activityId.value,
-  }
-  if (shareRecordId.value) {
-    params.shareRecordId = shareRecordId.value
-  }
-  let res
-  switch (type) {
-    case '1': //发起拼团报名
-      res = await getGroupBuyActivityRegistration(params)
-      break //参与拼团报名
-    case '2':
-      res = await getGroupBuyActivityRegistrationinvolved({ ...params, groupRecordId: recordId })
-
-      break
-    case '3': //原价报名
-      res = await getGroupBuyActivityRegistrationoriginal(params)
-      break
-    default:
-      break
-  }
-  if (res?.code === 2000) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 支付成功后的业务逻辑
-        uni.navigateTo({
-          url: '/pages/activity/enroll/successful?text=查看更多活动',
-        })
-        console.log('用户完成支付')
-      } else {
-        // 支付失败后的业务逻辑
-        uni.showToast({
-          icon: 'error',
-          title: res?.data.message || '支付未完成',
-          duration: 2000, // 显示2秒
-          complete: () => {
-            // Toast完成后再跳转
-            uni.reLaunch({
-              url: '/pages/my/order-details/index',
-            })
-          },
-        })
-      }
-    })
-  } else {
-    uni.showToast({
-      title: res?.msg || '操作失败',
-    })
-  }
   // uni.navigateTo({
   //   url:
   //     '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),

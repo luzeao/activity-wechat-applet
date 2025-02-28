@@ -44,7 +44,17 @@ const handleClearCache = () => {
     content: '确定要清除缓存吗？',
     success: (res) => {
       if (res.confirm) {
-        uni.clearStorageSync()
+        // uni.clearStorageSync()
+        const storageInfo = uni.getStorageInfoSync()
+        const keys = storageInfo.keys
+        const keysToKeep = ['token']
+        // 过滤掉需要保留的键
+        const keysToRemove = keys.filter((key) => !keysToKeep.includes(key))
+
+        // 清除剩余的键
+        keysToRemove.forEach((key) => {
+          uni.removeStorageSync(key)
+        })
         uni.showLoading({ title: '清除中...' })
         setTimeout(() => {
           uni.hideLoading()

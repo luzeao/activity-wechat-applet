@@ -149,11 +149,12 @@ const courseNum = ref(0)
 const handleToEnroll = async () => {
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
-  activityStore.setActivityInfo({
-    activityId: activityId.value,
-    registrationFee: details.value.registrationFee,
-    remainingQuantity: details.value.activityQuota,
-  })
+
+  // activityStore.setActivityInfo({
+  //   activityId: activityId.value,
+  //   registrationFee: details.value.registrationFee,
+  //   remainingQuantity: details.value.activityQuota,
+  // })
   // selectedMembers.value = []
 
   if (details.value.isOptionalMerchant) {
@@ -167,37 +168,18 @@ const handleToEnroll = async () => {
     })
 
     return
-  }
-  const params: any = {
-    activityId: activityId.value,
-  }
-  if (shareRecordId.value) {
-    params.shareRecordId = shareRecordId.value
-  }
-  const res: any = await getOrderPayment(params)
-  if (res.code === 2000) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 支付成功后的业务逻辑
-        uni.navigateTo({
-          url: '/pages/activity/enroll/successful',
-        })
-        console.log('用户完成支付')
-      } else {
-        // 支付失败后的业务逻辑
-        uni.showToast({
-          title: '支付未完成',
-        })
-        uni.reLaunch({
-          url: '/pages/my/order-details/index',
-        })
-      }
-    })
   } else {
-    uni.showToast({
-      title: res.msg,
+    uni.navigateTo({
+      url:
+        '/pages/activity/orderConfirm/index?activityId=' +
+        activityId.value +
+        (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
+        '&price=' +
+        details.value.registrationFee +
+        '&activityType=2',
     })
   }
+
   // uni.navigateTo({
   //   url: '/pages/activity/enroll/registration' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
   // })

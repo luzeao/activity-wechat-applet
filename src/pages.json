@@ -194,6 +194,24 @@
       "style": {
         "navigationBarTitleText": "投票成功"
       }
+    },
+    {
+      "path": "pages/activity/orderConfirm/index",
+      "style": {
+        "navigationBarTitleText": "订单确认"
+      }
+    },
+    {
+      "path": "pages/activity/activityPaySuccess/index",
+      "style": {
+        "navigationBarTitleText": "支付结果"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
     }
   ],
   "subPackages": [

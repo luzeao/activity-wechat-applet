@@ -1,6 +1,6 @@
 import { getUserInfoAPI } from '@/api/user'
 import { useUserStore } from '@/stores'
-import { wxLogin } from '@/core/sign/index'
+// import { wxLogin } from '@/core/sign/index'
 export const checkAndGetUserInfo = async (callback?: () => void) => {
   const token = uni.getStorageSync('token')
   const userStore = useUserStore()
@@ -8,19 +8,23 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
   console.log(token, userStore.userInfo, 'token')
 
   if (!token) {
-    const { confirm } = await uni.showModal({
-      title: '提示',
-      content: '请先登录后再操作',
-      confirmText: '授权登录',
-    })
+    // console.log('token不存在----------------------------');
 
-    if (confirm) {
-      wxLogin().then(() => {
-        // 登录成功后执行回调
-        callback?.()
-      })
-    }
+    uni.navigateTo({ url: '/pages/login/index' })
     return false
+    // const { confirm } = await uni.showModal({
+    //   title: '提示',
+    //   content: '请先登录后再操作',
+    //   confirmText: '授权登录',
+    // })
+
+    // if (confirm) {
+    //   wxLogin().then(() => {
+    //     // 登录成功后执行回调
+    //     callback?.()
+    //   })
+    // }
+    // return false
   }
   console.log('userStore.userInfo.bindMobile', userStore.userInfo.bindMobile)
 
