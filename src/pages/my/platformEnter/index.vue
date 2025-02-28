@@ -51,9 +51,11 @@ import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 const cityId = ref(0)
+const channel = ref('')
 const join = async () => {
   const res: any = await expertJoinHandle({
     cityId: cityId.value,
+    channel: channel.value,
   })
   if (res.code === 2000) {
     uni.showToast({
@@ -74,6 +76,7 @@ const onHomeClick = () => {
 }
 onLoad((options: any) => {
   cityId.value = options.cityId
+  channel.value = options.channel
 })
 </script>
 
