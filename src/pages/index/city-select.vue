@@ -67,8 +67,13 @@
       <view class="hot-city city-group">
         <view class="city-group-title">热门城市</view>
         <view class="city-group-ul flex flex-wrap">
-          <view class="city-group-li" v-for="item in hotCity" :key="item.cityId" @click="onClick(item)">
-            {{ item.cityName }}
+          <view
+            class="city-group-li"
+            v-for="item in hotCity"
+            :key="item.cityId"
+            @click="onClick({ cityId: item.keyId, cityName: item.value })"
+          >
+            {{ item.value }}
           </view>
         </view>
       </view>
@@ -110,7 +115,7 @@
 import { ref } from 'vue'
 import { useCommonStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
-import { getChinaCity, getPopularCity } from '@/api/common'
+import { getSelectOptionsHandle, getPopularCity } from '@/api/common'
 import { useCustomLocation } from '@/core/hooks/common'
 
 import SearchIcon from '@/assets/images/search.svg'
@@ -219,11 +224,15 @@ const init = async () => {
 }
 
 const getCitys = async () => {
-  const { data } = await getChinaCity()
+  const { data }: any = await getSelectOptionsHandle({
+    selectorType: 2,
+  })
   citys.value = data.items
 }
 const getPopularCitys = async () => {
-  const { data } = await getPopularCity()
+  const { data }: any = await getSelectOptionsHandle({
+    selectorType: 1,
+  })
   hotCity.value = data.items
 }
 

@@ -3,12 +3,9 @@
     <navigationBar :background="'transparent'" :title="'平台达人邀约入驻'">
       <template>
         <view class="backHome">
-          <image
-            class="left_icon_home"
-            mode="widthFix"
-            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_home.png"
-            @click="onHomeClick"
-          ></image>
+          <image class="back" src="@/assets/images/back.svg" mode="widthFix" v-if="canGoBack()" @click="backPage" />
+          <image class="left_icon_home" mode="widthFix" src="@/assets/images/home_light.svg" @click="onHomeClick">
+          </image>
         </view>
       </template>
     </navigationBar>
@@ -38,7 +35,7 @@
       </view>
     </view>
 
-    <view class="toJoin" @click="join">
+    <view class="toJoin" @click="join" v-if="joinFlag">
       <image class="bg" src="@/assets/images/expertEnterWelfareBtnBg.png" mode="center"></image>
       立即入驻
     </view>
@@ -49,23 +46,66 @@
 import { expertJoinHandle } from '@/api/activity'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+const joinFlag = ref(false)
+const cityId = ref()
+const channel = ref()
 
-const cityId = ref(0)
-const channel = ref('')
+const backPage = () => {
+  uni.navigateBack()
+}
+const canGoBack = () => {
+  const pages = getCurrentPages()
+  return pages.length > 1 // 如果页面栈长度大于1，说明可以返回上一级
+}
 const join = async () => {
-  const res: any = await expertJoinHandle({
-    cityId: cityId.value,
+  const params: any = {
     channel: channel.value,
-  })
+  }
+  if (cityId.value) {
+    params.cityId = cityId.value
+  }
+  const res: any = await expertJoinHandle(params)
   if (res.code === 2000) {
-    uni.showToast({
-      title: res.data.state,
-      icon: 'none',
-      duration: 1500,
-    })
-    setTimeout(() => {
-      uni.switchTab({ url: '/pages/index/my' })
-    }, 1500)
+    if (cityId.value) {
+      uni.showToast({
+        title: res.data.state,
+        icon: 'none',
+        duration: 1000,
+      })
+
+      setTimeout(() => {
+        uni.showModal({
+          title: '提示',
+          content: '返回个人中心?',
+          showCancel: false,
+          confirmText: '确定',
+          success: (res) => {
+            if (res.confirm) {
+              uni.switchTab({ url: '/pages/index/my' })
+            }
+          },
+        })
+      }, 1000)
+    } else {
+      uni.showToast({
+        title: res.data.state,
+        icon: 'none',
+        duration: 1000,
+      })
+      setTimeout(() => {
+        uni.showModal({
+          title: '提示',
+          content: '返回上一页?',
+          showCancel: false,
+          confirmText: '确定',
+          success: (res) => {
+            if (res.confirm) {
+              backPage()
+            }
+          },
+        })
+      }, 1000)
+    }
   }
 }
 
@@ -77,6 +117,9 @@ const onHomeClick = () => {
 onLoad((options: any) => {
   cityId.value = options.cityId
   channel.value = options.channel
+  if (cityId.value || channel.value) {
+    joinFlag.value = true
+  }
 })
 </script>
 
@@ -93,9 +136,14 @@ onLoad((options: any) => {
   width: 694rpx;
   margin: auto;
   align-items: center;
+  gap: 20rpx;
+
+  .back {
+    width: 20rpx;
+  }
 
   .left_icon_home {
-    width: 38rpx;
+    width: 30rpx;
   }
 }
 
@@ -195,8 +243,10 @@ onLoad((options: any) => {
   }
 
   .toJoin {
-    margin: auto;
-    margin-top: 406rpx;
+    position: fixed;
+    bottom: calc(72rpx + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
     // background: linear-gradient(to bottom, #fff08b #ef7da0);
     width: 648rpx;
     height: 80rpx;
@@ -207,7 +257,6 @@ onLoad((options: any) => {
     font-family: PingFang SC;
     font-size: 36rpx;
     color: #fff;
-    position: relative;
     overflow: hidden;
     z-index: 2;
 

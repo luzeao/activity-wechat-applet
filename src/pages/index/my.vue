@@ -1,53 +1,64 @@
 <template>
   <view class="my-page">
-    <view class="user-info">
-      <view class="avatar" v-if="userInfo?.avatarUrl">
-        <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
-      </view>
-      <view class="avatar" v-else>
-        <image src="./assets/bgc.png" mode="aspectFill"></image>
-        <view class="text">{{ userInfo?.customerName[0] }}</view>
-      </view>
-      <view class="info" v-if="userInfo?.customerName">
-        <view class="title">{{ userInfo?.customerName }}</view>
-        <view class="descs" v-if="userInfo?.promoter">
-          <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
-          <text>活动达人</text>
+    <navigationBar :background="'transparent'" :title="'我的'" fixed="fixed" />
+
+    <view class="infoCard" :style="[{ paddingTop: navBarHeight }]">
+      <view class="user-info">
+        <view class="avatar" v-if="userInfo?.avatarUrl">
+          <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
+        </view>
+        <view class="avatar" v-else>
+          <image src="./assets/bgc.png" mode="aspectFill"></image>
+          <view class="text">{{ userInfo?.customerName[0] }}</view>
+        </view>
+        <view class="info">
+          <template v-if="userInfo?.customerName">
+            <view class="title">{{ userInfo?.customerName }}</view>
+            <view class="descs" v-if="userInfo?.promoter">
+              <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
+              <text>活动达人</text>
+            </view>
+          </template>
+          <template v-else>
+            <view class="title" @click="login">未登录</view>
+            <view class="desc">点击登录享受更多精彩瞬间</view>
+          </template>
+        </view>
+
+        <view class="scan-btn" @click="openCodeClick">
+          <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
         </view>
       </view>
-      <view class="info" v-else>
-        <view class="title" @click="login">未登录</view>
-        <view class="desc">点击登录享受更多精彩瞬间</view>
-      </view>
 
-      <view class="scan-btn" @click="openCodeClick">
-        <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
+      <view class="shareActivity" v-if="userInfo?.enableRecommendExpert">
+        <view class="describe">分享活动，领红包</view>
+        <view class="toShare" @click="nextPage('/pages/my/platformEnter/index')">去参与</view>
       </view>
     </view>
 
-    <view class="record-section" style="margin-bottom: 20rpx" v-if="userInfo?.promoter">
-      <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
-        <image :src="item.icon" mode="aspectFit"></image>
-        <text>{{ item.name }}</text>
-      </view>
-    </view>
-
-    <view class="record-section">
-      <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
-        <image :src="item.icon" mode="aspectFit"></image>
-        <text>{{ item.name }}</text>
-      </view>
-    </view>
-
-    <!-- 功能列表 -->
-    <view class="menu-list">
-      <view class="menu-item" v-for="(item, index) in menus" :key="index" @click="toMenu(item)">
-        <view class="menu-icon">
+    <view class="container">
+      <view class="record-section" v-if="userInfo?.promoter">
+        <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
           <image :src="item.icon" mode="aspectFit"></image>
+          <text>{{ item.name }}</text>
         </view>
-        <text class="menu-name">{{ item.name }}</text>
-        <view class="arrow">
-          <uni-icons type="right" size="20" color="#999"></uni-icons>
+
+        <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
+          <image :src="item.icon" mode="aspectFit"></image>
+          <text>{{ item.name }}</text>
+        </view>
+      </view>
+
+      <!-- 功能列表 -->
+      <view class="menu-list">
+        <view class="menu-item" v-for="(item, index) in menus" :key="index" @click="toMenu(item)">
+          <view class="menu-icon">
+            <image :src="item.icon" mode="aspectFit"></image>
+          </view>
+          <text class="menu-name">{{ item.name }}</text>
+          <view class="arrow">
+            <uni-icons type="right" size="20" color="#999"></uni-icons>
+          </view>
         </view>
       </view>
     </view>
@@ -75,10 +86,10 @@ import { wxLogin } from '@/core/sign/index'
 import { ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getUserInfoAPI } from '@/api/user'
-import img_pt from './assets/pt.png'
-import img_bm from './assets/bm.png'
-import img_zj from './assets/zj.png'
-import img_dd from './assets/dd.png'
+import img_pt from './assets/pt.svg'
+import img_bm from './assets/bm.svg'
+import img_zj from './assets/zj.svg'
+import img_dd from './assets/dd.svg'
 import img_menu1 from './assets/gr.png'
 import img_menu2 from './assets/cy.png'
 import img_menu3 from './assets/kcb.png'
@@ -90,11 +101,20 @@ import wendang from '@/assets/icons/wendang.svg'
 
 import { checkAndGetUserInfo } from '@/utils/user'
 
+const userInfo = ref({
+  customerName: '',
+  avatarUrl: '',
+  promoter: false,
+  enableRecommendExpert: true,
+})
+
+const navBarHeight = ref()
 const expertMenus = [
   { name: '平台活动', icon: pintai, url: '/pages/my/group-activity/index' },
   { name: '分享记录', icon: fenxiang, url: '/pages/my/group-share/index' },
   { name: '我的钱包', icon: wendang, url: '/pages/my/expert/wallet' },
   // { name: '帮助文档', icon: bangzhu, url: '/pages/my/group-word/index' },
+  { name: '帮助文档', icon: bangzhu, url: '/pages/my/platformEnter/index' },
 ]
 
 const records = [
@@ -198,11 +218,7 @@ onShow(() => {
     getUserInfo()
   }
 })
-const userInfo = ref({
-  customerName: '',
-  avatarUrl: '',
-  promoter: false,
-})
+
 const userStore = useUserStore()
 const getUserInfo = async () => {
   try {
@@ -241,12 +257,24 @@ const handleWxLogin = async () => {
   await getUserInfos()
   loginPopup.value.close()
 }
+const nextPage = (url: string) => {
+  uni.navigateTo({
+    url,
+  })
+}
+onLoad(() => {
+  navBarHeight.value = uni.getStorageSync('navBarHeight') + 30 + 'px'
+})
 </script>
 
 <style lang="scss">
 .my-page {
   min-height: 100vh;
   background: #f5f5f5;
+
+  .container {
+    padding: 0 20rpx;
+  }
 
   // padding-bottom: 212rpx;
 
@@ -259,112 +287,135 @@ const handleWxLogin = async () => {
   }
 }
 
-.user-info {
-  height: 352rpx;
-  background: linear-gradient(
-    354deg,
-    rgba(215, 204, 253, 0) 0%,
-    rgba(213, 202, 253, 0.01) 2%,
-    rgba(139, 110, 249, 0.39) 100%
-  );
-  z-index: 9;
-  // margin-top: 212rpx;
+.infoCard {
   display: flex;
+  flex-direction: column;
+  padding: 0 20rpx 20rpx;
+  background-image: linear-gradient(to right, #f0f6f2 60%, #f3f2f9 100%);
+  gap: 26rpx;
 
-  align-items: flex-end;
-  padding: 0rpx 20rpx;
-  padding-bottom: 40rpx;
+  .user-info {
+    z-index: 9;
+    display: flex;
+    align-items: flex-end;
+    gap: 16rpx;
 
-  background-size: 100% 100%;
+    .avatar {
+      border-radius: 50%;
+      overflow: hidden;
+      width: 108rpx;
+      height: 108rpx;
+      background: #8b6ef9;
+      position: relative;
 
-  .avatar {
-    border-radius: 50%;
-    overflow: hidden;
-    width: 104rpx;
-    height: 104rpx;
-    background: #8b6ef9;
-    position: relative;
+      .text {
+        position: absolute;
+        font-size: 52rpx;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #fff;
+      }
 
-    .text {
-      position: absolute;
-      font-size: 52rpx;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .info {
+      height: 104rpx;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13rpx;
+
+      .title {
+        font-size: 32rpx;
+        font-weight: 500;
+        color: #13111a;
+      }
+
+      .desc {
+        font-size: 24rpx;
+        color: #999;
+      }
+
+      .descs {
+        display: flex;
+        align-items: center;
+        font-size: 24rpx;
+        color: #999;
+      }
+    }
+
+    .scan-btn {
+      width: 60rpx;
+      height: 60rpx;
+
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  .shareActivity {
+    padding: 20rpx 30rpx;
+    border-radius: 16rpx;
+    background-image: linear-gradient(to right, #a071ec, #8041e6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .describe {
+      font-size: 28rpx;
       color: #fff;
     }
 
-    image {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .info {
-    z-index: 9;
-    height: 104rpx;
-    flex: 1;
-    padding-left: 20rpx;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    .title {
-      font-size: 32rpx;
-      font-weight: 500;
-      color: #13111a;
-    }
-
-    .desc {
-      margin-bottom: 10rpx;
-      font-size: 24rpx;
-      color: #999;
-      margin-top: 10rpx;
-      min-height: 30rpx;
-    }
-
-    .descs {
-      margin-bottom: 10rpx;
+    .toShare {
+      width: 124rpx;
+      height: 48rpx;
+      border-radius: 24rpx;
+      background-color: #fff;
+      color: rgb(128, 65, 230);
       display: flex;
       align-items: center;
-      margin-top: 10rpx;
-      font-size: 24rpx;
-      color: #999;
-    }
-  }
+      justify-content: center;
+      font-size: 20rpx;
 
-  .scan-btn {
-    width: 60rpx;
-    height: 60rpx;
-
-    image {
-      width: 100%;
-      height: 100%;
+      &:active {
+        opacity: 0.8;
+      }
     }
   }
 }
 
 .record-section {
   display: flex;
-  padding: 40rpx 20rpx;
+  flex-wrap: wrap;
+  padding: 40rpx 30rpx;
   background: #fff;
   // margin-top: 20rpx;
+  border-radius: 24rpx;
+  gap: 20rpx 0;
 
   .record-item {
-    flex: 1;
+    width: 25%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8rpx;
 
     image {
-      width: 80rpx;
-      height: 80rpx;
-      margin-bottom: 16rpx;
+      width: 96rpx;
+      height: 96rpx;
     }
 
     text {
-      font-size: 26rpx;
-      color: #333;
+      font-size: 24rpx;
+      color: #0d0919;
     }
   }
 }
@@ -372,17 +423,30 @@ const handleWxLogin = async () => {
 .menu-list {
   margin-top: 20rpx;
   background: #fff;
+  border-radius: 24rpx;
+  padding: 0 42rpx;
 
   .menu-item {
     display: flex;
     align-items: center;
-    padding: 30rpx;
-    border-bottom: 1rpx solid #f5f5f5;
+    padding: 40rpx 0;
+    position: relative;
+    gap: 24rpx;
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: 81.97%;
+      bottom: 0;
+      background-color: rgb(248, 247, 250);
+      height: 2rpx;
+      left: 50%;
+      transform: translateX(-50%);
+    }
 
     .menu-icon {
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: 20rpx;
+      width: 36rpx;
+      height: 36rpx;
 
       image {
         width: 100%;

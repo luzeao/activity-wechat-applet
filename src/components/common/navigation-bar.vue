@@ -101,6 +101,7 @@ export default {
         let navHeight = menuButtonInfo.height + (menuButtonInfo.top - statusBarHeight) * 2
         that.navHeight = navHeight
 
+        uni.setStorageSync('navBarHeight', statusBarHeight + navHeight)
         // 计算导航栏右边距(胶囊宽度+胶囊距离屏幕右边距离)
         // 胶囊宽度
         let capsuleWidth = menuButtonInfo.width
@@ -139,6 +140,7 @@ export default {
 
 .detail_head {
   display: flex;
+
   .left_icon {
     position: absolute;
     display: flex;
@@ -151,15 +153,18 @@ export default {
     background: rgba(255, 255, 255, 0.6);
     border-radius: 50rpx;
     border: 2rpx solid rgba(151, 151, 151, 0.2);
+
     &_back {
       width: 36rpx;
       height: 36rpx;
       transform: rotate(180deg);
     }
+
     &_home {
       width: 41rpx;
       height: 40rpx;
     }
+
     &_line {
       width: 2rpx;
       height: 37rpx;

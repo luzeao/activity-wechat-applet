@@ -80,6 +80,15 @@
       </view>
       <button class="btn flex items-center justify-center" @click="handleToEnroll" :disabled="isshow">立即报名</button>
     </view>
+
+    <view
+      class="beMember"
+      @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
+      v-if="details.enableRecommendExpert"
+    >
+      达人
+    </view>
+
     <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
@@ -90,38 +99,39 @@ import {
   getRegistrationActivityInfo,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityPictures,
-  getOrderPayment,
+  // getOrderPayment,
 } from '@/api/group'
+
 import shijian from '../assets/shijian.png'
 import time from '../assets/time.png'
 import money from '../assets/money.png'
 import people from '../assets/people.png'
-import leader from '../assets/leader.png'
+// import leader from '../assets/leader.png'
 import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
-import { useActivityStore } from '@/stores/activity'
-import { storeToRefs } from 'pinia'
+// import { useActivityStore } from '@/stores/activity'
+// import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
 import { onUnmounted } from 'vue'
 const sharePopupRef = ref()
 
-// 显示分享弹窗
-const showShare = () => {
-  sharePopupRef.value.open()
-}
+// // 显示分享弹窗
+// const showShare = () => {
+//   sharePopupRef.value.open()
+// }
 
 /**
  * 报名活动详情
  */
 import { ref, reactive } from 'vue'
 import { getActivityBySceneHandle } from '@/api/activity'
-import { payment } from '@/utils/common'
+// import { payment } from '@/utils/common'
 const activityId = ref('')
 const shareRecordId = ref(null)
-const activityStore = useActivityStore()
+// const activityStore = useActivityStore()
 
 const musicActive = ref(false)
 const hasBackgroundMusic = ref(false)
@@ -169,15 +179,36 @@ const handleToEnroll = async () => {
 
     return
   } else {
+    const params = {
+      activityId: activityId.value,
+      shareRecordId: shareRecordId.value,
+      originalPrice: details.value.originalPrice,
+      activityPrice: details.value.activityPrice,
+      activityType: 2,
+      platformed: details.value.platformed,
+      activityTitle: details.value.activityTitle,
+      agencyName: details.value.agencyName,
+      agencyLogo: details.value.agencyLogo,
+      storeName: details.value.storeName,
+      activityAddress: details.value.activityAddress,
+      onlyNew: details.value.onlyNew,
+    }
+    console.log(params, 'params')
+
+    uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
     uni.navigateTo({
-      url:
-        '/pages/activity/orderConfirm/index?activityId=' +
-        activityId.value +
-        (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-        '&price=' +
-        details.value.registrationFee +
-        '&activityType=2',
+      url: `/pages/activity/orderConfirm/index`,
     })
+
+    // uni.navigateTo({
+    //   url:
+    //     '/pages/activity/orderConfirm/index?activityId=' +
+    //     activityId.value +
+    //     (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
+    //     '&price=' +
+    //     details.value.registrationFee +
+    //     '&activityType=2',
+    // })
   }
 
   // uni.navigateTo({
@@ -200,6 +231,16 @@ interface ActivityInfo {
   optionalMerchantQuantity: number
   merchantCourseQuantity: number
   isOptionalMerchant: boolean
+  enableRecommendExpert: boolean
+  recommendExpertChannel: string
+  limitedQuota: boolean
+  quoteFull: boolean
+  platformed: boolean
+  originalPrice: string
+  agencyName: string
+  agencyLogo: string
+  storeName: string
+  onlyNew: boolean
 }
 
 interface DetailInfo {
@@ -226,7 +267,6 @@ const isshow = ref(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
   const data = res.data as ActivityInfo
-  console.log(data, '-----------------------------------------')
   // initAudio('https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3')
   // hasBackgroundMusic.value = true
   if (data.backgroundMusic) {
@@ -286,7 +326,19 @@ const getActivityInfo = async (activityId: string) => {
     endActivityDate: data.endActivityDate,
     activityQuota: data.activityQuota,
     isOptionalMerchant: data.isOptionalMerchant,
+    enableRecommendExpert: data.enableRecommendExpert,
+    recommendExpertChannel: data.recommendExpertChannel,
+    limitedQuota: data.limitedQuota,
+    quoteFull: data.quoteFull,
+    platformed: data.platformed,
     info: baseInfo,
+    originalPrice: data.originalPrice,
+    activityPrice: data.activityPrice,
+    agencyName: data.agencyName,
+    agencyLogo: data.agencyLogo,
+    storeName: data.storeName,
+    activityAddress: data.activityAddress,
+    onlyNew: data.onlyNew,
   }
 
   if (details.value.isOptionalMerchant) {
@@ -425,6 +477,13 @@ const disposeAudio = () => {
     musicActive.value = false
   }
 }
+
+const nextPage = (url: string) => {
+  uni.navigateTo({
+    url,
+  })
+}
+
 const init = async (scene: string, options: any) => {
   if (scene !== 'undefined') {
     await getActivityId(scene)
@@ -454,9 +513,27 @@ onLoad((options: any) => {
 onUnmounted(() => {
   disposeAudio()
 })
+onHide(() => {
+  disposeAudio()
+})
 </script>
 
 <style scoped lang="scss">
+.beMember {
+  width: 88rpx;
+  height: 88rpx;
+  position: relative;
+  border-radius: 50%;
+  background-color: #8b6ef9;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 20rpx;
+  top: 80vh;
+}
+
 .activity-view {
   position: relative;
 }

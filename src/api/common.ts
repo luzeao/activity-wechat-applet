@@ -24,3 +24,15 @@ export const getTransferBills = (data: any) => {
     data,
   })
 }
+/**
+ * 获取选择器组件数据
+ * @param data
+ * @returns
+ */
+export const getSelectOptionsHandle = (data: any) => {
+  return http({
+    url: '/api/component/selector/options',
+    method: 'GET',
+    data,
+  })
+}

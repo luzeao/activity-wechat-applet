@@ -90,13 +90,20 @@
         </view>
       </uni-popup>
     </view>
+    <view
+      class="beMember"
+      @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
+      v-if="activityInfo.enableRecommendExpert"
+    >
+      达人
+    </view>
     <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
 
 <script setup lang="ts">
-import { nextTick, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
-import { onUnload, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
+import { nextTick, reactive, ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
+import { onHide, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
 import {
   getGroupBuyActivityChance,
   getGroupBuyActivityPrizePoll,
@@ -106,7 +113,6 @@ import {
 import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo } from '@/utils/user'
 import SharePopup from '@/components/SharePopup.vue'
-import { onUnmounted } from 'vue'
 // 基础数据
 const activityId = ref('')
 const popup = ref()
@@ -117,6 +123,8 @@ const currentIndex = ref(0)
 
 const musicActive = ref(true)
 const hasBackgroundMusic = ref(false)
+
+const activityInfo = ref<any>()
 
 // 弹窗控制
 const sharePopupRef = ref()
@@ -173,11 +181,12 @@ const toWinningPrize = () => {
 }
 const handelActivePrizeDetail = async (activityId: string) => {
   const res: any = await getActivePrizeDetail(activityId)
-  console.log('抽奖活动详情', res)
+  Object.assign(activityInfo.value, res.data)
   if (res.data.backgroundMusic) {
     initAudio(res.data.backgroundMusic)
     hasBackgroundMusic.value = true
   }
+
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/prize/index?activityId=' + activityId
   shareData.imageUrl = res.data.activityBackgroundPictureUrl
@@ -340,6 +349,13 @@ const disposeAudio = () => {
     musicActive.value = false
   }
 }
+
+const nextPage = (url: string) => {
+  uni.navigateTo({
+    url,
+  })
+}
+
 // 生命周期钩子
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
@@ -360,12 +376,30 @@ onLoad((options: any) => {
     handelActivePrizeDetail(activityId.value)
   }
 })
+onHide(() => {
+  disposeAudio()
+})
 onUnmounted(() => {
   disposeAudio()
 })
 </script>
 
 <style lang="scss" scoped>
+.beMember {
+  width: 88rpx;
+  height: 88rpx;
+  position: relative;
+  border-radius: 50%;
+  background-color: #8b6ef9;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 20rpx;
+  top: 80vh;
+}
+
 .container {
   height: 100vh;
   display: flex;

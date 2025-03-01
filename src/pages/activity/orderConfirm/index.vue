@@ -1,26 +1,28 @@
 <template>
-  <div>
+  <div class="page">
+    <view class="bg"></view>
     <view class="content">
-      <view class="storeCard">
+      <view class="storeCard" v-if="!options.platformed">
         <view class="logo">
-          <image class="img" mode="aspectFit" src="" />
+          <image class="img" mode="aspectFit" :src="options.agencyLogo" v-if="options.agencyLogo" />
+          <view class="empty" v-else-if="options.agencyName">{{ options.agencyName[0] }}</view>
         </view>
         <view class="describe">
-          <view class="name">江瀚篮球训练营-恒大名都店</view>
+          <view class="name">{{ options.agencyName + '-' + options.storeName }}</view>
           <view class="address">
             <view class="icon">
               <image class="icon" mode="widthFix" src="@/assets/images/address_icon.svg" />
             </view>
-            <view class="text"> 安徽省淮北市濉溪县恒大名都西门 </view>
+            <view class="text"> {{ options.activityAddress }} </view>
           </view>
         </view>
       </view>
 
       <view class="activityCard">
         <view class="body">
-          <view class="title"> 活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题 </view>
+          <view class="title"> {{ options.activityTitle }} </view>
           <view class="enableJoin">
-            <view class="text type_1" v-if="true">老学员不可参加</view>
+            <view class="text type_1" v-if="options.onlyNew">老学员不可参加</view>
             <view class="text type_2" v-else>本活动老学员可参加</view>
           </view>
         </view>
@@ -30,7 +32,7 @@
       </view>
 
       <view class="submitBar">
-        <view class="sum"> 总计：￥{{ price }} </view>
+        <view class="sum"> <text class="small">合计：</text>{{ price }} </view>
         <view class="payNow" @click="toPay"> 立即支付 </view>
       </view>
     </view>
@@ -46,31 +48,38 @@ import {
 } from '@/api/group'
 import { payment } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { computed } from 'vue'
+import { reactive } from 'vue'
 
-const activityId = ref('')
-const shareRecordId = ref('')
-const type = ref('')
-const price = ref('')
-const recordId = ref('')
-const activityType = ref('') //1是拼团2是报名
+const options = reactive<any>({})
+const price = computed(() => {
+  if (options.originalPrice) {
+    if (options.payMent === '3') {
+      return options.originalPrice
+    } else {
+      return options.activityPrice
+    }
+  } else {
+    return ''
+  }
+})
 
 const activityPay = async () => {
   uni.showLoading()
   const params: any = {
-    activityId: activityId.value,
+    activityId: options.activityId,
   }
-  if (shareRecordId.value) {
-    params.shareRecordId = shareRecordId.value
+  if (options.shareRecordId) {
+    params.shareRecordId = options.shareRecordId
   }
 
   let res
-  switch (type.value) {
+  switch (options.payMent) {
     case '1': //发起拼团报名
       res = await getGroupBuyActivityRegistration(params)
       break //参与拼团报名
     case '2':
-      res = await getGroupBuyActivityRegistrationinvolved({ ...params, groupRecordId: recordId })
+      res = await getGroupBuyActivityRegistrationinvolved({ ...params, groupRecordId: params.recordId })
       break
     case '3': //原价报名
       res = await getGroupBuyActivityRegistrationoriginal(params)
@@ -84,18 +93,21 @@ const activityPay = async () => {
       if (isPaid) {
         // 支付成功后的业务逻辑
         uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?type=1',
+          url: '/pages/activity/activityPaySuccess/index?activityType=1&status=1',
         })
       } else {
         // 支付失败后的业务逻辑
         uni.showToast({
           icon: 'error',
-          title: res?.data.message || '支付未完成',
+          title: '支付未完成',
           duration: 2000, // 显示2秒
         })
         setTimeout(() => {
-          uni.reLaunch({
-            url: '/pages/my/order-details/index',
+          // uni.reLaunch({
+          //   url: '/pages/my/order-details/index',
+          // })
+          uni.navigateTo({
+            url: '/pages/activity/activityPaySuccess/index?activityType=1&status=2',
           })
         }, 2000)
       }
@@ -109,10 +121,10 @@ const activityPay = async () => {
 
 const enrollPay = async () => {
   const params: any = {
-    activityId: activityId.value,
+    activityId: options.activityId,
   }
-  if (shareRecordId.value) {
-    params.shareRecordId = shareRecordId.value
+  if (options.shareRecordId) {
+    params.shareRecordId = options.shareRecordId
   }
   const res: any = await getOrderPayment(params)
   if (res.code === 2000) {
@@ -120,17 +132,20 @@ const enrollPay = async () => {
       if (isPaid) {
         // 支付成功后的业务逻辑
         uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?type=2',
+          url: '/pages/activity/activityPaySuccess/index?activityType=2&status=1',
         })
       } else {
         uni.showToast({
           icon: 'error',
-          title: res?.data.message || '支付未完成',
+          title: '支付未完成',
           duration: 2000, // 显示2秒
         })
         setTimeout(() => {
-          uni.reLaunch({
-            url: '/pages/my/order-details/index',
+          // uni.reLaunch({
+          //   url: '/pages/my/order-details/index',
+          // })
+          uni.navigateTo({
+            url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
           })
         }, 2000)
       }
@@ -143,26 +158,42 @@ const enrollPay = async () => {
 }
 
 const toPay = () => {
-  if (activityType.value === '1') {
+  if (options.activityType === 1) {
     activityPay()
   } else {
     enrollPay()
   }
 }
 
-onLoad((options: any) => {
-  activityId.value = options.activityId
-  shareRecordId.value = options.shareRecordId
-  type.value = options.type
-  price.value = options.price
-  activityType.value = options.activityType
+onLoad(() => {
+  Object.assign(options, JSON.parse(uni.getStorageSync('activityOrderConfirmInfo')))
+  uni.removeStorageSync('activityOrderConfirmInfo')
 })
 </script>
 
 <style scoped lang="scss">
+.page {
+  background-color: #f8f7fa;
+  position: relative;
+
+  .bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-image: linear-gradient(to bottom, #8041e6, #f8f7fa);
+    width: 100%;
+    height: 554rpx;
+  }
+}
+
 .content {
-  padding: 20rpx;
+  padding: 30rpx;
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+  position: relative;
+  z-index: 2;
 }
 
 .storeCard {
@@ -170,27 +201,39 @@ onLoad((options: any) => {
   padding: 30rpx;
   border-radius: 16rpx;
   background-color: #fff;
-  gap: 20rpx;
+  gap: 30rpx;
   box-shadow: 0 1px 10rpx rgba(0, 0, 0, 0.1);
 
   .logo {
-    width: 80rpx;
-    height: 80rpx;
-    background-color: #474747;
+    width: 72rpx;
+    height: 72rpx;
+    border-radius: 8rpx;
+    background-color: #eaeaea;
 
     .img {
       width: 100%;
       height: 100%;
+    }
+
+    .empty {
+      width: 100%;
+      height: 100%;
+      background-color: #8749f5;
+      color: #fff;
+      font-size: 28rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 
   .describe {
     display: flex;
     flex-direction: column;
-    gap: 15rpx;
+    gap: 18rpx;
 
     .name {
-      color: #000;
+      color: #13111a;
       font-size: 28rpx;
     }
 
@@ -203,8 +246,8 @@ onLoad((options: any) => {
       }
 
       .text {
-        font-size: 20rpx;
-        color: #000;
+        font-size: 24rpx;
+        color: #999999;
       }
     }
   }
@@ -217,25 +260,35 @@ onLoad((options: any) => {
   padding: 30rpx;
   border-radius: 16rpx;
   background-color: #fff;
-  margin-top: 20rpx;
   box-shadow: 0 1px 10rpx rgba(0, 0, 0, 0.1);
 
   .body {
     .title {
-      font-size: 28rpx;
+      font-size: 32rpx;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #000;
+      color: #0d0919;
     }
 
     .enableJoin {
-      padding-top: 20rpx;
+      padding-top: 16rpx;
       display: flex;
       gap: 20rpx;
-      color: #333;
+
+      .text {
+        font-size: 24rpx;
+      }
+
+      .type_1 {
+        color: #e48304;
+      }
+
+      .type_2 {
+        color: #13b108;
+      }
     }
   }
 
@@ -244,7 +297,7 @@ onLoad((options: any) => {
     justify-content: flex-end;
 
     .price {
-      padding-top: 20rpx;
+      padding-top: 84rpx;
       color: #8749f5;
       font-size: 32rpx;
     }
@@ -266,16 +319,21 @@ onLoad((options: any) => {
 
   .sum {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     white-space: nowrap;
-    font-size: 28rpx;
-    color: #000;
+    font-size: 36rpx;
+    color: #13111a;
+
+    .small {
+      color: #13111a;
+      font-size: 24rpx;
+    }
   }
 
   .payNow {
-    border-radius: 16rpx;
-    width: 508rpx;
-    height: 80rpx;
+    border-radius: 36rpx;
+    width: 368rpx;
+    height: 72rpx;
     background-color: #8749f5;
     display: flex;
     align-items: center;

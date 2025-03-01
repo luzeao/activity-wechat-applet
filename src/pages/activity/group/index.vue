@@ -49,17 +49,19 @@
             </view>
 
             <view style="padding-right: 32rpx" v-if="details.enabledActivityCountdown">
-              <view style="margin-bottom: 16rpx; color: #dfdcf6; font-size: 24rpx">距离活动结束</view>
-              <view class="flex justify-around">
-                <view v-if="newTime.day > 0" class="time-box">{{ newTime.day }} </view>
-                <span v-if="newTime.day > 0" style="font-size: 24rpx; padding: 2px 8rpx">天</span>
+              <template v-if="newTime.time >= 0">
+                <view style="margin-bottom: 16rpx; color: #dfdcf6; font-size: 24rpx">距离活动结束</view>
+                <view class="flex justify-around">
+                  <view class="time-box">{{ newTime.day }} </view>
+                  <span style="font-size: 24rpx; padding: 2px 8rpx">天</span>
 
-                <view class="time-box">{{ String(newTime.hours).padStart(2, '0') }}</view>
-                :
-                <view class="time-box">{{ String(newTime.minutes).padStart(2, '0') }}</view>
-                :
-                <view class="time-box">{{ String(newTime.seconds).padStart(2, '0') }}</view>
-              </view>
+                  <view class="time-box">{{ String(newTime.hours).padStart(2, '0') }}</view>
+                  :
+                  <view class="time-box">{{ String(newTime.minutes).padStart(2, '0') }}</view>
+                  :
+                  <view class="time-box">{{ String(newTime.seconds).padStart(2, '0') }}</view>
+                </view>
+              </template>
             </view>
           </view>
         </view>
@@ -91,7 +93,8 @@
                 src="../assets/dizhi_icon.png"
                 mode="widthFix"
                 style="margin-right: 5rpx; width: 24rpx; height: 24rpx"
-              ></image>
+              >
+              </image>
               <view class="name">{{ details.activityAddress }}</view>
             </view>
           </view>
@@ -193,6 +196,13 @@
         </view>
       </view>
     </view>
+    <view
+      class="beMember"
+      @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
+      v-if="details.enableRecommendExpert"
+    >
+      达人
+    </view>
     <share-popup ref="sharePopupRef" :shareData="shareData" />
   </view>
 </template>
@@ -211,14 +221,14 @@ import {
   getGroupBuyActivityPictures,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityGroupRecords,
-  getGroupBuyActivityRegistration,
-  getGroupBuyActivityRegistrationinvolved,
-  getGroupBuyActivityRegistrationoriginal,
+  // getGroupBuyActivityRegistration,
+  // getGroupBuyActivityRegistrationinvolved,
+  // getGroupBuyActivityRegistrationoriginal,
 } from '@/api/group'
 import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
-import { storeToRefs } from 'pinia'
-import { payment } from '@/utils/common'
+// import { storeToRefs } from 'pinia'
+// import { payment } from '@/utils/common'
 // 显示分享弹窗
 
 const shareRecordId = ref(null)
@@ -233,7 +243,7 @@ const hasBackgroundMusic = ref(false)
 const musicActive = ref(false)
 
 let interval: any
-const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0 })
+const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 })
 const bannerPictures = ref<any>([])
 const pictures = ref([])
 const joinsList = ref<any>([])
@@ -282,7 +292,7 @@ const handleGetActivity = async (activityId: any) => {
     let minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
     let seconds = Math.floor((time % (1000 * 60)) / 1000)
     console.log(day, hours, minutes, seconds, '时分秒')
-    newTime.value = { day, hours, minutes, seconds }
+    newTime.value = { day, hours, minutes, seconds, time }
     // 每秒更新一次
     interval = setInterval(() => {
       time -= 1000
@@ -290,7 +300,7 @@ const handleGetActivity = async (activityId: any) => {
       hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
       minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
       seconds = Math.floor((time % (1000 * 60)) / 1000)
-      newTime.value = { day, hours, minutes, seconds }
+      newTime.value = { day, hours, minutes, seconds, time }
     }, 1000)
   }
 }
@@ -336,19 +346,25 @@ const handleClick = async (type: string, price: number, recordId: string, remain
   //   remainingQuantity: remainingQuantity,
   // })
   // activityStore.selectedMembers = []
+  const params = {
+    activityId: activityId.value,
+    shareRecordId: shareRecordId.value,
+    payMent: type,
+    originalPrice: details.originalPrice,
+    activityPrice: details.activityPrice,
+    recordId: recordId,
+    activityType: 1,
+    platformed: details.platformed,
+    activityTitle: details.activityTitle,
+    agencyName: details.agencyName,
+    agencyLogo: details.agencyLogo,
+    storeName: details.storeName,
+    activityAddress: details.activityAddress,
+    onlyNew: details.onlyNew,
+  }
+  uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
   uni.navigateTo({
-    url:
-      '/pages/activity/orderConfirm/index?activityId=' +
-      activityId.value +
-      '&shareRecordId=' +
-      shareRecordId.value +
-      '&type=' +
-      type +
-      '&price=' +
-      price +
-      '&recordId=' +
-      recordId +
-      '&activityType=1',
+    url: `/pages/activity/orderConfirm/index`,
   })
 
   // uni.navigateTo({
@@ -419,6 +435,13 @@ const disposeAudio = () => {
     musicActive.value = false
   }
 }
+
+const nextPage = (url: string) => {
+  uni.navigateTo({
+    url,
+  })
+}
+
 const init = async (scene: string, options: any) => {
   if (scene !== 'undefined') {
     await getActivityId(scene)
@@ -474,6 +497,21 @@ onUnmounted(() => {
 </script>
 
 <style setup lang="scss">
+.beMember {
+  width: 88rpx;
+  height: 88rpx;
+  position: relative;
+  border-radius: 50%;
+  background-color: #8b6ef9;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 20rpx;
+  top: 80vh;
+}
+
 .activity-view {
   position: relative;
 }

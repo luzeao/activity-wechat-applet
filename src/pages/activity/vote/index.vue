@@ -83,6 +83,14 @@
         </view>
       </view>
     </view>
+
+    <view
+      class="beMember"
+      @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
+      v-if="activityInfo.enableRecommendExpert"
+    >
+      达人
+    </view>
   </view>
 </template>
 
@@ -261,6 +269,12 @@ const disposeAudio = () => {
   }
 }
 
+const nextPage = (url: string) => {
+  uni.navigateTo({
+    url,
+  })
+}
+
 onShareAppMessage((res: any) => {
   // if (res.from === 'button') {
   // }
@@ -302,6 +316,21 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
+.beMember {
+  width: 88rpx;
+  height: 88rpx;
+  position: relative;
+  border-radius: 50%;
+  background-color: #8b6ef9;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 20rpx;
+  top: 80vh;
+}
+
 .vote-page {
   min-height: 100vh;
 }

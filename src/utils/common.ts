@@ -244,3 +244,5 @@ export const isEmpty = (obj: any): boolean => {
   }
   return false
 }
+
+export const common = () => {}

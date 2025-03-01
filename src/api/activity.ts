@@ -423,26 +423,3 @@ export const getActivityManyMerchantApplyHandle = <T>(data?: any) => {
     data,
   })
 }
-/**
- * 获取行业类目数据
- * @param data
- * @returns
- */
-export const getActivityIndustryHandle = <T>(data?: any) => {
-  return http<T>({
-    url: '/api/component/industry/category',
-    method: 'GET',
-    data,
-  })
-}
-/**
- * 获取城市区县
- * @param data
- * @returns
- */
-export const getActivityCityAreaHandle = <T>(cityId?: any) => {
-  return http<T>({
-    url: `/api/component/city/district/${cityId}`,
-    method: 'GET',
-  })
-}

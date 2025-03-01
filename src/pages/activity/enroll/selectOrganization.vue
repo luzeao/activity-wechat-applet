@@ -57,13 +57,9 @@ import EtalyaTabs, { TabItem } from '@/components/Etalya/tabs.vue'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
 import { useCustomLocation } from '@/core/hooks/common'
-import {
-  getActivityManyMerchantHandle,
-  getActivityIndustryHandle,
-  getActivityCityAreaHandle,
-  getActivityManyMerchantApplyHandle,
-} from '@/api/activity'
+import { getActivityManyMerchantHandle, getActivityManyMerchantApplyHandle } from '@/api/activity'
 import { payment } from '@/utils/common'
+import { getSelectOptionsHandle } from '@/api/common'
 
 const { getHomeCityPoint } = useCustomLocation()
 
@@ -243,12 +239,17 @@ const toHome = () => {
 const init = async () => {
   try {
     const { cityId } = await getHomeCityPoint()
-    const area: any = await getActivityCityAreaHandle(cityId)
+    const area: any = await getSelectOptionsHandle({
+      cityIds: cityId,
+      selectorType: 3,
+    })
     if (area.code === 2000) {
       tabsList_area.value.push(...area.data.items)
       console.log(tabsList_area.value)
     }
-    const course: any = await getActivityIndustryHandle()
+    const course: any = await getSelectOptionsHandle({
+      selectorType: 4,
+    })
     if (course.code === 2000) {
       tabsList_course.value.push(...course.data.items)
     }
