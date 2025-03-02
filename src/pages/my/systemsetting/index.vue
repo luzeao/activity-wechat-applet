@@ -3,13 +3,19 @@
     <!-- 设置列表 -->
     <view class="settings-list">
       <view class="setting-item" @tap="handleClearCache">
-        <text>清除缓存</text>
-        <uni-icons type="right" size="16" color="#999"></uni-icons>
+        <view class="label">
+          <image class="icon" src="@/assets/images/clear.svg" mode="widthFix" />
+          <text class="text">清除缓存</text>
+        </view>
+        <uni-icons type="right" size="28rpx" color="rgb(199, 194, 202)"></uni-icons>
       </view>
 
       <view class="setting-item" @tap="handleLogout">
-        <text>退出登录</text>
-        <uni-icons type="right" size="16" color="#999"></uni-icons>
+        <view class="label">
+          <image class="icon" src="@/assets/images/loginOut.svg" mode="widthFix" />
+          <text class="text">退出登录</text>
+        </view>
+        <uni-icons type="right" size="28rpx" color="rgb(199, 194, 202)"></uni-icons>
       </view>
     </view>
 
@@ -93,7 +99,7 @@ const handleLogout = async () => {
 <style lang="scss">
 .personal-info {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #fff;
 }
 
 .nav-bar {
@@ -139,10 +145,27 @@ const handleLogout = async () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 100rpx;
-    padding: 0 30rpx;
-    font-size: 28rpx;
-    border-bottom: 1rpx solid #eee;
+    padding: 40rpx 0;
+    margin: 0 30rpx;
+
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 16rpx;
+
+      .icon {
+        width: 36rpx;
+      }
+
+      .text {
+        font-size: 28rpx;
+        color: #0d0919;
+      }
+    }
+
+    &:not(:last-child) {
+      border-bottom: 2rpx solid #f8f7fa;
+    }
 
     &:active {
       background-color: #f5f5f5;
@@ -154,14 +177,14 @@ const handleLogout = async () => {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 60rpx;
+  bottom: 160rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
 
   .agreement-text {
     font-size: 24rpx;
-    color: #999;
+    color: #0d0919;
     line-height: 2;
   }
 }

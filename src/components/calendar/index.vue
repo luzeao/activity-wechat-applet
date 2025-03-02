@@ -1,11 +1,13 @@
 <template>
   <view class="weekly-calendar">
-    <picker class="current-date" mode="date" fields="month" @change="bindDateChange">
+    <!-- <picker class="current-date" mode="date" fields="month" @change="bindDateChange"> -->
+    <view class="current-date" @click="$emit('changeWeek')">
       <view class="flex items-center" style="gap: 8rpx">
         <text>{{ currentDate.format('YYYY.MM') }}</text>
         <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
       </view>
-    </picker>
+    </view>
+    <!-- </picker> -->
     <view class="weekly-group flex">
       <view
         class="week-display"
@@ -18,13 +20,11 @@
           <view
             v-for="(day, index) in prevWeekData"
             :key="index"
-            class="week-li flex flex-col items-center justify-center"
+            :class="`week-li flex flex-col items-center justify-center ${day.isSame(activeDay, 'day') && 'active'}`"
             @click="onClick(day)"
           >
-            <view class="month">{{ day.format('ddd') }}</view>
-            <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
-              day.format('DD')
-            }}</view>
+            <view class="month"> 周 {{ day.format('ddd') }}</view>
+            <view :class="['day flex items-center justify-center']">{{ day.format('DD') }}</view>
             <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
             <view class="seat" v-else></view>
           </view>
@@ -32,13 +32,11 @@
         <view
           v-for="(day, index) in currentWeek"
           :key="index"
-          class="week-li flex flex-col items-center justify-center"
+          :class="`week-li flex flex-col items-center justify-center ${day.isSame(activeDay, 'day') && 'active'}`"
           @click="onClick(day)"
         >
-          <view class="month">{{ day.format('ddd') }}</view>
-          <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
-            day.format('DD')
-          }}</view>
+          <view class="month"> 周{{ day.format('ddd') }}</view>
+          <view :class="['day flex items-center justify-center']">{{ day.format('DD') }}</view>
           <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
           <view class="seat" v-else></view>
         </view>
@@ -47,13 +45,11 @@
           <view
             v-for="(day, index) in nextWeekData"
             :key="index"
-            class="week-li flex flex-col items-center justify-center"
+            :class="`week-li flex flex-col items-center justify-center ${day.isSame(activeDay, 'day') && 'active'}`"
             @click="onClick(day)"
           >
-            <view class="month">{{ day.format('ddd') }}</view>
-            <view :class="['day flex items-center justify-center', day.isSame(activeDay, 'day') && 'active']">{{
-              day.format('DD')
-            }}</view>
+            <view class="month"> 周{{ day.format('ddd') }}</view>
+            <view :class="['day flex items-center justify-center']">{{ day.format('DD') }}</view>
             <view class="seat today" v-if="props.schedule[day.format('YYYY-MM-DD')]"></view>
             <view class="seat" v-else></view>
           </view>
@@ -70,11 +66,12 @@ import dayjs from 'dayjs'
 import updateLocale from 'dayjs/plugin/updateLocale'
 
 import SelectIcon from '@/assets/images/select.svg'
+import { watch } from 'vue'
 
 dayjs.extend(updateLocale)
 dayjs.updateLocale('en', {
   weekdaysShort: ['日', '一', '二', '三', '四', '五', '六'],
-  weekStart: 1,
+  weekStart: 7,
 })
 
 const props = defineProps({
@@ -82,9 +79,10 @@ const props = defineProps({
     type: Object,
     default: () => {},
   },
+  activeDay: null,
 })
 
-const emits = defineEmits(['selectDay', 'dateChange'])
+const emits = defineEmits(['selectDay', 'dateChange', 'changeWeek'])
 
 // 初始化当前周的第一天（周一）
 const currentWeek = ref<any>([])
@@ -93,7 +91,7 @@ const currentDate = ref<any>(dayjs()) // 添加当前日期变量
 const nextWeekData = ref<any>([])
 const prevWeekData = ref<any>([])
 
-const activeDay = ref(dayjs())
+// const activeDay = ref(dayjs())
 let startX = 0
 const animationData = ref()
 
@@ -122,8 +120,9 @@ const triggerDateChange = (days: Date | string) => {
   emits('dateChange', days)
 }
 const onClick = (day: any) => {
-  activeDay.value = day
-  emits('selectDay', day.format('YYYY-MM-DD'))
+  // activeDay.value = day
+  // emits('selectDay', day.format('YYYY-MM-DD'))
+  emits('selectDay', day)
 }
 
 const generateWeek = (startDay: Date | string) => {
@@ -145,14 +144,15 @@ const getStartAndEndDate = (date: Date | string) => {
 }
 
 const updateWeek = (startDay: Date | string) => {
+  sildeAnimationRestore(0) // 重置位置，避免偏移
   currentWeek.value = generateWeek(startDay)
   nextWeekData.value = generateWeek(currentWeek.value[0].add(7, 'day'))
   prevWeekData.value = generateWeek(currentWeek.value[0].subtract(7, 'day'))
 
+  // 可选：仅在需要时触发数据加载
   if (props.schedule[currentWeek.value[0].format('YYYY-MM-DD')] === undefined) {
     triggerDateChange(currentWeek.value[0].format('YYYY-MM-DD'))
   }
-  console.log('props.schedule', props.schedule)
 }
 
 const prevWeek = () => {
@@ -214,7 +214,17 @@ const init = () => {
   currentDate.value = dayjs() // 更新当前日期为当前周的第一天
   updateWeek(startOfDay)
 }
-
+watch(
+  () => props.activeDay,
+  (newVal) => {
+    if (newVal) {
+      const startOfWeek: any = dayjs(newVal).startOf('week')
+      updateWeek(startOfWeek)
+      currentDate.value = startOfWeek
+    }
+  },
+  { immediate: true },
+)
 onMounted(() => {
   init()
 })
@@ -231,10 +241,10 @@ defineExpose({
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 32rpx 48rpx 8rpx;
+  padding: 46rpx 20rpx 24rpx;
+  border-bottom: 2rpx solid #e5e5e5;
 
   width: 100%;
-  border-radius: 24rpx 24rpx 24rpx 24rpx;
   overflow: auto;
   color: #13111a;
   background: white;
@@ -254,7 +264,7 @@ defineExpose({
   gap: 10px;
   // overflow-x: auto;
   // scroll-snap-type: x mandatory;
-  margin: 10px 0;
+  // margin: 10px 0;
   width: 100%;
 }
 
@@ -266,42 +276,52 @@ defineExpose({
   margin: 0;
 
   &.left {
-    left: -650rpx;
+    left: -710rpx;
   }
+
   &.right {
-    right: -650rpx;
+    right: -710rpx;
   }
 }
 
 .week-li {
-  font-size: 28rpx;
   .month {
-    margin-bottom: 28rpx;
-    width: 24rpx;
+    margin-bottom: 12rpx;
+    width: fit-content;
     height: 34rpx;
-    font-size: 24rpx;
-    color: #5c5869;
+    font-size: 20rpx;
+    color: #c7c2ca;
   }
+
   .day {
     flex: 0 0 auto;
     border-radius: 5px;
-    width: 56rpx;
-    height: 56rpx;
-    background: white;
-    border-radius: 50%;
+    // background: white;
+    // border-radius: 50%;
     text-align: center;
     scroll-snap-align: center;
+    color: #c7c2ca;
+    font-size: 28rpx;
+  }
 
-    &.active {
-      color: white;
-      background: $uni-color-primary;
+  &.active {
+    .month {
+      color: #4d4b53;
+      font-weight: bold;
     }
+
+    .day {
+      color: #4d4b53;
+      font-weight: bold;
+    }
+
+    // background: $uni-color-primary;
   }
 
   .seat {
-    margin-top: 8rpx;
-    width: 8rpx;
-    height: 8rpx;
+    // margin-top: 8rpx;
+    // width: 8rpx;
+    // height: 8rpx;
     border-radius: 50%;
   }
 
@@ -311,8 +331,9 @@ defineExpose({
 }
 
 .current-date {
-  margin: 20rpx 0;
-  font-size: 36rpx;
-  font-weight: bold;
+  font-size: 30rpx;
+  margin-bottom: 28rpx;
+  // font-weight: bold;
+  color: #4d4b53;
 }
 </style>

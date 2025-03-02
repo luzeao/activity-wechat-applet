@@ -1,25 +1,35 @@
 <template>
   <view class="class-table">
     <!-- <button @click="gopath">去登录</button> -->
-    <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange">
-      <view class="tab-info">
-        <Calendar ref="calendarRef" @selectDay="selectDay" @dateChange="dateChange" :schedule="schedule" />
-        <view class="course-list">
-          <LoadingView ref="loadingRef">
-            <view class="course-li flex" v-for="(item, key) in courseList" :key="key" @click="goDetails(item)">
-              <image class="li-image" />
-              <view class="info flex-1">
-                <view class="time-rang">{{ item.startClassTime }}-{{ item.endClassTime }}</view>
-                <view class="class">{{ item.className }}</view>
-                <view class="address">{{ item.agencyName }}-{{ item.storeName }}-{{ item.classRoomName }}</view>
-              </view>
-
-              <view :class="['state', `color${getState(item)}`]">{{ item.scheduleStateDesc }}</view>
-            </view>
-          </LoadingView>
-        </view>
+    <view class="mask" v-if="eCalendarActive"></view>
+    <view class="tab-info">
+      <view class="z_2">
+        <Calendar
+          ref="calendarRef"
+          @selectDay="selectDay"
+          @dateChange="dateChange"
+          :schedule="schedule"
+          :activeDay="selectedDate"
+          @changeWeek="eCalendarActive = !eCalendarActive"
+        />
+        <e-calendar @selectDate="selectDay" :active="eCalendarActive" :selectedDate="selectedDate" />
+        <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange" v-if="!eCalendarActive" />
       </view>
-    </Tasb>
+      <view class="course-list">
+        <LoadingView ref="loadingRef">
+          <view class="course-li flex" v-for="(item, key) in courseList" :key="key" @click="goDetails(item)">
+            <image class="li-image" />
+            <view class="info flex-1">
+              <view class="time-rang">{{ item.startClassTime }}-{{ item.endClassTime }}</view>
+              <view class="class">{{ item.className }}</view>
+              <view class="address">{{ item.agencyName }}-{{ item.storeName }}-{{ item.classRoomName }}</view>
+            </view>
+
+            <view :class="['state', `color${getState(item)}`]">{{ item.scheduleStateDesc }}</view>
+          </view>
+        </LoadingView>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -32,7 +42,7 @@ import { getScheduleStudentRecords, getScheduleRecords, getScheduleCalendarRecor
 import Tasb from '@/components/tabs/index.vue'
 import Calendar from '@/components/calendar/index.vue'
 import LoadingView from '@/components/loadingView/index.vue'
-
+import eCalendar from '@/components/Etalya/calendar.vue'
 const loadingRef = ref()
 const calendarRef = ref()
 const tabs = ref<any>([])
@@ -40,6 +50,9 @@ const activeTab = ref(0)
 const studentId = computed(() => {
   return tabs?.value[activeTab.value]?.studentId || null
 })
+
+const selectedDate = ref<any>(new Date()) //日历值
+const eCalendarActive = ref(false)
 
 const courseList = ref<any[]>([])
 
@@ -54,7 +67,7 @@ const handleTabChange = (val: number) => {
   activeTab.value = val
   schedule.value = []
   getCalendarRecords()
-  getRecords()
+  getRecords(dayjs(selectedDate.value).format('YYYY-MM-DD'))
 }
 onLoad(() => {
   init()
@@ -110,10 +123,13 @@ const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) =>
 }
 
 const selectDay = (day: any) => {
+  selectedDate.value = day.$d || day
   getRecords(dayjs(day).format('YYYY-MM-DD'))
 }
 
 const dateChange = (days: Date | string) => {
+  console.log(days)
+
   if (!studentId.value) return
   getCalendarRecords(days)
 }
@@ -147,6 +163,16 @@ const goDetails = (record: any) => {
 </script>
 
 <style scoped lang="scss">
+.mask {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
 .empty-text {
   color: #c0bcc9;
   font-size: 24rpx;
@@ -163,7 +189,10 @@ const goDetails = (record: any) => {
   }
 
   .tab-info {
-    padding: 20rpx 22rpx 80rpx;
+    .z_2 {
+      position: relative;
+      z-index: 2;
+    }
 
     .course-list {
       display: flex;
@@ -185,11 +214,28 @@ const goDetails = (record: any) => {
   .state {
     position: absolute;
     right: 30rpx;
-    top: 28rpx;
+    top: 0;
     color: #5c5869;
+    width: 112rpx;
+    height: 52rpx;
+    border: 0 0 16rpx 16rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
     &.color1 {
-      color: $uni-color-primary;
+      color: #8041e6;
+      background-color: #f2ecfd;
+    }
+
+    &.color2 {
+      color: #58bf39;
+      background-color: #eef8eb;
+    }
+
+    &.color3 {
+      color: #fea347;
+      background-color: #fff6ec;
     }
   }
 

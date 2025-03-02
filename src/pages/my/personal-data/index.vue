@@ -1,35 +1,44 @@
 <template>
-  <view style="padding: 20rpx">
+  <view class="infoContainer">
     <XForm ref="formRef" :fields="fields" :defaultValue="defaultValue">
       <template #form-avatarKey>
-        <view class="avatar-box">
-          <Avatar :imgurl="newValue.avatarUrl" v-model:imgKey="newValue.avatarKey" :nick="newValue.nickName[0]" />
+        <view class="section">
+          <view class="sectionTitle"> 头像 </view>
+          <view class="avatar-box">
+            <Avatar :imgurl="newValue.avatarUrl" v-model:imgKey="newValue.avatarKey" :nick="newValue.nickName[0]" />
+          </view>
         </view>
       </template>
       <template #form-nickName>
-        <view class="nickname-box">
-          <view class="label"> 昵称 </view>
-          <div class="nickname-box-right">
-            <input class="nickname-input" type="nickname" v-model="newValue.nickName" @blur="changeNickName" />
-            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
-          </div>
+        <view class="section">
+          <view class="sectionTitle"> 基本信息 </view>
+          <view class="nickname-box">
+            <view class="label"> 昵称 </view>
+            <div class="nickname-box-right">
+              <input class="nickname-input" type="nickname" v-model="newValue.nickName" @blur="changeNickName" />
+            </div>
+          </view>
         </view>
       </template>
       <template #form-gender>
-        <view class="gender-box">
+        <view class="gender-box" @click="genderPopup = true">
           <view class="label"> 性别 </view>
-          <view class="flex justify-end" style="height: 70rpx; line-height: 70rpx; gap: 20rpx">
-            <picker
-              @change="changeGemder"
+          <view class="text">
+            {{
+              fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)].text ||
+              '请选择'
+            }}
+            <!-- <picker @change="changeGemder"
               :value="newValue.genderOptions.findIndex((option) => option.value === newValue.gender)"
-              :range="fields[2].options?.map((item: any) => item.text)"
-            >
-              {{
-                fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)]
-                  .text || '请选择'
-              }}
-            </picker>
-            <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
+              :range="fields[2].options?.map((item: any) => item.text)">
+              <text class="text">
+                {{
+                  fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)]
+                    .text || '请选择'
+                }}
+              </text>
+            </picker> -->
+            <uni-icons type="right" size="15" color="#c0c4cc"></uni-icons>
           </view>
         </view>
       </template>
@@ -39,7 +48,6 @@
           <getPhone>
             <view class="phone-box-right">
               <view style="font-size: 28rpx; color: #606266">{{ formatPhoneNumber(defaultValue.phoneNumber) }}</view>
-              <uni-icons type="right" size="22" color="#c0c4cc"></uni-icons>
             </view>
           </getPhone>
         </view>
@@ -48,6 +56,28 @@
     <!-- <view class="btn-box">
       <button class="btn-color btn" type="reset" @click="submit">保存资料</button>
     </view> -->
+    <view class="mask" v-if="genderPopup" @click="genderPopup = false"></view>
+    <view :class="['genderPopup', { active: genderPopup }]" v-if="newValue.genderOptions.length">
+      <view class="title"> 选择性别 </view>
+      <view class="close" @click="genderPopup = false">
+        <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+      </view>
+      <view class="list">
+        <view
+          :class="['item', { active: item.value === newValue.gender }]"
+          v-for="(item, index) in newValue.genderOptions"
+          :key="index"
+          @click="changeGemder(item.value)"
+        >
+          <view class="label">
+            {{ item.text }}
+          </view>
+          <view class="selected">
+            <image class="img" src="@/assets/images/selected.svg" mode="widthFix" />
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -57,6 +87,9 @@ import { getUserInfoAPI, updateCustomerInfoAPI } from '@/api/user'
 import { onLoad } from '@dcloudio/uni-app'
 import Avatar from '@/components/xform/avatar.vue'
 import XForm from '@/components/xform/index.vue'
+
+const genderPopup = ref(false)
+
 const formRef = ref()
 const defaultValue = reactive({
   gender: true,
@@ -148,35 +181,9 @@ const fields: any = [
     required: true,
   },
 ]
-const rules = ref({
-  nickName: {
-    rules: [
-      {
-        required: true,
-        errorMessage: '姓名不能为空',
-      },
-    ],
-  },
-  gender: {
-    rules: [
-      {
-        required: true,
-        errorMessage: '性别不能为空',
-      },
-    ],
-  },
-  // phoneNumber: {
-  //   rules: [
-  //     {
-  //       format: 'number',
-  //       errorMessage: '手机号码只能输入数字',
-  //     },
-  //   ],
-  // },
-})
 
-const changeGemder = async (val: any) => {
-  newValue.value.gender = JSON.parse(val.detail.value) === 0
+const changeGemder = async (val: boolean) => {
+  newValue.value.gender = val
   const res: any = await updateCustomerInfoAPI({
     gender: newValue.value.gender,
   })
@@ -186,7 +193,11 @@ const changeGemder = async (val: any) => {
   uni.showToast({
     title: res.msg,
     icon: 'none',
+    duration: 1500,
   })
+  setTimeout(() => {
+    genderPopup.value = false
+  }, 1500)
 }
 const changeNickName = async () => {
   if (!newValue.value.nickName) {
@@ -242,6 +253,133 @@ onLoad(() => {
 </script>
 
 <style lang="scss">
+.infoContainer {
+  padding: 20rpx;
+
+  :deep(.modify-form) {
+    padding: 50rpx 30rpx 60rpx !important;
+    border-radius: 16rpx;
+  }
+}
+
+.section {
+  display: flex;
+  gap: 8rpx;
+  flex-direction: column;
+
+  .sectionTitle {
+    font-size: 28rpx;
+    color: #13111a;
+  }
+}
+
+.mask {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.genderPopup {
+  background-color: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 44rpx 20rpx 0;
+  padding-bottom: calc(44rpx + env(safe-area-inset-bottom));
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(100%);
+  transition: all 0.3s;
+  z-index: 2;
+
+  &.active {
+    transform: translateY(0);
+  }
+
+  .title {
+    font-size: 36rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .close {
+    top: 54rpx;
+    right: 30rpx;
+    width: 30rpx;
+    position: absolute;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .list {
+    display: flex;
+    padding: 32rpx 0;
+    flex-direction: column;
+
+    .item {
+      padding: 40rpx 0 24rpx;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .label {
+        font-size: 28rpx;
+        color: #4d4b53;
+      }
+
+      .selected {
+        width: 36rpx;
+        opacity: 0;
+        transition: all 0.3s;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      &.active {
+        .selected {
+          opacity: 1;
+        }
+      }
+
+      &:not(:last-child) {
+        border-bottom: 2rpx solid #f8f7fa;
+      }
+    }
+  }
+}
+
+.avatar-box {
+  padding: 12rpx 0 40rpx;
+  border-bottom: 1px solid #f8f7fa;
+  margin-bottom: 60rpx;
+
+  .avatar-view {
+    width: 112rpx !important;
+    height: 112rpx !important;
+    margin: 0;
+
+    .avatar-bg {
+      width: 40rpx !important;
+      height: 40rpx !important;
+      right: -16rpx !important;
+      bottom: -4rpx !important;
+      border-radius: 50%;
+    }
+  }
+
+  :deep(.avatar-btn) {
+    border-radius: 4rpx !important;
+  }
+}
+
 .btn {
   width: 600rpx;
   height: 72rpx;
@@ -256,16 +394,17 @@ onLoad(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #f6f3ff;
-  min-height: 120rpx;
+  border-bottom: 1px solid #f8f7fa;
   font-size: 28rpx;
-  color: #606266;
+  color: #4d4b53;
+  padding: 40rpx 0 24rpx;
 
   .label {
     width: fit-content;
   }
 
   .nickname-box-right {
+    flex: 1;
     display: flex;
     align-items: center;
   }
@@ -275,6 +414,7 @@ onLoad(() => {
     text-align: right;
     font-size: 28rpx;
     line-height: 1;
+    color: #4d4b53;
   }
 }
 
@@ -282,11 +422,21 @@ onLoad(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #f6f3ff;
-  min-height: 120rpx;
+  border-bottom: 1px solid #f8f7fa;
+  color: #4d4b53;
+  font-size: 28rpx;
+  padding: 40rpx 0 24rpx;
 
   .label {
     width: fit-content;
+  }
+
+  .text {
+    color: #4d4b53;
+    font-size: 28rpx;
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
   }
 }
 
@@ -294,17 +444,17 @@ onLoad(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #f6f3ff;
-  min-height: 120rpx;
+  border-bottom: 1px solid #f8f7fa;
   font-size: 28rpx;
-  color: #606266;
+  color: #4d4b53;
+  padding: 40rpx 0 24rpx;
 }
 
 .phone-box-right {
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #606266;
+  color: #4d4b53;
 }
 
 .btn-box {
@@ -314,11 +464,5 @@ onLoad(() => {
 
 .modify-form {
   border-radius: 24rpx;
-  // background: #fff;
-  // padding: 20rpx;
-}
-
-.phone-box {
-  border-bottom: 1px solid transparent;
 }
 </style>

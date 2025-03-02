@@ -31,35 +31,39 @@
           :class="['record-item', item.status]"
           @click="goToActivityDetails(item.activityId)"
         >
+          <text :class="['status', `type_${item.activityStateCode}`]">
+            {{ item.activityState }}
+          </text>
+
           <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
-            <text>{{ item.agencyName }}</text>
-            <text class="status" :class="item.activityState === '待开始' ? 'not-started' : 'finished'">
-              {{ item.activityState }}
-            </text>
+            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+            <view class="empty" v-else-if="item.agencyName">
+              {{ item.agencyName[0] }}
+            </view>
+            <text class="text">{{ item.agencyName }}</text>
           </view>
 
-          <view class="main-content">
-            <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
-              class="activity-image"
-            ></image>
-            <view class="content-right">
-              <view class="title">{{ item.activityTitle }}</view>
-              <view class="location goods-inimg">
-                <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
-                {{ item.activityAddress }}
+          <view class="body">
+            <view class="storeImg">
+              <image
+                class="img"
+                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                mode="aspectFill"
+              />
+            </view>
+            <view class="goods-info">
+              <view class="goods-title">{{ item.activityTitle }}</view>
+              <view class="price"> ¥ {{ item.registrationFee }} </view>
+              <view class="location">
+                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <view class="text"> {{ item.activityAddress }}</view>
               </view>
-              <view class="participant">报名人员：{{ item.studentName }}</view>
-            </view>
-            <view class="bottom-info">
-              <view class="price">¥ {{ item.registrationFee }}</view>
-              <view class="actual-price">实付：¥ {{ item.registrationFee }}</view>
             </view>
           </view>
 
-          <view class="more-btn">
-            <view class="activity-time">
+          <view class="footer">
+            <view class="price"> 实付：{{ item.orderAmount }} </view>
+            <!-- <view class="activity-time">
               <view> 活动时间： </view>
               <view>
                 {{ item.activityDateTime }}
@@ -68,6 +72,16 @@
             <view class="more-btns" @click.stop="goHome()">
               查看更多活动
               <uni-icons type="right" size="12"></uni-icons>
+            </view> -->
+          </view>
+
+          <view class="other">
+            <view class="time">活动时间：{{ item.activityDateTime }}</view>
+            <view class="findMore" @click.stop="goHome()">
+              <view class="icon">
+                <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
+              </view>
+              <view class="text">查看更多活动</view>
             </view>
           </view>
         </view>
@@ -236,111 +250,128 @@ onMounted(() => {
   padding: 20rpx;
   height: calc(100vh - 88rpx); // 减去顶部tab的高度
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
 
   .record-item {
     background: #fff;
     border-radius: 16rpx;
-    padding: 20rpx 16rpx;
-    margin-bottom: 20rpx;
+    overflow: hidden;
+    position: relative;
 
-    &.finished {
-      .venue-tag {
-        .tag-block {
-          background: #999;
-        }
+    .status {
+      top: 0;
+      right: 20rpx;
+      font-size: 24rpx;
+      position: absolute;
+      height: 52rpx;
+      min-width: 112rpx;
+      padding: 0 16rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 0 8rpx 8rpx;
 
-        .status {
-          color: #999;
-        }
+      &.type_1 {
+        color: #8041e6;
+        background-color: #f2ecfd;
       }
 
-      .price {
-        color: #999;
+      &.type_2 {
+        color: #efeff0;
+        background-color: #c7c2ca;
+      }
+
+      &.type_3 {
+        background-color: rgba(76, 171, 254, 0.1);
+        color: #4cabfe;
+      }
+    }
+
+    .venue-tag {
+      display: flex;
+      align-items: center;
+      padding: 20rpx 20rpx 16rpx;
+      gap: 8rpx;
+
+      .empty {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+        background-color: #8b6ef9;
+        color: #fff;
+        font-size: 24rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
       }
     }
   }
 }
 
-.venue-tag {
+.body {
   display: flex;
-  align-items: center;
-  margin-bottom: 20rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 1px solid #f6f3ff;
+  padding: 20rpx 20rpx 24rpx;
+  gap: 16rpx;
+  border-bottom: 2rpx solid #f5f5f5;
 
-  .tag-block {
-    width: 24rpx;
-    height: 24rpx;
-    // background: #8b6ef9;
-    margin-right: 12rpx;
-    border-radius: 3rpx;
-  }
+  .storeImg {
+    width: 232rpx;
+    height: 174rpx;
+    background-color: #f4f3f4;
 
-  text {
-    font-size: 28rpx;
-    color: #333;
-
-    &.not-started {
-      color: #00b578;
-    }
-
-    &.finished {
-      color: #999;
+    .img {
+      width: 100%;
+      height: 100%;
     }
   }
 
-  .status {
-    margin-left: auto;
-    font-size: 20rpx;
-
-    &.not-started {
-      color: #00b578;
-    }
-  }
-}
-
-.main-content {
-  display: flex;
-  margin-bottom: 20rpx;
-
-  .activity-image {
-    margin-top: 20rpx;
-    width: 132rpx;
-    height: 84rpx;
-    background: #f5f5f5;
-    border-radius: 8rpx;
-    margin-right: 20rpx;
-  }
-
-  .content-right {
+  .goods-info {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16rpx;
 
-    .title {
+    .goods-title {
       font-size: 28rpx;
-      color: #333;
-      margin-bottom: 12rpx;
-      line-height: 1.4;
+      color: #0d0919;
+    }
+
+    .price {
+      color: #8041e6;
+      font-size: 36rpx;
     }
 
     .location {
-      color: #999;
-      font-size: 24rpx;
-      margin-top: 10rpx;
-    }
+      display: flex;
+      gap: 6rpx;
+      align-items: center;
 
-    .address {
-      font-size: 24rpx;
-      color: #999;
-      margin-bottom: 12rpx;
-
-      .icon-location {
-        margin-right: 4rpx;
+      .icon {
+        width: 16rpx;
       }
-    }
 
-    .participant {
-      font-size: 24rpx;
-      color: #999;
+      .text {
+        color: #999999;
+        font-size: 20rpx;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   }
 }
@@ -370,14 +401,48 @@ onMounted(() => {
   margin-bottom: 20rpx;
 }
 
-.more-btn {
+.footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  padding: 24rpx 20rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+
+  .price {
+    font-size: 28rpx;
+    color: #4d4b53;
+  }
+}
+
+.other {
+  padding: 24rpx 20rpx;
+  display: flex;
   align-items: center;
-  color: #999;
-  font-size: 24rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #f5f5f5;
+  justify-content: space-between;
+
+  .time {
+    font-size: 20rpx;
+    color: #999999;
+  }
+
+  .findMore {
+    display: flex;
+    align-items: center;
+    gap: 4rpx;
+
+    .icon {
+      width: 24rpx;
+
+      .img {
+        width: 100%;
+        display: block;
+      }
+    }
+
+    .text {
+      color: rgb(128, 65, 230);
+      font-size: 24rpx;
+    }
+  }
 }
 
 .goods-inimg {

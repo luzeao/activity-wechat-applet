@@ -290,7 +290,7 @@ onLoad(() => {
 .infoCard {
   display: flex;
   flex-direction: column;
-  padding: 0 20rpx 20rpx;
+  padding: 0 20rpx 28rpx;
   background-image: linear-gradient(to right, #f0f6f2 60%, #f3f2f9 100%);
   gap: 26rpx;
 

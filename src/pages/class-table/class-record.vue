@@ -16,11 +16,11 @@
     </view>
 
     <view class="record-content">
-      <image class="record-image" v-for="(item, index) in imagesList" :key="index"></image>
+      <image class="record-image" v-for="(item, index) in imagesList" mode="widthFix" :key="index"></image>
     </view>
-    <view class="record-share">
+    <!-- <view class="record-share">
       <button open-type="share">分享上课记录</button>
-    </view>
+    </view> -->
   </view>
 </template>
 
@@ -92,17 +92,20 @@ const getState = (schedule: any) => {
   overflow-y: auto;
 
   .record-content {
-    padding: 20rpx 20rpx 0;
+    width: 710rpx;
+    box-sizing: border-box;
+    margin: auto;
+    padding: 28rpx;
     flex: 1;
     overflow: auto;
-    width: 100%;
     background-color: white;
     border-radius: 20rpx;
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
 
     .record-image {
       width: 100%;
-      margin-bottom: 20rpx;
-      height: 412rpx;
       background: #e7e7e7;
     }
   }
@@ -111,6 +114,7 @@ const getState = (schedule: any) => {
     height: 166rpx;
     width: 100%;
     background-color: white;
+
     > button {
       margin: 0 40rpx;
       background: $uni-color-primary;
@@ -122,7 +126,7 @@ const getState = (schedule: any) => {
 
 .course-li {
   position: relative;
-  gap: 20rpx;
+  gap: 16rpx;
   padding: 30rpx 28rpx;
   background: white;
   border-radius: 12rpx 12rpx 12rpx 12rpx;
@@ -130,36 +134,59 @@ const getState = (schedule: any) => {
 
   .state {
     position: absolute;
-    right: 30rpx;
-    top: 28rpx;
+    right: 20rpx;
+    width: 112rpx;
+    height: 52rpx;
+    border: 0 0 16rpx 16rpx;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
     &.color1 {
-      color: $uni-color-primary;
+      color: #8041e6;
+      background-color: #f2ecfd;
+    }
+
+    &.color2 {
+      color: #58bf39;
+      background-color: #eef8eb;
+    }
+
+    &.color3 {
+      color: #fea347;
+      background-color: #fff6ec;
     }
   }
 
   .li-image {
     display: block;
-    width: 179rpx;
-    height: 144rpx;
+    width: 212rpx;
+    height: 160rpx;
     background: #f1eff6;
   }
 
-  .time-rang {
-    padding-right: 100rpx;
-    height: 50rpx;
-    line-height: 50rpx;
-    font-size: 36rpx;
-    font-weight: bold;
-  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 18rpx;
 
-  .class,
-  .address {
-    line-height: 34rpx;
-  }
+    .time-rang {
+      padding-right: 100rpx;
+      font-size: 36rpx;
+      font-weight: bold;
+      color: #8041e6;
+    }
 
-  .class {
-    margin: 10rpx 0 12rpx;
+    .class {
+      font-size: 28rpx;
+      color: #4d4b53;
+    }
+
+    .address {
+      font-size: 28rpx;
+      color: #4d4b53;
+    }
   }
 }
 </style>

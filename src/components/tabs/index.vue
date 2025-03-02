@@ -32,6 +32,7 @@ const setActiveTab = (index: number, tab: any) => {
   display: flex;
   flex-direction: column;
   gap: 20rpx;
+
   .tab-content {
     flex: 1;
     overflow: auto;
@@ -43,17 +44,27 @@ const setActiveTab = (index: number, tab: any) => {
   background: white;
   font-size: 28rpx;
   overflow: auto;
+  padding: 24rpx 0;
+  gap: 24rpx;
+
   .tab-item {
     padding: 0 20px;
-    height: 88rpx;
-    line-height: 88rpx;
+    height: 52rpx;
+    line-height: 52rpx;
     cursor: pointer;
     position: relative; // 添加相对定位
     white-space: nowrap;
+    background-color: transparent;
+    transition:
+      background 0.3s ease,
+      color 0.3s ease;
+
+    border-radius: 26rpx;
+    color: #4d4b53;
 
     &::after {
       // 添加伪元素
-      content: '';
+      // content: '';
       position: absolute;
       left: 50%;
       bottom: 0;
@@ -67,7 +78,9 @@ const setActiveTab = (index: number, tab: any) => {
     }
 
     &.active {
-      color: $uni-color-primary;
+      color: #8041e6;
+      font-weight: bold;
+      background-color: #f2ecfd;
     }
 
     &.active::after {

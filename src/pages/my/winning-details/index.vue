@@ -32,38 +32,40 @@
           :class="['record-item', item.status]"
           @click="showPopup(item)"
         >
+          <text :class="['status', { received }]">
+            {{ item.received !== true ? '未领取' : '已领取' }}
+          </text>
           <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFill" style="width: 24rpx; height: 24rpx; margin-right: 12rpx" />
+            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+            <view class="empty" v-else-if="item.agencyName">
+              {{ item.agencyName[0] }}
+            </view>
             <text>{{ item.agencyName }}</text>
-            <text class="status" :class="item.received != true ? 'not-started' : 'finished'">
-              {{ item.received != true ? '未领取' : '已领取' }}
-            </text>
           </view>
-
-          <view class="main-content">
-            <image
-              :src="item.prizeCoverPictureUrl ? item.prizeCoverPictureUrl : hotquesheng"
-              class="activity-image"
-            ></image>
-            <view class="content-right">
-              <view class="title">{{ item.prizeName }}</view>
-              <view class="location goods-inimg">
-                <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
-                {{ item.activityAddress }}
+          <view class="body">
+            <view class="storeImg">
+              <image
+                class="img"
+                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                mode="aspectFill"
+              />
+            </view>
+            <view class="goods-info">
+              <view class="goods-title">{{ item.prizeName }}</view>
+              <view class="price"> ¥ {{ item.activityPrice }} </view>
+              <view class="location">
+                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
           </view>
-
-          <view class="more-btn">
-            <view class="activity-time">
-              <view> 失效时间： </view>
-              <view>
-                {{ item.prizeExpireDate }}
+          <view class="other">
+            <view class="time">兑效时间：{{ item.prizeExpireDate }}</view>
+            <view class="findMore" @click.stop="goHome()">
+              <view class="icon">
+                <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
               </view>
-            </view>
-            <view class="more-btns" @click.stop="goToActivity">
-              查看更多活动
-              <uni-icons type="right" size="8" color="#999"></uni-icons>
+              <view class="text">查看更多活动</view>
             </view>
           </view>
         </view>
@@ -105,6 +107,12 @@ const groupList = ref([
   // 可以添加更多数据
 ])
 const goToActivity = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+
+const goHome = () => {
   uni.switchTab({
     url: '/pages/index/index',
   })
@@ -275,61 +283,145 @@ onMounted(() => {
   .record-item {
     background: #fff;
     border-radius: 16rpx;
-    padding: 20rpx 16rpx;
-    margin-bottom: 20rpx;
+    overflow: hidden;
+    position: relative;
 
-    &.finished {
-      .venue-tag {
-        .tag-block {
-          background: #999;
-        }
+    .status {
+      top: 0;
+      right: 20rpx;
+      font-size: 24rpx;
+      position: absolute;
+      height: 52rpx;
+      min-width: 112rpx;
+      padding: 0 16rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 0 8rpx 8rpx;
+      color: #8041e6;
+      background-color: #f2ecfd;
 
-        .status {
-          color: #999;
+      &.received {
+        color: #58bf39;
+        background-color: #eef8eb;
+      }
+    }
+
+    .venue-tag {
+      display: flex;
+      align-items: center;
+      padding: 20rpx 20rpx 16rpx;
+      gap: 8rpx;
+
+      .empty {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+        background-color: #8b6ef9;
+        color: #fff;
+        font-size: 24rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+      }
+    }
+
+    .body {
+      display: flex;
+      padding: 20rpx 20rpx 24rpx;
+      gap: 16rpx;
+      border-bottom: 2rpx solid #f5f5f5;
+
+      .storeImg {
+        width: 232rpx;
+        height: 174rpx;
+        background-color: #f4f3f4;
+
+        .img {
+          width: 100%;
+          height: 100%;
         }
       }
 
-      .price {
-        color: #999;
+      .goods-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16rpx;
+
+        .goods-title {
+          font-size: 28rpx;
+          color: #0d0919;
+        }
+
+        .price {
+          color: #8041e6;
+          font-size: 36rpx;
+        }
+
+        .location {
+          display: flex;
+          gap: 6rpx;
+          align-items: center;
+
+          .icon {
+            width: 16rpx;
+          }
+
+          .text {
+            color: #999999;
+            font-size: 20rpx;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
       }
     }
-  }
-}
 
-.venue-tag {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 1px solid #f6f3ff;
+    .other {
+      padding: 24rpx 20rpx;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
 
-  .tag-block {
-    width: 24rpx;
-    height: 24rpx;
-    background: #8b6ef9;
-    margin-right: 12rpx;
-    border-radius: 3rpx;
-  }
+      .time {
+        font-size: 20rpx;
+        color: #999999;
+      }
 
-  text {
-    font-size: 28rpx;
-    color: #333;
+      .findMore {
+        display: flex;
+        align-items: center;
+        gap: 4rpx;
 
-    &.not-started {
-      color: #00b578;
-    }
+        .icon {
+          width: 24rpx;
 
-    &.finished {
-      color: #999;
-    }
-  }
+          .img {
+            width: 100%;
+            display: block;
+          }
+        }
 
-  .status {
-    margin-left: auto;
-    font-size: 20rpx;
-
-    &.not-started {
-      color: #00b578;
+        .text {
+          color: rgb(128, 65, 230);
+          font-size: 24rpx;
+        }
+      }
     }
   }
 }

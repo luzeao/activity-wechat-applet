@@ -26,40 +26,39 @@
       </view>
       <view v-else>
         <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
-          <view class="venue-tag">
-            <image
-              :src="item.agencyLogo"
-              mode="aspectFill"
-              style="width: 24rpx; height: 24rpx; margin-right: 12rpx"
-              v-if="item.agencyLogo"
-            />
-            <view class="emptyLogo" v-else>{{ item.agencyName[0] }}</view>
-            <text :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{ item.agencyName }}</text>
-            <text class="status" :class="key_map[item.orderStateCode]">
-              {{ item.orderStateDesc }}
-            </text>
-          </view>
+          <text :class="['status', `type_${item.orderStateCode}`]">
+            {{ item.orderStateDesc }}
+          </text>
 
-          <view class="main-content">
-            <image :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" class="activity-image"></image>
-            <view class="content-right">
-              <view class="title" :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''">{{
-                item.orderSubjectName
-              }}</view>
-              <!-- <view class="location goods-inimg">
-                <image :src="dizhi" mode="aspectFill" style="width: 20rpx; height: 20rpx" />
-                {{ item.activityAddress }}
-              </view> -->
-              <view class="participant">订单时间：{{ item.orderTime }}</view>
+          <view class="venue-tag">
+            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+            <view class="empty" v-else-if="item.agencyName">
+              {{ item.agencyName[0] }}
             </view>
-            <view class="bottom-info">
-              <view class="price" :style="item.orderStateCode === 3 ? 'color: #C0BCC9;' : ''"
-                >¥ {{ item.orderAmount }}
-              </view>
-              <!-- <view class="actual-price">实付：¥ {{ item.orderAmount }}</view> -->
+            <text class="text">{{ item.agencyName }}</text>
+          </view>
+          <view class="body">
+            <view class="storeImg">
+              <image class="img" :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" mode="aspectFill" />
+            </view>
+            <view class="goods-info">
+              <view class="goods-title">{{ item.orderSubjectName }}</view>
+              <view class="price"> ¥ {{ item.orderAmount }} </view>
+              <!-- <view class="location" v-if="[1, 4].includes(item.orderStateCode)">
+                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <view class="text"> {{ item.activityAddress }}</view>
+              </view> -->
+              <view class="time"> 订单时间：{{ item.orderTime }} </view>
             </view>
           </view>
-          <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
+          <view class="other" v-if="item.orderStateCode === 1">
+            <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
+            <view class="actions">
+              <view class="cancel" @click="cancelOrder(item)"> 取消支付 </view>
+              <view class="pay" @click="payOrder(item)"> 立即支付 </view>
+            </view>
+          </view>
+          <!-- <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
           <view class="more-btn" v-if="item.orderStateCode === 1">
             <view class="activity-time">
               <text>剩余支付时间：</text>
@@ -71,7 +70,7 @@
               <view class="pay-btn" @click="cancelOrder(item)">取消订单</view>
               <view class="pay-btn" @click="payOrder(item)">立即支付</view>
             </view>
-          </view>
+          </view> -->
         </view>
       </view>
     </scroll-view>
@@ -358,115 +357,150 @@ onUnmounted(() => {
   .record-item {
     background: #fff;
     border-radius: 16rpx;
-    padding: 20rpx 16rpx;
-    margin-bottom: 20rpx;
+    overflow: hidden;
+    position: relative;
 
-    &.finished {
-      .venue-tag {
-        .tag-block {
-          background: #999;
+    .other {
+      padding: 30rpx 20rpx;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .time {
+        font-size: 20rpx;
+        color: #f34129;
+      }
+
+      .actions {
+        display: flex;
+        gap: 28rpx;
+
+        .cancel {
+          font-size: 24rpx;
+          color: rgb(153, 153, 153);
         }
 
-        .status {
-          color: #999;
+        .pay {
+          font-size: 24rpx;
+          color: #8041e6;
+        }
+      }
+    }
+
+    .status {
+      top: 0;
+      right: 20rpx;
+      font-size: 24rpx;
+      position: absolute;
+      height: 52rpx;
+      min-width: 112rpx;
+      padding: 0 16rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 0 8rpx 8rpx;
+      color: #c7c2ca;
+      background-color: #efeff0;
+
+      &.type_1 {
+        color: #8041e6;
+        background-color: #f2ecfd;
+      }
+
+      &.type_4 {
+        color: #58bf39;
+        background-color: rgb(238, 248, 235);
+      }
+    }
+
+    .venue-tag {
+      display: flex;
+      align-items: center;
+      padding: 20rpx 20rpx 16rpx;
+      gap: 8rpx;
+
+      .empty {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+        background-color: #8b6ef9;
+        color: #fff;
+        font-size: 24rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+      }
+    }
+
+    .body {
+      display: flex;
+      padding: 20rpx 20rpx 24rpx;
+      gap: 16rpx;
+      border-bottom: 2rpx solid #f5f5f5;
+
+      .storeImg {
+        width: 232rpx;
+        height: 174rpx;
+        background-color: #f4f3f4;
+
+        .img {
+          width: 100%;
+          height: 100%;
         }
       }
 
-      .price {
-        color: #999;
+      .goods-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16rpx;
+
+        .goods-title {
+          font-size: 28rpx;
+          color: #0d0919;
+        }
+
+        .price {
+          color: #8041e6;
+          font-size: 36rpx;
+        }
+
+        .location {
+          display: flex;
+          gap: 6rpx;
+          align-items: center;
+
+          .icon {
+            width: 16rpx;
+          }
+
+          .text {
+            color: #999999;
+            font-size: 20rpx;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+
+        .time {
+          font-size: 20rpx;
+          color: #999999;
+        }
       }
-    }
-  }
-}
-
-.venue-tag {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 1px solid #f6f3ff;
-
-  .tag-block {
-    width: 24rpx;
-    height: 24rpx;
-    background: #8b6ef9;
-    margin-right: 12rpx;
-    border-radius: 3rpx;
-  }
-
-  text {
-    font-size: 28rpx;
-    color: #333;
-
-    &.not-started {
-      color: #00b578;
-    }
-
-    &.finished {
-      color: #999;
-    }
-  }
-
-  .status {
-    margin-left: auto;
-    font-size: 20rpx;
-
-    &.not-started {
-      color: #00b578;
-    }
-
-    &.not-red {
-      color: #ff4141;
-    }
-
-    &.not-gray {
-      color: #c0bcc9;
-    }
-  }
-}
-
-.main-content {
-  display: flex;
-  margin-bottom: 20rpx;
-
-  .activity-image {
-    // margin-top: 20rpx;
-    width: 132rpx;
-    height: 84rpx;
-    background: #f5f5f5;
-    border-radius: 8rpx;
-    margin-right: 20rpx;
-  }
-
-  .content-right {
-    flex: 1;
-
-    .title {
-      font-size: 28rpx;
-      color: #333;
-      margin-bottom: 12rpx;
-      line-height: 1.4;
-    }
-
-    .location {
-      color: #999;
-      font-size: 24rpx;
-      margin-top: 10rpx;
-    }
-
-    .address {
-      font-size: 24rpx;
-      color: #999;
-      margin-bottom: 12rpx;
-
-      .icon-location {
-        margin-right: 4rpx;
-      }
-    }
-
-    .participant {
-      font-size: 24rpx;
-      color: #999;
     }
   }
 }
