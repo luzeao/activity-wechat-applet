@@ -2,10 +2,10 @@
   <navigationBar :background="'#ffffff'">
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
-        <view @click="onClickCity">{{ commonData?.cityName || '' }}</view>
+        <view class="city" @click="onClickCity">{{ commonData?.cityName || '请选择城市' }}</view>
         <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
       </view>
-      <view class="index-search flex items-center">
+      <!-- <view class="index-search flex items-center">
         <image :src="SearchIcon" mode="widthFix" style="width: 36rpx"></image>
         <view class="index-search-input">
           <input
@@ -17,12 +17,34 @@
             @input="onKeyInput"
           />
         </view>
-      </view>
+      </view> -->
     </view>
   </navigationBar>
+
+  <!-- <view class="topTool" :style="[{ top: navBarHeight + 10 + 'px' }]"> -->
+  <view class="topTool">
+    <view class="indexSearch">
+      <image src="@/assets/images/searchIndex.svg" mode="widthFix" class="icon"></image>
+      <view class="input">
+        <input type="text" placeholder="搜索活动" confirm-type="search" @input="onKeyInput" />
+      </view>
+    </view>
+
+    <view class="setMode">
+      <image
+        class="img"
+        mode="widthFix"
+        src="@/assets/images/row.svg"
+        v-if="listMode === 'list'"
+        @click="listMode = ''"
+      />
+      <image class="img" mode="widthFix" src="@/assets/images/col.svg" v-else @click="listMode = 'list'" />
+    </view>
+  </view>
+
   <view class="home-view">
-    <view class="index-banner" style="height: 320rpx; background: white; margin-bottom: 40rpx">
-      <swiper style="height: 100%">
+    <view class="banner">
+      <swiper class="swiper" @change="changIndex">
         <swiper-item v-for="item in bannerList" :key="item.activityId">
           <image
             v-if="item.activityCoverPictureUrl"
@@ -33,73 +55,51 @@
           <image v-else src="@/assets/images/lack.svg" mode="aspectFill" style="width: 100%; height: 100%" />
         </swiper-item>
       </swiper>
+      <view class="dot">
+        <view
+          :class="['item', { active: swiperCurrentIndex === index }]"
+          v-for="(item, index) in bannerList"
+          :key="item.activityId"
+        ></view>
+      </view>
     </view>
 
-    <view class="list">
-      <view class="flex justify-between" style="height: 50rpx; line-height: 50rpx; margin-bottom: 20rpx">
-        <view style="font-size: 18px; font-weight: bold">热门活动</view>
-        <view class="flex items-center gap-8" v-if="listMode === 'list'" @click="listMode = ''">
-          <view style="font-size: 12px">展开</view>
-          <image :src="BlockIcon" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
-        </view>
-        <view class="flex items-center gap-8" v-else @click="listMode = 'list'">
-          <view style="font-size: 12px">收起</view>
-          <image :src="ListIcon" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
-        </view>
-      </view>
-      <view :class="[listMode !== 'list' && 'flex flex-wrap gap-22']">
-        <template v-for="item in recordItems" :key="item.activityId">
-          <view
-            class="list-group flex items-center gap-8"
-            v-if="listMode === 'list'"
-            @click="onClick(item.activityTypeCode, item.activityId)"
-          >
-            <view
-              class="group-left"
-              style="width: 248rpx; height: 160rpx; background: rgb(241, 239, 246); overflow: hidden"
-            >
-              <image
-                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
-                mode="scaleToFill"
-                style="width: 100%; height: 100%"
-              ></image>
+    <view class="cityActive"> 当前城市 </view>
+    <view class="list" v-if="recordItems.length && recordItems.length > 0">
+      <template v-for="item in recordItems" :key="item.activityId">
+        <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
+          <view class="group-left">
+            <image
+              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+              mode="scaleToFill"
+              class="img"
+            ></image>
+          </view>
+          <view class="info">
+            <view class="title">{{ item.activityTitle }}</view>
+            <view class="tagGroup">
+              <view class="tagItem" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
             </view>
-            <view class="flex-1" style="padding: 8rpx">
-              <view class="title">{{ item.activityTitle }}</view>
-              <view class="tag-group flex flex-wrap gap-8">
-                <view class="tag-li" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+            <view class="priceAndAddress">
+              <view class="price">
+                <view class="new">
+                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+                </view>
+                <view class="old">
+                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
+                </view>
               </view>
-              <view class="flex justify-between">
-                <view class="flex items-center gap-8">
-                  <view class="price" style="color: #8b6ef9; font-size: 18px; font-weight: bold">{{
-                    item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : ''
-                  }}</view>
-                  <view style="text-decoration: line-through; color: #5c5869; font-size: 10px">{{
-                    item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : ''
-                  }}</view>
-                </view>
 
-                <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
-                  <view>{{ item.distance }}</view>
-                  <view>{{ item.storeName }}</view>
-                </view>
+              <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
+                <view>{{ item.distance }}</view>
+                <view>{{ item.storeName }}</view>
               </view>
             </view>
           </view>
-          <view
-            v-else
-            class="list-group"
-            style="width: 344rpx; border-radius: 8px"
-            @click="onClick(item.activityTypeCode, item.activityId)"
-          >
-            <view
-              class="group-left"
-              style="width: 100%; height: 252rpx; background: rgb(241, 239, 246); overflow: hidden; position: relative"
-            >
-              <image :src="item.activityCoverPictureUrl" mode="scaleToFill" style="width: 100%; height: 100%"></image>
-              <view
-                class="address flex items-center"
-                style="
+        </view>
+        <view v-else class="list-group type_2" @click="onClick(item.activityTypeCode, item.activityId)">
+          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" class="storeImg"></image>
+          <!-- <view class="address flex items-center" style="
                   position: absolute;
                   bottom: 0;
                   left: 0;
@@ -112,45 +112,109 @@
                   color: white;
                   font-weight: 400;
                   background: rgba(65, 36, 66, 0.5);
-                "
-              >
+                ">
+              <view>{{ item.distance }}</view>
+              <view>{{ item.storeName }}</view>
+            </view> -->
+          <view class="title">
+            {{ item.activityTitle }}
+          </view>
+          <view class="tags">
+            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+          </view>
+          <view class="price">
+            <view class="new">
+              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+            </view>
+            <view class="old">
+              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
+            </view>
+          </view>
+          <view class="address">
+            <view class="text">{{ item.storeName }}</view>
+            <view class="distance">
+              {{ item.distance }}
+            </view>
+          </view>
+        </view>
+      </template>
+    </view>
+    <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else />
+
+    <view class="cityActive"> 推荐活动 </view>
+    <view class="list" v-if="recommendList.length && recommendList.length > 0">
+      <template v-for="item in recommendList" :key="item.activityId">
+        <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
+          <view class="group-left">
+            <image
+              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+              mode="scaleToFill"
+              class="img"
+            ></image>
+          </view>
+          <view class="info">
+            <view class="title">{{ item.activityTitle }}</view>
+            <view class="tagGroup">
+              <view class="tagItem" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+            </view>
+            <view class="priceAndAddress">
+              <view class="price">
+                <view class="new">
+                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+                </view>
+                <view class="old">
+                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
+                </view>
+              </view>
+
+              <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
                 <view>{{ item.distance }}</view>
                 <view>{{ item.storeName }}</view>
               </view>
             </view>
-            <view class="flex-1" style="padding: 8rpx">
-              <view class="title" style="font-weight: 400">{{ item.activityTitle }}</view>
-              <view class="tag-group flex flex-wrap gap-8">
-                <view class="tag-li" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
-              </view>
-              <view class="flex justify-between">
-                <view class="flex items-center gap-8">
-                  <view class="price" style="color: #8b6ef9; font-size: 18px; font-weight: bold"
-                    >￥{{ item.originalPrice }}</view
-                  >
-                  <view style="text-decoration: line-through; color: #5c5869; font-size: 10px"
-                    >￥{{ item.originalPrice }}
-                  </view>
-                </view>
-              </view>
+          </view>
+        </view>
+        <view v-else class="list-group type_2" @click="onClick(item.activityTypeCode, item.activityId)">
+          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" class="storeImg"></image>
+
+          <view class="title">
+            {{ item.activityTitle }}
+          </view>
+          <view class="tags">
+            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+          </view>
+          <view class="price">
+            <view class="new">
+              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+            </view>
+            <view class="old">
+              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
             </view>
           </view>
-        </template>
-      </view>
-
-      <view style="text-align: center; padding: 8px" v-if="finished">已加载全部内容</view>
+          <view class="address">
+            <view class="text">{{ item.storeName }}</view>
+            <view class="distance">
+              {{ item.distance }}
+            </view>
+          </view>
+        </view>
+      </template>
     </view>
+
+    <view style="text-align: center; padding: 8px; width: 100%" v-if="finished && recommendFinished"
+      >已加载全部内容</view
+    >
   </view>
   <getPhone></getPhone>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline, onUnload, onReachBottom } from '@dcloudio/uni-app'
 import { useCommonStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import { apiActivityRecords, getActivityPopularRecords } from '@/api/activity'
+import { apiActivityRecords, getActivityPopularRecords, apiRecommendActivityRecords } from '@/api/activity'
 
 import { useCustomLocation } from '@/core/hooks/common'
 
@@ -159,6 +223,15 @@ import SelectIcon from '@/assets/images/select.svg'
 import BlockIcon from '@/assets/images/block.svg'
 import ListIcon from '@/assets/images/list.svg'
 import { reactive } from 'vue'
+
+const navBarHeight = ref(0)
+
+const swiperCurrentIndex = ref(0)
+const changIndex = (e: any) => {
+  swiperCurrentIndex.value = e.detail.current
+}
+
+const recommendList = ref<any>([]) //推荐活动列表
 
 const listMode = ref('list')
 const bannerList = ref<any[]>([])
@@ -242,6 +315,31 @@ const getBanner = async (cityId: string) => {
     bannerList.value = items
   }
 }
+
+const pageIndex = ref(1)
+const pageSize = ref(10)
+const recommendFinished = ref(false)
+
+const getRecommendList = async () => {
+  if (recommendFinished.value) return
+  const res: any = await apiRecommendActivityRecords({
+    pageIndex: pageIndex.value,
+    pageSize: pageSize.value,
+  })
+
+  if (res.code === 2000) {
+    recommendList.value.push(...res.data.items)
+    recommendFinished.value = res.data.finished
+  }
+}
+
+onReachBottom(() => {
+  if (!recommendFinished.value) {
+    pageIndex.value++
+    getRecommendList()
+  }
+})
+
 watch(
   commonData,
   (val) => {
@@ -297,6 +395,8 @@ onLoad(async () => {
   } else {
     requestList()
   }
+  getRecommendList()
+  navBarHeight.value = uni.getStorageSync('navBarHeight')
 })
 
 onUnload(() => {
@@ -305,31 +405,59 @@ onUnload(() => {
 </script>
 
 <style lang="scss">
-.list-group {
-  min-height: 216rpx;
-  background: white;
-  padding: 28rpx 16rpx 20rpx;
-  margin-bottom: 16rpx;
-}
-
 .index-header {
   height: 80rpx;
-  padding-left: 20rpx;
+  padding-left: 30rpx;
+
+  .city {
+    font-size: 28rpx;
+  }
 }
 
-.index-search {
-  width: 380rpx;
-  height: 64rpx;
-  margin: 0 0 0 20rpx;
-  padding: 0 8rpx 0 24rpx;
-  line-height: 64rpx;
-  flex: 1;
-  border: 1px solid #8b6ef9;
-  border-radius: 30px;
-  font-size: 14px;
+.topTool {
+  padding: 20rpx;
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 2;
 
-  .index-search-input {
-    margin-left: 8px;
+  .indexSearch {
+    background-color: #fff;
+    width: 642rpx;
+    height: 72rpx;
+    padding: 14rpx 0;
+    border-radius: 36rpx;
+    padding-left: 88rpx;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding-left: 24rpx;
+    gap: 16rpx;
+
+    .icon {
+      width: 48rpx;
+    }
+
+    .input {
+      flex: 1;
+      line-height: 34rpx;
+
+      &::placeholder {
+        font-size: 24rpx;
+        color: #c7c2ca;
+      }
+    }
+  }
+
+  .setMode {
+    width: 48rpx;
+
+    .img {
+      width: 100%;
+    }
   }
 }
 
@@ -337,6 +465,218 @@ onUnload(() => {
   padding: 20rpx 20rpx 0;
   font-size: 14px;
   color: #13111a;
+
+  .banner {
+    .swiper {
+      background-color: #fff;
+      height: 400rpx;
+      border-radius: 24rpx;
+    }
+
+    .dot {
+      padding: 16rpx 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8rpx;
+
+      .item {
+        background-color: #e6d9fa;
+        width: 8rpx;
+        height: 8rpx;
+        border-radius: 4rpx;
+        transition: all 0.3s;
+
+        &.active {
+          background-color: #8041e6;
+          width: 40rpx;
+        }
+      }
+    }
+  }
+
+  .cityActive {
+    padding: 20rpx;
+    font-size: 28rpx;
+    color: #13111a;
+  }
+
+  .cityEmpty {
+    margin: 10rpx auto 30rpx;
+    display: block;
+    width: 210rpx;
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20rpx;
+
+    .list-group {
+      width: 100%;
+      background-color: #fff;
+      gap: 16rpx;
+      border-radius: 12rpx;
+      padding: 20rpx;
+      display: flex;
+
+      .group-left {
+        background-color: #c7c2ca;
+        border-radius: 8rpx;
+        width: 232rpx;
+        height: 174rpx;
+
+        .img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .info {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+
+        .title {
+          font-size: 28rpx;
+          color: #0d0919;
+        }
+
+        .tagGroup {
+          padding: 20rpx 0;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8rpx;
+
+          .tagItem {
+            background-color: #f6fbff;
+            color: #4cabfe;
+            min-width: 80rpx;
+            padding: 0 20rpx;
+            max-width: 104rpx;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 20rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14rpx;
+            height: 28rpx;
+          }
+        }
+
+        .priceAndAddress {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          padding-top: 10rpx;
+          align-items: flex-end;
+
+          .price {
+            display: flex;
+            align-items: flex-end;
+            gap: 11rpx;
+
+            .new {
+              color: #8041e6;
+              font-size: 36rpx;
+              line-height: 1;
+            }
+
+            .old {
+              font-size: 20rpx;
+              color: #ff5858;
+              line-height: 1;
+              text-decoration: line-through;
+            }
+          }
+
+          .address {
+            display: flex;
+            flex-direction: column;
+            font-size: 20rpx;
+            color: #928f94;
+          }
+        }
+      }
+
+      &.type_2 {
+        width: calc((100% - 20rpx) / 2);
+        border-radius: 16rpx;
+        flex-direction: column;
+
+        .storeImg {
+          background-color: rgb(199, 194, 202);
+          width: 100%;
+          height: 228rpx;
+          border-radius: 8rpx;
+        }
+
+        .title {
+          padding: 8rpx;
+          font-size: 28rpx;
+          color: #0d0919;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4rpx;
+
+          .tag {
+            background-color: #f6fbff;
+            color: #4cabfe;
+            min-width: 80rpx;
+            padding: 0 20rpx;
+            max-width: 104rpx;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 20rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14rpx;
+            height: 28rpx;
+          }
+        }
+
+        .price {
+          display: flex;
+          align-items: flex-end;
+          padding: 8rpx 0;
+          gap: 8rpx;
+
+          .new {
+            font-size: 36rpx;
+            color: #8041e6;
+            line-height: 1;
+          }
+
+          .old {
+            color: #ff5858;
+            font-size: 20rpx;
+            line-height: 1;
+            text-decoration: line-through;
+          }
+        }
+
+        .address {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 20rpx;
+          color: #928f94;
+        }
+      }
+    }
+  }
 
   .tag-group {
     margin: 22rpx 0 24rpx;

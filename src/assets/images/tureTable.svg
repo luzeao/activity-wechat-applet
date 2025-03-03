@@ -1,0 +1,73 @@
+<svg width="345.000000" height="345.000000" viewBox="0 0 345 345" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>
+			Created with Pixso.
+	</desc>
+	<defs>
+		<linearGradient x1="172.500000" y1="0.000000" x2="172.500000" y2="345.000000" id="paint_linear_198_2665_0" gradientUnits="userSpaceOnUse">
+			<stop offset="0.687023" stop-color="#904BFF"/>
+			<stop offset="1.000000" stop-color="#C848FF"/>
+		</linearGradient>
+	</defs>
+	<rect id="矩形 1286" rx="24.000000" width="345.000000" height="345.000000" fill="url(#paint_linear_198_2665_0)" fill-opacity="1.000000"/>
+	<rect id="矩形 1286" x="0.100006" y="0.099976" rx="24.000000" width="344.799988" height="344.799988" stroke="#FFFFFF" stroke-opacity="1.000000" stroke-width="0.200000"/>
+	<g style="mix-blend-mode:normal">
+		<rect id="画板 7" width="288.000000" height="8.000000" transform="translate(29.000000 7.000000)" fill="#FFFFFF" fill-opacity="0"/>
+		<circle id="椭圆 1" cx="313.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="285.000000" cy="11.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="257.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="229.000000" cy="11.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="201.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="173.000000" cy="11.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="145.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="117.000000" cy="11.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="89.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="61.000000" cy="11.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="33.000000" cy="11.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+	</g>
+	<g style="mix-blend-mode:normal">
+		<rect id="画板 8" width="288.000000" height="8.000000" transform="translate(29.000000 331.000000)" fill="#FFFFFF" fill-opacity="0"/>
+		<circle id="椭圆 1" cx="313.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="285.000000" cy="335.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="257.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="229.000000" cy="335.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="201.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="173.000000" cy="335.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="145.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" cx="117.000000" cy="335.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" cx="89.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<g opacity="0.100000">
+			<circle id="椭圆 2" cx="61.000000" cy="335.000000" r="4.000000" fill="#FFD622" fill-opacity="1.000000"/>
+		</g>
+		<circle id="椭圆 1" cx="33.000000" cy="335.000000" r="4.000000" fill="#FFFFFF" fill-opacity="1.000000"/>
+	</g>
+	<g style="mix-blend-mode:normal">
+		<rect id="画板 9" width="288.000000" height="8.000000" transform="translate(16.000000 28.000000) rotate(90.000000)" fill="#FFFFFF" fill-opacity="0"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 312)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 12 284)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 256)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 12 228)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 200)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 12 172)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 144)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 12 116)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 88)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 12 60)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 12 32)" fill="#FFD622" fill-opacity="1.000000"/>
+	</g>
+	<g style="mix-blend-mode:normal">
+		<rect id="画板 10" width="288.000000" height="8.000000" transform="translate(337.000000 28.000000) rotate(90.000000)" fill="#FFFFFF" fill-opacity="0"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 312)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 333 284)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 256)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 333 228)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 200)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 333 172)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 144)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 333 116)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 88)" fill="#FFD622" fill-opacity="1.000000"/>
+		<circle id="椭圆 1" r="4.000000" transform="matrix(0 1 -1 0 333 60)" fill="#FFFFFF" fill-opacity="1.000000"/>
+		<circle id="椭圆 2" r="4.000000" transform="matrix(0 1 -1 0 333 32)" fill="#FFD622" fill-opacity="1.000000"/>
+	</g>
+	<rect id="矩形 1286" x="23.000000" y="22.000000" rx="22.000000" width="300.000000" height="300.000000" fill="#6C2DD2" fill-opacity="1.000000"/>
+	<rect id="矩形 1286" x="25.000000" y="24.000000" rx="22.000000" width="296.000000" height="296.000000" stroke="#6C2DD2" stroke-opacity="1.000000" stroke-width="4.000000"/>
+</svg>

@@ -1,8 +1,8 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view class="banner" style="height: 420rpx; width: 100%">
-        <view class="video">
+      <view class="banner">
+        <view class="video" v-if="activityData && activityData.activityStateCode !== 4">
           <image
             :class="['img', { active: musicActive }]"
             src="@/assets/images/music.svg"
@@ -12,6 +12,9 @@
           >
           </image>
         </view>
+
+        <view class="end" v-else>活动已结束</view>
+
         <swiper
           v-if="bannerPictures && bannerPictures.length > 0"
           class="swiperbox"
@@ -22,14 +25,14 @@
           :duration="3000"
         >
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
+            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 488rpx; display: block" mode="aspectFill">
+            </image>
           </swiper-item>
         </swiper>
 
-        <view v-else style="height: 420rpx; width: 100%">
+        <view v-else style="height: 488rpx; width: 100%">
           <image src="@/assets/images/lack.svg" class="bgcimg" style="width: 100%; height: 100%"></image>
         </view>
-        <view class="avatar" v-if="isshow">活动已结束</view>
       </view>
 
       <view class="content">
@@ -46,39 +49,42 @@
               <view class="name" style="font-size: 24rpx; color: #332f3f">{{ item.name }}</view>
             </view>
           </view>
-          <view class="tag-list flex gap-8">
-            <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
+          <view class="tagList">
+            <view class="tagItem" v-for="(item, key) in details.activityTags" :key="key">
               {{ item }}
             </view>
           </view>
         </view>
-
-        <view class="image-list">
-          <view class="title" style="padding: 16rpx 0">活动详情</view>
-          <view class="image-li" v-for="(item, key) in imageList" :key="key">
-            <image :src="item?.pictureUrl" style="width: 100%" mode="widthFix"></image>
+        <view class="activityDetail">
+          <view class="title">活动详情</view>
+          <view class="imgList" v-for="(item, index) in imageList" :key="index">
+            <image :src="item.pictureUrl" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
     </view>
-
-    <view class="footer flex justify-between">
-      <view class="flex footer-left">
-        <view class="actions-left flex justify-around">
-          <view class="icon-group flex flex-col" @click="handleToHome">
-            <img src="@/static/home.png" alt="" style="width: 48rpx; height: 48rpx" />
-            <view>首页</view>
-          </view>
-          <!-- <view class="icon-group flex flex-col" @click="showShare">
-          <img src="@/assets/images/shouye_icon.png" alt="" style="width: 41rpx; height: 43rpx" />
-          <view>分享</view>
-        </view> -->
+    <view class="footer">
+      <view class="actions">
+        <view class="item" @click="handleToHome">
+          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">首页</view>
         </view>
-        <view class="lost-time flex" style="font-size: 20rpx; color: #5c5869">
-          截止至{{ details.deadlineTime }}前可以报名
+        <view class="item" @click="sharePopup.open()">
+          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">分享</view>
+        </view>
+        <view class="text"> 截止至{{ details.deadlineTime }}前可以报名 </view>
+      </view>
+      <view class="btns">
+        <view
+          :class="['btn', { active: activityData && activityData.activityStateCode !== 4 }]"
+          @click="handleToEnroll"
+        >
+          <text v-if="activityData" class="text">
+            {{ details.onlyNew === true ? '立即报名' : '立即查看' }}
+          </text>
         </view>
       </view>
-      <button class="btn flex items-center justify-center" @click="handleToEnroll" :disabled="isshow">立即报名</button>
     </view>
 
     <view
@@ -86,10 +92,42 @@
       @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
       v-if="details.enableRecommendExpert"
     >
-      达人
+      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="close"
+        src="@/assets/images/closeBag.svg"
+        mode="widthFix"
+        @click.stop="details.enableRecommendExpert = false"
+      />
     </view>
 
-    <share-popup ref="sharePopupRef" :shareData="shareData" />
+    <uni-popup ref="sharePopup" type="center">
+      <view class="sharePopup">
+        <view class="close" @click="sharePopup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
+        <view class="title"> 分享至 </view>
+        <view class="list">
+          <button open-type="share" class="item">
+            <view class="icon">
+              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+            </view>
+            <view class="text">微信</view>
+          </button>
+          <view class="item" @click="shareTimeLine">
+            <view class="icon">
+              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
+            </view>
+            <view class="text">朋友圈</view>
+          </view>
+        </view>
+
+        <view class="action">
+          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
+        </view>
+      </view>
+    </uni-popup>
+    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
@@ -114,15 +152,17 @@ import course from '@/assets/images/course.svg'
 // import { useActivityStore } from '@/stores/activity'
 // import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
-import SharePopup from '@/components/SharePopup.vue'
 import { onUnmounted } from 'vue'
-const sharePopupRef = ref()
+const sharePopup = ref<any>(null)
 
-// // 显示分享弹窗
-// const showShare = () => {
-//   sharePopupRef.value.open()
-// }
-
+const shareTimeLine = () => {
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
+  })
+  sharePopup.value.close()
+}
 /**
  * 报名活动详情
  */
@@ -157,6 +197,7 @@ const handleToHome = () => {
 
 const courseNum = ref(0)
 const handleToEnroll = async () => {
+  if (activityData.value.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
 
@@ -263,12 +304,15 @@ const shareData = reactive({
   path: '/pages/index/index',
   imageUrl: '分享图片地址',
 })
-const isshow = ref(false)
+
+const activityData = ref<any>()
+
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
   const data = res.data as ActivityInfo
   // initAudio('https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3')
   // hasBackgroundMusic.value = true
+  activityData.value = data
   if (data.backgroundMusic) {
     initAudio(data.backgroundMusic)
     hasBackgroundMusic.value = true
@@ -276,9 +320,7 @@ const getActivityInfo = async (activityId: string) => {
   shareData.title = data.activityTitle
   shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
   shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl || ''
-  if (data.deadlineTime < new Date().toISOString() || data.endActivityDate < new Date().toISOString()) {
-    isshow.value = true
-  }
+
   const baseInfo = [
     {
       ...details.value.info?.[0],
@@ -520,18 +562,23 @@ onHide(() => {
 
 <style scoped lang="scss">
 .beMember {
-  width: 88rpx;
-  height: 88rpx;
+  width: 120rpx;
   position: relative;
-  border-radius: 50%;
-  background-color: #8b6ef9;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: fixed;
   right: 20rpx;
   top: 80vh;
+
+  .close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20rpx;
+    z-index: 2;
+  }
+
+  .img {
+    width: 100%;
+  }
 }
 
 .activity-view {
@@ -540,45 +587,89 @@ onHide(() => {
 
 // 底部样式
 .footer {
-  height: 166rpx;
-  padding: 14rpx 20rpx 0;
-  background: white;
-  align-items: start;
+  padding: 15rpx 30rpx;
+  padding-bottom: calc(15rpx + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30rpx;
+  background-color: #fff;
 
-  .footer-left {
-    gap: 32rpx;
+  .actions {
+    display: flex;
     align-items: center;
+    gap: 30rpx;
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4rpx;
+
+      .img {
+        width: 44rpx;
+        display: block;
+      }
+
+      .text {
+        font-size: 20rpx;
+        color: #13111a;
+      }
+    }
+
+    .describe {
+      font-size: 20rpx;
+      color: #5c5869;
+      margin-left: 8rpx;
+      max-width: 194rpx;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
-  .actions-left {
-  }
+  .btns {
+    flex: 1;
+    display: flex;
+    align-items: center;
 
-  .icon-group {
-    font-size: 12px;
-  }
+    .btn {
+      width: 264rpx;
+      height: 72rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 36rpx;
+      background-color: #c5c5c5;
 
-  .lost-time {
-    max-width: 192rpx;
-  }
+      .text {
+        font-size: 28rpx;
+        color: #fff;
+      }
 
-  .btn {
-    width: 324rpx;
-    height: 72rpx;
-    background: $uni-color-primary;
-    color: white;
-    border-radius: 36rpx;
-    margin: 0;
+      &.active {
+        background-color: #8041e6;
+      }
+    }
   }
 }
 
 // 内容区域
 .content {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  background-color: #f8f7fa;
+
   .details {
     background: white;
-    padding: 32rpx;
+    padding: 20rpx 30rpx;
 
     .title {
-      color: #13111a;
+      font-size: 325rpx;
+      color: #0d0919;
     }
 
     .info-li {
@@ -590,16 +681,24 @@ onHide(() => {
       }
     }
 
-    .tag-list {
-      margin-top: 16rpx;
-    }
+    .tagList {
+      padding: 16rpx 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8rpx;
 
-    .tag-li {
-      padding: 8rpx 16rpx;
-      background: red;
-      font-size: 12px;
-      color: white;
-      border-radius: 5px;
+      .tagItem {
+        padding: 0 22rpx;
+        height: 48rpx;
+        box-sizing: border-box;
+        border-radius: 24rpx;
+        background-color: rgba(128, 65, 230, 0.1);
+        color: rgb(128, 65, 230);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24rpx;
+      }
     }
   }
 
@@ -623,16 +722,28 @@ onHide(() => {
     }
   }
 
-  .image-list {
-    padding: 0 16rpx;
-    margin-top: 32rpx;
-    background: white;
-  }
+  .activityDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 24rpx;
+    padding: 24rpx 30rpx;
+    background-color: #fff;
 
-  .image-li {
-    margin-bottom: 8rpx;
-    // height: 412rpx;
-    background: #ccc;
+    .title {
+      font-size: 32rpx;
+      color: #13111a;
+    }
+
+    .imgList {
+      display: flex;
+      flex-direction: column;
+      gap: 30rpx;
+
+      .img {
+        width: 100%;
+        display: block;
+      }
+    }
   }
 }
 
@@ -657,8 +768,24 @@ onHide(() => {
 }
 
 .swiperbox {
-  height: 420rpx;
+  height: 488rpx;
   width: 100%;
+}
+
+.end {
+  width: 100%;
+  height: 488rpx;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background-color: #3e3b41;
+  font-size: 72rpx;
+  color: #e2e2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
 }
 
 .banner {
@@ -678,6 +805,83 @@ onHide(() => {
         animation: rotate 5s linear infinite;
       }
     }
+  }
+}
+
+.sharePopup {
+  background-color: #fff;
+  margin: auto;
+  width: 640rpx;
+  box-sizing: border-box;
+  padding: 36rpx 64rpx 64rpx;
+  position: relative;
+  border-radius: 32rpx;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .list {
+    padding: 64rpx 0 80rpx;
+    display: flex;
+    gap: 70rpx;
+
+    .item {
+      flex: 1;
+      padding: 16rpx 0;
+      border-radius: 4rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .icon {
+        width: 60rpx;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+        line-height: 1;
+      }
+
+      &:nth-child(1) {
+        background-color: #f7fcf5;
+      }
+
+      &:nth-child(2) {
+        background-color: #fffaf6;
+      }
+    }
+  }
+
+  .cancel {
+    width: 100%;
+    background-color: #edebf2;
+    border-radius: 36rpx;
+    height: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34rpx;
+    color: #4d4b53;
   }
 }
 

@@ -46,9 +46,12 @@ const setActiveTab = (index: number, tab: any) => {
   overflow: auto;
   padding: 24rpx 0;
   gap: 24rpx;
+  box-sizing: border-box;
 
   .tab-item {
-    padding: 0 20px;
+    width: fit-content;
+    flex-shrink: 0;
+    padding: 0 20rpx;
     height: 52rpx;
     line-height: 52rpx;
     cursor: pointer;

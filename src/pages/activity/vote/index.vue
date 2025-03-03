@@ -1,7 +1,7 @@
 <template>
   <view class="vote-page">
     <!-- 活动名称区域 -->
-    <view class="audio">
+    <view class="audio" v-if="activityInfo.activityStateCode !== 4">
       <image
         :class="['img', { active: musicActive }]"
         src="@/assets/images/music.svg"
@@ -11,85 +11,83 @@
       >
       </image>
     </view>
-    <view class="activity-name">
+    <!-- <view class="activity-name">
       <view class="name-box">
         <text class="name">{{ activityInfo.activityTitle }}</text>
-        <!-- <text class="sub-name">活动名</text> -->
       </view>
       <view class="trophy-box">
         <image class="trophy" src="@/assets/images/jiangbei.png" mode="aspectFit" />
       </view>
-    </view>
+    </view> -->
 
+    <view class="banner">
+      <image class="img" src="../assets/voteBanner.svg" mode="widthFix" />
+      <view class="noActive" v-if="activityInfo.activityStateCode === 4"> 活动已下架 </view>
+    </view>
     <!-- 投票排名区域 -->
     <view class="vote-list">
       <view class="vote-header">
-        <text>投票排名</text>
-        <text class="remain-votes">剩余票数：{{ remainVotes }}票</text>
+        <text class="title">投票排名</text>
+        <text class="remain-votes">剩余票数：{{ remainVotes }}</text>
       </view>
 
       <!-- 排名卡片 -->
       <view class="rank-cards">
         <view
-          class="rank-card"
+          :class="['card', `type_${index + 1}`]"
           v-for="(item, index) in rankList"
           :key="item.id"
           @click="handlegodetail(item)"
-          :class="index < 3 ? `ranks-${index + 1}` : 'ranks-0'"
         >
-          <view class="rightTopTag">
-            {{ item.playerSerialNumber }}
+          <view class="cardBg">
+            <image class="img" src="../assets/first.svg" mode="widthFix" v-if="index === 0" />
+            <image class="img" src="../assets/second.svg" mode="widthFix" v-else-if="index === 1" />
+            <image class="img" src="../assets/third.svg" mode="widthFix" v-else-if="index === 2" />
           </view>
-          <view class="number-box">
-            <view class="rank-tag" :class="index < 3 ? `rank-${index + 1}` : 'rank-0'">
-              第 {{ numberToChinese(item.ranking + 1) }}名
-            </view>
-            <text class="number">{{ item.number }}</text>
+          <view class="noun"> 第{{ index + 1 }}名 </view>
+          <view class="avatar">
+            <image class="img" :src="item.playerAvatarUrl" mode="aspectFill" v-if="item.playerAvatarUrl" />
+            <view class="empty" v-else-if="item.playerName">{{ item.playerName[0] }}</view>
           </view>
-          <view class="card-content">
-            <view class="avatar-box">
-              <image
-                class="avatar"
-                v-if="index == 0"
-                src="@/assets/images/one.png"
-                mode="aspectFill"
-                style="width: 37rpx; height: 37rpx"
-              />
-              <image
-                class="avatar"
-                v-else-if="index == 1"
-                src="@/assets/images/two.png"
-                mode="aspectFill"
-                style="width: 37rpx; height: 37rpx"
-              />
-              <image
-                class="avatar"
-                v-else-if="index == 2"
-                src="@/assets/images/san.png"
-                mode="aspectFill"
-                style="width: 37rpx; height: 37rpx"
-              />
-              <image
-                class="avatar"
-                :src="item.playerAvatarUrl"
-                mode="aspectFill"
-                style="width: 100rpx; height: 100rpx; border-radius: 50%"
-              />
+          <view class="name">{{ item.playerName }}</view>
+          <view class="info">
+            <view class="num">
+              {{ item.playerSerialNumber }}
             </view>
-            <view class="name">{{ item.playerName }}</view>
-            <view class="votes">{{ item.pollQuantity }}票</view>
-            <button class="vote-btn" @click.stop="handleVote(item)" style="margin: 17rpx auto">投票</button>
+            <view class="sum">{{ item.pollQuantity }}</view>
+          </view>
+          <view :class="['btn', { active: activityInfo.activityStateCode !== 4 }]" @click.stop="handleVote(item)"
+            >投票
           </view>
         </view>
       </view>
     </view>
+
+    <uni-popup ref="successPopup" type="center">
+      <view class="successPopup">
+        <view class="close" @click="successPopup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
+        <view class="goodsImg">
+          <image class="img" src="../assets/success.svg" mode="widthFix" />
+        </view>
+        <view class="title">投票成功</view>
+        <view class="button" @click="successPopup.close()"> 继续投票 </view>
+      </view>
+    </uni-popup>
 
     <view
       class="beMember"
       @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
       v-if="activityInfo.enableRecommendExpert"
     >
-      达人
+      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="close"
+        src="@/assets/images/closeBag.svg"
+        mode="widthFix"
+        @click.stop="activityInfo.enableRecommendExpert = false"
+      />
     </view>
   </view>
 </template>
@@ -108,6 +106,8 @@ import { getActivityBySceneHandle } from '@/api/activity'
 import { reactive } from 'vue'
 import { onUnmounted } from 'vue'
 const activityId = ref('')
+
+const successPopup = ref<any>(null)
 
 const shareData = reactive({
   title: '',
@@ -182,6 +182,7 @@ const handleVote = async (item: any) => {
       title: '投票成功',
       icon: 'none',
     })
+    successPopup.value.open()
     getVoteList(activityId.value)
     getVoteChance(activityId.value)
   } else {
@@ -317,22 +318,54 @@ onUnmounted(() => {
 
 <style lang="scss">
 .beMember {
-  width: 88rpx;
-  height: 88rpx;
+  width: 120rpx;
   position: relative;
-  border-radius: 50%;
-  background-color: #8b6ef9;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: fixed;
   right: 20rpx;
   top: 80vh;
+  z-index: 9;
+
+  .close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20rpx;
+    z-index: 2;
+  }
+
+  .img {
+    width: 100%;
+  }
+}
+
+.banner {
+  width: 100%;
+  position: relative;
+
+  .img {
+    width: 100%;
+    display: block;
+  }
+
+  .noActive {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgba(62, 59, 65, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72rpx;
+    color: #e2e2e2;
+    z-index: 2;
+  }
 }
 
 .vote-page {
   min-height: 100vh;
+  background-color: #8b62e2;
 }
 
 .header {
@@ -375,23 +408,28 @@ onUnmounted(() => {
 }
 
 .vote-list {
-  padding: 42rpx 46rpx 0rpx 42rpx;
+  padding: 40rpx 30rpx;
   background: #ffffff;
-  border-top-left-radius: 36rpx;
-  border-top-right-radius: 36rpx;
-  position: absolute;
-  top: 133px;
+  border-radius: 48rpx 48rpx 0 0;
   width: 100%;
+  height: calc(100vh - 488rpx);
 
   .vote-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 30rpx;
     font-size: 28rpx;
+    line-height: 1;
+    padding-bottom: 30rpx;
+
+    .title {
+      font-size: 34rpx;
+      color: #8041e6;
+    }
 
     .remain-votes {
-      color: #666;
+      font-size: 28rpx;
+      color: #0d0919;
     }
   }
 }
@@ -400,115 +438,144 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 22rpx;
-  justify-content: flex-start;
+  padding: 30rpx;
   overflow: auto;
-  max-height: calc(100vh - 400rpx);
   -webkit-overflow-scrolling: touch;
+  height: calc(100% - 60rpx);
+  padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 
   &::-webkit-scrollbar {
     display: none;
   }
 
-  .ranks-0 {
-    background: #f6f5ff;
-  }
-
-  .ranks-1 {
-    background: #fffef6;
-  }
-
-  .ranks-2 {
-    background: #f6fbff;
-  }
-
-  .ranks-3 {
-    background: #fff6eb;
-  }
-
-  .rank-card {
-    width: 318rpx;
-    height: 344rpx;
-    flex: 0 0 calc(50% - 12rpx);
-    border-radius: 12rpx;
-    box-sizing: border-box;
+  .card {
     position: relative;
+    border-radius: 24rpx;
+    background-color: #f8f7fa;
+    width: calc((100% - 22rpx) / 2);
+    padding: 60rpx 30rpx 30rpx;
+    box-sizing: border-box;
 
-    .rightTopTag {
-      font-size: 20rpx;
+    .cardBg {
       position: absolute;
-      top: 9rpx;
-      right: 24rpx;
-      width: fit-content;
-      color: #13111a;
-    }
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1;
 
-    .rank-tag {
-      width: 116rpx;
-      height: 44rpx;
-      font-size: 24rpx;
-      color: #fff;
-      text-align: center;
-      line-height: 44rpx;
-      border-radius: 12rpx 0rpx 35rpx 0;
-    }
-
-    .rank-0 {
-      background: #b3a2f6;
-    }
-
-    .rank-1 {
-      background: #ffbd3a;
-    }
-
-    .rank-2 {
-      background: #9abfed;
-    }
-
-    .rank-3 {
-      background: #cc8964;
-    }
-
-    .card-content {
-      text-align: center;
-
-      .avatar-box {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+      .img {
+        width: 100%;
+        display: block;
       }
     }
 
+    .noun {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 144rpx;
+      height: 48rpx;
+      border-radius: 24rpx 0 24rpx 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24rpx;
+      background-color: rgba(128, 65, 230, 0.1);
+      color: #8041e6;
+    }
+
     .avatar {
-      width: 120rpx;
-      height: 120rpx;
+      width: 160rpx;
+      height: 160rpx;
+      margin: auto;
       border-radius: 50%;
+      overflow: hidden;
+      border: 2rpx solid #fff;
+
+      position: relative;
+      z-index: 2;
+
+      .img {
+        width: 100%;
+        height: 100%;
+      }
+
+      .empty {
+        width: 100%;
+        height: 100%;
+        background-color: #8041e6;
+        color: #fff;
+        font-size: 32rpx;
+      }
     }
 
     .name {
-      font-size: 28rpx;
-      color: #333;
-      margin-top: 8rpx;
+      padding: 24rpx;
+      text-align: center;
+      font-size: 32rpx;
+      color: #0d0919;
+      position: relative;
+      z-index: 2;
     }
 
-    .votes {
-      font-size: 24rpx;
-      color: #666;
+    .info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      padding-bottom: 24rpx;
+
+      .num {
+        font-size: 28rpx;
+        color: #0d0919;
+      }
+
+      .sum {
+        font-size: 28rpx;
+        color: #0d0919;
+      }
     }
 
-    .vote-btn {
-      width: 186rpx;
+    .btn {
+      position: relative;
+      z-index: 2;
+      background-color: rgb(197, 197, 197);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 232rpx;
       height: 56rpx;
-      line-height: 56rpx;
-      background: #8b6ef9;
-      color: #ffffff;
-      font-size: 28rpx;
-      border-radius: 33rpx;
-      padding: 0;
-      margin: 0;
+      border-radius: 28rpx;
+      margin: auto;
 
-      &::after {
-        border: none;
+      &.active {
+        background-color: #8041e6;
+      }
+    }
+
+    &.type_1 {
+      .noun {
+        background-color: #fdac3c;
+        color: #fff;
+      }
+    }
+
+    &.type_2 {
+      .noun {
+        background-color: #ff5aab;
+        color: #fff;
+      }
+    }
+
+    &.type_3 {
+      .noun {
+        background-color: #676aff;
+        color: #fff;
       }
     }
   }
@@ -548,6 +615,59 @@ onUnmounted(() => {
 
   100% {
     transform: rotate(360deg);
+  }
+}
+
+.successPopup {
+  position: relative;
+  background-color: #fff;
+  border-radius: 32rpx;
+  width: 640rpx;
+  overflow: hidden;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .goodsImg {
+    margin: auto;
+    margin-top: 120rpx;
+    border-radius: 50%;
+    overflow: hidden;
+    width: 272rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    padding-top: 48rpx;
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .button {
+    width: 320rpx;
+    height: 72rpx;
+    margin: auto;
+    border-radius: 36rpx;
+    background-color: #8041e6;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 64rpx;
+    margin-bottom: 54rpx;
   }
 }
 </style>

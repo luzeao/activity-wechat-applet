@@ -144,7 +144,8 @@
     {
       "path": "pages/activity/prize/index",
       "style": {
-        "navigationBarTitleText": "活动详情"
+        "navigationBarTitleText": "活动详情",
+        "navigationStyle": "custom"
       }
     },
     {
@@ -320,7 +321,8 @@
         {
           "path": "expert/wallet",
           "style": {
-            "navigationBarTitleText": "钱包"
+            "navigationBarTitleText": "钱包",
+            "navigationStyle": "custom"
           }
         },
         //扫码报名
@@ -358,7 +360,22 @@
         {
           "path": "expert/bankCardWeChat",
           "style": {
-            "navigationBarTitleText": "钱包提现"
+            "navigationBarTitleText": "可提现记录",
+            "onReachBottomDistance": 100
+          }
+        },
+        {
+          "path": "expert/withdrawalRecord",
+          "style": {
+            "navigationBarTitleText": "提现记录",
+            "onReachBottomDistance": 100
+          }
+        },
+        {
+          "path": "expert/subcommissionRecord",
+          "style": {
+            "navigationBarTitleText": "分佣记录",
+            "onReachBottomDistance": 100
           }
         },
         {

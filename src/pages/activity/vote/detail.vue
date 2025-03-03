@@ -28,49 +28,34 @@
       </view>
     </view>
 
-    <!-- 底部操作栏 -->
-    <view class="footer" v-if="!token">
-      <view class="share-btn" @click="showShare">
-        <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
-        <text>分享</text>
+    <view class="footer">
+      <view class="actions">
+        <!-- <view class="item" @click="handleToHome">
+          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">首页</view>
+        </view> -->
+        <view class="item" @click="sharePopup.open()">
+          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">分享</view>
+        </view>
+        <view class="describe"> 截止至{{ formatDate(playerInfo.deadlineTime) }}前可以报名 </view>
       </view>
-      <view class="vote-time">
-        <view>截止{{ formatDate(playerInfo.deadlineTime) }}</view>
-        <view>{{ formatTime(playerInfo.deadlineTime) }} 前可投票</view>
+      <view class="btns">
+        <view :class="['btn', { active: isVoteExpired }]" @click="handleVote" v-if="remainVotes > 0">
+          <text class="text"> 立即投票（剩余{{ remainVotes }}票） </text>
+        </view>
+        <view :class="['btn', 'active']" @click="handleGetMoreVotes" v-else>
+          <text class="text"> 获取更多票数 </text>
+        </view>
       </view>
-      <button
-        class="vote-btn"
-        @click="handleVote"
-        :style="{ background: isVoteExpired ? '#ccc' : '#7161ef' }"
-        :disabled="isVoteExpired"
-      >
-        立即投票（剩余{{ remainVotes }}票）
-      </button>
-    </view>
-    <view class="footer" v-else>
-      <view class="share-btn" @click="showShare">
-        <img src="@/assets/images/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" />
-        <text>分享</text>
-      </view>
-      <view class="vote-time">
-        <view>截止{{ formatDate(playerInfo.deadlineTime) }}</view>
-        <view>{{ formatTime(playerInfo.deadlineTime) }} 前可投票</view>
-      </view>
-      <button
-        v-if="remainVotes > 0"
-        class="vote-btn"
-        @click="handleVote"
-        :style="{ background: isVoteExpired ? '#ccc' : '#7161ef' }"
-        :disabled="isVoteExpired"
-      >
-        立即投票（剩余{{ remainVotes }}票）
-      </button>
-      <button v-else class="vote-btn" @click="handleGetMoreVotes">获取更多票数</button>
     </view>
 
     <!-- 投票弹窗 -->
     <uni-popup ref="popup" :safe-area="false" type="bottom" @change="popupChange">
       <view class="popup-content">
+        <view class="close" @click="popup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
         <view class="popup-title">获取更多票数进行投票</view>
         <view class="vote-options">
           <view
@@ -81,22 +66,49 @@
             @click="selectVoteOption(item, index)"
           >
             <text class="vote-count">
-              <text style="font-size: 44rpx; color: #7161ef">{{ item.chanceQuantity }}</text>
-              <text style="font-size: 24rpx; color: #13111a">票</text>
+              <text class="big">{{ item.chanceQuantity }}</text>
+              票
             </text>
-            <text class="vote-price">售价: {{ item.chancePackagePrice }}元</text>
+            <text class="vote-price"><text class="small">￥</text> {{ item.chancePackagePrice }}</text>
           </view>
         </view>
         <view class="selected-info">
           <view class="selected-info-left">
             <text>选购票数: {{ selectedVote.chanceQuantity }}票</text>
-            <text>{{ selectedVote.chancePackagePrice }}元</text>
+            <text class="big">￥{{ selectedVote.chancePackagePrice }}</text>
           </view>
           <button class="confirm-btn" @click="confirmVote">支付并投票</button>
         </view>
       </view>
     </uni-popup>
-    <share-popup ref="sharePopupRef" :shareData="shareData" />
+
+    <uni-popup ref="sharePopup" type="center">
+      <view class="sharePopup">
+        <view class="close" @click="sharePopup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
+        <view class="title"> 分享至 </view>
+        <view class="list">
+          <button open-type="share" class="item">
+            <view class="icon">
+              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+            </view>
+            <view class="text">微信</view>
+          </button>
+          <view class="item" @click="shareTimeLine">
+            <view class="icon">
+              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
+            </view>
+            <view class="text">朋友圈</view>
+          </view>
+        </view>
+
+        <view class="action">
+          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
+        </view>
+      </view>
+    </uni-popup>
+    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
@@ -113,13 +125,24 @@ import {
 } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 import { checkAndGetUserInfo } from '@/utils/user'
-onLoad((options: any) => {
-  console.log('options', options)
-  getVotePlayerDetail(options.playerId)
-  activityId.value = options.activityId
-  playerId.value = options.playerId
-  getVoteChance(activityId.value)
-})
+
+const sharePopup = ref<any>(null)
+
+const shareTimeLine = () => {
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
+  })
+  sharePopup.value.close()
+}
+
+const handleToHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+
 const token = ref(uni.getStorageSync('token'))
 const sharePopupRef = ref()
 // 显示分享弹窗
@@ -138,7 +161,7 @@ const getVotePlayerDetail = async (playerId: any) => {
   playerInfo.value = res.data
   shareData.title = res.data.playerName
   shareData.path = '/pages/activity/vote/detail?playerId=' + playerId
-  shareData.imageUrl = res.data.pictureUrls[0] ? res.data.pictureUrls[0] : ''
+  shareData.imageUrl = res.data?.playerAvatarUrl
 }
 const activityId = ref('')
 const remainVotes = ref(0)
@@ -231,8 +254,9 @@ const confirmVote = async () => {
       if (isPaid) {
         // 支付成功后的业务逻辑
         uni.navigateTo({
-          url: '/pages/activity/vote/successful',
+          url: '/pages/activity/activityPaySuccess/index?activityType=3&status=1',
         })
+
         console.log('用户完成支付')
       } else {
         // 支付失败后的业务逻辑
@@ -240,7 +264,7 @@ const confirmVote = async () => {
           title: '支付未完成',
         })
         uni.navigateTo({
-          url: '/pages/my/order-details/index',
+          url: '/pages/activity/activityPaySuccess/index?activityType=3&status=2',
         })
       }
     })
@@ -261,13 +285,26 @@ const popupChange = (e: any) => {
 const isVoteExpired = computed(() => {
   return new Date(playerInfo.value.deadlineTime).getTime() < new Date().getTime()
 })
+
+onLoad((options: any) => {
+  console.log('options', options)
+  getVotePlayerDetail(options.playerId)
+  activityId.value = options.activityId
+  playerId.value = options.playerId
+  getVoteChance(activityId.value)
+})
 </script>
 
 <style lang="scss" scoped>
 .vote-detail {
   min-height: 100vh;
   background: #faf8fe;
-  padding: 20rpx;
+  padding: 20rpx 0;
+  box-sizing: border-box;
+  padding-bottom: calc(98rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
 
   .header {
     display: flex;
@@ -283,10 +320,13 @@ const isVoteExpired = computed(() => {
   }
 
   .player-info {
-    height: 312rpx;
-    padding: 36rpx 40rpx 24rpx 40rpx;
+    height: 360rpx;
+    padding: 26rpx 30rpx 30rpx;
+    box-sizing: border-box;
     text-align: center;
     background: #fff;
+    border-radius: 24rpx;
+    margin: 0 20rpx;
 
     .player-header {
       display: flex;
@@ -331,9 +371,11 @@ const isVoteExpired = computed(() => {
   }
 
   .vote-info {
-    // padding: 20rpx;
+    padding: 20rpx;
     // background: #fff;
     padding-bottom: 180rpx;
+    background-color: #fff;
+    border: 48rpx 48rpx 0 0;
 
     .vote-info-item {
       margin-bottom: 20rpx;
@@ -347,50 +389,94 @@ const isVoteExpired = computed(() => {
   }
 
   .footer {
-    height: 166rpx;
     position: fixed;
-    bottom: 0;
     left: 0;
-    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    padding: 15rpx 30rpx;
+    padding-bottom: calc(15rpx + env(safe-area-inset-bottom));
     display: flex;
-    // align-items: center;
-    padding: 20rpx 30rpx;
-    background: #fff;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30rpx;
+    background-color: #fff;
+    width: 100%;
 
-    .share-btn {
-      width: 90rpx;
+    .actions {
       display: flex;
-      text-align: left;
-      font-size: 24rpx;
-      color: #666;
-      display: flex;
-      flex-direction: column;
-      // align-items: center;
+      align-items: center;
+      gap: 30rpx;
+
+      .item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4rpx;
+
+        .img {
+          width: 44rpx;
+          display: block;
+        }
+
+        .text {
+          font-size: 20rpx;
+          color: #13111a;
+        }
+      }
+
+      .describe {
+        font-size: 20rpx;
+        color: #5c5869;
+        margin-left: 8rpx;
+        max-width: 184rpx;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
-    .vote-time {
+    .btns {
       flex: 1;
-      font-size: 20rpx;
-      color: #999;
-      text-align: left;
-      margin-top: 10rpx;
-    }
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
 
-    .vote-btn {
-      width: 368rpx;
-      height: 72rpx;
-      font-size: 28rpx;
-      background: #7161ef;
-      border-radius: 72rpx;
-      color: #fff;
+      .btn {
+        width: 346rpx;
+        height: 72rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 36rpx;
+        background-color: #8041e6;
+
+        .text {
+          font-size: 28rpx;
+          color: #fff;
+        }
+      }
     }
   }
 }
 
 .popup-content {
   background-color: #fff;
-  padding: 50rpx 64rpx;
-  border-radius: 34rpx 34rpx 0 0;
+  padding: 44rpx 30rpx 40rpx;
+  border-radius: 24rpx 24rpx 0 0;
+  position: relative;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
 
   .popup-title {
     font-size: 36rpx;
@@ -401,34 +487,58 @@ const isVoteExpired = computed(() => {
   .vote-options {
     max-height: 350rpx;
     overflow: auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20rpx;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     margin-bottom: 30rpx;
+    gap: 10rpx;
 
     .vote-option {
-      width: 292rpx;
+      width: 340rpx;
+      flex-shrink: 0;
       height: 164rpx;
-      background: #f8f6ff;
+      background: #f8f7fa;
       padding: 20rpx;
       border-radius: 10rpx;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
 
       .vote-count {
         display: block;
-        font-size: 32rpx;
-        color: #7161ef;
+        font-size: 28rpx;
+        color: #0d0919;
         margin-bottom: 10rpx;
+
+        .big {
+          font-size: 56rpx;
+        }
       }
 
       .vote-price {
-        font-size: 24rpx;
-        color: #666;
+        color: #4d4b53;
+        font-size: 36rpx;
+        display: flex;
+        align-items: flex-end;
+
+        .small {
+          font-size: 28rpx;
+        }
       }
 
       &.selected {
-        background: #ede9ff;
-        border: 2rpx solid #7161ef;
+        background: rgba(128, 65, 230, 0.1);
+        border: 4rpx solid #8041e6;
+
+        .vote-count {
+          color: #8041e6;
+        }
+
+        .vote-price {
+          color: #8041e6;
+        }
       }
     }
   }
@@ -438,19 +548,103 @@ const isVoteExpired = computed(() => {
     justify-content: space-between;
     align-items: center;
     padding: 20rpx 0;
-    font-size: 26rpx;
-    color: #333;
+    font-size: 264rpx;
+    color: #13111a;
+
+    .selected-info-left {
+      .big {
+        font-size: 36rpx;
+        color: #13111a;
+      }
+    }
   }
 
   .confirm-btn {
-    width: 315rpx;
+    width: 346rpx;
     height: 72rpx;
     line-height: 72rpx;
-    background: #7161ef;
+    background: #8041e6;
     color: #fff;
-    border-radius: 72rpx;
+    border-radius: 36rpx;
     font-size: 28rpx;
     margin: 0;
+  }
+}
+
+.sharePopup {
+  background-color: #fff;
+  margin: auto;
+  width: 640rpx;
+  box-sizing: border-box;
+  padding: 36rpx 64rpx 64rpx;
+  position: relative;
+  border-radius: 32rpx;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .list {
+    padding: 64rpx 0 80rpx;
+    display: flex;
+    gap: 70rpx;
+
+    .item {
+      flex: 1;
+      padding: 16rpx 0;
+      border-radius: 4rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .icon {
+        width: 60rpx;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+        line-height: 1;
+      }
+
+      &:nth-child(1) {
+        background-color: #f7fcf5;
+      }
+
+      &:nth-child(2) {
+        background-color: #fffaf6;
+      }
+    }
+  }
+
+  .cancel {
+    width: 100%;
+    background-color: #edebf2;
+    border-radius: 36rpx;
+    height: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34rpx;
+    color: #4d4b53;
   }
 }
 </style>

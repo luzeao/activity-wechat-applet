@@ -1,8 +1,8 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view style="position: relative; height: 488rpx">
-        <view class="video">
+      <view style="position: relative">
+        <view class="video" v-if="newTime.time >= 0">
           <image
             :class="['img', { active: musicActive }]"
             src="@/assets/images/music.svg"
@@ -12,54 +12,36 @@
           >
           </image>
         </view>
+        <view class="end" v-else>活动已下架</view>
+
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 100%" mode="aspectFit"></image>
+            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 488rpx" mode="aspectFit"></image>
           </swiper-item>
         </swiper>
         <view class="banner">
-          <view class="banner-tag flex items-center justify-between">
-            <view style="padding-left: 32rpx">
-              <view class="price-group flex gap-8" style="margin-bottom: 16rpx">
-                <view style="font-size: 36rpx; color: white">￥{{ details.activityPrice }}</view>
-                <view
-                  style="
-                    color: #bab7d4;
-                    font-size: 24rpx;
-                    padding-top: 6rpx;
-                    padding-left: 6rpx;
-                    text-decoration: line-through;
-                  "
-                >
-                  ￥{{ details.originalPrice }}</view
-                >
-              </view>
-              <view
-                style="
-                  background: #e31a36;
-                  width: 150rpx;
-                  height: 40rpx;
-                  font-size: 28rpx;
-                  border-radius: 4rpx 4rpx 4rpx 4rpx;
-                  text-align: center;
-                "
-              >
-                {{ details.requiredQuantity }}人成团
+          <image class="bg" src="@/assets/images/time_bg.svg" mode="widthFix" v-if="newTime.time >= 0" />
+          <image class="bg" src="@/assets/images/time_bg_no.svg" mode="widthFix" v-else />
+          <view class="bannerTag">
+            <view class="info">
+              <view class="peopleNum"> {{ details.requiredQuantity }}人成团 </view>
+              <view class="price">
+                <view class="new"><text class="small">￥</text>{{ details.activityPrice }}</view>
+                <view class="old"> ￥{{ details.originalPrice }} </view>
               </view>
             </view>
 
-            <view style="padding-right: 32rpx" v-if="details.enabledActivityCountdown">
+            <view class="countDown" v-if="details.enabledActivityCountdown">
               <template v-if="newTime.time >= 0">
-                <view style="margin-bottom: 16rpx; color: #dfdcf6; font-size: 24rpx">距离活动结束</view>
-                <view class="flex justify-around">
-                  <view class="time-box">{{ newTime.day }} </view>
-                  <span style="font-size: 24rpx; padding: 2px 8rpx">天</span>
-
-                  <view class="time-box">{{ String(newTime.hours).padStart(2, '0') }}</view>
+                <view class="label">距离活动结束</view>
+                <view class="value">
+                  <view class="time">{{ newTime.day }} </view>
+                  天
+                  <view class="time">{{ String(newTime.hours).padStart(2, '0') }}</view>
                   :
-                  <view class="time-box">{{ String(newTime.minutes).padStart(2, '0') }}</view>
+                  <view class="time">{{ String(newTime.minutes).padStart(2, '0') }}</view>
                   :
-                  <view class="time-box">{{ String(newTime.seconds).padStart(2, '0') }}</view>
+                  <view class="time">{{ String(newTime.seconds).padStart(2, '0') }}</view>
                 </view>
               </template>
             </view>
@@ -69,130 +51,104 @@
 
       <view class="content">
         <view class="details">
-          <view class="details-top">
-            <view class="flex">
-              <view class="flex-1 title">{{ details.activityTitle }}</view>
-              <!-- <img @click="showShare" src="../assets/shouye_icon.png" alt="" style="width: 48rpx; height: 48rpx" /> -->
-            </view>
-
-            <view class="enableJoin">
-              <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
-              <view class="text type_2" v-else>本活动老学员可参加</view>
-            </view>
-
-            <view class="tag-list flex gap-8" v-if="details.activityTags?.length">
-              <view class="tag-li" v-for="(item, key) in details.activityTags" :key="key">
-                {{ item }}
-              </view>
-              <!-- <view v-else>
-                <view class="tag-list">暂无标签</view>
-              </view> -->
-            </view>
-            <view class="info-list" style="font-size: 12px">
-              <image
-                src="../assets/dizhi_icon.png"
-                mode="widthFix"
-                style="margin-right: 5rpx; width: 24rpx; height: 24rpx"
-              >
-              </image>
-              <view class="name">{{ details.activityAddress }}</view>
+          <view class="title">{{ details.activityTitle }}</view>
+          <view class="enableJoin">
+            <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
+            <view class="text type_2" v-else>本活动老学员可参加</view>
+          </view>
+          <view class="tagList" v-if="details.activityTags?.length">
+            <view class="tagItem" v-for="(item, key) in details.activityTags" :key="key">
+              {{ item }}
             </view>
           </view>
+          <view class="address">
+            <image class="icon" src="@/assets/images/address_icon.svg" mode="widthFix" />
+            <view class="text">{{ details.activityAddress }}</view>
+          </view>
+        </view>
 
-          <view class="join-group" style="padding: 16rpx 0" v-if="joinsList.length > 0">
-            <view
-              class="top flex items-center justify-between"
-              style="height: 50rpx; font-size: 14px; margin-bottom: 40rpx"
-            >
-              <view class="flex-1">这些人已拼，快快参与吧</view>
-              <view class="flex-2"
-                >查看全部
-                <uni-icons type="right" size="12"></uni-icons>
-              </view>
+        <view class="join" v-if="joinsList && joinsList.length > 0">
+          <view class="header">
+            <view class="title">这些人已拼，快快参与吧</view>
+            <view class="findMore">
+              查看全部
+              <image class="icon" src="@/assets/images/right.svg" mode="widthFix" />
             </view>
-            <view class="join-list">
-              <view
-                class="join-li flex items-center justify-between"
-                :style="{
-                  height: '52rpx',
-                  marginBottom: joinsList.length > 1 && key !== joinsList.length - 1 ? '52rpx' : '0',
-                }"
-                v-for="(item, key) in joinsList"
-                :key="key"
-              >
-                <view>
-                  <view class="flex gap-8 classwidth">
-                    <image
-                      :src="item?.involvedCustomerItems?.[0]?.customerAvatar || header"
-                      mode="widthFix"
-                      style="width: 52rpx; height: 52rpx; border-radius: 50%"
-                    ></image>
-                    <image
-                      v-if="item?.involvedCustomerItems?.[1]"
-                      :src="item?.involvedCustomerItems[1].customerAvatar || header"
-                      mode="widthFix"
-                      style="width: 52rpx; height: 52rpx; border-radius: 50%"
-                    ></image>
-                    <view class="names-container">
-                      <text v-for="(i, key) in item?.involvedCustomerItems || []" :key="key">
-                        {{ i?.customerName }}{{ key !== (item?.involvedCustomerItems?.length || 0) - 1 ? '、' : '' }}
-                      </text>
+          </view>
+          <view class="list">
+            <view class="item" v-for="(item, key) in joinsList" :key="key">
+              <view class="info">
+                <template v-if="item.involvedCustomerItems && item.involvedCustomerItems.length > 0">
+                  <view class="avatar">
+                    <div class="aItem" v-for="(e, i) in item.involvedCustomerItems" :key="i">
+                      <image class="img" mode="aspectFill" :src="e.customerAvatar || header" v-if="e.customerAvatar" />
+                      <view class="empty" v-else-if="e.customerName">{{ e.customerName[0] }}</view>
+                    </div>
+                  </view>
+                </template>
+
+                <template v-if="item.involvedCustomerItems && item.involvedCustomerItems.length > 0">
+                  <view class="name">
+                    <view class="nItem" v-for="(e, i) in item.involvedCustomerItems" :key="i">
+                      <view class="text" v-if="i < 2">{{ e.customerName }}</view>
                     </view>
                   </view>
-                </view>
-                <view class="flex items-center gap-8" style="font-size: 24rpx">
-                  <view v-if="item.remainingQuantity < item.requiredQuantity">
-                    <view class="flex justify-end">
-                      <view v-if="calculateTimeLeft(item.endTime) != '已结束'" class="flex">
-                        还差
-                        <view style="color: red">
-                          {{ item.remainingQuantity }}
-                        </view>
-                        人
+                </template>
+              </view>
+              <view class="toPay">
+                <view v-if="item.remainingQuantity < item.requiredQuantity" class="numAndTime">
+                  <view class="num">
+                    <view v-if="calculateTimeLeft(item.endTime) != '已结束'" class="flex">
+                      还差
+                      <view class="value">
+                        {{ item.remainingQuantity }}
                       </view>
+                      人
                     </view>
-                    <view style="font-size: 20rpx">{{ calculateTimeLeft(item.endTime) }}</view>
                   </view>
-                  <view
-                    @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
-                    style="height: 100%; background: red; color: white; padding: 8rpx 16rpx; text-align: center"
-                    v-if="calculateTimeLeft(item.endTime) != '已结束'"
-                  >
-                    直接拼
-                  </view>
+                  <view class="time">{{ calculateTimeLeft(item.endTime) }}</view>
+                </view>
+                <view
+                  class="payBtn"
+                  @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
+                  v-if="calculateTimeLeft(item.endTime) != '已结束'"
+                >
+                  直接拼
                 </view>
               </view>
             </view>
           </view>
         </view>
-
-        <view class="image-list">
-          <view class="title" style="font-size: 32rpx; padding-bottom: 32rpx">活动详情</view>
-          <view class="image-li" v-for="(item, index) in pictures" :key="index">
+        <view class="activityDetail">
+          <view class="title">活动详情</view>
+          <view class="imgList" v-for="(item, index) in pictures" :key="index">
             <image :src="item.pictureUrl" alt="" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
     </view>
 
-    <view class="footer flex justify-between items-center" style="padding: 16rpx">
-      <view class="actions-left flex">
-        <view class="icon-group flex flex-col" @click="goHome">
-          <img src="../assets/shouyeicon.png" alt="" class="img" />
-
-          <view>首页</view>
+    <view class="footer">
+      <view class="actions">
+        <view class="item" @click="goHome">
+          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">首页</view>
         </view>
-        <view class="icon-group flex flex-col" @click="showShare">
-          <img src="../assets/shouye_icon.png" alt="" class="img" />
-          <view>分享</view>
+        <view class="item" @click="sharePopup.open()">
+          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <view class="text">分享</view>
         </view>
       </view>
-      <view class="flex flex-1">
-        <view class="btn left" @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)">
-          原价购买(￥{{ details.originalPrice }})
+      <view class="btns">
+        <view class="btn" @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)">
+          <text class="text">原价购买</text>
+          <text class="currency">￥</text>
+          <text class="price"> {{ details.originalPrice }}</text>
         </view>
-        <view class="btn right" @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)">
-          立即拼单(￥{{ details.activityPrice }})
+        <view class="btn" @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)">
+          <text class="text">立即拼单</text>
+          <text class="currency">￥</text>
+          <text class="price"> {{ details.activityPrice }}</text>
         </view>
       </view>
     </view>
@@ -201,16 +157,49 @@
       @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
       v-if="details.enableRecommendExpert"
     >
-      达人
+      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="close"
+        src="@/assets/images/closeBag.svg"
+        mode="widthFix"
+        @click.stop="details.enableRecommendExpert = false"
+      />
     </view>
-    <share-popup ref="sharePopupRef" :shareData="shareData" />
+
+    <uni-popup ref="sharePopup" type="center">
+      <view class="sharePopup">
+        <view class="close" @click="sharePopup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
+        <view class="title"> 分享至 </view>
+        <view class="list">
+          <button open-type="share" class="item">
+            <view class="icon">
+              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+            </view>
+            <view class="text">微信</view>
+          </button>
+          <view class="item" @click="shareTimeLine">
+            <view class="icon">
+              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
+            </view>
+            <view class="text">朋友圈</view>
+          </view>
+        </view>
+
+        <view class="action">
+          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
+        </view>
+      </view>
+    </uni-popup>
+    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
 <script setup lang="ts">
 import header from '../assets/header.png'
 import { checkAndGetUserInfo } from '@/utils/user'
-import SharePopup from '@/components/SharePopup.vue'
+
 /**
  * 拼团活动详情
  */
@@ -230,13 +219,20 @@ import { useActivityStore } from '@/stores/activity'
 // import { storeToRefs } from 'pinia'
 // import { payment } from '@/utils/common'
 // 显示分享弹窗
-
+const sharePopup = ref<any>(null)
 const shareRecordId = ref(null)
 
-const sharePopupRef = ref()
-const showShare = () => {
-  sharePopupRef.value.open()
+// const sharePopupRef = ref()
+
+const shareTimeLine = () => {
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
+  })
+  sharePopup.value.close()
 }
+
 const useStore = useActivityStore()
 
 const hasBackgroundMusic = ref(false)
@@ -245,7 +241,7 @@ const musicActive = ref(false)
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 })
 const bannerPictures = ref<any>([])
-const pictures = ref([])
+const pictures = ref<any>([])
 const joinsList = ref<any>([])
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
@@ -389,13 +385,14 @@ const calculateTimeLeft = (endTime: string) => {
     return '已结束'
   }
 
-  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
   const seconds = Math.floor((diff % (1000 * 60)) / 1000)
 
-  return `还剩${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds
+  return `还剩${days.toString().padStart(2, '0')}天${hours.toString().padStart(2, '0')}小时${minutes
     .toString()
-    .padStart(2, '0')}`
+    .padStart(2, '0')}分钟${seconds.toString().padStart(2, '0')}秒`
 }
 
 const activityId = ref('')
@@ -498,18 +495,23 @@ onUnmounted(() => {
 
 <style setup lang="scss">
 .beMember {
-  width: 88rpx;
-  height: 88rpx;
+  width: 120rpx;
   position: relative;
-  border-radius: 50%;
-  background-color: #8b6ef9;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: fixed;
   right: 20rpx;
   top: 80vh;
+
+  .close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20rpx;
+    z-index: 2;
+  }
+
+  .img {
+    width: 100%;
+  }
 }
 
 .activity-view {
@@ -518,151 +520,388 @@ onUnmounted(() => {
 
 .banner {
   height: 128rpx;
-  width: 750rpx;
-  background: #30294b;
-  opacity: 0.72;
+  width: 100%;
   position: relative;
-  bottom: 128rpx;
+  z-index: 2;
 
-  .banner-tag {
-    // position: absolute;
-    // bottom: 0;
-    // left: 0;
+  .bg {
     width: 100%;
-    height: 128rpx;
-    // border-radius: 10px 10px 0 0;
-    font-size: 14px;
-    color: white;
+    height: 100%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+  }
 
-    .time-box {
-      background: red;
-      padding: 2px 8rpx;
+  .bannerTag {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    padding: 24rpx 28rpx;
+    align-items: center;
+    justify-content: space-between;
+
+    .info {
+      display: flex;
+      flex-direction: column;
+      gap: 14rpx;
+
+      .peopleNum {
+        font-size: 24rpx;
+        color: #fff;
+      }
+
+      .price {
+        display: flex;
+        gap: 24rpx;
+        align-items: flex-end;
+
+        .new {
+          color: #fff;
+          display: flex;
+          align-items: flex-end;
+          font-weight: bold;
+          font-size: 40rpx;
+
+          .small {
+            font-size: 20rpx;
+            font-weight: normal;
+          }
+        }
+
+        .old {
+          font-size: 24rpx;
+          color: #fff;
+          text-decoration: line-through;
+        }
+      }
+    }
+
+    .countDown {
+      display: flex;
+      flex-direction: column;
+      gap: 16rpx;
+
+      .label {
+        font-size: 24rpx;
+        color: #6634b8;
+      }
+
+      .value {
+        display: flex;
+        align-items: center;
+        font-size: 24rpx;
+        color: #8041e6;
+        gap: 8rpx;
+
+        .time {
+          width: 40rpx;
+          height: 44rpx;
+          border-radius: 4rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24rpx;
+          color: #fff;
+          background-color: #8041e6;
+        }
+      }
     }
   }
 }
 
 // 底部样式
 .footer {
-  height: 164rpx;
-  gap: 54rpx;
+  padding: 15rpx 30rpx;
+  padding-bottom: calc(15rpx + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30rpx;
 
-  .actions-left {
-    width: 128rpx;
-    gap: 32rpx;
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 30rpx;
 
-    .icon-group {
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4rpx;
+
       .img {
-        width: 48rpx;
-        height: 48rpx;
+        width: 44rpx;
+        display: block;
+      }
+
+      .text {
+        font-size: 20rpx;
+        color: #13111a;
       }
     }
   }
 
-  .icon-group {
-    font-size: 12px;
-  }
-
-  .btn {
+  .btns {
+    flex: 1;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex: 1;
-    height: 80rpx;
-    color: white;
-    font-size: 12px;
 
-    &.left {
-      background: #8749f5;
-      border-radius: 20px 0 0 20px;
-    }
+    .btn {
+      flex: 1;
+      line-height: 44rpx;
+      display: flex;
+      padding: 14rpx 0;
+      align-items: flex-end;
+      justify-content: center;
+      border-radius: 36rpx;
 
-    &.right {
-      background: red;
-      border-radius: 0 20px 20px 0;
+      .text {
+        font-size: 20rpx;
+      }
+
+      .currency {
+        font-size: 24rpx;
+      }
+
+      .price {
+        font-size: 32rpx;
+      }
+
+      &:nth-child(1) {
+        background-color: rgba(128, 65, 230, 0.1);
+        color: rgb(128, 65, 230);
+      }
+
+      &:nth-child(2) {
+        background-color: rgb(128, 65, 230);
+        color: #fff;
+      }
     }
   }
 }
 
 // 内容区域
 .content {
-  .details {
-    padding: 24rpx 20rpx;
-
-    .info-li {
-      padding: 8rpx 0;
-    }
-
-    .tag-list {
-      margin: 16rpx 0;
-    }
-
-    .tag-li {
-      padding: 10rpx 30rpx;
-      background: #e31a36;
-      font-size: 20rpx;
-      color: #fefeff;
-      // border-radius: 5px;
-    }
-
-    .tag-list {
-      // padding: 10rpx 30rpx;
-      font-size: 22rpx;
-      color: #000000;
-      // border-radius: 5px;
-    }
-  }
-
-  .image-list {
-    padding: 0 16rpx;
-    margin-top: 32rpx;
-  }
-
-  .image-li {
-    margin-bottom: 20rpx;
-    width: 100%;
-
-    // height: 412rpx;
-    // background: #ccc;
-    .img {
-      width: 100%;
-    }
-  }
-}
-
-.details-top {
-  // height: 252rpx;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 20rpx;
+  background-color: #f8f7fa;
 
-  .title {
-    color: #13111a;
-    font-size: 32rpx;
-  }
+  .details {
+    background-color: #fff;
+    padding: 24rpx 30rpx;
 
-  .enableJoin {
-    padding: 12rpx 0;
-    display: flex;
-    align-items: center;
-    gap: 18rpx;
+    .title {
+      color: #13111a;
+      font-size: 32rpx;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    .text {
-      font-size: 24rpx;
-      line-height: 32rpx;
+    .enableJoin {
+      padding: 12rpx 0;
+      display: flex;
+      align-items: center;
+      gap: 18rpx;
 
-      &.type_1 {
-        color: #e48304;
+      .text {
+        font-size: 24rpx;
+        line-height: 32rpx;
+
+        &.type_1 {
+          color: #e48304;
+        }
+
+        &.type_2 {
+          color: #13b108;
+        }
+      }
+    }
+
+    .address {
+      display: flex;
+      gap: 8rpx;
+      align-items: center;
+
+      .icon {
+        width: 24rpx;
       }
 
-      &.type_2 {
-        color: #13b108;
+      .text {
+        font-size: 20rpx;
+        color: rgb(77, 75, 83);
+      }
+    }
+
+    .tagList {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8rpx;
+
+      .tagItem {
+        font-size: 20rpx;
+        background-color: rgba(128, 65, 230, 0.1);
+        padding: 0 22rpx;
+        height: 48rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24rpx;
+        color: #8041e6;
       }
     }
   }
-}
 
-.join-group {
-  max-height: 400rpx;
+  .join {
+    padding: 24rpx 30rpx;
+    background-color: #fff;
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .title {
+        font-size: 32rpx;
+        color: #13111a;
+      }
+
+      .findMore {
+        display: flex;
+        align-items: center;
+        gap: 12rpx;
+
+        .text {
+          font-size: 24rpx;
+          color: #898495;
+        }
+
+        .icon {
+          width: 24rpx;
+        }
+      }
+    }
+
+    .list {
+      display: flex;
+      padding-top: 40rpx;
+      flex-direction: column;
+      gap: 50rpx;
+
+      .item {
+        display: flex;
+        justify-content: space-between;
+
+        .info {
+          display: flex;
+          align-items: center;
+          gap: 18rpx;
+
+          .avatar {
+            display: flex;
+            align-items: center;
+            gap: -22rpx;
+
+            .aItem {
+              .img {
+                width: 52rpx;
+                height: 52rpx;
+                display: block;
+              }
+
+              .empty {
+                width: 52rpx;
+                height: 52rpx;
+                background-color: #8041e6;
+                color: #fff;
+                display: flex;
+                align-content: center;
+                justify-content: center;
+                border-radius: 50%;
+                font-size: 28rpx;
+              }
+            }
+          }
+
+          .name {
+            display: flex;
+            align-items: center;
+            gap: 4rpx;
+
+            .nItem {
+              .text {
+                font-size: 28rpx;
+                color: #13111a;
+              }
+            }
+          }
+        }
+
+        .toPay {
+          display: flex;
+          align-items: center;
+          gap: 16rpx;
+
+          .numAndTime {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10rpx;
+
+            .num {
+              font-size: 20rpx;
+              color: #0d0919;
+            }
+
+            .time {
+              font-size: 20rpx;
+              color: #13111a;
+            }
+          }
+
+          .payBtn {
+            width: 122rpx;
+            height: 48rpx;
+            background-color: #8041e6;
+            border-radius: 24rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20rpx;
+          }
+        }
+      }
+    }
+  }
+
+  .activityDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 24rpx;
+    padding: 24rpx 30rpx;
+    background-color: #fff;
+
+    .title {
+      font-size: 32rpx;
+      color: #13111a;
+    }
+
+    .imgList {
+      display: flex;
+      flex-direction: column;
+      gap: 30rpx;
+
+      .img {
+        width: 100%;
+        display: block;
+      }
+    }
+  }
 }
 
 .flex-1 {
@@ -674,11 +913,6 @@ onUnmounted(() => {
   font-size: 24rpx;
   color: #13111a;
   padding-top: 12rpx;
-}
-
-.join-list {
-  max-height: 300rpx;
-  overflow: auto;
 }
 
 .info-list {
@@ -708,11 +942,27 @@ onUnmounted(() => {
   }
 }
 
+.end {
+  width: 100%;
+  height: 488rpx;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background-color: #3e3b41;
+  font-size: 72rpx;
+  color: #e2e2e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+}
+
 .video {
   position: absolute;
   top: 20rpx;
   right: 20rpx;
-  z-index: 99;
+  z-index: 2;
 
   .img {
     width: 64rpx;
@@ -723,7 +973,82 @@ onUnmounted(() => {
     }
   }
 }
+.sharePopup {
+  background-color: #fff;
+  margin: auto;
+  width: 640rpx;
+  box-sizing: border-box;
+  padding: 36rpx 64rpx 64rpx;
+  position: relative;
+  border-radius: 32rpx;
 
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .list {
+    padding: 64rpx 0 80rpx;
+    display: flex;
+    gap: 70rpx;
+
+    .item {
+      flex: 1;
+      padding: 16rpx 0;
+      border-radius: 4rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .icon {
+        width: 60rpx;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+        line-height: 1;
+      }
+
+      &:nth-child(1) {
+        background-color: #f7fcf5;
+      }
+
+      &:nth-child(2) {
+        background-color: #fffaf6;
+      }
+    }
+  }
+
+  .cancel {
+    width: 100%;
+    background-color: #edebf2;
+    border-radius: 36rpx;
+    height: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34rpx;
+    color: #4d4b53;
+  }
+}
 @keyframes rotate {
   0% {
     transform: rotate(0deg);

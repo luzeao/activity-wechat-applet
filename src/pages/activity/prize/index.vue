@@ -1,6 +1,14 @@
 <template>
   <view class="container">
-    <view class="audio">
+    <navigationBar :background="'transparent'">
+      <template>
+        <view class="back">
+          <image class="left_icon_back" mode="widthFix" src="@/assets/images/back.svg" @click="goBack"> </image>
+          <view class="title"> 活动详情 </view>
+        </view>
+      </template>
+    </navigationBar>
+    <view class="audio" v-if="activityInfo.activityStateCode !== 4">
       <image
         :class="['img', { active: musicActive }]"
         src="@/assets/images/music.svg"
@@ -10,8 +18,11 @@
       >
       </image>
     </view>
-    <view class="prize-container">
-      <image src="../assets/bgcbg.png" class="bgcimg"></image>
+
+    <view class="bg">
+      <image class="img" src="@/assets/images/prize_bg.svg" mode="widthFix" />
+    </view>
+    <!-- <view class="prize-container">
       <view class="prize-item-container" style="margin: 60rpx">
         <view class="prize-item" v-for="(prize, index) in prizeList" :key="index">
           <image v-if="currentIndex === index" src="../assets/active.png" class="bgcred"></image>
@@ -36,16 +47,47 @@
           </view>
         </view>
       </view>
+    </view> -->
+
+    <view class="trueTable">
+      <image class="tBg" src="@/assets/images/tureTable.svg" mode="widthFix" />
+      <view class="tableContainer">
+        <view :class="['item', { active: currentIndex === index }]" v-for="(item, index) in prizeList" :key="index">
+          <template v-if="index === 4">
+            <template v-if="activityInfo.activityStateCode === 4">
+              <view class="fail">活动已结束</view>
+            </template>
+            <template v-else>
+              <view class="action" @click="handleClick"> 点击抽奖 </view>
+              <view class="chance"> 还剩 {{ remainingTimes }} 次机会 </view>
+            </template>
+          </template>
+          <template v-else>
+            <image class="good" :src="item.prizePictureUrl" mode="aspectFill" />
+            <view class="describe">{{ item.prizeName }}</view>
+          </template>
+        </view>
+      </view>
     </view>
 
-    <view class="button-container">
+    <!-- <view class="button-container">
       <view class="button-item" @click="toWinningPrize">
         <image src="../assets/button.png" class="button-img"></image>
         <button class="record-button">中奖记录</button>
       </view>
-      <view class="button-item" @click="showShare">
+      <view class="button-item" @click="sharePopup.open()">
         <image src="../assets/button.png" class="button-img"></image>
         <button class="invite-button">邀请好友</button>
+      </view>
+    </view> -->
+    <view class="actionsBtn">
+      <view class="item">
+        <image class="icon" src="../assets/record.svg" mode="widthFix" />
+        <view class="text"> 中奖记录 </view>
+      </view>
+      <view class="item">
+        <image class="icon" src="../assets/share.svg" mode="widthFix" />
+        <view class="text"> 邀请好友 </view>
       </view>
     </view>
 
@@ -68,36 +110,81 @@
     <!-- 弹窗区域 -->
     <view>
       <uni-popup ref="popup" type="center" :animation="false">
-        <view class="popup-content" v-if="!winningval.winning">
-          <view class="popup-title">很遗憾，未中奖</view>
-          <view class="popup-cont" style="text-align: center">
-            <image src="../assets/nosmile.png" class="popup-img"></image>
-            <view class="popup-text">这次未中奖，下次好运爆棚</view>
+        <view class="errorPopup" v-if="!winningval.winning">
+          <view class="close" @click="openclose">
+            <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
           </view>
-          <view class="popup-button">
-            <button class="popup-button-item" @click="openclose">继续抽奖</button>
+          <view class="goodsImg">
+            <image src="../assets/errorImg.svg" class="img" />
           </view>
+          <view class="title">很遗憾，未中奖</view>
+          <view class="notice"> 这次未中奖!下次好运爆棚 </view>
+          <view class="button" @click="openclose"> 我知道了 </view>
         </view>
-        <view class="popup-content" v-else>
-          <view class="popup-title">恭喜你获得{{ winningval.prizeName }}</view>
+        <view class="successPopup" v-else>
+          <view class="close" @click="openclose">
+            <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+          </view>
+          <view class="goodsImg">
+            <image class="img" :src="winningval.prizePictureUrl" mode="widthFix" />
+          </view>
+          <view class="title">恭喜获得{{ winningval.prizeName }}奖品</view>
+          <view class="notice"> 可在个人中心——中奖记录中查看 </view>
+          <view class="describe"> 使用方法一：1、进入编辑界面2、点击“资源”—点击“ArcoDesign”即可拖拽使用 </view>
+          <view class="button" @click="openclose"> 我知道了 </view>
+          <!-- <view class="popup-title">恭喜你获得{{ winningval.prizeName }}</view>
           <view class="popup-cont" style="text-align: center">
             <image :src="winningval.prizePictureUrl" class="popup-img"></image>
             <view class="popup-text">可在个人中心——中奖记录中查看</view>
           </view>
           <view class="popup-button">
             <button class="popup-button-item" @click="openclose">我知道了</button>
-          </view>
+          </view> -->
         </view>
       </uni-popup>
     </view>
+
     <view
       class="beMember"
       @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
       v-if="activityInfo.enableRecommendExpert"
     >
-      达人
+      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="close"
+        src="@/assets/images/closeBag.svg"
+        mode="widthFix"
+        @click.stop="activityInfo.enableRecommendExpert = false"
+      />
     </view>
-    <share-popup ref="sharePopupRef" :shareData="shareData" />
+
+    <uni-popup ref="sharePopup" type="center">
+      <view class="sharePopup">
+        <view class="close" @click="sharePopup.close()">
+          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+        </view>
+        <view class="title"> 分享至 </view>
+        <view class="list">
+          <button open-type="share" class="item">
+            <view class="icon">
+              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+            </view>
+            <view class="text">微信</view>
+          </button>
+          <view class="item" @click="shareTimeLine">
+            <view class="icon">
+              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
+            </view>
+            <view class="text">朋友圈</view>
+          </view>
+        </view>
+
+        <view class="action">
+          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
+        </view>
+      </view>
+    </uni-popup>
+    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
@@ -112,25 +199,33 @@ import {
 } from '@/api/group'
 import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo } from '@/utils/user'
-import SharePopup from '@/components/SharePopup.vue'
+// import SharePopup from '@/components/SharePopup.vue'
 // 基础数据
 const activityId = ref('')
 const popup = ref()
-const recordList = ref([])
-const prizeList = ref([])
+const recordList = ref<any>([])
+const prizeList = ref<any>([])
 const remainingTimes = ref(0)
-const currentIndex = ref(0)
+const currentIndex = ref(-1)
 
 const musicActive = ref(true)
 const hasBackgroundMusic = ref(false)
 
-const activityInfo = ref<any>()
+const activityInfo = ref<any>({})
 
-// 弹窗控制
-const sharePopupRef = ref()
-// 显示分享弹窗
-const showShare = () => {
-  sharePopupRef.value.open()
+const sharePopup = ref<any>(null)
+
+const goBack = () => {
+  uni.navigateBack()
+}
+
+const shareTimeLine = () => {
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
+  })
+  sharePopup.value.close()
 }
 const shareData = reactive({
   title: '',
@@ -264,7 +359,7 @@ function frame() {
 }
 
 // 点击抽奖
-const handleClick = async (prize: any) => {
+const handleClick = async () => {
   const userInfo = await checkAndGetUserInfo(() => {
     handelChance(activityId.value)
   })
@@ -385,19 +480,51 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.beMember {
-  width: 88rpx;
-  height: 88rpx;
-  position: relative;
-  border-radius: 50%;
-  background-color: #8b6ef9;
-  color: #fff;
+.back {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  position: relative; // 确保 back 元素在 backGround 上方
+  z-index: 2; // 确保 back 元素在 backGround 上方
+  padding: 0 30rpx;
+  box-sizing: border-box;
+
+  .left_icon_back {
+    width: 24rpx;
+    display: block;
+  }
+
+  .title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100%;
+    font-size: 34rpx;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.beMember {
+  width: 120rpx;
+  position: relative;
   position: fixed;
   right: 20rpx;
   top: 80vh;
+
+  .close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20rpx;
+    z-index: 2;
+  }
+
+  .img {
+    width: 100%;
+  }
 }
 
 .container {
@@ -405,8 +532,149 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(183deg, rgba(177, 120, 229, 0.51) 0%, #f39bdd 100%);
   padding: 20rpx;
+  position: relative;
+  z-index: 2;
+
+  .bg {
+    position: absolute;
+    z-index: -1;
+    background-color: #8041e6;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+
+    .img {
+      width: 100%;
+      display: block;
+    }
+  }
+
+  .trueTable {
+    position: relative;
+    margin-top: 270rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    width: 690rpx;
+
+    .tBg {
+      position: relative;
+      width: 100%;
+      display: block;
+      z-index: -1;
+    }
+
+    .tableContainer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600rpx;
+      height: 600rpx;
+      gap: 4rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      .item {
+        width: calc((100% / 3) - 8rpx);
+        height: calc((100% / 3) - 8rpx);
+        border-radius: 32rpx;
+        background-color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16rpx;
+
+        .good {
+          width: 112rpx;
+          height: 112rpx;
+          background-color: #eaeaea;
+          border-radius: 16rpx;
+        }
+
+        .describe {
+          color: #8041e6;
+          line-height: 1;
+          font-size: 24rpx;
+        }
+
+        .action {
+          color: rgb(254, 158, 4);
+          -webkit-text-stroke: 3rpx #fff;
+        }
+
+        .fail {
+          width: 100%;
+          height: 100%;
+          background-color: #c5c5c5;
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 32rpx;
+          font-size: 28rpx;
+        }
+
+        .chance {
+          font-size: 24rpx;
+          color: #ffffff;
+        }
+
+        &.active {
+          background-color: #8041e6;
+
+          .good {
+            background-color: #8041e6;
+          }
+
+          .describe {
+            color: #fff;
+          }
+        }
+
+        &:nth-child(5) {
+          background-image: linear-gradient(to top, rgb(170, 59, 238), rgb(253, 248, 254));
+        }
+      }
+    }
+  }
+
+  .actionsBtn {
+    padding: 36rpx 30rpx 22rpx;
+    display: flex;
+    gap: 22rpx;
+    width: 100%;
+
+    .item {
+      display: flex;
+      flex: 1;
+      height: 72rpx;
+      align-items: center;
+      justify-content: center;
+      gap: 10rpx;
+      background-image: linear-gradient(to bottom, rgb(252, 234, 249), rgb(247, 204, 241));
+      border-bottom: 2rpx solid #fff;
+      border-right: 1rpx solid #fff;
+      border-left: 1rpx solid #fff;
+      border-radius: 36rpx;
+
+      .icon {
+        width: 24rpx;
+        display: block;
+      }
+
+      .text {
+        font-size: 28rpx;
+        color: #0d0919;
+      }
+    }
+  }
 }
 
 .prize-container {
@@ -606,7 +874,7 @@ onUnmounted(() => {
 
 .audio {
   position: fixed;
-  top: 20rpx;
+  top: 210rpx;
   right: 20rpx;
   z-index: 99;
 
@@ -620,6 +888,83 @@ onUnmounted(() => {
   }
 }
 
+.sharePopup {
+  background-color: #fff;
+  margin: auto;
+  width: 640rpx;
+  box-sizing: border-box;
+  padding: 36rpx 64rpx 64rpx;
+  position: relative;
+  border-radius: 32rpx;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .list {
+    padding: 64rpx 0 80rpx;
+    display: flex;
+    gap: 70rpx;
+
+    .item {
+      flex: 1;
+      padding: 16rpx 0;
+      border-radius: 4rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .icon {
+        width: 60rpx;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+        line-height: 1;
+      }
+
+      &:nth-child(1) {
+        background-color: #f7fcf5;
+      }
+
+      &:nth-child(2) {
+        background-color: #fffaf6;
+      }
+    }
+  }
+
+  .cancel {
+    width: 100%;
+    background-color: #edebf2;
+    border-radius: 36rpx;
+    height: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34rpx;
+    color: #4d4b53;
+  }
+}
+
 @keyframes rotate {
   0% {
     transform: rotate(0deg);
@@ -627,6 +972,142 @@ onUnmounted(() => {
 
   100% {
     transform: rotate(360deg);
+  }
+}
+
+.successPopup {
+  position: relative;
+  background-color: #fff;
+  border-radius: 32rpx;
+  width: 640rpx;
+  overflow: hidden;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .goodsImg {
+    margin: auto;
+    margin-top: 120rpx;
+    border-radius: 16rpx;
+    overflow: hidden;
+    width: 232rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    padding-top: 48rpx;
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .notice {
+    padding-top: 8rpx;
+    color: #4d4b53;
+    font-size: 26rpx;
+    text-align: center;
+    max-width: 544rpx;
+    margin: auto;
+  }
+
+  .describe {
+    padding: 48rpx 0;
+    color: #4d4b53;
+    font-size: 24rpx;
+    max-width: 544rpx;
+    margin: auto;
+  }
+
+  .button {
+    width: 320rpx;
+    height: 72rpx;
+    margin: auto;
+    border-radius: 36rpx;
+    background-color: #8041e6;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 54rpx;
+  }
+}
+
+.errorPopup {
+  position: relative;
+  background-color: #fff;
+  border-radius: 32rpx;
+  width: 640rpx;
+  overflow: hidden;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .goodsImg {
+    margin: auto;
+    margin-top: 120rpx;
+    border-radius: 16rpx;
+    overflow: hidden;
+    width: 232rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    padding-top: 48rpx;
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .notice {
+    padding-top: 8rpx;
+    color: #4d4b53;
+    font-size: 26rpx;
+    text-align: center;
+    max-width: 544rpx;
+    margin: auto;
+  }
+
+  .describe {
+    padding: 48rpx 0;
+    color: #4d4b53;
+    font-size: 24rpx;
+    max-width: 544rpx;
+    margin: auto;
+  }
+
+  .button {
+    width: 320rpx;
+    height: 72rpx;
+    margin: auto;
+    border-radius: 36rpx;
+    background-color: #8041e6;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 54rpx;
   }
 }
 </style>

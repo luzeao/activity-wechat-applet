@@ -1,0 +1,18 @@
+<svg width="18.000000" height="18.000000" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>
+			Created with Pixso.
+	</desc>
+	<defs>
+		<clipPath id="clip198_3157">
+			<rect id="订单" width="18.000000" height="18.000000" fill="white" fill-opacity="0"/>
+		</clipPath>
+	</defs>
+	<g clip-path="url(#clip198_3157)">
+		<path id="path" d="M12.39 2.62L14.25 2.62C14.66 2.62 15 2.96 15 3.37L15 15.75C15 16.16 14.66 16.5 14.25 16.5L3.75 16.5C3.33 16.5 3 16.16 3 15.75L3 3.37C3 2.96 3.33 2.62 3.75 2.62L6 2.62L6.37 2.62L6.37 3.75L11.62 3.75L11.62 2.62L12.39 2.62Z" fill="#904BFF" fill-opacity="1.000000" fill-rule="nonzero"/>
+		<path id="path" d="M14.25 2.62C14.66 2.62 15 2.96 15 3.37L15 15.75C15 16.16 14.66 16.5 14.25 16.5L3.75 16.5C3.33 16.5 3 16.16 3 15.75L3 3.37C3 2.96 3.33 2.62 3.75 2.62L6 2.62L6.37 2.62L6.37 3.75L11.62 3.75L11.62 2.62L12.39 2.62L14.25 2.62Z" stroke="#FFFFFF" stroke-opacity="0" stroke-width="1.000000" stroke-linejoin="round"/>
+		<rect id="rect" x="6.375000" y="1.500000" width="5.250000" height="2.250000" fill="#904BFF" fill-opacity="1.000000"/>
+		<rect id="rect" x="6.375000" y="1.500000" width="5.250000" height="2.250000" stroke="#FFFFFF" stroke-opacity="1.000000" stroke-width="1.000000" stroke-linejoin="round"/>
+		<path id="path" d="M9.59 6.62L9.59 6.59C9.89 6.29 10.35 6.29 10.65 6.59C10.95 6.89 10.95 7.35 10.65 7.65L10.62 7.65L9.59 6.62ZM8.4 13.62L8.4 13.65C8.1 13.95 7.64 13.95 7.34 13.65C7.04 13.35 7.04 12.89 7.34 12.59L7.37 12.59L8.4 13.62Z" fill="#000000" fill-opacity="0" fill-rule="nonzero"/>
+		<path id="path" d="M10.12 7.12L7.12 10.12L10.87 10.12L7.87 13.12" stroke="#FFFFFF" stroke-opacity="1.000000" stroke-width="1.500000" stroke-linejoin="round" stroke-linecap="round"/>
+	</g>
+</svg>

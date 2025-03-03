@@ -8,6 +8,14 @@ export const apiActivityRecords = <T>(data: any) => {
     data,
   })
 }
+// 获取推荐活动
+export const apiRecommendActivityRecords = <T>(data: any) => {
+  return http<T>({
+    url: '/api/activity/recommend/records',
+    method: 'GET',
+    data,
+  })
+}
 
 // 详情 - 获取 拼团活动 拼团记录
 export const getGroupBuyRecords = <T>(id: any) => {
@@ -421,5 +429,52 @@ export const getActivityManyMerchantApplyHandle = <T>(data?: any) => {
     url: '/api/registration/activity/involved/optional/merchant',
     method: 'POST',
     data,
+  })
+}
+
+/**
+ * 获取分佣记录
+ * @param data
+ * @returns
+ */
+export const getCommissionRecordsHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/commission/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 提现记录
+ * @param data
+ * @returns
+ */
+export const getWithdrawalRecordsHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/reward/settlement/records',
+    method: 'GET',
+    data,
+  })
+}
+/**
+ * 取消收款
+ * @param data
+ * @returns
+ */
+export const getCancelReceiveHandle = <T>(recordId?: any) => {
+  return http<T>({
+    url: `/api/expert/cancel/receive/${recordId}`,
+    method: 'POST',
+  })
+}
+/**
+ * 确认达人提现收款
+ * @param data
+ * @returns
+ */
+export const getConfirmReceiveHandle = <T>(recordId?: any) => {
+  return http<T>({
+    url: `/api/expert/confirm/receive/${recordId} `,
+    method: 'POST',
   })
 }

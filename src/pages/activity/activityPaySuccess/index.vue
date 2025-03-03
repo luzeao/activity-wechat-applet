@@ -7,7 +7,9 @@
     <view :class="['payStatus', `type_${status}`]"> {{ Number(status) === 1 ? '支付成功' : '支付失败' }} </view>
     <view class="actions">
       <view class="back btn" @click="back"> 留在活动页 </view>
-      <view class="findDetail btn" @click="toDetail"> 查看{{ Number(activityType) === 1 ? '拼团' : '报名' }}记录 </view>
+      <view class="findDetail btn" @click="toDetail">
+        查看{{ Number(activityType) === 1 ? '拼团' : Number(activityType) === 2 ? '报名' : '订单' }}记录
+      </view>
     </view>
   </div>
 </template>
@@ -25,7 +27,12 @@ const back = () => {
 }
 
 const toDetail = () => {
-  const url = Number(activityType.value) === 1 ? '/pages/my/group-details/index' : '/pages/my/voting-details/index'
+  const url =
+    Number(activityType.value) === 1
+      ? '/pages/my/group-details/index'
+      : Number(activityType.value) === 2
+        ? '/pages/my/voting-details/index'
+        : 'pages/my/order-details/index'
   uni.navigateTo({
     url,
   })
