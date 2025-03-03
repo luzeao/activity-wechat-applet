@@ -52,15 +52,15 @@
             </view>
             <view class="goods-info">
               <view class="goods-title">{{ item.prizeName }}</view>
-              <view class="price"> ¥ {{ item.activityPrice }} </view>
+              <!-- <view class="price"> ¥ {{ item.activityPrice }} </view> -->
               <view class="location">
                 <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
+              <view class="time">失效时间：{{ item.prizeExpireDate }}</view>
             </view>
           </view>
           <view class="other">
-            <view class="time">兑效时间：{{ item.prizeExpireDate }}</view>
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
                 <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
@@ -389,6 +389,11 @@ onMounted(() => {
             text-overflow: ellipsis;
           }
         }
+
+        .time {
+          font-size: 20rpx;
+          color: #999999;
+        }
       }
     }
 
@@ -396,7 +401,7 @@ onMounted(() => {
       padding: 24rpx 20rpx;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
 
       .time {
         font-size: 20rpx;
