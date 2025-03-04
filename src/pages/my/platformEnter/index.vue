@@ -71,6 +71,8 @@ const join = async () => {
   const res: any = await expertJoinHandle(params)
   if (res.code === 2000) {
     if (cityId.value) {
+      console.log('走这里')
+
       uni.showToast({
         title: res.data.state,
         icon: 'none',
@@ -91,6 +93,7 @@ const join = async () => {
         })
       }, 1000)
     } else {
+      console.log('走这里2')
       uni.showToast({
         title: res.data.state,
         icon: 'none',
@@ -99,7 +102,7 @@ const join = async () => {
       setTimeout(() => {
         uni.showModal({
           title: '提示',
-          content: '返回上一页?',
+          content: res.msg,
           showCancel: false,
           confirmText: '确定',
           success: (res) => {

@@ -37,7 +37,7 @@
 
       <view class="content">
         <view class="details">
-          <view class="title" style="font-size: 32rpx">{{ details.activityTitle }}</view>
+          <view class="title">{{ details.activityTitle }}</view>
           <view class="enableJoin">
             <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
             <view class="text type_2" v-else>本活动老学员可参加</view>
@@ -77,12 +77,13 @@
       </view>
       <view class="btns">
         <view
-          :class="['btn', { active: activityData && activityData.activityStateCode !== 4 }]"
+          :class="['btn', { active: activityData && activityData.activityStateCode !== 4 }, { disabled: quoteFull }]"
           @click="handleToEnroll"
         >
-          <text v-if="activityData" class="text">
+          <text v-if="activityData && !quoteFull" class="text">
             {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }}
           </text>
+          <text v-else class="text"> 名额已满 </text>
         </view>
       </view>
     </view>
@@ -149,7 +150,7 @@ import shijian from '../assets/shijian.png'
 import time from '../assets/time.png'
 import money from '../assets/money.png'
 import people from '../assets/people.png'
-// import leader from '../assets/leader.png'
+import leader from '../assets/leader.png'
 import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import organization from '@/assets/images/organization.svg'
@@ -204,6 +205,7 @@ const handleToHome = () => {
 const courseNum = ref(0)
 const handleToEnroll = async () => {
   if (activityData.value.activityStateCode === 4) return
+  if (quoteFull.value) return
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return (loginPopupFlag.value = true)
 
@@ -318,13 +320,12 @@ const shareData = reactive({
 })
 
 const activityData = ref<any>()
-
+const quoteFull = ref<boolean>(false)
 const getActivityInfo = async (activityId: string) => {
   const res = await getRegistrationActivityInfo(activityId)
   const data = res.data as ActivityInfo
-  // initAudio('https://web-ext-storage.dcloud.net.cn/uni-app/ForElise.mp3')
-  // hasBackgroundMusic.value = true
   activityData.value = data
+  quoteFull.value = data.quoteFull
   if (data.backgroundMusic) {
     initAudio(data.backgroundMusic)
     hasBackgroundMusic.value = true
@@ -352,13 +353,13 @@ const getActivityInfo = async (activityId: string) => {
     {
       ...details.value.info?.[3],
       icon: people,
-      name: data.activityQuota + '人',
+      name: data.platformed ? '不限' : data.activityQuota + '人',
     },
-    // {
-    //   ...details.value.info?.[4],
-    //   icon: leader,
-    //   name: data.activityDirector,
-    // },
+    {
+      ...details.value.info?.[4],
+      icon: leader,
+      name: data.activityDirector,
+    },
     {
       ...details.value.info?.[5],
       icon: phone,
@@ -369,7 +370,7 @@ const getActivityInfo = async (activityId: string) => {
       icon: address,
       name: data.activityAddress,
     },
-  ]
+  ].filter((item) => (data.platformed ? item.label != '活动负责人电话' : item))
 
   details.value = {
     ...details.value,
@@ -664,6 +665,9 @@ onHide(() => {
       &.active {
         background-color: #8041e6;
       }
+      &.disabled {
+        background-color: #c5c5c5 !important;
+      }
     }
   }
 }
@@ -680,8 +684,14 @@ onHide(() => {
     padding: 20rpx 30rpx;
 
     .title {
-      font-size: 325rpx;
+      font-size: 32rpx;
+      word-break: break-all;
       color: #0d0919;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .info-li {
