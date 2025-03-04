@@ -47,10 +47,11 @@
       <swiper class="swiper" @change="changIndex">
         <swiper-item v-for="item in bannerList" :key="item.activityId">
           <image
-            v-if="item.activityCoverPictureUrl"
-            :src="item.activityCoverPictureUrl"
+            v-if="item.bannerPictureUrl"
+            :src="item.bannerPictureUrl"
             mode="scaleToFill"
             style="width: 100%; height: 100%"
+            @click="nextPage(item)"
           />
           <image v-else src="@/assets/images/lack.svg" mode="aspectFill" style="width: 100%; height: 100%" />
         </swiper-item>
@@ -223,6 +224,7 @@ import SelectIcon from '@/assets/images/select.svg'
 import BlockIcon from '@/assets/images/block.svg'
 import ListIcon from '@/assets/images/list.svg'
 import { reactive } from 'vue'
+import { getHomeBannerDataHandle } from '@/api/home'
 
 const navBarHeight = ref(0)
 
@@ -303,19 +305,18 @@ const init = async () => {
 }
 
 const getBanner = async (cityId: string) => {
-  if (!cityId) return
-  const { data, code } = await getActivityPopularRecords({
-    cityId,
-    isAll: process.env.NODE_ENV === 'development',
-  })
-
-  if (code === 2000) {
-    const { items } = data
-    console.log(items, 'items')
-    bannerList.value = items
+  const res: any = await getHomeBannerDataHandle({})
+  if (res.code === 2000) {
+    bannerList.value = res.data.items
   }
 }
-
+const nextPage = (item: any) => {
+  if (item.isJump) {
+    uni.navigateTo({
+      url: '/' + item.jumpPage,
+    })
+  }
+}
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const recommendFinished = ref(false)
