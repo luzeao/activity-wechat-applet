@@ -513,6 +513,7 @@ onUnload(() => {
     gap: 20rpx;
 
     .list-group {
+      width: 100%;
       background-color: #fff;
       gap: 16rpx;
       border-radius: 12rpx;
