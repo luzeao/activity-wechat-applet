@@ -124,6 +124,8 @@ const onHomeClick = () => {
 onLoad((options: any) => {
   cityId.value = options.cityId
   channel.value = options.channel
+  console.log(options, 'options')
+
   if (cityId.value || channel.value) {
     joinFlag.value = true
   }

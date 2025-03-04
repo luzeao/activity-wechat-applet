@@ -30,9 +30,13 @@
         </view>
       </view>
 
-      <view class="shareActivity" v-if="userInfo?.enableRecommendExpert && userInfo?.customerName">
+      <view class="shareActivity" v-if="userInfo?.enableRecommendExpert">
         <view class="describe">分享活动，领红包</view>
-        <view class="toShare" @click="nextPage('/pages/my/platformEnter/index')">去参与</view>
+        <view
+          class="toShare"
+          @click="nextPage(`/pages/my/platformEnter/index?channel=${userInfo?.recommendExpertChannel}`)"
+          >去参与</view
+        >
       </view>
     </view>
 
@@ -110,7 +114,8 @@ const userInfo = ref({
   customerName: '',
   avatarUrl: '',
   promoter: false,
-  enableRecommendExpert: true,
+  enableRecommendExpert: false,
+  recommendExpertChannel: null,
 })
 
 const navBarHeight = ref()

@@ -99,10 +99,10 @@ const activityPay = async () => {
         let url
         if (res.data.followingActivityId) {
           url =
-            '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' +
+            '/pages/activity/activityPaySuccess/index?activityType=1&status=1&followingActivityId=' +
             res.data.followingActivityId
         } else {
-          url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
+          url = '/pages/activity/activityPaySuccess/index?activityType=1&status=1'
         }
         uni.navigateTo({
           url,

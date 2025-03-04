@@ -470,6 +470,7 @@ const getActivityId = async (sceneRecordId: any) => {
   const res: any = await getActivityBySceneHandle(sceneRecordId)
   if (res.code === 2000) {
     activityId.value = res.data.activityId
+    shareRecordId.value = res.data.shareRecordId
   }
 }
 onShareAppMessage((res: any) => {
@@ -552,6 +553,8 @@ const init = async (scene: string, options: any) => {
 }
 
 onLoad((options: any) => {
+  console.log(options, 'options')
+
   const scene = decodeURIComponent(options.scene)
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
