@@ -10,7 +10,7 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
 
   // console.log(token, userStore.userInfo, 'token')
 
-  if (isLogin.data.online) {
+  if (!isLogin.data.online || !token) {
     // console.log('token不存在----------------------------');
     userStore.clearAll()
     await wxLogin()
