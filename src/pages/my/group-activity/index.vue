@@ -140,7 +140,7 @@ const shareData = ref({
   imageUrl: '',
   shareRecordId: '',
   activityId: 0,
-  activityTypeCode: '',
+  activityTypeCode: null,
 })
 type List = ListItem[]
 
@@ -196,17 +196,19 @@ const saveToLocal = () => {
 
 onShareAppMessage(() => {
   let path
-  if (shareData.value.activityTypeCode === '2') {
+  if (shareData.value.activityTypeCode === 2) {
     path = `/pages/activity/enroll/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
-  } else if (shareData.value.activityTypeCode === '1') {
+  } else if (shareData.value.activityTypeCode === 1) {
     path = `/pages/activity/group/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
   }
+  console.log(path, 'path')
+
   const params = {
     title: shareData.value.title,
     path, // 路径+参数直接拼接到 path
     imageUrl: shareData.value.imageUrl,
   }
-  console.log('shareData', shareData)
+  console.log('params', params)
 
   return {
     ...params,
