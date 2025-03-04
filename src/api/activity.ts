@@ -345,6 +345,18 @@ export const getActivityPosterHandle = <T>(activityId?: any) => {
     responseType: 'arraybuffer',
   })
 }
+
+/**
+ * 获取活动分享海报
+ * @param data
+ * @returns
+ */
+export const getActivityPosterHandleUrl = <T>(activityId?: any) => {
+  return http<T>({
+    url: `/api/activity/share/poster/url/${activityId}`,
+    method: 'GET',
+  })
+}
 /**
  * 获取活动分享记录
  * @param data

@@ -1,20 +1,21 @@
+<!-- eslint-disable vue/return-in-computed-property -->
 <template>
   <div class="page">
     <view class="tabs">
       <view
-        :class="['item', { active: tabIndex === item.id }]"
+        :class="['item', { active: tabIndex === item.keyId }]"
         v-for="item in tabList"
-        :key="item.id"
-        @click="tabIndex = item.id"
+        :key="item.keyId"
+        @click="changeTab(item.keyId)"
       >
-        {{ item.name }}
+        {{ item.value }}
       </view>
     </view>
-    <view class="list">
+    <view class="list" v-if="listData && listData.length > 0">
       <view class="loadMore">
         {{ loadMoreStatus }}
       </view>
-      <view class="card" v-for="(item, index) in filterList" :key="index">
+      <view class="card" v-for="(item, index) in listData" :key="index">
         <view :class="['status', `type_${item.billStateCode}`]">
           {{ item.billStateDesc }}
         </view>
@@ -57,6 +58,12 @@
         </view>
       </view>
     </view>
+    <view
+      v-else
+      style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center; font-size: 30rpx"
+    >
+      暂无{{ text }}数据
+    </view>
   </div>
 </template>
 
@@ -64,14 +71,10 @@
 import { getCommissionRecordsHandle } from '@/api/activity'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import { getSelectOptionsHandle } from '@/api/common'
 
-const tabIndex = ref(-1)
-const tabList = ref([
-  { name: '全部', id: -1 },
-  { name: '待提现', id: 1 },
-  { name: '提现中', id: 2 },
-  { name: '已提现', id: 3 },
-])
+const tabIndex = ref(0)
+const tabList = ref<any>([{ keyId: 0, value: '全部' }])
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const finished = ref(false)
@@ -82,21 +85,49 @@ const loadMoreStatus = computed(() => {
   return loadMoreIndex.value === 0 ? '下拉加载更多' : loadMoreIndex.value === 1 ? '加载中..' : '暂无更多数据'
 })
 const listData = ref<any>([])
-
-const filterList = computed(() => {
-  if (tabIndex.value === -1) return listData.value
-  return listData.value.filter((item: any) => {
-    return item.billStateCode === tabIndex.value
+const getTabList = async () => {
+  const res = await getSelectOptionsHandle({
+    selectorType: 5,
   })
+  if (res.code == 2000) {
+    tabList.value = tabList.value.concat(res.data.items)
+    getList()
+  }
+}
+
+const text = computed(() => {
+  switch (tabIndex.value) {
+    case 1:
+      return '待提现'
+    case 2:
+      return '提现中'
+    case 3:
+      return '已提现'
+    default:
+      return ''
+  }
 })
 
+const changeTab = (keyId: number) => {
+  tabIndex.value = keyId
+  pageIndex.value = 1
+  pageSize.value = 10
+  listData.value = []
+  finished.value = false
+  getList()
+}
 const getList = async () => {
-  const res: any = await getCommissionRecordsHandle({
+  let obj = {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
-  })
+    billState: tabIndex.value,
+  }
+  if (tabIndex.value === 0) {
+    delete obj.billState
+  }
+  const res: any = await getCommissionRecordsHandle(obj)
   if (res.code === 2000) {
-    listData.value.push(...res.data.items.reverse())
+    listData.value.push(...res.data.items)
     finished.value = res.data.finished
   } else {
     loadMoreIndex.value = 2
@@ -110,7 +141,7 @@ onReachBottom(() => {
   }
 })
 onLoad(() => {
-  getList()
+  getTabList()
 })
 </script>
 
@@ -164,7 +195,8 @@ onLoad(() => {
     .loadMore {
       padding: 30rpx 0;
       font-size: 20rpx;
-      text-align: center;
+      display: flex;
+      justify-content: center;
       color: #13111a;
     }
 

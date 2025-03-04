@@ -64,18 +64,18 @@
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
           </view>
           <view class="popup-share">
-            <button class="item" open-type="share">
+            <!-- <button class="item" open-type="share">
               <view class="icon">
                 <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
               </view>
               <view class="text">微信</view>
-            </button>
-            <view class="item" @click="shareTimeLine">
+            </button> -->
+            <!-- <view class="item" @click="shareTimeLine">
               <view class="icon">
                 <image class="img" src="@/assets/images/timeLine_2.svg" mode="widthFix" />
               </view>
               <view class="text">朋友圈</view>
-            </view>
+            </view> -->
             <view class="item" @click="saveToLocal">
               <view class="icon">
                 <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
@@ -127,8 +127,8 @@ import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
 import {
   apiHomeCityPoint,
   distributionRecordHandle,
-  getActivityPosterHandle,
   getActivityInfoCodeHandle,
+  getActivityPosterHandleUrl,
 } from '@/api/activity'
 import { computed } from 'vue'
 
@@ -201,7 +201,6 @@ onShareAppMessage(() => {
   } else if (shareData.value.activityTypeCode === 1) {
     path = `/pages/activity/group/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
   }
-  console.log(path, 'path')
 
   const params = {
     title: shareData.value.title,
@@ -293,16 +292,14 @@ const getQrCode = async (item: any, type = 1) => {
   shareData.value.activityTypeCode = item.activityTypeCode
   shareData.value.title = item.title
   shareData.value.activityId = item.id
-  const file: any = await getActivityPosterHandle(item.id)
+  const file: any = await getActivityPosterHandleUrl(item.id)
   const res: any = await getActivityInfoCodeHandle(item.id)
 
   if (res.code === 2000) {
-    const base64 = `data:image/png;base64,${arrayBufferToBase64(file)}`
-    qrCodeUrl.value = base64
-    // console.log(base64)
+    qrCodeUrl.value = file.data.message
+
     shareData.value.imageUrl = res.data.activityCoverPictureUrl
 
-    // qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
     shareData.value.shareRecordId = res.data.shareRecordId
   }
   if (type === 1) {
@@ -604,7 +601,7 @@ onLoad((options: any) => {
 
   .popup-share {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     padding: 70rpx 40rpx 0;
 
     .item {
