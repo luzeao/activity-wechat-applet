@@ -56,7 +56,7 @@
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
-          <view class="popup-title">活动海报</view>
+          <view class="popup-title">分享至</view>
           <view class="popup-qrcode">
             <image :src="qrCodeUrl" mode="widthFix" class="qrcode" v-if="qrCodeUrl" />
           </view>
@@ -64,7 +64,24 @@
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
           </view>
           <view class="popup-share">
-            <button class="share-item" @click="saveToLocal">保存到本地</button>
+            <button class="item" open-type="share">
+              <view class="icon">
+                <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+              </view>
+              <view class="text">微信</view>
+            </button>
+            <view class="item" @click="shareTimeLine">
+              <view class="icon">
+                <image class="img" src="@/assets/images/timeLine_2.svg" mode="widthFix" />
+              </view>
+              <view class="text">朋友圈</view>
+            </view>
+            <view class="item" @click="saveToLocal">
+              <view class="icon">
+                <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
+              </view>
+              <view class="text">保存到本地</view>
+            </view>
           </view>
         </view>
       </uni-popup>
@@ -107,7 +124,12 @@ import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 // import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
-import { apiHomeCityPoint, distributionRecordHandle, getActivityQRCodeHandle } from '@/api/activity'
+import {
+  apiHomeCityPoint,
+  distributionRecordHandle,
+  getActivityPosterHandle,
+  getActivityQRCodeHandle,
+} from '@/api/activity'
 import { computed } from 'vue'
 
 const currentCity = ref('')
@@ -263,10 +285,15 @@ const getQrCode = async (item: any, type = 1) => {
   shareData.value.imageUrl = item.imageUrl
   shareData.value.title = item.title
   shareData.value.activityId = item.id
+  const file: any = await getActivityPosterHandle(item.id)
   const res: any = await getActivityQRCodeHandle(item.id)
 
   if (res.code === 2000) {
-    qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
+    const base64 = `data:image/png;base64,${arrayBufferToBase64(file)}`
+    qrCodeUrl.value = base64
+    console.log(base64)
+
+    // qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
     shareData.value.shareRecordId = res.data.shareRecordId
   }
   if (type === 1) {
@@ -275,7 +302,10 @@ const getQrCode = async (item: any, type = 1) => {
     sharePopup.value.open()
   }
 }
-
+// ArrayBuffer转base64
+const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
+  return uni.arrayBufferToBase64(buffer)
+}
 //分享弹窗
 const shareToolsPopupFlag = ref(false)
 
@@ -525,7 +555,7 @@ onLoad((options: any) => {
 .popup-content {
   width: 640rpx;
   box-sizing: border-box;
-  padding: 40rpx 28rpx 64rpx;
+  padding: 40rpx 20rpx;
   background: #fff;
   border-radius: 32rpx;
   position: relative;
@@ -546,14 +576,14 @@ onLoad((options: any) => {
     color: #0d0919;
     font-size: 34rpx;
     text-align: center;
-    padding-bottom: 28rpx;
+    padding-bottom: 20rpx;
   }
 
   .popup-qrcode {
-    width: 584rpx;
+    width: 100%;
     background: #eaeaea;
-    margin-top: 28rpx;
-    margin-bottom: 68rpx;
+    padding-bottom: 16rpx;
+    border-bottom: 2rpx solid #f5f5f5;
 
     .qrcode {
       width: 100%;
@@ -563,18 +593,30 @@ onLoad((options: any) => {
 
   .popup-share {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
+    padding: 70rpx 40rpx 0;
 
-    .share-item {
-      width: 320rpx;
-      height: 72rpx;
-      border-radius: 36rpx;
-      background-color: #8041e6;
-      color: #fff;
-      font-size: 34rpx;
+    .item {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 20rpx;
+      margin: 0;
+
+      .icon {
+        width: 80rpx;
+
+        .img {
+          width: 100%;
+          display: block;
+        }
+      }
+
+      .text {
+        color: #4d4b53;
+        font-size: 24rpx;
+        line-height: 1;
+      }
     }
   }
 }

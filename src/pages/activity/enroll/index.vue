@@ -81,7 +81,7 @@
           @click="handleToEnroll"
         >
           <text v-if="activityData" class="text">
-            {{ details.onlyNew === true ? '立即报名' : '立即查看' }}
+            {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }}
           </text>
         </view>
       </view>

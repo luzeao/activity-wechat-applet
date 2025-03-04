@@ -323,6 +323,17 @@ export const getActivityQRCodeHandle = <T>(activityId?: any) => {
   })
 }
 /**
+ * 获取活动分享海报
+ * @param data
+ * @returns
+ */
+export const getActivityPosterHandle = <T>(activityId?: any) => {
+  return http<T>({
+    url: `/api/activity/share/poster/${activityId}`,
+    method: 'GET',
+  })
+}
+/**
  * 获取活动分享记录
  * @param data
  * @returns
