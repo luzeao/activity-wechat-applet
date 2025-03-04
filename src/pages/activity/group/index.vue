@@ -2,7 +2,7 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view style="position: relative">
-        <view class="video" v-if="newTime.time >= 0">
+        <view class="video" v-if="details.activityStateCode !== 4">
           <image
             :class="['img', { active: musicActive }]"
             src="@/assets/images/music.svg"
@@ -329,6 +329,7 @@ const details = reactive<any>({
 const activityStore = useActivityStore()
 // const { selectedMembers } = storeToRefs(activityStore)
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
+  if (details.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return
 
@@ -973,6 +974,7 @@ onUnmounted(() => {
     }
   }
 }
+
 .sharePopup {
   background-color: #fff;
   margin: auto;
@@ -1049,6 +1051,7 @@ onUnmounted(() => {
     color: #4d4b53;
   }
 }
+
 @keyframes rotate {
   0% {
     transform: rotate(0deg);

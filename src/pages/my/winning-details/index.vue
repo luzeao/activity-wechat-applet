@@ -59,26 +59,34 @@
               </view>
               <view class="time">失效时间：{{ item.prizeExpireDate }}</view>
             </view>
+            <view class="action" @click.stop="goHome()">
+              <view class="text"> 更多活动 </view>
+
+              <view class="icon">
+                <image class="img" src="@/assets/images/right_puple.svg" mode="widthFix"></image>
+              </view>
+            </view>
           </view>
-          <view class="other">
+          <!-- <view class="other">
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
                 <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
               </view>
               <view class="text">查看更多活动</view>
             </view>
-          </view>
+          </view> -->
         </view>
       </view>
     </scroll-view>
     <uni-popup type="center" ref="popup">
       <view class="popup-content">
+        <canvas id="qrcode" canvas-id="qrcode" class="item-content-title item-content-title-image"></canvas>
         <View class="title">奖品兑换码</View>
         <View class="code">{{ recordDetail.verificationCode }}</View>
-        <canvas id="qrcode" canvas-id="qrcode" class="item-content-title item-content-title-image" />
         <View class="bottom-infos">
           {{ recordDetail.exchangeRemarks }}
         </View>
+        <view class="close" @click="popup.close()"> 我知道了 </view>
       </view>
     </uni-popup>
   </view>
@@ -342,10 +350,11 @@ onMounted(() => {
       padding: 20rpx 20rpx 24rpx;
       gap: 16rpx;
       border-bottom: 2rpx solid #f5f5f5;
+      align-items: center;
 
       .storeImg {
-        width: 232rpx;
-        height: 174rpx;
+        width: 180rpx;
+        height: 134rpx;
         background-color: #f4f3f4;
 
         .img {
@@ -359,6 +368,7 @@ onMounted(() => {
         display: flex;
         flex-direction: column;
         gap: 16rpx;
+        height: 100%;
 
         .goods-title {
           font-size: 28rpx;
@@ -393,6 +403,25 @@ onMounted(() => {
         .time {
           font-size: 20rpx;
           color: #999999;
+        }
+      }
+
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 4rpx;
+
+        .icon {
+          width: 8rpx;
+
+          .img {
+            width: 100%;
+          }
+        }
+
+        .text {
+          font-size: 20rpx;
+          color: #8041e6;
         }
       }
     }
@@ -553,31 +582,39 @@ onMounted(() => {
 }
 
 .popup-content {
-  width: 584rpx;
-  min-height: 660rpx;
+  width: 640rpx;
   background: #ffffff;
-  border-radius: 24rpx 24rpx 24rpx 24rpx;
-  padding: 56rpx 40rpx 20rpx 40rpx;
+  border-radius: 40rpx;
+  padding: 120rpx 160rpx 60rpx;
+
+  .img-box {
+    width: 272rpx;
+    background: #eaeaea;
+    border-radius: 16rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .item-content-title-image {
+    width: 272rpx;
+    height: 272rpx;
+    margin: auto;
+  }
 
   .title {
-    font-weight: 600;
-    font-size: 36rpx;
+    padding-top: 48rpx;
+    font-size: 34rpx;
     color: #13111a;
-    margin-bottom: 40rpx;
     text-align: center;
   }
 
   .code {
-    font-size: 28rpx;
-    color: #13111a;
+    font-size: 26rpx;
+    color: #4d4b53;
     text-align: center;
-  }
-
-  .img-box {
-    width: 504rpx;
-    height: 504rpx;
-    background: #e4e4e4;
-    border-radius: 0rpx 0rpx 0rpx 0rpx;
+    padding-top: 8rpx;
   }
 
   .img-box {
@@ -587,15 +624,24 @@ onMounted(() => {
   }
 
   .bottom-infos {
-    margin-top: 20rpx;
-    font-size: 20rpx;
-    color: #5c5869;
+    padding: 48rpx 0;
+    font-size: 24rpx;
+    color: #4d4b53;
+    max-width: 320rpx;
+    margin: auto;
   }
-}
 
-.item-content-title-image {
-  width: 200px;
-  height: 200px;
-  margin: 10rpx auto;
+  .close {
+    width: 320rpx;
+    height: 72rpx;
+    border-radius: 36rpx;
+    background-color: #8041e6;
+    color: #fff;
+    font-size: 34rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+  }
 }
 </style>

@@ -58,7 +58,7 @@
         <view class="popup-content">
           <view class="popup-title">分享至</view>
           <view class="popup-qrcode">
-            <image :src="qrCodeUrl" mode="widthFix" class="qrcode" v-if="qrCodeUrl" />
+            <image :src="qrCodeUrl" mode="aspectFill" class="qrcode" v-if="qrCodeUrl" />
           </view>
           <view class="close" @click="popup.close()">
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
@@ -128,7 +128,7 @@ import {
   apiHomeCityPoint,
   distributionRecordHandle,
   getActivityPosterHandle,
-  getActivityQRCodeHandle,
+  getActivityInfoCodeHandle,
 } from '@/api/activity'
 import { computed } from 'vue'
 
@@ -282,16 +282,16 @@ const popup = ref<any>(null)
 const sharePopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
-  shareData.value.imageUrl = item.imageUrl
   shareData.value.title = item.title
   shareData.value.activityId = item.id
   const file: any = await getActivityPosterHandle(item.id)
-  const res: any = await getActivityQRCodeHandle(item.id)
+  const res: any = await getActivityInfoCodeHandle(item.id)
 
   if (res.code === 2000) {
     const base64 = `data:image/png;base64,${arrayBufferToBase64(file)}`
     qrCodeUrl.value = base64
     console.log(base64)
+    shareData.value.imageUrl = res.data.activityCoverPictureUrl
 
     // qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
     shareData.value.shareRecordId = res.data.shareRecordId
@@ -581,12 +581,14 @@ onLoad((options: any) => {
 
   .popup-qrcode {
     width: 100%;
+    height: 632rpx;
     background: #eaeaea;
     padding-bottom: 16rpx;
     border-bottom: 2rpx solid #f5f5f5;
 
     .qrcode {
       width: 100%;
+      height: 100%;
       display: block;
     }
   }

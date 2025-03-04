@@ -14,52 +14,54 @@
 
     <!-- 报名记录列表 -->
     <scroll-view
-      class="record-list"
       scroll-y
       @scrolltolower="loadMore"
       :refresher-enabled="true"
       :refresher-triggered="isRefreshing"
       @refresherrefresh="onRefresh"
     >
-      <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <text class="empty-text">暂无订单记录~</text>
-      </view>
-      <view v-else>
-        <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
-          <text :class="['status', `type_${item.orderStateCode}`]">
-            {{ item.orderStateDesc }}
-          </text>
-
-          <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
-            <view class="empty" v-else-if="item.agencyName">
-              {{ item.agencyName[0] }}
-            </view>
-            <text class="text">{{ item.agencyName }}</text>
+      <view class="record-list">
+        <template v-if="!loading && groupList.length === 0">
+          <view class="empty-state">
+            <text class="empty-text">暂无订单记录~</text>
           </view>
-          <view class="body">
-            <view class="storeImg">
-              <image class="img" :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" mode="aspectFill" />
+        </template>
+        <template v-else>
+          <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
+            <text :class="['status', `type_${item.orderStateCode}`]">
+              {{ item.orderStateDesc }}
+            </text>
+
+            <view class="venue-tag">
+              <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+              <view class="empty" v-else-if="item.agencyName">
+                {{ item.agencyName[0] }}
+              </view>
+              <text class="text">{{ item.agencyName }}</text>
             </view>
-            <view class="goods-info">
-              <view class="goods-title">{{ item.orderSubjectName }}</view>
-              <view class="price"> ¥ {{ item.orderAmount }} </view>
-              <!-- <view class="location" v-if="[1, 4].includes(item.orderStateCode)">
+            <view class="body">
+              <view class="storeImg">
+                <image class="img" :src="item.coverPictureUrl ? item.coverPictureUrl : hotquesheng" mode="aspectFill" />
+              </view>
+              <view class="goods-info">
+                <view class="goods-title">{{ item.orderSubjectName }}</view>
+                <view class="price"> ¥ {{ item.orderAmount }} </view>
+                <!-- <view class="location" v-if="[1, 4].includes(item.orderStateCode)">
                 <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view> -->
-              <view class="time"> 订单时间：{{ item.orderTime }} </view>
+                <view class="time"> 订单时间：{{ item.orderTime }} </view>
+              </view>
             </view>
-          </view>
-          <view class="other" v-if="item.orderStateCode === 1">
-            <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
-            <view class="actions">
-              <view class="cancel" @click="cancelOrder(item)"> 取消支付 </view>
-              <view class="pay" @click="payOrder(item)"> 立即支付 </view>
+            <view class="other" v-if="item.orderStateCode === 1">
+              <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
+              <view class="actions">
+                <view class="cancel" @click="cancelOrder(item)"> 取消支付 </view>
+                <view class="pay" @click="payOrder(item)"> 立即支付 </view>
+              </view>
             </view>
-          </view>
-          <!-- <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
-          <view class="more-btn" v-if="item.orderStateCode === 1">
+            <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
+            <!-- <view class="more-btn" v-if="item.orderStateCode === 1">
             <view class="activity-time">
               <text>剩余支付时间：</text>
               <text>
@@ -71,7 +73,8 @@
               <view class="pay-btn" @click="payOrder(item)">立即支付</view>
             </view>
           </view> -->
-        </view>
+          </view>
+        </template>
       </view>
     </scroll-view>
   </view>
@@ -171,7 +174,7 @@ const switchTab = (index: any) => {
 }
 
 // 修改表单模型
-const formModel = reactive({
+const formModel = reactive<any>({
   orderState: 0,
   pageIndex: 1,
   pageSize: 10,
@@ -207,7 +210,7 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
     loading.value = true
     console.log(formModel, 'formModel')
 
-    const res = await getCustomerOrderRecords(formModel)
+    const res: any = await getCustomerOrderRecords(formModel)
     if (res.data) {
       if (!isLoadMore) {
         groupList.value = res.data.items || []
@@ -235,9 +238,10 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
 // )
 
 const timer = ref(null)
-
-const getCountdownTime = (expireTime) => {
-  const end = new Date(expireTime).getTime()
+const getCountdownTime = (expireTime: string) => {
+  // 将日期字符串转换为 ISO 8601 格式
+  const formattedExpireTime = expireTime.replace(' ', 'T')
+  const end = new Date(formattedExpireTime).getTime()
   const now = new Date().getTime()
   const diff = end - now
 
@@ -292,8 +296,7 @@ onUnmounted(() => {
 
 .payed {
   color: #5c5869;
-  padding: 28rpx 0 8rpx;
-  text-align: center;
+  padding: 24rpx 20rpx;
   font-size: 20rpx;
   border-top: 2rpx solid #f7f4ff;
 }
@@ -353,12 +356,16 @@ onUnmounted(() => {
   padding: 20rpx;
   height: calc(100vh - 88rpx); // 减去顶部tab的高度
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
 
   .record-item {
     background: #fff;
     border-radius: 16rpx;
     overflow: hidden;
     position: relative;
+    flex-shrink: 0;
 
     .other {
       padding: 30rpx 20rpx;
