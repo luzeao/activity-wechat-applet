@@ -30,7 +30,7 @@
         </view>
       </view>
 
-      <view class="shareActivity" v-if="userInfo?.enableRecommendExpert">
+      <view class="shareActivity" v-if="userInfo?.enableRecommendExpert && userInfo?.customerName">
         <view class="describe">分享活动，领红包</view>
         <view class="toShare" @click="nextPage('/pages/my/platformEnter/index')">去参与</view>
       </view>
