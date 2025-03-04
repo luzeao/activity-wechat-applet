@@ -109,7 +109,7 @@
                   <view class="time">{{ calculateTimeLeft(item.endTime) }}</view>
                 </view>
                 <view
-                  class="payBtn"
+                  :class="['payBtn']"
                   @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
                   v-if="calculateTimeLeft(item.endTime) != '已结束'"
                 >
@@ -140,12 +140,18 @@
         </view>
       </view>
       <view class="btns">
-        <view class="btn" @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)">
+        <view
+          :class="['btn', { disable: details.activityStateCode === 4 }]"
+          @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)"
+        >
           <text class="text">原价购买</text>
           <text class="currency">￥</text>
           <text class="price"> {{ details.originalPrice }}</text>
         </view>
-        <view class="btn" @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)">
+        <view
+          :class="['btn', { disable: details.activityStateCode === 4 }]"
+          @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)"
+        >
           <text class="text">立即拼单</text>
           <text class="currency">￥</text>
           <text class="price"> {{ details.activityPrice }}</text>
@@ -683,6 +689,10 @@ onUnmounted(() => {
 
       &:nth-child(2) {
         background-color: rgb(128, 65, 230);
+        color: #fff;
+      }
+      &.disable {
+        background-color: #c5c5c5;
         color: #fff;
       }
     }

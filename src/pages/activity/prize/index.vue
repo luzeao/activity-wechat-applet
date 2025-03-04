@@ -8,7 +8,7 @@
         </view>
       </template>
     </navigationBar>
-    <view class="audio" v-if="activityInfo.activityStateCode !== 4">
+    <view class="audio">
       <image
         :class="['img', { active: musicActive }]"
         src="@/assets/images/music.svg"
@@ -85,11 +85,11 @@
       </view>
     </view> -->
     <view class="actionsBtn">
-      <view class="item">
+      <view class="item" @click="toWinningPrize">
         <image class="icon" src="../assets/record.svg" mode="widthFix" />
         <view class="text"> 中奖记录 </view>
       </view>
-      <view class="item">
+      <view class="item" @click="sharePopup.open()">
         <image class="icon" src="../assets/share.svg" mode="widthFix" />
         <view class="text"> 邀请好友 </view>
       </view>

@@ -37,11 +37,13 @@
     </view>
 
     <view class="container">
-      <view class="record-section" v-if="userInfo?.promoter">
-        <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
-          <image :src="item.icon" mode="aspectFit"></image>
-          <text>{{ item.name }}</text>
-        </view>
+      <view class="record-section">
+        <template v-if="userInfo?.promoter">
+          <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
+            <image :src="item.icon" mode="aspectFit"></image>
+            <text>{{ item.name }}</text>
+          </view>
+        </template>
 
         <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
           <image :src="item.icon" mode="aspectFit"></image>

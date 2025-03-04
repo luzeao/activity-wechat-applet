@@ -60,7 +60,7 @@
               }}
             </view>
           </view>
-          <view class="right" @click="resetPos">重新定位</view>
+          <view class="right" @click="getCityDebounced">重新定位</view>
         </view>
       </view>
 
@@ -160,24 +160,19 @@ const getCity = async () => {
 
   //   }
   // })
-  const { lat, lng } = await getHomeCityPoint()
-  console.log(lat, lng)
-  if (lat && lng) {
-    const res: any = await apiHomeCityPoint({
-      lat,
-      lng,
-    })
-    if (res.code === 2000) {
-      return res.data
-    } else {
-      return false
-    }
-  } else {
-    return false
+  const res = await getHomeCityPoint()
+  return res
+}
+const debounce = (func: Function, wait: number) => {
+  let timeout: any
+  return function (this: any, ...args: any[]) {
+    const context = this
+    if (timeout) clearTimeout(timeout)
+    timeout = setTimeout(() => func.apply(context, args), wait)
   }
 }
+
 const resetPos = async () => {
-  // const res = await getHomeCityPoint()
   const city = await getCity()
 
   if (city) {
@@ -196,6 +191,8 @@ const resetPos = async () => {
   //   },
   // })
 }
+
+const getCityDebounced = debounce(resetPos, 500)
 const positionToHome = () => {
   if (positonState.value === 3) {
     setCommonData(currencyCity.value, ['cityId', 'cityName'])
