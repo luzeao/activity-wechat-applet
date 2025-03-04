@@ -14,7 +14,9 @@
           <view class="nameAndTags">
             <view class="name">{{ item.agencyName }}</view>
             <view class="tags">
-              <view class="item age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+              <view class="item age" v-if="item.childMinAge && item.childMaxAge">{{
+                item.childMinAge + '-' + item.childMaxAge + '岁'
+              }}</view>
               <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
             </view>
           </view>

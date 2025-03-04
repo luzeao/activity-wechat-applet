@@ -134,7 +134,9 @@
           </view>
           <view class="title">恭喜获得{{ winningval.prizeName }}奖品</view>
           <view class="notice"> 可在个人中心——中奖记录中查看 </view>
-          <view class="describe"> 使用方法一：1、进入编辑界面2、点击“资源”—点击“ArcoDesign”即可拖拽使用 </view>
+          <view class="describe" v-if="activityInfo.exchangeRemarks">
+            兑奖说明：{{ activityInfo.exchangeRemarks }}
+          </view>
           <view class="button" @click="openclose"> 我知道了 </view>
           <!-- <view class="popup-title">恭喜你获得{{ winningval.prizeName }}</view>
           <view class="popup-cont" style="text-align: center">
