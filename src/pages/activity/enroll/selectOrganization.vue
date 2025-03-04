@@ -261,8 +261,8 @@ const init = async () => {
 }
 
 const toPay = async () => {
-  uni.showLoading()
   if (selectMerchantListIndex.value.length === Number(courseNum.value)) {
+    uni.showLoading()
     const res = await getActivityManyMerchantApplyHandle({
       activityId: activityId.value,
       shareRecordId: shareRecordId.value,
@@ -294,6 +294,11 @@ const toPay = async () => {
         uni.hideLoading()
       })
     }
+  } else {
+    uni.showToast({
+      title: '请选择商家',
+      icon: 'none',
+    })
   }
 }
 

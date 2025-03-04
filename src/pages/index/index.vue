@@ -513,18 +513,19 @@ onUnload(() => {
     gap: 20rpx;
 
     .list-group {
-      width: 100%;
       background-color: #fff;
       gap: 16rpx;
       border-radius: 12rpx;
       padding: 20rpx;
       display: flex;
+      overflow: hidden;
 
       .group-left {
         background-color: #c7c2ca;
         border-radius: 8rpx;
         width: 232rpx;
         height: 174rpx;
+        flex-shrink: 0;
 
         .img {
           width: 100%;
@@ -533,13 +534,19 @@ onUnload(() => {
       }
 
       .info {
+        width: calc(100% - 232rpx - 16rpx);
         display: flex;
         flex-direction: column;
-        flex: 1;
 
         .title {
           font-size: 28rpx;
           color: #0d0919;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          width: 100%;
         }
 
         .tagGroup {
