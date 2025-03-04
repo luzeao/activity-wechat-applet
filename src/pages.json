@@ -39,27 +39,7 @@
       }
     },
     {
-      "path": "pages/vote/openmap",
-      "style": {
-        "navigationBarTitleText": "开团"
-      }
-    },
-    {
-      "path": "pages/vote/detail",
-      "style": {
-        "navigationBarTitleText": "",
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/price/price-detail",
-      "style": {
-        "navigationBarTitleText": "",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/vote/vote-details",
       "style": {
         "navigationBarTitleText": "",
         "navigationStyle": "custom"
@@ -103,109 +83,6 @@
       "style": {
         "navigationBarTitleText": "填写学员信息",
         "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/activity/enroll/index",
-      "style": {
-        "navigationBarTitleText": "报名活动详情"
-      }
-    },
-    {
-      "path": "pages/activity/enroll/selectOrganization",
-      "style": {
-        "navigationBarTitleText": "商家列表"
-      }
-    },
-    {
-      "path": "pages/activity/enroll/organizationDetail",
-      "style": {
-        "navigationBarTitleText": ""
-      }
-    },
-    {
-      "path": "pages/activity/group/member-manage",
-      "style": {
-        "navigationBarTitleText": "成员管理"
-      }
-    },
-    {
-      "path": "pages/activity/group/add-member",
-      "style": {
-        "navigationBarTitleText": ""
-      }
-    },
-    {
-      "path": "pages/activity/group/index",
-      "style": {
-        "navigationBarTitleText": "拼团活动详情"
-      }
-    },
-    {
-      "path": "pages/activity/prize/index",
-      "style": {
-        "navigationBarTitleText": "活动详情",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/activity/vote/index",
-      "style": {
-        "navigationBarTitleText": "活动详情"
-      }
-    },
-    // {
-    //   "path": "pages/activity/group/member",
-    //   "style": {
-    //     "navigationBarTitleText": "活动参团" //TODO：暂无使用
-    //   }
-    // },
-    {
-      "path": "pages/activity/enroll/registration",
-      "style": {
-        "navigationBarTitleText": "活动报名"
-      }
-    },
-    {
-      "path": "pages/activity/enroll/addregistration",
-      "style": {
-        "navigationBarTitleText": "活动报名"
-      }
-    },
-    {
-      "path": "pages/activity/enroll/successful",
-      "style": {
-        "navigationBarTitleText": "支付成功"
-      }
-    },
-    {
-      "path": "pages/activity/group/registrationGroup",
-      "style": {
-        "navigationBarTitleText": "活动报名"
-      }
-    },
-    {
-      "path": "pages/activity/vote/detail",
-      "style": {
-        "navigationBarTitleText": "投票详情"
-      }
-    },
-    {
-      "path": "pages/activity/vote/successful",
-      "style": {
-        "navigationBarTitleText": "投票成功"
-      }
-    },
-    {
-      "path": "pages/activity/orderConfirm/index",
-      "style": {
-        "navigationBarTitleText": "订单确认"
-      }
-    },
-    {
-      "path": "pages/activity/activityPaySuccess/index",
-      "style": {
-        "navigationBarTitleText": "支付结果"
       }
     },
     {
@@ -408,6 +285,139 @@
           "style": {
             "navigationBarTitleText": "",
             "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/vote",
+      "pages": [
+        {
+          "path": "openmap",
+          "style": {
+            "navigationBarTitleText": "开团"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "vote-details",
+          "style": {
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/activity",
+      "pages": [
+        {
+          "path": "enroll/index",
+          "style": {
+            "navigationBarTitleText": "报名活动详情"
+          }
+        },
+        {
+          "path": "enroll/selectOrganization",
+          "style": {
+            "navigationBarTitleText": "商家列表"
+          }
+        },
+        {
+          "path": "enroll/organizationDetail",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "enroll/registration",
+          "style": {
+            "navigationBarTitleText": "活动报名"
+          }
+        },
+        {
+          "path": "enroll/addregistration",
+          "style": {
+            "navigationBarTitleText": "活动报名"
+          }
+        },
+        {
+          "path": "enroll/successful",
+          "style": {
+            "navigationBarTitleText": "支付成功"
+          }
+        },
+        {
+          "path": "group/member-manage",
+          "style": {
+            "navigationBarTitleText": "成员管理"
+          }
+        },
+        {
+          "path": "group/add-member",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "group/index",
+          "style": {
+            "navigationBarTitleText": "拼团活动详情"
+          }
+        },
+        {
+          "path": "prize/index",
+          "style": {
+            "navigationBarTitleText": "活动详情",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "vote/index",
+          "style": {
+            "navigationBarTitleText": "活动详情"
+          }
+        },
+        // {
+        //   "path": "pages/activity/group/member",
+        //   "style": {
+        //     "navigationBarTitleText": "活动参团" //TODO：暂无使用
+        //   }
+        // },
+        {
+          "path": "group/registrationGroup",
+          "style": {
+            "navigationBarTitleText": "活动报名"
+          }
+        },
+        {
+          "path": "vote/detail",
+          "style": {
+            "navigationBarTitleText": "投票详情"
+          }
+        },
+        {
+          "path": "vote/successful",
+          "style": {
+            "navigationBarTitleText": "投票成功"
+          }
+        },
+        {
+          "path": "orderConfirm/index",
+          "style": {
+            "navigationBarTitleText": "订单确认"
+          }
+        },
+        {
+          "path": "activityPaySuccess/index",
+          "style": {
+            "navigationBarTitleText": "支付结果"
           }
         }
       ]

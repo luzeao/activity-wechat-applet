@@ -56,7 +56,11 @@
     <view v-else>
       <view class="loading-status">
         <view>
-          <image class="img" mode="widthFit" src="@/assets/images/ScanCodeRegistrationEmpty.svg" />
+          <image
+            class="img"
+            mode="widthFit"
+            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/activity/ScanCodeRegistrationEmpty.svg"
+          />
           <view class="text">暂无数据</view>
         </view>
       </view>

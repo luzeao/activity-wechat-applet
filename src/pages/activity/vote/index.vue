@@ -81,7 +81,11 @@
       @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
       v-if="activityInfo.enableRecommendExpert"
     >
-      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="img"
+        src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/activity/redBag.svg"
+        mode="widthFix"
+      />
       <image
         class="close"
         src="@/assets/images/closeBag.svg"

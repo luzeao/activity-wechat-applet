@@ -20,7 +20,11 @@
     </view>
 
     <view class="bg">
-      <image class="img" src="@/assets/images/prize_bg.svg" mode="widthFix" />
+      <image
+        class="img"
+        src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/activity/prize_bg.svg"
+        mode="widthFix"
+      />
     </view>
     <!-- <view class="prize-container">
       <view class="prize-item-container" style="margin: 60rpx">
@@ -149,7 +153,11 @@
       @click="nextPage('/pages/my/platformEnter/index?channel=' + activityInfo.recommendExpertChannel)"
       v-if="activityInfo.enableRecommendExpert"
     >
-      <image class="img" src="@/assets/images/redBag.svg" mode="widthFix" />
+      <image
+        class="img"
+        src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/activity/redBag.svg"
+        mode="widthFix"
+      />
       <image
         class="close"
         src="@/assets/images/closeBag.svg"
