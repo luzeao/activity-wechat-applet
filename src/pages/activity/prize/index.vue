@@ -192,6 +192,7 @@
         </view>
       </view>
     </uni-popup>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -222,6 +223,8 @@ const hasBackgroundMusic = ref(false)
 const activityInfo = ref<any>({})
 
 const sharePopup = ref<any>(null)
+
+const loginPopupFlag = ref(false)
 
 const goBack = () => {
   uni.navigateBack()
@@ -371,7 +374,7 @@ const handleClick = async () => {
   const userInfo = await checkAndGetUserInfo(() => {
     handelChance(activityId.value)
   })
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
   if (remainingTimes.value <= 0) {
     uni.showToast({
       title: '抽奖次数已用完',

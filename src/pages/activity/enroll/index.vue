@@ -131,6 +131,7 @@
         </view>
       </view>
     </uni-popup>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -158,7 +159,7 @@ import course from '@/assets/images/course.svg'
 import { checkAndGetUserInfo } from '@/utils/user'
 import { onUnmounted } from 'vue'
 const sharePopup = ref<any>(null)
-
+const loginPopupFlag = ref(false)
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -203,7 +204,7 @@ const courseNum = ref(0)
 const handleToEnroll = async () => {
   if (activityData.value.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
 
   // activityStore.setActivityInfo({
   //   activityId: activityId.value,

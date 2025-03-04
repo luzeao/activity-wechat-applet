@@ -78,6 +78,7 @@
       </view>
     </view>
   </uni-popup>
+  <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
 </template>
 
 <script setup lang="ts">
@@ -100,6 +101,8 @@ import fenxiang from '@/assets/icons/fenxiang.svg'
 import wendang from '@/assets/icons/wendang.svg'
 
 import { checkAndGetUserInfo } from '@/utils/user'
+
+const loginPopupFlag = ref(false)
 
 const userInfo = ref({
   customerName: '',
@@ -191,7 +194,7 @@ const toMenu = async (item: any) => {
     const userInfo = await checkAndGetUserInfo(() => {
       getUserInfos()
     })
-    if (!userInfo) return
+    if (!userInfo) return (loginPopupFlag.value = true)
   }
   console.log(item, 'item')
   uni.navigateTo({
@@ -239,7 +242,7 @@ const toRecord = async (item: any) => {
     getUserInfos()
   })
 
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,

@@ -31,7 +31,7 @@ export const wxLogin = function () {
                     success: (res) => {
                       if (res.confirm) {
                         uni.navigateTo({
-                          url: '/pages/my/personal-data/index',
+                          url: '/pages/login/index',
                         })
                       }
                     },

@@ -77,6 +77,7 @@
         </template>
       </view>
     </scroll-view>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
   </view>
 </template>
 
@@ -86,6 +87,8 @@ import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
 import { checkAndGetUserInfo } from '@/utils/user'
+
+const loginPopupFlag = ref(false)
 
 const payOrder = async (item: any) => {
   const res: any = await payOrderpending(item.orderId)
@@ -260,6 +263,8 @@ const init = async () => {
   })
   if (userInfo) {
     loadGroupList(currentTab.value)
+  } else {
+    loginPopupFlag.value = true
   }
 }
 // 生命周期

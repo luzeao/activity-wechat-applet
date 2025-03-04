@@ -196,6 +196,7 @@
         </view>
       </view>
     </uni-popup>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -227,6 +228,8 @@ const sharePopup = ref<any>(null)
 const shareRecordId = ref(null)
 
 // const sharePopupRef = ref()
+
+const loginPopupFlag = ref(false)
 
 const shareTimeLine = () => {
   uni.showModal({
@@ -335,7 +338,7 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   if (details.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
 
   // console.log(recordId, ' groupRecordId')
   // const activityStore = useActivityStore()

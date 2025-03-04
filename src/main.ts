@@ -4,6 +4,7 @@ import tabber from '@/components/custom-tab-bar/index.vue'
 import getPhone from '@/components/common/getPhone.vue'
 import notdata from '@/components/common/notdata.vue'
 import navigationBar from '@/components/common/navigation-bar.vue'
+import EChackLogin from '@/components/Etalya/login.vue'
 import '@/assets/scss/main.scss'
 
 import App from './App.vue'
@@ -14,6 +15,7 @@ export function createApp() {
   app.component('getPhone', getPhone)
   app.component('notdata', notdata)
   app.component('navigationBar', navigationBar)
+  app.component('EChackLogin', EChackLogin)
   return {
     app,
   }

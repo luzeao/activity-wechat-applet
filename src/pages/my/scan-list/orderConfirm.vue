@@ -82,6 +82,7 @@
       </view>
       <button class="confirm-btn" @click.stop="confirmPurchase">确认购买</button>
     </view>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
   </div>
 </template>
 
@@ -91,6 +92,8 @@ import { payment } from '@/utils/common'
 import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+
+const loginPopupFlag = ref(false)
 
 const storeId = ref<any>(0)
 const navTitle = ref('订单确认')
@@ -110,7 +113,7 @@ const getScanCodeRegisterAgency = async () => {
 }
 const confirmPurchase = async () => {
   const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
   const res = await CoursePackage({
     storeId: storeId.value,
     coursePackageId: cardList.value.coursePackageId,

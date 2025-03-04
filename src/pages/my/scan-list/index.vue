@@ -77,6 +77,7 @@
       <!-- <button class="confirm-btn" @click.stop="confirmPurchase" :disabled="!agreed">确认购买</button> -->
       <button class="confirm-btn" @click.stop="confirmPurchase">确认购买</button>
     </view>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
   </view>
 </template>
 
@@ -87,6 +88,9 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo } from '@/utils/user'
+
+const loginPopupFlag = ref(false)
+
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
   console.log(options, 'options')
@@ -148,7 +152,7 @@ const confirmPurchase = async () => {
 
   // 如果没有用户信息，函数会在这里返回，不会继续执行
   if (!userInfo) {
-    return
+    return (loginPopupFlag.value = true)
   } else {
     // if (!agreed.value) {
     //   uni.showToast({

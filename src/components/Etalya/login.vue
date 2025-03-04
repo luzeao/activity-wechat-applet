@@ -1,11 +1,11 @@
 <template>
   <div>
-    <button class="login" @click="loginPopupFlag = true">一键登录</button>
+    <!-- <button class="login" @click="loginPopupFlag = true">一键登录</button> -->
 
     <view
       class="mask"
       v-if="loginPopupFlag || mobilePopupFlag"
-      @click="(loginPopupFlag = false), (mobilePopupFlag = false)"
+      @click="$emit('update:loginPopupFlag', false), (mobilePopupFlag = false)"
     ></view>
     <view :class="['popup', { show: loginPopupFlag }]">
       <view class="title"> 亲爱的用户: </view>
@@ -14,7 +14,7 @@
       </view>
       <view class="actions">
         <view class="confirm btn" @click="toLogin"> 授权登录 </view>
-        <view class="cancel btn" @click="loginPopupFlag = false"> 下次再说 </view>
+        <view class="cancel btn" @click="$emit('update:loginPopupFlag', false)"> 下次再说 </view>
       </view>
     </view>
     <view :class="['popup', { show: mobilePopupFlag }]">
@@ -35,25 +35,37 @@ import { wxLogin } from '@/core/sign/index'
 import { useUserStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { ref, defineProps } from 'vue'
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
-const loginPopupFlag = ref(false)
+defineProps({
+  loginPopupFlag: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const emit = defineEmits(['update:loginPopupFlag'])
+
 const mobilePopupFlag = ref(false)
 
 const toLogin = async () => {
   try {
     await wxLogin()
-    loginPopupFlag.value = false
+    // loginPopupFlag.value = false
+    emit('update:loginPopupFlag', false)
     uni.showToast({
       title: '登录成功',
       duration: 1000,
       icon: 'none',
     })
+    var pages = getCurrentPages() // 获取栈实例
+    let currentRoute: any = pages[pages.length - 1].route
     setTimeout(() => {
       if (userInfo.value.bindMobile) {
-        uni.navigateBack()
+        // uni.navigateBack()
+        if (currentRoute === 'pages/index/my') uni.reLaunch({ url: '/' + currentRoute })
       } else {
         mobilePopupFlag.value = true
       }
@@ -77,9 +89,9 @@ const getPhoneNumber = async (event: any) => {
       mobilePopupFlag.value = false
       userStore.setUserInfo({ ...userInfo.value, bindMobile: true })
       uni.showToast({ title: response.msg, icon: 'none', duration: 1000 })
-      setTimeout(() => {
-        uni.navigateBack()
-      }, 1000)
+      // setTimeout(() => {
+      //   uni.navigateBack()
+      // }, 1000)
     } else {
       throw new Error(response.msg)
     }
@@ -124,7 +136,7 @@ onLoad(() => {
 
 .mask {
   position: fixed;
-  z-index: 1;
+  z-index: 99;
   top: 0;
   left: 0;
   width: 100%;
@@ -134,7 +146,7 @@ onLoad(() => {
 
 .popup {
   position: fixed;
-  z-index: 2;
+  z-index: 100;
   bottom: 0;
   left: 0;
   width: 100%;
