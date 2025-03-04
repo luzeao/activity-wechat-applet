@@ -13,6 +13,7 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
   if (!isLogin.data.online || !token) {
     // console.log('token不存在----------------------------');
     userStore.clearAll()
+    console.log('-----------------------')
     await wxLogin()
     // uni.navigateTo({ url: '/pages/login/index' })
     return false
@@ -45,6 +46,7 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
     //     }
     //   },
     // })
+
     return false
   }
   // 如果已经有用户信息，直接返回

@@ -344,6 +344,7 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   if (details.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
+  console.log(userInfo, '-----------------------')
 
   // console.log(recordId, ' groupRecordId')
   // const activityStore = useActivityStore()

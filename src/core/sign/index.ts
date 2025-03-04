@@ -23,21 +23,22 @@ export const wxLogin = function () {
 
                 userStore.setUserInfo(userInfo.data)
                 console.log('存储后检查token:', uni.getStorageSync('token'))
-                if (!userInfo.data.bindMobile) {
-                  // uni.showModal({
-                  //   title: '提示',
-                  //   content: '请先绑定手机号',
-                  //   confirmText: '前往绑定',
-                  //   success: (res) => {
-                  //     if (res.confirm) {
-                  //       uni.navigateTo({
-                  //         url: '/pages/login/index',
-                  //       })
-                  //     }
-                  //   },
-                  // })
-                  return false
-                }
+                // if (!userInfo.data.bindMobile) {
+                // uni.showModal({
+                //   title: '提示',
+                //   content: '请先绑定手机号',
+                //   confirmText: '前往绑定',
+                //   success: (res) => {
+                //     if (res.confirm) {
+                //       uni.navigateTo({
+                //         url: '/pages/login/index',
+                //       })
+                //     }
+                //   },
+                // })
+                // return false
+
+                // }
                 resolve(res.code)
               },
               function (error) {

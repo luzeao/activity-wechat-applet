@@ -56,7 +56,9 @@ const mobilePopupFlag = ref(false)
 
 const toLogin = async () => {
   try {
-    await wxLogin()
+    const res = await wxLogin()
+    console.log(res)
+
     // loginPopupFlag.value = false
     emit('update:loginPopupFlag', false)
     uni.showToast({
