@@ -192,7 +192,7 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -225,7 +225,7 @@ const activityInfo = ref<any>({})
 const sharePopup = ref<any>(null)
 
 const loginPopupFlag = ref(false)
-
+const pageUrl = ref('')
 const goBack = () => {
   uni.navigateBack()
 }

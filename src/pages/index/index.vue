@@ -142,8 +142,8 @@
     </view>
     <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else />
 
-    <view class="cityActive"> 推荐活动 </view>
-    <view class="list" v-if="recommendList.length && recommendList.length > 0">
+    <view class="cityActive" v-if="recordItems.length <= 0"> 推荐活动 </view>
+    <view class="list" v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0">
       <template v-for="item in recommendList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">

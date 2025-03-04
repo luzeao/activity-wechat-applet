@@ -55,16 +55,18 @@ export const http = <T>(options: UniApp.RequestOptions, navtype?: string) => {
         const { code, msg, data } = res
         const outCode = [3003, 3004, 3005, 4004]
         if (outCode.includes(code)) {
-          const { confirm } = await uni.showModal({
-            title: '提示',
-            content: '登录已过期',
-            confirmText: '授权登录',
-          })
+          // const { confirm } = await uni.showModal({
+          //   title: '提示',
+          //   content: '登录已过期',
+          //   confirmText: '授权登录',
+          // })
 
-          if (confirm) {
-            userStore.clearAll()
-            await wxLogin()
-          }
+          // if (confirm) {
+          //   userStore.clearAll()
+          //   await wxLogin()
+          // }
+          // userStore.clearAll()
+          // await wxLogin()
           return reject(data)
         }
 

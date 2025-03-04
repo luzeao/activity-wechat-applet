@@ -131,7 +131,7 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -160,6 +160,7 @@ import { checkAndGetUserInfo } from '@/utils/user'
 import { onUnmounted } from 'vue'
 const sharePopup = ref<any>(null)
 const loginPopupFlag = ref(false)
+const pageUrl = ref('')
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -214,13 +215,17 @@ const handleToEnroll = async () => {
   // selectedMembers.value = []
 
   if (details.value.isOptionalMerchant) {
+    const url =
+      '/pages/activity/enroll/selectOrganization?activityId=' +
+      activityId.value +
+      (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
+      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}`
+
+    const userInfo = await checkAndGetUserInfo()
+    if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = url)
     uni.navigateTo({
       // url: '/pages/activity/enroll/selectOrganization?activityId=' + '75300977901569' + (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') + `&courseNum=2`
-      url:
-        '/pages/activity/enroll/selectOrganization?activityId=' +
-        activityId.value +
-        (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-        `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}`,
+      url,
     })
 
     return
@@ -242,6 +247,8 @@ const handleToEnroll = async () => {
     console.log(params, 'params')
 
     uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
+    const userInfo = await checkAndGetUserInfo()
+    if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
     uni.navigateTo({
       url: `/pages/activity/orderConfirm/index`,
     })

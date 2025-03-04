@@ -284,8 +284,7 @@
         {
           "path": "platformEnter/index",
           "style": {
-            "navigationBarTitleText": "",
-            "navigationStyle": "custom"
+            "navigationBarTitleText": "平台邀约入驻"
           }
         }
       ]

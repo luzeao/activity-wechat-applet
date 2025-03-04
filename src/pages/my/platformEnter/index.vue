@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <navigationBar :background="'transparent'" :title="'平台达人邀约入驻'">
+    <!-- <navigationBar :background="'transparent'"   :title="'平台达人邀约入驻'">
       <template>
         <view class="backHome">
           <image class="back" src="@/assets/images/back.svg" mode="widthFix" v-if="canGoBack()" @click="backPage" />
@@ -8,8 +8,8 @@
           </image>
         </view>
       </template>
-    </navigationBar>
-    <view class="topPie">
+    </navigationBar> -->
+    <!-- <view class="topPie">
       <image class="pies" src="@/assets/images/pies.svg" mode="widthFix"></image>
     </view>
 
@@ -33,8 +33,12 @@
           <view class="sText">“一对一运营指导”“专属活动邀请”。</view>
         </view>
       </view>
-    </view>
-
+    </view> -->
+    <image
+      class="bg"
+      src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/defaulted/expert/invitation.png"
+      mode="widthFix"
+    />
     <view class="toJoin" @click="join" v-if="joinFlag">
       <image class="bg" src="@/assets/images/expertEnterWelfareBtnBg.png" mode="center"></image>
       立即入驻
@@ -128,6 +132,10 @@ onLoad((options: any) => {
   color: #fff !important;
   font-size: 34rpx !important;
   font-weight: lighter !important;
+}
+
+.bg {
+  width: 100%;
 }
 
 .backHome {

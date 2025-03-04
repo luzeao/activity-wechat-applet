@@ -202,7 +202,7 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -236,7 +236,7 @@ const shareRecordId = ref(null)
 // const sharePopupRef = ref()
 
 const loginPopupFlag = ref(false)
-
+const pageUrl = ref('')
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -344,7 +344,6 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   if (details.activityStateCode === 4) return
   const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return (loginPopupFlag.value = true)
 
   // console.log(recordId, ' groupRecordId')
   // const activityStore = useActivityStore()
@@ -373,6 +372,8 @@ const handleClick = async (type: string, price: number, recordId: string, remain
     onlyNew: details.onlyNew,
   }
   uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
+
+  if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
   uni.navigateTo({
     url: `/pages/activity/orderConfirm/index`,
   })
@@ -691,6 +692,7 @@ onUnmounted(() => {
         background-color: rgb(128, 65, 230);
         color: #fff;
       }
+
       &.disable {
         background-color: #c5c5c5;
         color: #fff;

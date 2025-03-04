@@ -31,3 +31,16 @@ export const getCustomerStudentList = <T>() => {
     method: 'GET',
   })
 }
+
+/**
+ * 检查用户在线状态
+ * @param data
+ * @returns
+ */
+export const checkLoginHandle = (data: any) => {
+  return http({
+    url: '/api/customer/online/check',
+    method: 'GET',
+    data,
+  })
+}

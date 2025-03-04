@@ -93,7 +93,7 @@
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
     </view>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
   </view>
 </template>
 
@@ -121,6 +121,7 @@ const shareData = reactive({
 })
 
 const loginPopupFlag = ref(false)
+const pageUrl = ref('')
 
 const getVoteChance = async (activityIdPrivate: any) => {
   const token = uni.getStorageSync('token')

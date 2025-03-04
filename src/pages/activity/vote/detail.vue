@@ -108,6 +108,7 @@
         </view>
       </view>
     </uni-popup>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -125,6 +126,8 @@ import {
 } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 import { checkAndGetUserInfo } from '@/utils/user'
+
+const loginPopupFlag = ref(false)
 
 const sharePopup = ref<any>(null)
 
@@ -243,7 +246,7 @@ const selectVoteOption = (option: any, index: number) => {
 
 const confirmVote = async () => {
   const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return
+  if (!userInfo) return (loginPopupFlag.value = true)
   const res: any = await getGroupBuyActivityChancePackagePurchase({
     activityId: activityId.value,
     playerId: playerId.value,

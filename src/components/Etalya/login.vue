@@ -39,10 +39,14 @@ import { ref, defineProps } from 'vue'
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
-defineProps({
+const props = defineProps({
   loginPopupFlag: {
     type: Boolean,
     default: false,
+  },
+  nextPage: {
+    type: String,
+    default: '',
   },
 })
 
@@ -57,7 +61,7 @@ const toLogin = async () => {
     emit('update:loginPopupFlag', false)
     uni.showToast({
       title: '登录成功',
-      duration: 1000,
+      duration: 500,
       icon: 'none',
     })
     var pages = getCurrentPages() // 获取栈实例
@@ -65,11 +69,15 @@ const toLogin = async () => {
     setTimeout(() => {
       if (userInfo.value.bindMobile) {
         // uni.navigateBack()
-        if (currentRoute === 'pages/index/my') uni.reLaunch({ url: '/' + currentRoute })
+        if (currentRoute === 'pages/index/my') {
+          uni.reLaunch({ url: '/' + currentRoute })
+        } else if (props.nextPage !== '') {
+          uni.navigateTo({ url: props.nextPage })
+        }
       } else {
         mobilePopupFlag.value = true
       }
-    }, 1000)
+    }, 500)
   } catch (error) {
     uni.showToast({
       title: '登录失败',
@@ -88,7 +96,7 @@ const getPhoneNumber = async (event: any) => {
     if (response.code === 2000) {
       mobilePopupFlag.value = false
       userStore.setUserInfo({ ...userInfo.value, bindMobile: true })
-      uni.showToast({ title: response.msg, icon: 'none', duration: 1000 })
+      uni.showToast({ title: response.msg, icon: 'none', duration: 500 })
       // setTimeout(() => {
       //   uni.navigateBack()
       // }, 1000)

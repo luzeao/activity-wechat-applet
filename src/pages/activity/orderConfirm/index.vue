@@ -36,6 +36,7 @@
         <view class="payNow" @click="toPay"> 立即支付 </view>
       </view>
     </view>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
   </div>
 </template>
 
@@ -47,7 +48,9 @@ import {
   getOrderPayment,
 } from '@/api/group'
 import { payment } from '@/utils/common'
+import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
+import { ref } from 'vue'
 import { computed } from 'vue'
 import { reactive } from 'vue'
 
@@ -63,7 +66,7 @@ const price = computed(() => {
     return ''
   }
 })
-
+const loginPopupFlag = ref(false)
 const activityPay = async () => {
   uni.showLoading()
   const params: any = {
@@ -120,6 +123,8 @@ const activityPay = async () => {
 }
 
 const enrollPay = async () => {
+  const userInfo = await checkAndGetUserInfo()
+  if (!userInfo) return (loginPopupFlag.value = true)
   const params: any = {
     activityId: options.activityId,
   }

@@ -1,15 +1,19 @@
-import { getUserInfoAPI } from '@/api/user'
+import { getUserInfoAPI, checkLoginHandle } from '@/api/user'
+import { wxLogin } from '@/core/sign'
 import { useUserStore } from '@/stores'
 // import { wxLogin } from '@/core/sign/index'
 export const checkAndGetUserInfo = async (callback?: () => void) => {
   const token = uni.getStorageSync('token')
   const userStore = useUserStore()
 
-  console.log(token, userStore.userInfo, 'token')
+  const isLogin: any = await checkLoginHandle({})
 
-  if (!token) {
+  // console.log(token, userStore.userInfo, 'token')
+
+  if (isLogin.data.online) {
     // console.log('token不存在----------------------------');
-
+    userStore.clearAll()
+    await wxLogin()
     // uni.navigateTo({ url: '/pages/login/index' })
     return false
     // const { confirm } = await uni.showModal({
