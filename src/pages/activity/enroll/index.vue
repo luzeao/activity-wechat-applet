@@ -61,7 +61,7 @@
           </view>
         </view>
         <view class="activityDetail">
-          <view class="title">活动详情</view>
+          <view class="title" style="padding: 0 30rpx">活动详情</view>
           <view class="imgList" v-for="(item, index) in imageList" :key="index">
             <image :src="item.pictureUrl" mode="widthFix" class="img" />
           </view>
@@ -765,7 +765,7 @@ onHide(() => {
     display: flex;
     flex-direction: column;
     gap: 24rpx;
-    padding: 24rpx 30rpx;
+    padding: 24rpx 0;
     background-color: #fff;
 
     .title {
@@ -776,10 +776,9 @@ onHide(() => {
     .imgList {
       display: flex;
       flex-direction: column;
-      gap: 30rpx;
-
+      align-items: center;
       .img {
-        width: 100%;
+        width: 98%;
         display: block;
       }
     }
