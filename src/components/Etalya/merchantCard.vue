@@ -11,7 +11,8 @@
       </view>
       <view class="body">
         <view class="imgBox">
-          <image class="image" :src="item.agencyLogoUrl" mode="aspectFill" />
+          <image class="image" :src="item.agencyLogoUrl" mode="aspectFill" v-if="item.agencyLogoUrl" />
+          <image class="image" :src="hotquesheng" mode="aspectFill" v-else />
         </view>
         <view class="describeAndActions">
           <view class="describe">
@@ -52,7 +53,7 @@
 <script setup lang="ts">
 import { getAge } from '@/utils/common'
 import { defineProps } from 'vue'
-
+import hotquesheng from '@/assets/images/hotquesheng.svg'
 /**
  *  agencyId	            商家机构编号
     agencyLogoUrl	        商家机构Logo
