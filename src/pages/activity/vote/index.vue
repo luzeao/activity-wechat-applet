@@ -99,7 +99,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
 import { checkAndGetUserInfo } from '@/utils/user'
 import {
   getGroupBuyActivityVote,
@@ -320,6 +320,7 @@ onLoad((options: any) => {
     getActivityDetail(activityId.value)
   }
 })
+
 onUnmounted(() => {
   disposeAudio()
 })

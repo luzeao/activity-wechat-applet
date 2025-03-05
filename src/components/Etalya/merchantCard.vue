@@ -14,7 +14,10 @@
           <view class="nameAndTags">
             <view class="name">{{ item.agencyName }}</view>
             <view class="tags">
-              <view class="item age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+              <!-- item.childMinAge + '-' + item.childMaxAge + '岁' -->
+              <view class="item age" v-if="item.childMinAge">{{
+                getAgeRange(item.childMinAge, item.childMaxAge)
+              }}</view>
               <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
             </view>
           </view>
@@ -42,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { getAge } from '@/utils/common'
 import { defineProps } from 'vue'
 
 /**
@@ -72,6 +76,16 @@ export interface MerchantItem {
   courseQuantity: number
   singleCourseDuration: number
   existedDetails: boolean
+}
+
+const getAgeRange = (childMinAge: number, childMaxAge: number) => {
+  let result = `${childMinAge}岁`
+  if (childMaxAge > 0) {
+    result += `至${childMaxAge}岁`
+  } else {
+    result += '以上'
+  }
+  return result
 }
 
 const props = defineProps({

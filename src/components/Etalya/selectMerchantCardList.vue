@@ -10,7 +10,9 @@
             <view class="nameAndTags">
               <view class="name"> {{ item.agencyName }}</view>
               <view class="tags">
-                <view class="tag age">{{ item.childMinAge + '-' + item.childMaxAge + '岁' }}</view>
+                <view class="tag age" v-if="item.childMinAge">{{
+                  getAgeRange(item.childMinAge, item.childMaxAge)
+                }}</view>
                 <view class="tag" v-for="tag in item.industryCategoryNames" :key="tag">{{ tag }}</view>
               </view>
             </view>
@@ -49,6 +51,16 @@ defineProps({
     default: () => [],
   },
 })
+
+const getAgeRange = (childMinAge: number, childMaxAge: number) => {
+  let result = `${childMinAge}岁`
+  if (childMaxAge > 0) {
+    result += `至${childMaxAge}岁`
+  } else {
+    result += '以上'
+  }
+  return result
+}
 </script>
 
 <style scoped lang="scss">

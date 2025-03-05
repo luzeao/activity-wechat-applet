@@ -58,24 +58,24 @@
         <view class="popup-content">
           <view class="popup-title">分享至</view>
           <view class="popup-qrcode">
-            <image :src="qrCodeUrl" mode="aspectFill" class="qrcode" v-if="qrCodeUrl" />
+            <image :src="qrCodeUrl" mode="scaleToFill" class="qrcode" v-if="qrCodeUrl" />
           </view>
           <view class="close" @click="popup.close()">
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
           </view>
           <view class="popup-share">
-            <button class="item" open-type="share">
+            <!-- <button class="item" open-type="share">
               <view class="icon">
                 <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
               </view>
               <view class="text">微信</view>
-            </button>
-            <view class="item" @click="shareTimeLine">
+            </button> -->
+            <!-- <view class="item" @click="shareTimeLine">
               <view class="icon">
                 <image class="img" src="@/assets/images/timeLine_2.svg" mode="widthFix" />
               </view>
               <view class="text">朋友圈</view>
-            </view>
+            </view> -->
             <view class="item" @click="saveToLocal">
               <view class="icon">
                 <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
@@ -127,8 +127,8 @@ import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
 import {
   apiHomeCityPoint,
   distributionRecordHandle,
-  getActivityPosterHandle,
   getActivityInfoCodeHandle,
+  getActivityPosterHandleUrl,
 } from '@/api/activity'
 import { computed } from 'vue'
 
@@ -140,6 +140,7 @@ const shareData = ref({
   imageUrl: '',
   shareRecordId: '',
   activityId: 0,
+  activityTypeCode: null,
 })
 type List = ListItem[]
 
@@ -194,15 +195,19 @@ const saveToLocal = () => {
 }
 
 onShareAppMessage(() => {
+  let path
+  if (shareData.value.activityTypeCode === 2) {
+    path = `/pages/activity/enroll/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
+  } else if (shareData.value.activityTypeCode === 1) {
+    path = `/pages/activity/group/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
+  }
+
   const params = {
     title: shareData.value.title,
-    path:
-      '/pages/activity/group/index?activityId=' +
-      shareData.value.activityId +
-      '&shareRecordId=' +
-      shareData.value.shareRecordId, // 路径+参数直接拼接到 path
+    path, // 路径+参数直接拼接到 path
     imageUrl: shareData.value.imageUrl,
   }
+  console.log('params', params)
 
   return {
     ...params,
@@ -282,18 +287,19 @@ const popup = ref<any>(null)
 const sharePopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
+  console.log(item.activityTypeCode, 'item.activityTypeCode')
+
+  shareData.value.activityTypeCode = item.activityTypeCode
   shareData.value.title = item.title
   shareData.value.activityId = item.id
-  const file: any = await getActivityPosterHandle(item.id)
+  const file: any = await getActivityPosterHandleUrl(item.id)
   const res: any = await getActivityInfoCodeHandle(item.id)
 
   if (res.code === 2000) {
-    const base64 = `data:image/png;base64,${arrayBufferToBase64(file)}`
-    qrCodeUrl.value = base64
-    console.log(base64)
+    qrCodeUrl.value = file.data.message
+
     shareData.value.imageUrl = res.data.activityCoverPictureUrl
 
-    // qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
     shareData.value.shareRecordId = res.data.shareRecordId
   }
   if (type === 1) {
@@ -581,7 +587,7 @@ onLoad((options: any) => {
 
   .popup-qrcode {
     width: 100%;
-    height: 632rpx;
+    height: 1000rpx;
     background: #eaeaea;
     padding-bottom: 16rpx;
     border-bottom: 2rpx solid #f5f5f5;
@@ -595,7 +601,7 @@ onLoad((options: any) => {
 
   .popup-share {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     padding: 70rpx 40rpx 0;
 
     .item {

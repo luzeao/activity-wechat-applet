@@ -162,7 +162,6 @@ onLoad(() => {
   width: 100%;
   padding: 30rpx;
   padding-bottom: calc(50rpx + env(safe-area-inset-bottom));
-  box-shadow: 1rpx -2rpx 10rpx rgba(0, 0, 0, 0.2);
   background-color: #fff;
   display: flex;
   flex-direction: column;

@@ -71,6 +71,7 @@ const activityPay = async () => {
   uni.showLoading()
   const params: any = {
     activityId: options.activityId,
+    recordId: options.recordId,
   }
   if (options.shareRecordId) {
     params.shareRecordId = options.shareRecordId
@@ -95,14 +96,22 @@ const activityPay = async () => {
     payment(res.data, '支付成功', '支付已取消', (isPaid) => {
       if (isPaid) {
         // 支付成功后的业务逻辑
+        let url
+        if (res.data.followingActivityId) {
+          url =
+            '/pages/activity/activityPaySuccess/index?activityType=1&status=1&followingActivityId=' +
+            res.data.followingActivityId
+        } else {
+          url = '/pages/activity/activityPaySuccess/index?activityType=1&status=1'
+        }
         uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=1&status=1',
+          url,
         })
       } else {
         // 支付失败后的业务逻辑
         uni.showToast({
           icon: 'error',
-          title: '支付未完成',
+          title: res.data.message,
           duration: 2000, // 显示2秒
         })
         setTimeout(() => {
@@ -136,13 +145,21 @@ const enrollPay = async () => {
     payment(res.data, '支付成功', '支付已取消', (isPaid) => {
       if (isPaid) {
         // 支付成功后的业务逻辑
+        let url
+        if (res.data.followingActivityId) {
+          url =
+            '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' +
+            res.data.followingActivityId
+        } else {
+          url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
+        }
         uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=2&status=1',
+          url,
         })
       } else {
         uni.showToast({
           icon: 'error',
-          title: '支付未完成',
+          title: res.data.message,
           duration: 2000, // 显示2秒
         })
         setTimeout(() => {

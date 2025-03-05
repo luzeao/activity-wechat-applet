@@ -39,7 +39,16 @@ const toDetail = () => {
 }
 onLoad((options: any) => {
   activityType.value = options.activityType
+  console.log(options)
+
   status.value = options.status
+  if (options.followingActivityId) {
+    setTimeout(() => {
+      uni.navigateTo({
+        url: `/pages/activity/prize/index?activityId=${options.followingActivityId}`,
+      })
+    }, 2000)
+  }
 })
 </script>
 
