@@ -95,9 +95,7 @@ const loadMoreStateText = computed(() => {
 const loadMore = () => {
   loadMoreState.value = LoadMoreState.LOADING
   pageIndex.value++
-  setTimeout(() => {
-    getMerchantList()
-  }, 500)
+  getMerchantList()
 }
 const currentTab_course = ref(-1) //课程列表选中值
 const tabsList_course = ref<TabItem[]>([
@@ -124,6 +122,7 @@ const subTabPopupFlag = ref(false) //查看选中商家
 const merchantList = ref<MerchantItem[]>([])
 
 const getMerchantList = async (type = 1) => {
+  uni.showLoading()
   //获取商家列表
   const params: any = {
     activityId: activityId.value,
@@ -149,6 +148,7 @@ const getMerchantList = async (type = 1) => {
   loadMoreState.value = LoadMoreState.LOADING_MORE
 
   const res: any = await getActivityManyMerchantHandle(params)
+  uni.hideLoading()
   if (res.code === 2000) {
     if (type === 1) {
       merchantList.value.push(...res.data.items)
