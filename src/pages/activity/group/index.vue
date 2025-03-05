@@ -143,6 +143,7 @@
         <view
           :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
           @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)"
+          style="border-radius: 36rpx 0 0 36rpx"
         >
           <text class="text">原价购买</text>
           <text class="currency">￥</text>
@@ -151,6 +152,7 @@
         <view
           :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
           @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)"
+          style="border-radius: 0 36rpx 34rpx 0"
         >
           <text class="text">立即拼单</text>
           <text class="currency">￥</text>
@@ -671,7 +673,6 @@ onUnmounted(() => {
       padding: 14rpx 0;
       align-items: flex-end;
       justify-content: center;
-      border-radius: 36rpx;
 
       .text {
         font-size: 20rpx;
