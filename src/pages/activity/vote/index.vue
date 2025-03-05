@@ -1,7 +1,7 @@
 <template>
   <view class="vote-page">
     <!-- 活动名称区域 -->
-    <view class="audio" v-if="activityInfo.activityStateCode !== 4">
+    <view class="audio" v-if="activityInfo.activityStateCode !== 4 && activityInfo.activityStateCode !== 1">
       <image
         :class="['img', { active: musicActive }]"
         src="@/assets/images/music.svg"
@@ -22,7 +22,8 @@
 
     <view class="banner">
       <image class="img" src="../assets/voteBanner.svg" mode="widthFix" />
-      <view class="noActive" v-if="activityInfo.activityStateCode === 4"> 活动已下架 </view>
+      <view class="noActive" v-if="activityInfo.activityStateCode === 1"> 活动已下架 </view>
+      <view class="noActive" v-if="activityInfo.activityStateCode === 4"> 活动已结束 </view>
     </view>
     <!-- 投票排名区域 -->
     <view class="vote-list">
@@ -56,8 +57,11 @@
             </view>
             <view class="sum">{{ item.pollQuantity }}</view>
           </view>
-          <view :class="['btn', { active: activityInfo.activityStateCode !== 4 }]" @click.stop="handleVote(item)"
-            >投票
+          <view
+            :class="['btn', { active: activityInfo.activityStateCode !== 4 && activityInfo.activityStateCode !== 1 }]"
+            @click.stop="handleVote(item)"
+          >
+            投票
           </view>
         </view>
       </view>
@@ -150,9 +154,8 @@ const getActivityDetail = async (activityIdPrivate: any) => {
   }
 }
 const handlegodetail = (item: any) => {
-  console.log('详情', item)
   uni.navigateTo({
-    url: `/pages/activity/vote/detail?playerId=${item.playerId}&activityId=${activityId.value}`,
+    url: `/pages/activity/vote/detail?playerId=${item.playerId}&activityId=${activityId.value}&activityStateCode=${activityInfo.value.activityStateCode}`,
   })
 }
 
@@ -165,6 +168,7 @@ const remainVotes = ref(0)
 
 // 投票方法
 const handleVote = async (item: any) => {
+  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
   console.log('投票', item)
   const userInfo = await checkAndGetUserInfo(() => {
     getVoteChance(activityId.value)

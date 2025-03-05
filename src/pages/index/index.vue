@@ -2,26 +2,11 @@
   <navigationBar :background="'#ffffff'">
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
-        <view class="city" @click="onClickCity">{{ commonData?.cityName || '请选择城市' }}</view>
+        <view class="city" @click="onClickCity">{{ currentName }}</view>
         <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
       </view>
-      <!-- <view class="index-search flex items-center">
-        <image :src="SearchIcon" mode="widthFix" style="width: 36rpx"></image>
-        <view class="index-search-input">
-          <input
-            type="text"
-            placeholder="搜索活动"
-            placeholder-style="color: #999999"
-            placeholder-class="index-search-placeholder"
-            confirm-type="search"
-            @input="onKeyInput"
-          />
-        </view>
-      </view> -->
     </view>
   </navigationBar>
-
-  <!-- <view class="topTool" :style="[{ top: navBarHeight + 10 + 'px' }]"> -->
   <view class="topTool">
     <view class="indexSearch">
       <image src="@/assets/images/searchIndex.svg" mode="widthFix" class="icon"></image>
@@ -100,23 +85,6 @@
         </view>
         <view v-else class="list-group type_2" @click="onClick(item.activityTypeCode, item.activityId)">
           <image :src="item.activityCoverPictureUrl" mode="scaleToFill" class="storeImg"></image>
-          <!-- <view class="address flex items-center" style="
-                  position: absolute;
-                  bottom: 0;
-                  left: 0;
-                  padding-left: 20rpx;
-                  gap: 12rpx;
-                  width: 100%;
-                  height: 44rpx;
-                  font-size: 10px;
-                  text-align: right;
-                  color: white;
-                  font-weight: 400;
-                  background: rgba(65, 36, 66, 0.5);
-                ">
-              <view>{{ item.distance }}</view>
-              <view>{{ item.storeName }}</view>
-            </view> -->
           <view class="title">
             {{ item.activityTitle }}
           </view>
@@ -202,9 +170,7 @@
       </template>
     </view>
 
-    <view style="text-align: center; padding: 8px; width: 100%" v-if="finished && recommendFinished"
-      >已加载全部内容</view
-    >
+    <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
   <getPhone></getPhone>
 </template>
@@ -212,7 +178,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline, onUnload, onReachBottom } from '@dcloudio/uni-app'
-import { useCommonStore } from '@/stores'
+import { useCommonStore, useLocationStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { apiActivityRecords, getActivityPopularRecords, apiRecommendActivityRecords } from '@/api/activity'
@@ -237,11 +203,8 @@ const recommendList = ref<any>([]) //推荐活动列表
 
 const listMode = ref('list')
 const bannerList = ref<any[]>([])
-const watchFlag = ref(false) //监听城市变化的开关，初始化之后再开始监听
 
-const { getHomeCityPoint } = useCustomLocation()
-
-const { commonData } = useCommonStore()
+const { getLocation, userLocation } = useLocationStore()
 
 const onClickCity = () => {
   uni.navigateTo({
@@ -276,35 +239,55 @@ const onClick = (type: number, activityId: string) => {
   }
 }
 
-const initParams: any = reactive({
-  pageIndex: 1,
-  pageSize: 10,
-  keyword: '',
-  isAll: process.env.NODE_ENV === 'development',
-})
+const keyword = ref('')
+const recordItems = ref<any[]>([]) // 活动列表
+const currentCityId = ref(userLocation.cityId)
+const pageIndex = ref(1)
+const pageSize = ref(10)
+const isLoad = ref(false)
+const currentName = ref<any>('')
+const isRecommend = ref(false)
 const Fixedparameters = reactive({
-  lng: commonData.lng,
-  lat: commonData.lat,
-  cityId: commonData.cityId,
+  lng: userLocation.longitude,
+  lat: userLocation.latitude,
 })
-const { recordItems, requestList, finished, resetFilter } = refreshPageHooks(
-  apiActivityRecords,
-  initParams,
-  Fixedparameters,
-)
+
+const getRecordItems = async (flag = false) => {
+  if (flag) {
+    pageIndex.value = 1
+    isLoad.value = false
+    isRecommend.value = false
+    recordItems.value = []
+  }
+  const { code, data, msg } = await apiActivityRecords({
+    ...Fixedparameters,
+    pageIndex: pageIndex.value,
+    pageSize: 10,
+    keyword: keyword.value,
+    cityId: currentCityId.value,
+  })
+
+  const { items, total, finished } = data
+  recordItems.value.push(...items)
+  if (total <= 0) {
+    isRecommend.value = true
+    isLoad.value = false
+    getRecommendList()
+  } else {
+    isLoad.value = finished
+  }
+}
 
 const onKeyInput = (e: any) => {
-  initParams.keyword = e.detail.value
-  resetFilter()
-}
-const init = async () => {
-  const city = await getHomeCityPoint() //会触发watch
-  getBanner(city.cityId)
-  watchFlag.value = true
-  requestList()
+  keyword.value = e.detail.value
+  if (isRecommend.value) {
+    getRecommendList(true)
+  } else {
+    getRecordItems(true)
+  }
 }
 
-const getBanner = async (cityId: string) => {
+const getBanner = async () => {
   const res: any = await getHomeBannerDataHandle({})
   if (res.code === 2000) {
     bannerList.value = res.data.items
@@ -317,50 +300,37 @@ const nextPage = (item: any) => {
     })
   }
 }
-const pageIndex = ref(1)
-const pageSize = ref(10)
-const recommendFinished = ref(false)
 
-const getRecommendList = async () => {
-  if (recommendFinished.value) return
+const getRecommendList = async (flag = false) => {
+  if (flag) {
+    pageIndex.value = 1
+    recommendList.value = []
+    isLoad.value = false
+  }
   const res: any = await apiRecommendActivityRecords({
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
 
-  if (res.code === 2000) {
-    recommendList.value.push(...res.data.items)
-    recommendFinished.value = res.data.finished
-  }
+  recommendList.value.push(...res.data.items)
+  isLoad.value = res.data.finished
 }
 
 onReachBottom(() => {
-  if (!recommendFinished.value) {
-    pageIndex.value++
-    getRecommendList()
+  console.log('滚动到底部了')
+
+  if (isRecommend.value) {
+    if (!isLoad.value) {
+      pageIndex.value++
+      getRecommendList()
+    }
+  } else if (!isRecommend.value) {
+    if (!isLoad.value) {
+      pageIndex.value++
+      getRecordItems()
+    }
   }
 })
-
-watch(
-  commonData,
-  (val) => {
-    console.log('index-watch-commonData', val)
-    Object.assign(Fixedparameters, {
-      lng: val.lng,
-      lat: val.lat,
-      cityId: val.cityId,
-    })
-    if (watchFlag.value) {
-      getBanner(val.cityId)
-      if (val.cityId) {
-        resetFilter()
-      }
-    }
-  },
-  {
-    immediate: false,
-  },
-)
 
 const shareData = reactive({
   title: '',
@@ -369,8 +339,6 @@ const shareData = reactive({
 })
 
 onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
   return {
     title: shareData.title,
     path: shareData.path,
@@ -386,19 +354,38 @@ onShareTimeline(() => {
 })
 
 onLoad(async () => {
-  uni.$on('updateHome', async function (data) {
-    if (data.update) {
-      requestList()
+  const { longitude, latitude, cityId, cityName } = await getLocation()
+  currentName.value = cityName
+  Fixedparameters.lng = longitude
+  Fixedparameters.lat = latitude
+  currentCityId.value = cityId
+  getRecordItems(true)
+  uni.$on('updateHome', async ({ update, cityId, cityName }) => {
+    console.log(update, 'update')
+    console.log(cityId, 'cityId')
+    currentCityId.value = cityId
+    currentName.value = cityName
+    if (update) {
+      getRecordItems(true)
+      return
     }
   })
-  if (!commonData.cityId) {
-    init()
-  } else {
-    requestList()
-  }
-  getRecommendList()
+  getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
 })
+
+// watch(
+//   userLocation,
+//   (newVal, oldVal) => {
+//     if (newVal.cityId !== oldVal.cityId) {
+//       initParams.cityId = newVal.cityId
+//       requestList()
+//     }
+//   },
+//   {
+//     deep: true,
+//   },
+// )
 
 onUnload(() => {
   uni.$off('updateHome')
