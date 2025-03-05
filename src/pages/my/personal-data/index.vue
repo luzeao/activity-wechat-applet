@@ -23,11 +23,8 @@
       <template #form-gender>
         <view class="gender-box" @click="genderPopup = true">
           <view class="label"> 性别 </view>
-          <view class="text">
-            {{
-              fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)].text ||
-              '请选择'
-            }}
+          <view class="text" v-if="newValue.genderOptions && newValue.genderOptions.length > 0">
+            {{ newValue.genderOptions.filter((item) => item.value === newValue.gender)[0].text || '请选择' }}
             <!-- <picker @change="changeGemder"
               :value="newValue.genderOptions.findIndex((option) => option.value === newValue.gender)"
               :range="fields[2].options?.map((item: any) => item.text)">
@@ -248,6 +245,8 @@ onLoad(() => {
     defaultValue.phoneNumber = res.data.phoneNumber
     // userInfo.value = res.data
     newValue.value = { ...defaultValue }
+    console.log(newValue.value, 'newValue')
+    console.log(defaultValue, 'defaultValue')
   })
 })
 </script>

@@ -33,6 +33,7 @@
 import { apiCustomerBindMobile } from '@/api/sign'
 import { wxLogin } from '@/core/sign/index'
 import { useUserStore } from '@/stores'
+import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
 import { ref, defineProps } from 'vue'
@@ -113,9 +114,10 @@ const getPhoneNumber = async (event: any) => {
 const cancelMobilePopup = () => {
   mobilePopupFlag.value = false
 }
-const init = () => {
-  const token = uni.getStorageSync('token')
-  if (token && !userInfo.value.bindMobile) {
+const init = async () => {
+  // const token = uni.getStorageSync('token')
+  const isLogin = await checkAndGetUserInfo()
+  if (isLogin && !userInfo.value.bindMobile) {
     mobilePopupFlag.value = true
   }
 }

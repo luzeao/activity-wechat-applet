@@ -13,7 +13,6 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
   if (!isLogin.data.online || !token) {
     // console.log('token不存在----------------------------');
     userStore.clearAll()
-    console.log('-----------------------')
     await wxLogin()
     // uni.navigateTo({ url: '/pages/login/index' })
     return false

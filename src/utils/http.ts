@@ -63,8 +63,8 @@ export const http = <T>(options: UniApp.RequestOptions, navtype?: string) => {
           // })
 
           // if (confirm) {
-          //   userStore.clearAll()
-          //   await wxLogin()
+          userStore.clearAll()
+          // await wxLogin()
           // }
           // userStore.clearAll()
           // await wxLogin()
