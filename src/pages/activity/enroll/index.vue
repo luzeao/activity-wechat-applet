@@ -16,7 +16,9 @@
           </image>
         </view>
 
-        <view class="end" v-else>活动已{{ activityData.activityStateCode === 1 ? '下架' : '结束' }}</view>
+        <view class="end" v-else
+          >活动已{{ activityData && activityData.activityStateCode === 1 ? '下架' : '结束' }}</view
+        >
 
         <swiper
           v-if="bannerPictures && bannerPictures.length > 0"
@@ -83,7 +85,11 @@
           :class="[
             'btn',
             { active: activityData && activityData.activityStateCode !== 4 },
-            { disabled: quoteFull || activityData.activityStateCode === 4 || activityData.activityStateCode === 1 },
+            {
+              disabled:
+                quoteFull ||
+                (activityData && (activityData.activityStateCode === 4 || activityData.activityStateCode === 1)),
+            },
           ]"
           @click="handleToEnroll"
         >

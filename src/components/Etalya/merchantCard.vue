@@ -39,7 +39,7 @@
               <view class="text">{{ item.storeAddress }}</view>
             </view>
           </view>
-          <view class="actions" @click.stop="$emit('merchantDetail', item)">
+          <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
             商家
             <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
           </view>
