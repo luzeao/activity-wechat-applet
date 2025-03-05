@@ -131,7 +131,9 @@ import {
   getActivityPosterHandleUrl,
 } from '@/api/activity'
 import { computed } from 'vue'
-
+import { useCustomLocation } from '@/core/hooks/common'
+const { getHomeCityPoint } = useCustomLocation()
+const cityId = ref<any>(null)
 const currentCity = ref('')
 const searchKey = ref('')
 const activityList = ref<List>([])
@@ -229,8 +231,9 @@ const shareTimeLine = () => {
 }
 
 // 获取活动列表
-const getActivityList = async () => {
+const getActivityList = async (cityId: any) => {
   const res: any = await distributionRecordHandle({
+    cityId,
     pageIndex: currentPage.value,
     pageSize: 10,
   })
@@ -315,31 +318,19 @@ const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
 //分享弹窗
 const shareToolsPopupFlag = ref(false)
 
-const getCity = async () => {
-  const location = {
-    lat: 0,
-    lng: 0,
-  }
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      location.lat = res.latitude
-      location.lng = res.longitude
-    },
-  })
+const getCityPrivate = async () => {
+  const city: any = await getHomeCityPoint()
 
-  const res: any = await apiHomeCityPoint({
-    ...location,
-  })
-  if (res.code === 2000) {
-    currentCity.value = res.data.cityName
-  }
+  console.log(city, '-----------------')
+  cityId.value = city.cityId
+  currentCity.value = city.cityName
+  getActivityList(city.cityId)
 }
 
 onReachBottom(() => {
   if (!finished.value) {
     currentPage.value++
-    getActivityList()
+    getActivityList(cityId.value)
     console.log(currentPage.value)
   }
 })
@@ -349,8 +340,7 @@ onLoad((options: any) => {
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
     })
   }
-  getCity()
-  getActivityList()
+  getCityPrivate()
 })
 </script>
 

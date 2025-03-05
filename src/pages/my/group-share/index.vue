@@ -148,8 +148,11 @@ import {
   getActivityRecordsHandle,
 } from '@/api/activity'
 
-const sharePopupData = ref<any>({}) //分享弹窗需要的数据
+import { useCustomLocation } from '@/core/hooks/common'
+const { getHomeCityPoint } = useCustomLocation()
 
+const sharePopupData = ref<any>({}) //分享弹窗需要的数据
+const cityId = ref<any>()
 const currentCity = ref('')
 const searchKey = ref('')
 const activityList = ref<any[]>([])
@@ -233,8 +236,9 @@ const currentPage = ref(1)
 const finished = ref(true)
 
 // 获取活动列表
-const getActivityList = async () => {
+const getActivityList = async (cityId: any) => {
   const res: any = await distributionShareRecordHandle({
+    cityId,
     pageIndex: currentPage.value,
     pageSize: 10,
   })
@@ -340,24 +344,11 @@ const toggleRecords = async (item: any) => {
 }
 
 const getCity = async () => {
-  const location = {
-    lat: 0,
-    lng: 0,
-  }
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      location.lat = res.latitude
-      location.lng = res.longitude
-    },
-  })
+  const city: any = await getHomeCityPoint()
 
-  const res: any = await apiHomeCityPoint({
-    ...location,
-  })
-  if (res.code === 2000) {
-    currentCity.value = res.data.cityName
-  }
+  cityId.value = city.cityId
+  currentCity.value = city.cityName
+  getActivityList(city.cityId)
 }
 onLoad((options: any) => {
   if (options.activityId) {
@@ -366,7 +357,6 @@ onLoad((options: any) => {
     })
   }
   getCity()
-  getActivityList()
 })
 </script>
 
