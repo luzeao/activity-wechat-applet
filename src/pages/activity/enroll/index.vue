@@ -367,7 +367,7 @@ const getActivityInfo = async (activityId: string) => {
     {
       ...details.value.info?.[3],
       icon: people,
-      name: data.platformed ? '不限' : data.limitedQuota ? '不限' : data.activityQuota + '人',
+      name: data.platformed ? '不限' : !data.limitedQuota ? '不限' : data.activityQuota + '人',
     },
     {
       ...details.value.info?.[4],
