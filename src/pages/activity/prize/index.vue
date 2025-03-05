@@ -58,8 +58,8 @@
       <view class="tableContainer">
         <view :class="['item', { active: currentIndex === index }]" v-for="(item, index) in prizeList" :key="index">
           <template v-if="index === 4">
-            <template v-if="activityInfo.activityStateCode === 4">
-              <view class="fail">活动已结束</view>
+            <template v-if="activityInfo.activityStateCode === 4 || activityInfo.activityStateCode === 1">
+              <view class="fail">{{ activityInfo.activityStateCode === 1 ? '活动以下架' : '活动已结束' }}</view>
             </template>
             <template v-else>
               <view class="action" @click="handleClick"> 点击抽奖 </view>

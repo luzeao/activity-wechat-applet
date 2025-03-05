@@ -6,32 +6,7 @@
       </view>
       <view class="text"> 单日提现额度为200.00,单日额度2000.00 </view>
     </view>
-    <view class="list">
-      <!-- <view class="card">
-        <view class="describe"> 提现金额（元） </view>
-        <view class="value">
-          <text class="currency"> ￥ </text>
-          {{ userStore.usableAmount.toFixed(2) }}
-        </view>
-      </view>
-
-      <view class="card">
-        <view class="describe"> 提现账户 </view>
-        <view class="accountList">
-          <view class="item" v-for="(item, index) in accountList" :key="index" @click="payMentIndex = index">
-            <view class="label">
-              <view class="icon">
-                <image :src="item.icon" mode="widthFix" class="img"></image>
-              </view>
-              <view class="name">{{ item.name + '(' + userStore.userInfo.customerName + ')' }}</view>
-            </view>
-            <view :class="['radio', { active: payMentIndex === index }]">
-              <image class="img" src="@/assets/images/radio.svg" mode="heightFix"></image>
-            </view>
-          </view>
-        </view>
-      </view> -->
-
+    <view class="list" v-if="recordList && recordList.length">
       <view
         class="card"
         v-for="(item, index) in recordList"
@@ -84,6 +59,7 @@
         {{ loadMoreStatus }}
       </view>
     </view>
+    <view v-else class="list" style="align-items: center"> 暂无可提现记录 </view>
     <view class="footerBar">
       <view class="info">
         <view class="radioAll">
@@ -99,6 +75,20 @@
       </view>
       <view class="toDeposit" @click="toDeposit"> 立即提现 </view>
     </view>
+    <uni-popup ref="popup" type="dialog" style="width: 100%; height: 100%" :is-mask-click="false">
+      <view class="confirm-modal">
+        <view class="title">收款方身份确认</view>
+        <view class="text">为了您的账户资金安全,请输入当前需要提现微信账户实名姓名</view>
+        <view class="input">
+          <input v-model="realName" placeholder="请输入微信账户实名姓名" />
+        </view>
+        <view class="button-group">
+          <view class="btn" @click="popup.close()">取消</view>
+          <view class="line"></view>
+          <view class="btn" style="color: #8041e6" @click="confirmName">确定</view>
+        </view>
+      </view>
+    </uni-popup>
   </view>
 </template>
 
@@ -106,20 +96,20 @@
 import { useUserStore } from '@/stores'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import { getCommissionRecordsHandle, requestWithdrawalHandle } from '@/api/activity'
+import { expertRealNameHandle, getCommissionRecordsHandle, requestWithdrawalHandle } from '@/api/activity'
 import { computed } from 'vue'
 
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const finished = ref(false)
-
+const popup = ref()
 const recordList = ref<any>([])
 const selectIndex = ref<any>([])
 
-const loadMoreIndex = ref(0)
+const realName = ref('')
 
 const loadMoreStatus = computed(() => {
-  return loadMoreIndex.value === 0 ? '下拉加载更多' : loadMoreIndex.value === 1 ? '加载中' : '暂无更多数据'
+  return finished.value ? '已加载全部内容' : '加载中~'
 })
 
 const amount = computed(() => {
@@ -129,12 +119,35 @@ const amount = computed(() => {
     return acc
   }, 0)
 })
-
+const confirmName = async () => {
+  if (!realName.value) {
+    uni.showToast({
+      title: '请输入实名姓名',
+      icon: 'none',
+    })
+    return
+  }
+  const { data }: any = await expertRealNameHandle({
+    fullName: realName.value,
+  })
+  if (data.state) {
+    uni.showToast({
+      title: '实名成功',
+      icon: 'none',
+    })
+    popup.value?.close()
+  }
+}
 const toDeposit = async () => {
   const res: any = await requestWithdrawalHandle({
     recordIds: selectIndex.value,
   })
-  console.log(res)
+
+  if (!res.data.realName) {
+    popup.value?.open()
+    return
+  }
+
   let data: any = {}
   let canMerChant = false
   if (res.code === 2000 && res.data.successful) {
@@ -163,6 +176,9 @@ const toDeposit = async () => {
       fail: (res: any) => {
         console.log('fail:', res)
       },
+      complete: (res: any) => {
+        getList(true)
+      },
     })
   } else {
     wx.showModal({
@@ -170,10 +186,6 @@ const toDeposit = async () => {
       showCancel: false,
     })
   }
-
-  // uni.navigateTo({
-  //   url: '/pages/my/expert/bankCard',
-  // })
 }
 
 const selectAllHandle = () => {
@@ -184,23 +196,20 @@ const selectAllHandle = () => {
   }
 }
 
-const getList = async () => {
-  loadMoreIndex.value = 1
+const getList = async (flag = false) => {
+  if (flag) {
+    pageIndex.value = 1
+    recordList.value = []
+    finished.value = false
+  }
   const res: any = await getCommissionRecordsHandle({
     billState: 1,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
-  if (res.code === 2000) {
-    recordList.value.push(...res.data.items)
-    finished.value = res.data.finished
 
-    setTimeout(() => {
-      loadMoreIndex.value = 0
-    }, 1000)
-  } else {
-    loadMoreIndex.value = 2
-  }
+  recordList.value.push(...res.data.items)
+  finished.value = res.data.finished
 }
 
 onReachBottom(() => {
@@ -210,7 +219,7 @@ onReachBottom(() => {
   }
 })
 onLoad(() => {
-  getList()
+  getList(true)
 })
 </script>
 
@@ -457,6 +466,69 @@ onLoad(() => {
       border-radius: 40rpx;
       font-size: 28rpx;
       color: #ffffff;
+    }
+  }
+}
+
+.confirm-modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600rpx;
+  height: 460rpx;
+  padding-top: 64rpx;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 16rpx;
+  .title {
+    font-size: 34rpx;
+    font-weight: 500;
+    color: #0d0919;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 48rpx;
+  }
+  .text {
+    width: 100%;
+    font-size: 28rpx;
+    color: #4d4b53;
+    padding: 0 48rpx;
+    margin-bottom: 52rpx;
+  }
+  .input {
+    width: 100%;
+    padding: 0 48rpx;
+    margin-bottom: 40rpx;
+    display: flex;
+    input {
+      width: 100%;
+      border-bottom: 1px solid #edebf2;
+      padding-bottom: 20rpx;
+    }
+  }
+  .button-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 96rpx;
+    border-top: 1px solid #edebf2;
+    .line {
+      width: 1px;
+      height: 100%;
+      background-color: #edebf2;
+    }
+    .btn {
+      width: 49%;
+      font-size: 34rpx;
+      color: #0d0919;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 }

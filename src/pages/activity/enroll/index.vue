@@ -2,7 +2,10 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view class="banner">
-        <view class="video" v-if="activityData && activityData.activityStateCode !== 4">
+        <view
+          class="video"
+          v-if="activityData && activityData.activityStateCode !== 4 && activityData.activityStateCode !== 1"
+        >
           <image
             :class="['img', { active: musicActive }]"
             src="@/assets/images/music.svg"
@@ -13,7 +16,7 @@
           </image>
         </view>
 
-        <view class="end" v-else>活动已结束</view>
+        <view class="end" v-else>活动已{{ activityData.activityStateCode === 1 ? '下架' : '结束' }}</view>
 
         <swiper
           v-if="bannerPictures && bannerPictures.length > 0"
@@ -77,7 +80,11 @@
       </view>
       <view class="btns">
         <view
-          :class="['btn', { active: activityData && activityData.activityStateCode !== 4 }, { disabled: quoteFull }]"
+          :class="[
+            'btn',
+            { active: activityData && activityData.activityStateCode !== 4 },
+            { disabled: quoteFull || activityData.activityStateCode === 4 || activityData.activityStateCode === 1 },
+          ]"
           @click="handleToEnroll"
         >
           <text v-if="activityData && !quoteFull" class="text">
@@ -205,6 +212,7 @@ const handleToHome = () => {
 const courseNum = ref(0)
 const handleToEnroll = async () => {
   if (activityData.value.activityStateCode === 4) return
+  if (activityData.value.activityStateCode === 1) return
   if (quoteFull.value) return
   const userInfo = await checkAndGetUserInfo()
   if (!userInfo) return (loginPopupFlag.value = true)

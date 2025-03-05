@@ -2,7 +2,7 @@
   <view class="dialog-view" @click.stop.prevent>
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
-        <view class="labelText">{{ commonData?.cityName || '请选择城市' }}</view>
+        <view class="labelText">{{ currencyCity.cityName || '请选择城市' }}</view>
         <image :src="SelectIcon" mode="widthFix" class="selectIcon"></image>
       </view>
       <view class="index-search flex items-center">
@@ -113,7 +113,8 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import { useCommonStore } from '@/stores'
+import { useLocationStore } from '@/stores'
+
 import { onLoad } from '@dcloudio/uni-app'
 import { getSelectOptionsHandle, getPopularCity } from '@/api/common'
 import { useCustomLocation } from '@/core/hooks/common'
@@ -122,10 +123,11 @@ import SearchIcon from '@/assets/images/search.svg'
 import SelectIcon from '@/assets/images/select.svg'
 import PosIcon from '@/assets/images/pos.svg'
 import { apiHomeCityPoint } from '@/api/activity'
-
+const { setCityInfo, getLocation } = useLocationStore()
 const positionFail = ref<any>(null)
 type positionState = 0 | 1 | 2 | 3 // 定位状态
 const positonState = ref<positionState>(1) //定位状态
+
 const currencyCity = ref<any>({
   cityName: '',
   cityId: 0,
@@ -133,7 +135,6 @@ const currencyCity = ref<any>({
 const searchKey = ref('')
 
 const popupRef = ref<any>()
-const { commonData, setCommonData } = useCommonStore()
 
 const { getHomeCityPoint } = useCustomLocation()
 
@@ -195,17 +196,22 @@ const resetPos = async () => {
 const getCityDebounced = debounce(resetPos, 500)
 const positionToHome = () => {
   if (positonState.value === 3) {
-    setCommonData(currencyCity.value, ['cityId', 'cityName'])
+    setCityInfo(currencyCity.value.cityId, currencyCity.value.cityName)
 
     uni.navigateBack({
       success: () => {
-        uni.$emit('updateHome', { update: true })
+        uni.$emit('updateHome', {
+          update: true,
+          cityId: currencyCity.value.cityId,
+          cityName: currencyCity.value.cityName,
+        })
       },
     })
   }
 }
 const init = async () => {
-  currencyCity.value.cityName = commonData?.cityName
+  const { cityName } = await getLocation()
+  currencyCity.value.cityName = cityName
   if (currencyCity.value.cityName !== '') {
     setTimeout(() => {
       positonState.value = 3
@@ -260,11 +266,12 @@ const searchCity = (name: string) => {
 }
 
 const onClick = (item: any) => {
-  setCommonData(item, ['cityId', 'cityName'])
+  // setCommonData(item, ['cityId', 'cityName'])
+  setCityInfo(item.cityId, item.cityName)
 
   uni.navigateBack({
     success: () => {
-      uni.$emit('updateHome', { update: true })
+      uni.$emit('updateHome', { update: true, cityId: item.cityId, cityName: item.cityName })
     },
   })
 }

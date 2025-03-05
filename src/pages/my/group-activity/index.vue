@@ -1,22 +1,22 @@
 <template>
   <view class="group-activity">
     <view class="header">
-      <view class="address">
+      <view class="address" @click="handlerClickCity">
         <view class="icon">
           <image class="img" src="@/assets/images/address_2.svg" mode="widthFix" />
         </view>
-        <view class="text">{{ currentCity }}</view>
+        <view class="text">{{ currentCity || '请选择城市' }}</view>
       </view>
       <view class="search">
         <view class="icon">
           <image class="img" src="@/assets/images/search_icon.svg" mode="widthFix" />
         </view>
-        <input class="input" type="text" v-model="searchKey" placeholder="活动名称" />
+        <input class="input" type="text" v-model="searchKey" placeholder="活动名称" @input="searchList" />
       </view>
     </view>
 
     <view class="activity-list" v-if="activityList.length > 0">
-      <view class="activity-item" v-for="item in filterList" :key="item.id" @click="toDetail(item)">
+      <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
         <view class="body">
           <view class="imgBox">
             <image class="img" :src="item.image" mode="aspectFill" />
@@ -119,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 // import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
@@ -131,9 +131,11 @@ import {
   getActivityPosterHandleUrl,
 } from '@/api/activity'
 import { computed } from 'vue'
-
-const currentCity = ref('')
-const searchKey = ref('')
+import { useLocationStore } from '@/stores'
+const { getLocation } = useLocationStore()
+const currentCity = ref<any>('')
+const searchKey = ref<any>('')
+const currentCityId = ref<any>(null)
 const activityList = ref<List>([])
 const shareData = ref({
   title: '',
@@ -158,13 +160,11 @@ const qrCodeUrl = ref<any>(null)
 const currentPage = ref(1)
 const finished = ref(true)
 
-const filterList = computed(() => {
-  if (searchKey.value) {
-    return activityList.value.filter((item) => item.title.includes(searchKey.value))
-  } else {
-    return activityList.value
-  }
-})
+const handlerClickCity = () => {
+  uni.navigateTo({
+    url: '/pages/index/city-select',
+  })
+}
 
 const saveToLocal = () => {
   uni.downloadFile({
@@ -230,11 +230,15 @@ const shareTimeLine = () => {
 
 // 获取活动列表
 const getActivityList = async () => {
+  uni.showLoading()
   const res: any = await distributionRecordHandle({
+    cityId: currentCityId.value,
     pageIndex: currentPage.value,
     pageSize: 10,
+    keyword: searchKey.value,
   })
-  if (res.code === 2000) {
+  uni.hideLoading()
+  if (res.data.items) {
     activityList.value = res.data.items.map((item: any) => {
       return {
         id: item.activityId,
@@ -246,15 +250,16 @@ const getActivityList = async () => {
         rebatePrice: item.rebatePrice,
       }
     })
-    finished.value = res.data.finished
   } else {
-    // uni.showToast({
-    //   title: res.msg,
-    //   icon: 'none',
-    // })
+    activityList.value = []
   }
-}
 
+  finished.value = res.data.finished
+}
+const searchList = () => {
+  currentPage.value = 1
+  getActivityList()
+}
 const toDetail = (item: any) => {
   let baseUrl = ''
   switch (item.activityTypeCode) {
@@ -315,42 +320,53 @@ const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
 //分享弹窗
 const shareToolsPopupFlag = ref(false)
 
-const getCity = async () => {
-  const location = {
-    lat: 0,
-    lng: 0,
-  }
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      location.lat = res.latitude
-      location.lng = res.longitude
-    },
-  })
-
-  const res: any = await apiHomeCityPoint({
-    ...location,
-  })
-  if (res.code === 2000) {
-    currentCity.value = res.data.cityName
-  }
-}
+// const getCity = async () => {
+//   const location = {
+//     lat: 0,
+//     lng: 0,
+//   }
+//   uni.getLocation({
+//     type: 'wgs84',
+//     success: (res) => {
+//       location.lat = res.latitude
+//       location.lng = res.longitude
+//     },
+//     fail: (err) => {
+//       currentCity.value = '重新定位'
+//       return
+//     },
+//   })
+//   const res: any = await apiHomeCityPoint({
+//     ...location,
+//   })
+//   if (res.code === 2000) {
+//     currentCity.value = res.data.cityName
+//     cityId.value = res.data.cityId
+//     getActivityList()
+//   }
+// }
 
 onReachBottom(() => {
   if (!finished.value) {
     currentPage.value++
     getActivityList()
-    console.log(currentPage.value)
   }
 })
-onLoad((options: any) => {
+onLoad(async (options: any) => {
   if (options.activityId) {
     uni.navigateTo({
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
     })
   }
-  getCity()
-  getActivityList()
+
+  const { cityId, cityName } = await getLocation()
+  if (cityId) {
+    currentCity.value = cityName
+    currentCityId.value = cityId
+    getActivityList()
+  } else {
+    // todo 缺省
+  }
 })
 </script>
 

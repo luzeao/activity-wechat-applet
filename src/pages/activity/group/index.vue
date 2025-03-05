@@ -2,7 +2,7 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view style="position: relative">
-        <view class="video" v-if="details.activityStateCode !== 4">
+        <view class="video" v-if="details.activityStateCode !== 4 && details.activityStateCode !== 1">
           <image
             :class="['img', { active: musicActive }]"
             src="@/assets/images/music.svg"
@@ -12,7 +12,7 @@
           >
           </image>
         </view>
-        <view class="end" v-else>活动已下架</view>
+        <view class="end" v-else>活动已{{ details.activityStateCode === 1 ? '下架' : '结束' }}</view>
 
         <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
@@ -109,7 +109,7 @@
                   <view class="time">{{ calculateTimeLeft(item.endTime) }}</view>
                 </view>
                 <view
-                  :class="['payBtn']"
+                  :class="['payBtn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
                   @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
                   v-if="calculateTimeLeft(item.endTime) != '已结束'"
                 >
@@ -141,7 +141,7 @@
       </view>
       <view class="btns">
         <view
-          :class="['btn', { disable: details.activityStateCode === 4 }]"
+          :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
           @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)"
         >
           <text class="text">原价购买</text>
@@ -149,7 +149,7 @@
           <text class="price"> {{ details.originalPrice }}</text>
         </view>
         <view
-          :class="['btn', { disable: details.activityStateCode === 4 }]"
+          :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
           @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)"
         >
           <text class="text">立即拼单</text>
@@ -343,6 +343,7 @@ const activityStore = useActivityStore()
 // const { selectedMembers } = storeToRefs(activityStore)
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   if (details.activityStateCode === 4) return
+  if (details.activityStateCode === 1) return
   const userInfo = await checkAndGetUserInfo()
   console.log(userInfo, '-----------------------')
 
@@ -894,6 +895,9 @@ onUnmounted(() => {
             justify-content: center;
             color: #fff;
             font-size: 20rpx;
+            &.disable {
+              background-color: #c5c5c5;
+            }
           }
         }
       }

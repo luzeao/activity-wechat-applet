@@ -24,20 +24,7 @@
         <view class="gender-box" @click="genderPopup = true">
           <view class="label"> 性别 </view>
           <view class="text">
-            {{
-              fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)].text ||
-              '请选择'
-            }}
-            <!-- <picker @change="changeGemder"
-              :value="newValue.genderOptions.findIndex((option) => option.value === newValue.gender)"
-              :range="fields[2].options?.map((item: any) => item.text)">
-              <text class="text">
-                {{
-                  fields[2].options[newValue.genderOptions.findIndex((option) => option.value === newValue.gender)]
-                    .text || '请选择'
-                }}
-              </text>
-            </picker> -->
+            {{ handlerGenderText(newValue.gender) }}
             <uni-icons type="right" size="15" color="#c0c4cc"></uni-icons>
           </view>
         </view>
@@ -57,7 +44,7 @@
       <button class="btn-color btn" type="reset" @click="submit">保存资料</button>
     </view> -->
     <view class="mask" v-if="genderPopup" @click="genderPopup = false"></view>
-    <view :class="['genderPopup', { active: genderPopup }]" v-if="newValue.genderOptions.length">
+    <view :class="['genderPopup', { active: genderPopup }]" v-if="genderOptions.length">
       <view class="title"> 选择性别 </view>
       <view class="close" @click="genderPopup = false">
         <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
@@ -65,7 +52,7 @@
       <view class="list">
         <view
           :class="['item', { active: item.value === newValue.gender }]"
-          v-for="(item, index) in newValue.genderOptions"
+          v-for="(item, index) in genderOptions"
           :key="index"
           @click="changeGemder(item.value)"
         >
@@ -92,40 +79,44 @@ const genderPopup = ref(false)
 
 const formRef = ref()
 const defaultValue = reactive({
-  gender: true,
+  gender: null,
   avatarKey: '',
   avatarUrl: '',
   nickName: '',
   phoneNumber: '',
-  genderOptions: [
-    {
-      text: '男',
-      value: true,
-    },
-    {
-      text: '女',
-      value: false,
-    },
-  ],
 })
 
 const newValue = ref({
-  gender: true,
+  gender: null,
   avatarKey: '',
   avatarUrl: '',
   nickName: '',
   phoneNumber: '',
-  genderOptions: [
-    {
-      text: '男',
-      value: true,
-    },
-    {
-      text: '女',
-      value: false,
-    },
-  ],
 })
+const genderOptions = [
+  {
+    text: '男',
+    value: true,
+  },
+  {
+    text: '女',
+    value: false,
+  },
+]
+
+/**
+ * 处理性别文本
+ * @param gender 性别值
+ * @returns 性别文本
+ */
+
+const handlerGenderText = (gender: boolean | null): string => {
+  if (gender !== null) {
+    return gender ? '男' : '女'
+  }
+  return '请选择'
+}
+
 // 添加手机号格式化函数
 const formatPhoneNumber = (phone: string): string => {
   if (!phone) {
@@ -195,9 +186,8 @@ const changeGemder = async (val: boolean) => {
     icon: 'none',
     duration: 1500,
   })
-  setTimeout(() => {
-    genderPopup.value = false
-  }, 1500)
+
+  genderPopup.value = false
 }
 const changeNickName = async () => {
   if (!newValue.value.nickName) {

@@ -36,7 +36,7 @@
           <view class="btn" @click="toDeposit(item.recordId)"> 确认收款 </view>
         </view>
       </view>
-      <view class="loadMoreText">
+      <view class="loadMoreText" style="display: flex; justify-content: center">
         {{ loadMoreStatus }}
       </view>
     </view>
@@ -57,25 +57,22 @@ const finished = ref(false)
 const loadMoreIndex = ref(0)
 
 const loadMoreStatus = computed(() => {
-  return loadMoreIndex.value === 0 ? '下拉加载更多' : loadMoreIndex.value === 1 ? '加载中..' : '暂无更多数据'
+  return finished.value ? '已加载全部数据' : '加载中~'
 })
 
-const getList = async () => {
-  loadMoreIndex.value = 1
+const getList = async (flag: boolean = false) => {
+  if (flag) {
+    pageIndex.value = 1
+    dataList.value = []
+    finished.value = false
+  }
   const res: any = await getWithdrawalRecordsHandle({
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
-  if (res.code === 2000) {
-    dataList.value.push(...res.data.items.reverse())
-    finished.value = res.data.finished
 
-    setTimeout(() => {
-      loadMoreIndex.value = 0
-    }, 1000)
-  } else {
-    loadMoreIndex.value = 2
-  }
+  dataList.value.push(...res.data.items.reverse())
+  finished.value = res.data.finished
 }
 
 const cancelReceive = async (recordId: any) => {
@@ -153,7 +150,7 @@ onReachBottom(() => {
   }
 })
 onLoad(() => {
-  getList()
+  getList(true)
 })
 </script>
 

@@ -417,6 +417,19 @@ export const requestWithdrawalHandle = <T>(data?: any) => {
   })
 }
 
+/**
+ * 达人实名
+ * @param data
+ * @returns
+ */
+export const expertRealNameHandle = <T>(data?: any) => {
+  return http<T>({
+    url: '/api/expert/fullName',
+    method: 'PUT',
+    data,
+  })
+}
+
 // 多商家活动
 
 /**

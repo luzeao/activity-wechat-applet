@@ -41,10 +41,13 @@
         <view class="describe"> 截止至{{ formatDate(playerInfo.deadlineTime) }}前可以报名 </view>
       </view>
       <view class="btns">
-        <view :class="['btn', { active: isVoteExpired }]" @click="handleVote" v-if="remainVotes > 0">
+        <view v-if="activityStateCode == 1 || activityStateCode == 4" class="btn disabled">
+          <text class="text"> 投票活动已{{ activityStateCode == 1 ? '下架' : '结束' }} </text>
+        </view>
+        <view :class="['btn', { active: isVoteExpired }]" @click="handleVote" v-else-if="remainVotes > 0">
           <text class="text"> 立即投票（剩余{{ remainVotes }}票） </text>
         </view>
-        <view :class="['btn', 'active']" @click="handleGetMoreVotes" v-else>
+        <view :class="['btn', 'active']" @click="handleGetMoreVotes" v-else-if="remainVotes <= 0">
           <text class="text"> 获取更多票数 </text>
         </view>
       </view>
@@ -130,6 +133,8 @@ import { checkAndGetUserInfo } from '@/utils/user'
 const loginPopupFlag = ref(false)
 
 const sharePopup = ref<any>(null)
+
+const activityStateCode = ref(0)
 
 const shareTimeLine = () => {
   uni.showModal({
@@ -294,6 +299,7 @@ onLoad((options: any) => {
   getVotePlayerDetail(options.playerId)
   activityId.value = options.activityId
   playerId.value = options.playerId
+  activityStateCode.value = options.activityStateCode
   getVoteChance(activityId.value)
 })
 </script>
@@ -454,6 +460,9 @@ onLoad((options: any) => {
         justify-content: center;
         border-radius: 36rpx;
         background-color: #8041e6;
+        &.disabled {
+          background-color: rgb(197, 197, 197);
+        }
 
         .text {
           font-size: 28rpx;
