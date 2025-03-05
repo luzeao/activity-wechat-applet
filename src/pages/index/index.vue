@@ -177,7 +177,14 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline, onUnload, onReachBottom } from '@dcloudio/uni-app'
+import {
+  onLoad,
+  onShareAppMessage,
+  onShareTimeline,
+  onUnload,
+  onReachBottom,
+  onPullDownRefresh,
+} from '@dcloudio/uni-app'
 import { useCommonStore, useLocationStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
@@ -253,12 +260,16 @@ const Fixedparameters = reactive({
 })
 
 const getRecordItems = async (flag = false) => {
+  console.log('调接口了')
+  uni.showLoading()
   if (flag) {
     pageIndex.value = 1
     isLoad.value = false
     isRecommend.value = false
     recordItems.value = []
   }
+  isRecommend.value = false
+  isLoad.value = false
   const { code, data, msg } = await apiActivityRecords({
     ...Fixedparameters,
     pageIndex: pageIndex.value,
@@ -266,14 +277,16 @@ const getRecordItems = async (flag = false) => {
     keyword: keyword.value,
     cityId: currentCityId.value,
   })
-
+  uni.hideLoading()
   const { items, total, finished } = data
-  recordItems.value.push(...items)
+  console.log(items)
+
   if (total <= 0) {
     isRecommend.value = true
     isLoad.value = false
     getRecommendList()
   } else {
+    recordItems.value.push(...items)
     isLoad.value = finished
   }
 }
@@ -352,7 +365,13 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
-
+onPullDownRefresh(() => {
+  console.log('下拉刷新了')
+  getRecordItems(true)
+  setTimeout(() => {
+    uni.stopPullDownRefresh()
+  }, 1000)
+})
 onLoad(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
   currentName.value = cityName
