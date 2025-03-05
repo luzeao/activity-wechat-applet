@@ -204,6 +204,11 @@ const positionToHome = () => {
           cityId: currencyCity.value.cityId,
           cityName: currencyCity.value.cityName,
         })
+        uni.$emit('update', {
+          update: true,
+          cityId: currencyCity.value.cityId,
+          cityName: currencyCity.value.cityName,
+        })
       },
     })
   }
@@ -270,6 +275,7 @@ const onClick = (item: any) => {
   uni.navigateBack({
     success: () => {
       uni.$emit('updateHome', { update: true, cityId: item.cityId, cityName: item.cityName })
+      uni.$emit('update', { update: true, cityId: item.cityId, cityName: item.cityName })
     },
   })
 }
