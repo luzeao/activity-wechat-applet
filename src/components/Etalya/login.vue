@@ -169,6 +169,7 @@ onLoad(() => {
   gap: 20rpx;
   transform: translateY(100%);
   transition: all 0.3s;
+  border-radius: 32rpx 32rpx 0 0;
 
   .title {
     font-size: 28rpx;
