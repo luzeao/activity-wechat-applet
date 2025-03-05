@@ -56,12 +56,12 @@
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
-          <view class="popup-title">分享至</view>
+          <view class="popup-title">活动海报</view>
           <view class="popup-qrcode">
-            <image :src="qrCodeUrl" mode="scaleToFill" class="qrcode" v-if="qrCodeUrl" />
+            <image :src="qrCodeUrl" class="qrcode" v-if="qrCodeUrl" mode="widthFix" />
           </view>
           <view class="close" @click="popup.close()">
-            <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+            <image class="img" src="@/assets/images/close.svg" />
           </view>
           <view class="popup-share">
             <!-- <button class="item" open-type="share">
@@ -585,11 +585,13 @@ onLoad(async (options: any) => {
   .close {
     position: absolute;
     width: 32rpx;
+    height: 32rpx;
     top: 40rpx;
     right: 48rpx;
 
     .img {
       width: 100%;
+      height: 100%;
       display: block;
     }
   }
@@ -603,15 +605,13 @@ onLoad(async (options: any) => {
 
   .popup-qrcode {
     width: 100%;
-    height: 1000rpx;
+    height: 800rpx;
     background: #eaeaea;
     padding-bottom: 16rpx;
     border-bottom: 2rpx solid #f5f5f5;
-
+    overflow: auto;
     .qrcode {
       width: 100%;
-      height: 100%;
-      display: block;
     }
   }
 
