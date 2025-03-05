@@ -6,38 +6,43 @@
       :key="index"
       @click="$emit('selectMerchant', item)"
     >
-      <view class="imgBox">
-        <image class="image" :src="item.agencyLogoUrl" mode="aspectFit" />
+      <view class="header">
+        <view class="selected" v-if="isActive(item.agencyId, item.storeId)">已选当前商家</view>
       </view>
-      <view class="describeAndActions">
-        <view class="describe">
-          <view class="nameAndTags">
-            <view class="name">{{ item.agencyName }}</view>
-            <view class="tags">
-              <!-- item.childMinAge + '-' + item.childMaxAge + '岁' -->
-              <view class="item age" v-if="item.childMinAge">{{
-                getAgeRange(item.childMinAge, item.childMaxAge)
-              }}</view>
-              <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
-            </view>
-          </view>
-          <view class="storeInfo">
-            <view class="storeName">{{ item.storeName }}</view>
-            <view class="storeTime">
-              <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
-              <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
-            </view>
-          </view>
-          <view class="address">
-            <view class="icon">
-              <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
-            </view>
-            <view class="text">{{ item.storeAddress }}</view>
-          </view>
+      <view class="body">
+        <view class="imgBox">
+          <image class="image" :src="item.agencyLogoUrl" mode="aspectFill" />
         </view>
-        <view class="actions" @click.stop="$emit('merchantDetail', item)">
-          商家
-          <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
+        <view class="describeAndActions">
+          <view class="describe">
+            <view class="nameAndTags">
+              <view class="name">{{ item.agencyName }}</view>
+              <view class="tags">
+                <!-- item.childMinAge + '-' + item.childMaxAge + '岁' -->
+                <view class="item age" v-if="item.childMinAge">{{
+                  getAgeRange(item.childMinAge, item.childMaxAge)
+                }}</view>
+                <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
+              </view>
+            </view>
+            <view class="storeInfo">
+              <view class="storeName">{{ item.storeName }}</view>
+              <view class="storeTime">
+                <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
+                <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
+              </view>
+            </view>
+            <view class="address">
+              <view class="icon">
+                <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
+              </view>
+              <view class="text">{{ item.storeAddress }}</view>
+            </view>
+          </view>
+          <view class="actions" @click.stop="$emit('merchantDetail', item)">
+            商家
+            <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
+          </view>
         </view>
       </view>
     </view>
@@ -117,127 +122,143 @@ const isActive = (agencyId: number, storeId: number) =>
 }
 
 .merchantCard {
-  padding: 30rpx;
   background-color: #fff;
-  display: flex;
   border-radius: 16rpx;
-  gap: 28rpx;
   box-sizing: border-box;
   transition: all 0.3s ease;
   border: 2rpx solid transparent;
   width: 100%;
+  overflow: hidden;
 
-  .imgBox {
-    background-color: #707070;
-    width: 128rpx;
-    height: 96rpx;
-
-    .image {
-      width: 100%;
-      height: 100%;
-    }
+  .selected {
+    height: 44rpx;
+    line-height: 44rpx;
+    background-color: #8b6ef9;
+    padding-left: 20rpx;
+    width: 100%;
+    box-sizing: border-box;
+    color: #fff;
+    font-size: 24rpx;
   }
 
-  .describeAndActions {
+  .body {
     display: flex;
-    flex: 1;
-    gap: 18rpx;
-    align-items: center;
+    padding: 30rpx;
+    gap: 28rpx;
 
-    .actions {
-      font-size: 20rpx;
-      color: #999999;
+    .imgBox {
+      background-color: #707070;
+      width: 128rpx;
+      height: 128rpx;
+
+      .image {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    }
+
+    .describeAndActions {
       display: flex;
+      flex: 1;
+      gap: 18rpx;
       align-items: center;
 
-      .icon {
-        width: 20rpx;
-      }
-    }
-  }
-
-  .describe {
-    display: flex;
-    flex-direction: column;
-    gap: 15rpx;
-    flex: 1;
-
-    .nameAndTags {
-      display: flex;
-      gap: 8rpx;
-
-      .name {
-        font-size: 28rpx;
-        color: #13111a;
-        max-width: 200rpx;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        flex-shrink: 0;
-        white-space: nowrap;
-      }
-
-      .tags {
+      .actions {
+        font-size: 20rpx;
+        color: #999999;
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8rpx;
-        flex: 1;
 
-        .item {
-          padding: 0 16rpx;
-          height: 36rpx;
-          background-color: #f6f4ff;
-          color: #8b6ef9;
-          font-size: 24rpx;
+        .icon {
+          width: 20rpx;
+        }
+      }
+    }
+
+    .describe {
+      display: flex;
+      flex-direction: column;
+      gap: 15rpx;
+      flex: 1;
+
+      .nameAndTags {
+        display: flex;
+        gap: 8rpx;
+
+        .name {
+          font-size: 28rpx;
+          color: #13111a;
+          max-width: 200rpx;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          flex-shrink: 0;
+          white-space: nowrap;
+        }
+
+        .tags {
           display: flex;
           align-items: center;
-          justify-content: center;
-          border-radius: 24rpx;
-        }
+          flex-wrap: wrap;
+          gap: 8rpx;
+          flex: 1;
 
-        .age {
-          color: #048aff;
-          background-color: #f1f8ff;
+          .item {
+            padding: 0 16rpx;
+            height: 36rpx;
+            background-color: #f6f4ff;
+            color: #8b6ef9;
+            font-size: 24rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24rpx;
+          }
+
+          .age {
+            color: #048aff;
+            background-color: #f1f8ff;
+          }
         }
       }
-    }
 
-    .storeInfo {
-      display: flex;
-      align-items: center;
-      gap: 28rpx;
-
-      .storeName {
-        font-size: 24rpx;
-        color: #13111a;
-      }
-
-      .storeTime {
+      .storeInfo {
         display: flex;
+        align-items: center;
+        gap: 28rpx;
+
+        .storeName {
+          font-size: 24rpx;
+          color: #13111a;
+        }
+
+        .storeTime {
+          display: flex;
+
+          .text {
+            font-size: 20rpx;
+            color: #999999;
+          }
+        }
+      }
+
+      .address {
+        display: flex;
+        align-items: center;
+        gap: 8rpx;
+
+        .icon {
+          width: 28rpx;
+
+          .img {
+            width: 100%;
+          }
+        }
 
         .text {
-          font-size: 20rpx;
-          color: #999999;
+          color: #707070;
+          font-size: 24rpx;
         }
-      }
-    }
-
-    .address {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-
-      .icon {
-        width: 28rpx;
-
-        .img {
-          width: 100%;
-        }
-      }
-
-      .text {
-        color: #707070;
-        font-size: 24rpx;
       }
     }
   }
