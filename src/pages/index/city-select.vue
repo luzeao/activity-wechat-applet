@@ -30,7 +30,6 @@
           :key="item.keyId"
           @click="onClick({ cityId: item.keyId, cityName: item.value })"
         >
-          <!-- {{ item.value }} -->
           <text v-for="i in item.value.split('')" :class="[{ theme: searchKey.includes(i) }]" :key="i">
             {{ i }}
           </text>
@@ -266,7 +265,6 @@ const searchCity = (name: string) => {
 }
 
 const onClick = (item: any) => {
-  // setCommonData(item, ['cityId', 'cityName'])
   setCityInfo(item.cityId, item.cityName)
 
   uni.navigateBack({
