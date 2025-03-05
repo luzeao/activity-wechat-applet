@@ -201,7 +201,13 @@ const toMenu = async (item: any) => {
     const userInfo = await checkAndGetUserInfo(() => {
       getUserInfos()
     })
-    if (!userInfo) return (loginPopupFlag.value = true)
+    if (!userInfo) {
+      uni.hideTabBar()
+      loginPopupFlag.value = true
+      return
+    } else {
+      uni.showTabBar()
+    }
   }
   console.log(item, 'item')
   uni.navigateTo({
@@ -249,7 +255,13 @@ const toRecord = async (item: any) => {
     getUserInfos()
   })
 
-  if (!userInfo) return (loginPopupFlag.value = true)
+  if (!userInfo) {
+    uni.hideTabBar()
+    loginPopupFlag.value = true
+    return
+  } else {
+    uni.showTabBar()
+  }
   console.log(item, 'item')
   uni.navigateTo({
     url: item.url,

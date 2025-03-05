@@ -475,8 +475,8 @@ onLoad(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 600rpx;
-  height: 460rpx;
+  width: 640rpx;
+  height: 485rpx;
   padding-top: 64rpx;
   background-color: #fff;
   display: flex;
