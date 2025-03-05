@@ -229,7 +229,11 @@ const shareTimeLine = () => {
 }
 
 // 获取活动列表
-const getActivityList = async () => {
+const getActivityList = async (flag = false) => {
+  if (flag) {
+    currentPage.value = 1
+    activityList.value = []
+  }
   uni.showLoading()
   const res: any = await distributionRecordHandle({
     cityId: currentCityId.value,
@@ -257,8 +261,7 @@ const getActivityList = async () => {
   finished.value = res.data.finished
 }
 const searchList = () => {
-  currentPage.value = 1
-  getActivityList()
+  getActivityList(true)
 }
 const toDetail = (item: any) => {
   let baseUrl = ''
@@ -353,20 +356,32 @@ onReachBottom(() => {
   }
 })
 onLoad(async (options: any) => {
+  console.log('走进来了load')
+  console.log(options, 'options')
+
   if (options.activityId) {
     uni.navigateTo({
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
     })
   }
-
   const { cityId, cityName } = await getLocation()
   if (cityId) {
     currentCity.value = cityName
     currentCityId.value = cityId
-    getActivityList()
+    getActivityList(true)
   } else {
     // todo 缺省
   }
+  uni.$on('updateHome', async ({ update, cityId, cityName }) => {
+    console.log(update, 'update')
+    console.log(cityId, 'cityId')
+    currentCity.value = cityName
+    currentCityId.value = cityId
+    if (update) {
+      getActivityList(true)
+      return
+    }
+  })
 })
 </script>
 
