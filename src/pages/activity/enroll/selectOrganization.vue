@@ -143,6 +143,7 @@ const getMerchantList = async (type = 1) => {
   }
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    uni.hideLoading()
     return
   }
   loadMoreState.value = LoadMoreState.LOADING_MORE
