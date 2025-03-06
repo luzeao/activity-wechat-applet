@@ -231,7 +231,9 @@ const handleToEnroll = async () => {
       '/pages/activity/enroll/selectOrganization?activityId=' +
       activityId.value +
       (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}`
+      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}` +
+      '&cityId=' +
+      activityData.value.cityId
 
     const userInfo = await checkAndGetUserInfo()
     if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = url)

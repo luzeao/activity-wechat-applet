@@ -67,7 +67,7 @@ const activityId = ref(0) //活动id
 const shareRecordId = ref(0) //分享id
 const courseNum = ref(0) //可选课程数量
 const endActivityDate = ref('')
-
+const activityCityId = ref(0) //活动城市id
 const pageIndex = ref(1) //页码
 const pageSize = ref(10) //每页显示
 const finished = ref(false) //是否结束
@@ -239,9 +239,9 @@ const toHome = () => {
 
 const init = async () => {
   try {
-    const { cityId } = await getHomeCityPoint()
+    // const { cityId } = await getHomeCityPoint()
     const area: any = await getSelectOptionsHandle({
-      cityIds: cityId,
+      cityIds: activityCityId.value,
       selectorType: 3,
     })
     if (area.code === 2000) {
@@ -304,6 +304,9 @@ const toPay = async () => {
 }
 
 onLoad((options: any) => {
+  // console.log(options.cityId);
+  activityCityId.value = options.cityId
+
   activityId.value = options.activityId
   shareRecordId.value = options.shareRecordId
   courseNum.value = options.courseNum
