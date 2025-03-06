@@ -31,18 +31,25 @@
       </template>
       <template #form-phoneNumber>
         <view class="phone-box">
-          <view style="color: #606266"> 手机号 </view>
-          <getPhone>
+          <view style="color: #606266; flex-shrink: 0"> 手机号 </view>
+
+          <button
+            open-type="getPhoneNumber"
+            @getphonenumber="getPhoneNumber"
+            class="phoneBtn"
+            v-if="!newValue.phoneNumber"
+          >
             <view class="phone-box-right">
               <view style="font-size: 28rpx; color: #606266">{{ formatPhoneNumber(defaultValue.phoneNumber) }}</view>
             </view>
-          </getPhone>
+          </button>
+          <view class="phone-box-right" v-else>
+            {{ formatPhoneNumber(newValue.phoneNumber) }}
+          </view>
         </view>
       </template>
     </XForm>
-    <!-- <view class="btn-box">
-      <button class="btn-color btn" type="reset" @click="submit">保存资料</button>
-    </view> -->
+
     <view class="mask" v-if="genderPopup" @click="genderPopup = false"></view>
     <view :class="['genderPopup', { active: genderPopup }]" v-if="genderOptions.length">
       <view class="title"> 选择性别 </view>
@@ -74,7 +81,9 @@ import { getUserInfoAPI, updateCustomerInfoAPI } from '@/api/user'
 import { onLoad } from '@dcloudio/uni-app'
 import Avatar from '@/components/xform/avatar.vue'
 import XForm from '@/components/xform/index.vue'
-
+import { apiCustomerBindMobile } from '@/api/sign'
+import { useUserStore } from '@/stores/modules/user'
+const userStore = useUserStore()
 const genderPopup = ref(false)
 
 const formRef = ref()
@@ -104,6 +113,34 @@ const genderOptions = [
   },
 ]
 
+const getPhoneNumber = async (event: any) => {
+  const { code } = event.detail
+
+  if (!code) return
+  uni.checkSession({
+    success: async (res) => {
+      const result = await apiCustomerBindMobile({
+        code: code,
+        openId: userStore.userInfo.openId,
+      }) //获取手机号
+      if (result.code === 2000) {
+        uni.showToast({
+          title: '绑定成功',
+          icon: 'none',
+        })
+        userStore.setUserInfo({ ...userStore.userInfo, bindMobile: true })
+        getuserInfo()
+      }
+    },
+    fail: () => {
+      uni.showToast({
+        title: '获取失败',
+        icon: 'none',
+      })
+    },
+  })
+}
+
 /**
  * 处理性别文本
  * @param gender 性别值
@@ -120,7 +157,7 @@ const handlerGenderText = (gender: boolean | null): string => {
 // 添加手机号格式化函数
 const formatPhoneNumber = (phone: string): string => {
   if (!phone) {
-    return ''
+    return '点击获取手机号'
   } else {
     return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
   }
@@ -228,7 +265,7 @@ watch(
   },
 )
 
-onLoad(() => {
+const getuserInfo = () => {
   getUserInfoAPI().then((res: any) => {
     console.log(res, '个人资料')
     defaultValue.avatarUrl = res.data.avatarUrl
@@ -241,6 +278,10 @@ onLoad(() => {
     console.log(newValue.value, 'newValue')
     console.log(defaultValue, 'defaultValue')
   })
+}
+
+onLoad(() => {
+  getuserInfo()
 })
 </script>
 
@@ -441,10 +482,21 @@ onLoad(() => {
   color: #4d4b53;
   padding: 40rpx 0 24rpx;
 }
+.phoneBtn {
+  padding: 0;
+  background-color: transparent;
+  border: none;
 
+  &::after {
+    border: 0;
+  }
+
+  flex: 1;
+}
 .phone-box-right {
+  width: 100%;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
   color: #4d4b53;
 }

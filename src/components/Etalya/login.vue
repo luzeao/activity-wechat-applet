@@ -5,7 +5,11 @@
     <view
       class="mask"
       v-if="loginPopupFlag || mobilePopupFlag"
-      @click="$emit('update:loginPopupFlag', false), $emit('update:mobilePopupFlag', false)"
+      @click="
+        $emit('update:loginPopupFlag', false),
+          $emit('update:mobilePopupFlag', false),
+          $emit('popupChange', { showTabbar: true })
+      "
     ></view>
     <view :class="['popup', { show: loginPopupFlag }]">
       <view class="title"> 亲爱的用户: </view>
@@ -67,7 +71,7 @@ const props = defineProps({
 //     immediate: true,
 //   },
 // )
-const emit = defineEmits(['update:loginPopupFlag', 'update:mobilePopupFlag', 'popupChange'])
+const emit = defineEmits(['update:loginPopupFlag', 'update:mobilePopupFlag', 'popupChange', 'getUserInfo'])
 const closeMask = () => {
   emit('update:loginPopupFlag', false)
   emit('update:mobilePopupFlag', false)
@@ -86,6 +90,7 @@ const toLogin = async () => {
       icon: 'none',
     })
     emit('popupChange', { showTabbar: true })
+    emit('getUserInfo')
     var pages = getCurrentPages() // 获取栈实例
     let currentRoute: any = pages[pages.length - 1].route
     setTimeout(() => {

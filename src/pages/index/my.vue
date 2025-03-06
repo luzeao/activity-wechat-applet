@@ -88,6 +88,7 @@
     v-model:loginPopupFlag="loginPopupFlag"
     v-model:mobilePopupFlag="mobilePopupFlag"
     @popupChange="popupChange"
+    @getUserInfo="getUser"
   ></EChackLogin>
 </template>
 
@@ -198,21 +199,18 @@ const popupChange = ({ showTabbar }) => {
     return
   }
 }
+
+const getUser = () => {
+  getUserInfo()
+}
 const login = async () => {
-  const { isLogin, isBindMobile } = await checkUserState()
+  const { isLogin } = await checkUserState()
 
   if (!isLogin) {
     uni.hideTabBar()
     loginPopupFlag.value = true
     return false
   }
-  if (!isBindMobile) {
-    uni.hideTabBar()
-    mobilePopupFlag.value = true
-    return false
-  }
-
-  await getUserInfos()
   return true
 }
 
@@ -230,23 +228,11 @@ const toMenu = async (item: any) => {
     url: item.url,
   })
 }
-const getUserInfos = async () => {
-  try {
-    const res: any = await getUserInfoAPI()
-    console.log(res, '获取用户信息')
-    const { data } = res
-    if (data) {
-      userStore.setUserInfo({ ...data, ...userStore.userInfo })
-      userInfo.value = data
-    }
-  } catch (error) {
-    console.error('获取用户信息失败:', error)
-  }
-}
+
 onShow(() => {
   const token = uni.getStorageSync('token')
-  console.log(token, 'token')
-  if (!token && token !== '' && token.length > 0) {
+  console.log(token, 'onShow=>>>token')
+  if (token && token !== '' && token.length > 0) {
     getUserInfo()
   }
 })
@@ -279,8 +265,6 @@ const nextPage = (url: string) => {
   })
 }
 onLoad(() => {
-  console.log('onload执行了')
-
   navBarHeight.value = uni.getStorageSync('navBarHeight') + 30 + 'px'
 })
 </script>
