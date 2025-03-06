@@ -365,7 +365,11 @@ onShareTimeline(() => {
 })
 onPullDownRefresh(() => {
   console.log('下拉刷新了')
-  getRecordItems(true)
+  if (isRecommend.value) {
+    getRecommendList(true)
+  } else {
+    getRecordItems(true)
+  }
   setTimeout(() => {
     uni.stopPullDownRefresh()
   }, 1000)
