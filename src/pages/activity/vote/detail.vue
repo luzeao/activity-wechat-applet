@@ -111,7 +111,7 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" v-model:mobilePopupFlag="mobilePopupFlag"></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -128,10 +128,10 @@ import {
   getGroupBuyActivityChancePackageRecords,
 } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 
 const loginPopupFlag = ref(false)
-
+const mobilePopupFlag = ref(false)
 const sharePopup = ref<any>(null)
 
 const activityStateCode = ref(0)
@@ -208,11 +208,10 @@ const playerInfo = ref<any>({})
 
 // 投票方法
 const handleVote = async () => {
-  const userInfo = await checkAndGetUserInfo(() => {
-    getVoteChance(activityId.value)
-    token.value = uni.getStorageSync('token')
-  })
-  if (!userInfo) return
+  const { isLogin, isBindMobile } = await checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true)
+  if (!isBindMobile) return (mobilePopupFlag.value = true)
+
   const params = {
     activityId: activityId.value,
     playerId: playerId.value,
@@ -250,8 +249,9 @@ const selectVoteOption = (option: any, index: number) => {
 }
 
 const confirmVote = async () => {
-  const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return (loginPopupFlag.value = true)
+  const { isLogin, isBindMobile } = await checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true)
+  if (!isBindMobile) return (mobilePopupFlag.value = true)
   const res: any = await getGroupBuyActivityChancePackagePurchase({
     activityId: activityId.value,
     playerId: playerId.value,

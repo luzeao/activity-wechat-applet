@@ -200,14 +200,18 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
+    <EChackLogin
+      v-model:loginPopupFlag="loginPopupFlag"
+      v-model:mobilePopupFlag="mobilePopupFlag"
+      :nextPage="pageUrl"
+    ></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
 <script setup lang="ts">
 import header from '../assets/header.png'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 
 /**
  * 拼团活动详情
@@ -234,6 +238,7 @@ const shareRecordId = ref(null)
 // const sharePopupRef = ref()
 
 const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 const pageUrl = ref('')
 const shareTimeLine = () => {
   uni.showModal({
@@ -342,8 +347,8 @@ const activityStore = useActivityStore()
 const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
   if (details.activityStateCode === 4) return
   if (details.activityStateCode === 1) return
-  const userInfo = await checkAndGetUserInfo()
-  console.log(userInfo, '-----------------------')
+  // const userInfo = await checkAndGetUserInfo()
+  // console.log(userInfo, '-----------------------')
 
   // console.log(recordId, ' groupRecordId')
   // const activityStore = useActivityStore()
@@ -372,8 +377,9 @@ const handleClick = async (type: string, price: number, recordId: string, remain
     onlyNew: details.onlyNew,
   }
   uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
-
-  if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
+  const { isLogin, isBindMobile } = checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
+  if (!isBindMobile) return (mobilePopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
   uni.navigateTo({
     url: `/pages/activity/orderConfirm/index`,
   })

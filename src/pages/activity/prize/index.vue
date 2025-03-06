@@ -186,7 +186,11 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
+    <EChackLogin
+      v-model:loginPopupFlag="loginPopupFlag"
+      v-model:mobilePopupFlag="mobilePopupFlag"
+      :nextPage="pageUrl"
+    ></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -201,7 +205,7 @@ import {
   getGroupBuyActivityInvolved,
 } from '@/api/group'
 import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 // import SharePopup from '@/components/SharePopup.vue'
 // 基础数据
 const activityId = ref('')
@@ -219,6 +223,7 @@ const activityInfo = ref<any>({})
 const sharePopup = ref<any>(null)
 
 const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 const pageUrl = ref('')
 const goBack = () => {
   uni.navigateBack()
@@ -365,10 +370,12 @@ function frame() {
 
 // 点击抽奖
 const handleClick = async () => {
-  const userInfo = await checkAndGetUserInfo(() => {
-    handelChance(activityId.value)
-  })
-  if (!userInfo) return (loginPopupFlag.value = true)
+  // const userInfo = await checkAndGetUserInfo(() => {
+  //   handelChance(activityId.value)
+  // })
+  const { isLogin, isBindMobile } = checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true)
+  if (!isBindMobile) return (mobilePopupFlag.value = true)
   if (remainingTimes.value <= 0) {
     uni.showToast({
       title: '抽奖次数已用完',

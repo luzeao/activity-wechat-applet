@@ -77,7 +77,7 @@
       <!-- <button class="confirm-btn" @click.stop="confirmPurchase" :disabled="!agreed">确认购买</button> -->
       <button class="confirm-btn" @click.stop="confirmPurchase">确认购买</button>
     </view>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" v-model:mobilePopupFlag="mobilePopupFlag"></EChackLogin>
   </view>
 </template>
 
@@ -87,10 +87,10 @@ import { getCoursePackageRecords, getScanCodeRegisterAgencyData } from '@/api/gr
 import { onLoad } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 
 const loginPopupFlag = ref(false)
-
+const mobilePopupFlag = ref(false)
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
   console.log(options, 'options')
@@ -148,37 +148,40 @@ const { selectedMembers } = storeToRefs(activityStore)
 // 确认购买
 const confirmPurchase = async () => {
   // 使用 await 等待用户信息检查完成
-  const userInfo = await checkAndGetUserInfo()
+  // const userInfo = await checkAndGetUserInfo()
+  const { isLogin, isBindMobile } = await checkUserState()
 
   // 如果没有用户信息，函数会在这里返回，不会继续执行
-  if (!userInfo) {
+  if (!isLogin) {
     return (loginPopupFlag.value = true)
-  } else {
-    // if (!agreed.value) {
-    //   uni.showToast({
-    //     title: '请先同意购买协议',
-    //     icon: 'none',
-    //   })
-    //   return
-    // }
-
-    if (!cardList.value[selectedCard.value]) {
-      uni.showToast({
-        title: '请选择课程包',
-        icon: 'none',
-      })
-      return
-    }
-
-    // 所有验证通过后，再存储信息并跳转
-    uni.setStorageSync('selectedCoursePackage', storeInfo.value)
-    uni.setStorageSync('selectedCoursePackageId', cardList.value[selectedCard.value])
-    selectedMembers.value = []
-
-    uni.navigateTo({
-      url: `/pages/my/scan-list/orderConfirm?storeId=${storeId.value}`,
-    })
   }
+  if (!isBindMobile) {
+    return (mobilePopupFlag.value = true)
+  }
+  // if (!agreed.value) {
+  //   uni.showToast({
+  //     title: '请先同意购买协议',
+  //     icon: 'none',
+  //   })
+  //   return
+  // }
+
+  if (!cardList.value[selectedCard.value]) {
+    uni.showToast({
+      title: '请选择课程包',
+      icon: 'none',
+    })
+    return
+  }
+
+  // 所有验证通过后，再存储信息并跳转
+  uni.setStorageSync('selectedCoursePackage', storeInfo.value)
+  uni.setStorageSync('selectedCoursePackageId', cardList.value[selectedCard.value])
+  selectedMembers.value = []
+
+  uni.navigateTo({
+    url: `/pages/my/scan-list/orderConfirm?storeId=${storeId.value}`,
+  })
 }
 
 // 添加切换函数

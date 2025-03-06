@@ -141,7 +141,11 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
+    <EChackLogin
+      v-model:loginPopupFlag="loginPopupFlag"
+      v-model:mobilePopupFlag="mobilePopupFlag"
+      :nextPage="pageUrl"
+    ></EChackLogin>
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -166,10 +170,11 @@ import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
 // import { useActivityStore } from '@/stores/activity'
 // import { storeToRefs } from 'pinia'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { onUnmounted } from 'vue'
 const sharePopup = ref<any>(null)
 const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 const pageUrl = ref('')
 const shareTimeLine = () => {
   uni.showModal({
@@ -216,8 +221,10 @@ const handleToEnroll = async () => {
   if (activityData.value.activityStateCode === 4) return
   if (activityData.value.activityStateCode === 1) return
   if (quoteFull.value) return
-  const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return (loginPopupFlag.value = true)
+  // const userInfo = await checkAndGetUserInfo()
+  const { isLogin, isBindMobile } = await checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true)
+  if (!isBindMobile) return (mobilePopupFlag.value = true)
 
   // activityStore.setActivityInfo({
   //   activityId: activityId.value,
@@ -233,8 +240,10 @@ const handleToEnroll = async () => {
       (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
       `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}`
 
-    const userInfo = await checkAndGetUserInfo()
-    if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = url)
+    // const userInfo = await checkAndGetUserInfo()
+    const { isLogin, isBindMobile } = await checkUserState()
+    if (!isLogin) return (loginPopupFlag.value = true), (pageUrl.value = url)
+    if (!isBindMobile) return (mobilePopupFlag.value = true), (pageUrl.value = url)
     uni.navigateTo({
       // url: '/pages/activity/enroll/selectOrganization?activityId=' + '75300977901569' + (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') + `&courseNum=2`
       url,

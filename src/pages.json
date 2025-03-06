@@ -71,13 +71,13 @@
         "navigationStyle": "custom"
       }
     },
-    {
-      "path": "pages/scan-code/list",
-      "style": {
-        "navigationBarTitleText": "扫码报名",
-        "navigationStyle": "custom"
-      }
-    },
+    // {
+    //   "path": "pages/scan-code/list",
+    //   "style": {
+    //     "navigationBarTitleText": "扫码报名",
+    //     "navigationStyle": "custom"
+    //   }
+    // },
     {
       "path": "pages/scan-code/add-sign",
       "style": {

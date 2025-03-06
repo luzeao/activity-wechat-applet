@@ -93,14 +93,18 @@
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
     </view>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" :nextPage="pageUrl"></EChackLogin>
+    <EChackLogin
+      v-model:loginPopupFlag="loginPopupFlag"
+      v-model:mobilePopupFlag="mobilePopupFlag"
+      :nextPage="pageUrl"
+    ></EChackLogin>
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import {
   getGroupBuyActivityVote,
   getGroupBuyActivityVoteChance,
@@ -121,6 +125,7 @@ const shareData = reactive({
 })
 
 const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 const pageUrl = ref('')
 
 const getVoteChance = async (activityIdPrivate: any) => {
@@ -166,10 +171,12 @@ const remainVotes = ref(0)
 const handleVote = async (item: any) => {
   if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
   console.log('投票', item)
-  const userInfo = await checkAndGetUserInfo(() => {
-    getVoteChance(activityId.value)
-  })
-  if (!userInfo) return (loginPopupFlag.value = true)
+  // const userInfo = await checkAndGetUserInfo(() => {
+  //   getVoteChance(activityId.value)
+  // })
+  const { isLogin, isBindMobile } = await checkUserState()
+  if (!isLogin) return (loginPopupFlag.value = true)
+  if (!isBindMobile) return (mobilePopupFlag.value = true)
 
   if (remainVotes.value <= 0) {
     uni.showToast({
