@@ -38,80 +38,57 @@
     <view class="toJoin" @click="join" v-if="joinFlag && showBtn">
       <view class="btn">立即入驻</view>
     </view>
+    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" v-model:mobilePopupFlag="mobilePopupFlag"></EChackLogin>
   </view>
 </template>
 
 <script setup lang="ts">
 import { expertJoinHandle } from '@/api/activity'
-import { getUserInfoAPI } from '@/api/user'
+import { checkLoginHandle, getUserInfoAPI } from '@/api/user'
+import { checkUserState } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 const joinFlag = ref(false)
 const cityId = ref()
 const channel = ref()
 const showBtn = ref(true)
+const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 const canGoBack = () => {
   const pages = getCurrentPages()
   return pages.length > 1 // 如果页面栈长度大于1，说明可以返回上一级
 }
+
+const checkLogin = async () => {
+  const { isLogin, isBindMobile } = await checkUserState()
+
+  if (!isLogin) {
+    loginPopupFlag.value = true
+    return false
+  }
+  if (!isBindMobile) {
+    mobilePopupFlag.value = true
+    return false
+  }
+  return true
+}
+// const init = async () => {
+//   const flag = await checkLogin()
+//   if (!flag) return false
+// }
 const join = async () => {
   const params: any = {
     channel: channel.value,
   }
-  // if (cityId.value) {
-  //   params.cityId = cityId.value
-  // }
+  const flag = await checkLogin()
+  console.log(flag, 'flag')
+  if (!flag) return
   const res: any = await expertJoinHandle(params)
   if (res.code === 2000) {
-    const gobackFlag = canGoBack()
-    if (gobackFlag) {
-      uni.navigateBack()
-    } else {
-      uni.switchTab({ url: '/pages/index/my' })
-    }
-    // if (cityId.value) {
-    //   console.log('走这里')
-
-    //   uni.showToast({
-    //     title: res.data.state,
-    //     icon: 'none',
-    //     duration: 1000,
-    //   })
-
-    //   setTimeout(() => {
-    //     uni.showModal({
-    //       title: '提示',
-    //       content: '返回个人中心?',
-    //       showCancel: false,
-    //       confirmText: '确定',
-    //       success: (res) => {
-    //         if (res.confirm) {
-    //           uni.switchTab({ url: '/pages/index/my' })
-    //         }
-    //       },
-    //     })
-    //   }, 1000)
-    // } else {
-    //   console.log('走这里2')
-    //   uni.showToast({
-    //     title: res.data.state,
-    //     icon: 'none',
-    //     duration: 1000,
-    //   })
-    //   setTimeout(() => {
-    //     uni.showModal({
-    //       title: '提示',
-    //       content: res.msg,
-    //       showCancel: false,
-    //       confirmText: '确定',
-    //       success: (res) => {
-    //         if (res.confirm) {
-    //           backPage()
-    //         }
-    //       },
-    //     })
-    //   }, 1000)
-    // }
+    uni.showToast({
+      title: res.msg,
+      icon: 'none',
+    })
   }
 }
 
@@ -120,13 +97,18 @@ const onHomeClick = () => {
     url: '/pages/index/index',
   })
 }
+
 onLoad(async (options: any) => {
   cityId.value = options.cityId
   channel.value = options.channel
   console.log(options, 'options')
-  const { data }: any = await getUserInfoAPI()
-  showBtn.value = !data.promoter
-
+  const {
+    data: { online },
+  } = await checkLoginHandle({})
+  if (online) {
+    const { data }: any = await getUserInfoAPI()
+    showBtn.value = !data.promoter
+  }
   if (cityId.value || channel.value) {
     joinFlag.value = true
   }

@@ -2,18 +2,23 @@ import { getUserInfoAPI, checkLoginHandle } from '@/api/user'
 import { wxLogin } from '@/core/sign'
 import { useUserStore } from '@/stores'
 // import { wxLogin } from '@/core/sign/index'
-export const checkAndGetUserInfo = async (callback?: () => void) => {
+export const checkAndGetUserInfo = async (callback?: () => void, login: boolean = true) => {
   const token = uni.getStorageSync('token')
   const userStore = useUserStore()
 
   const isLogin: any = await checkLoginHandle({})
-
+  console.log(isLogin, 'checkAndGetUserInfo=>>>isLogin')
+  console.log(userStore, 'checkAndGetUserInfo=>>>userStore')
   // console.log(token, userStore.userInfo, 'token')
 
   if (!isLogin.data.online || !token) {
     // console.log('token不存在----------------------------');
     userStore.clearAll()
-    await wxLogin()
+    if (login) {
+      await wxLogin()
+      return true
+    }
+
     // uni.navigateTo({ url: '/pages/login/index' })
     return false
     // const { confirm } = await uni.showModal({
@@ -70,5 +75,27 @@ export const checkAndGetUserInfo = async (callback?: () => void) => {
       icon: 'none',
     })
     return false
+  }
+}
+
+export const checkUserState = async (): { isLogin: boolean; isBindMobile: boolean; isPromoter: boolean } => {
+  const token = uni.getStorageSync('token')
+  if (!token) {
+    return { isLogin: false, isBindMobile: false, isPromoter: false }
+  }
+  const isLogin: any = await checkLoginHandle({})
+  const isOnline = isLogin.data.online
+  if (!isOnline) {
+    return { isLogin: false, isBindMobile: false, isPromoter: false }
+  }
+
+  const res = await getUserInfoAPI()
+  const {
+    data: { phoneNumber, promoter },
+  } = res
+  if (phoneNumber) {
+    return { isLogin: true, isBindMobile: true, isPromoter: promoter }
+  } else {
+    return { isLogin: true, isBindMobile: false, isPromoter: promoter }
   }
 }

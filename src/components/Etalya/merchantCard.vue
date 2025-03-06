@@ -41,7 +41,7 @@
             </view>
           </view>
           <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
-            商家
+            简介
             <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
           </view>
         </view>

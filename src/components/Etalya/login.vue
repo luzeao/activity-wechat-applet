@@ -5,7 +5,7 @@
     <view
       class="mask"
       v-if="loginPopupFlag || mobilePopupFlag"
-      @click="$emit('update:loginPopupFlag', false), (mobilePopupFlag = false)"
+      @click="$emit('update:loginPopupFlag', false), $emit('update:mobilePopupFlag', false)"
     ></view>
     <view :class="['popup', { show: loginPopupFlag }]">
       <view class="title"> 亲爱的用户: </view>
@@ -14,7 +14,7 @@
       </view>
       <view class="actions">
         <view class="confirm btn" @click="toLogin"> 授权登录 </view>
-        <view class="cancel btn" @click="$emit('update:loginPopupFlag', false)"> 下次再说 </view>
+        <view class="cancel btn" @click="closeMask"> 下次再说 </view>
       </view>
     </view>
     <view :class="['popup', { show: mobilePopupFlag }]">
@@ -36,12 +36,16 @@ import { useUserStore } from '@/stores'
 import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
-import { ref, defineProps } from 'vue'
+import { ref, defineProps, watch } from 'vue'
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
 const props = defineProps({
   loginPopupFlag: {
+    type: Boolean,
+    default: false,
+  },
+  mobilePopupFlag: {
     type: Boolean,
     default: false,
   },
@@ -51,10 +55,24 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['update:loginPopupFlag'])
-
-const mobilePopupFlag = ref(false)
-
+// const comMobilePopupFlag = ref<boolean>(false)
+// watch(
+//   props,
+//   (val) => {
+//     console.log(val, 'watch=>>>val')
+//     comMobilePopupFlag.value = val.mobilePopupFlag
+//   },
+//   {
+//     deep: true,
+//     immediate: true,
+//   },
+// )
+const emit = defineEmits(['update:loginPopupFlag', 'update:mobilePopupFlag', 'popupChange'])
+const closeMask = () => {
+  emit('update:loginPopupFlag', false)
+  emit('update:mobilePopupFlag', false)
+  emit('popupChange', { showTabbar: true })
+}
 const toLogin = async () => {
   try {
     const res = await wxLogin()
@@ -67,6 +85,7 @@ const toLogin = async () => {
       duration: 500,
       icon: 'none',
     })
+    emit('popupChange', { showTabbar: true })
     var pages = getCurrentPages() // 获取栈实例
     let currentRoute: any = pages[pages.length - 1].route
     setTimeout(() => {
@@ -78,7 +97,7 @@ const toLogin = async () => {
           uni.navigateTo({ url: props.nextPage })
         }
       } else {
-        mobilePopupFlag.value = true
+        emit('update:mobilePopupFlag', true)
       }
     }, 500)
   } catch (error) {
@@ -97,7 +116,7 @@ const getPhoneNumber = async (event: any) => {
     })
 
     if (response.code === 2000) {
-      mobilePopupFlag.value = false
+      emit('update:mobilePopupFlag', false)
       userStore.setUserInfo({ ...userInfo.value, bindMobile: true })
       uni.showToast({ title: response.msg, icon: 'none', duration: 500 })
       // setTimeout(() => {
@@ -112,18 +131,20 @@ const getPhoneNumber = async (event: any) => {
   }
 }
 const cancelMobilePopup = () => {
-  mobilePopupFlag.value = false
+  emit('update:mobilePopupFlag', false)
 }
 const init = async () => {
-  // const token = uni.getStorageSync('token')
-  const isLogin = await checkAndGetUserInfo()
+  const isLogin = await checkAndGetUserInfo(() => {}, false)
+  console.log('isLogin', isLogin)
+  console.log('userInfo', userInfo.value)
+
   if (isLogin && !userInfo.value.bindMobile) {
-    mobilePopupFlag.value = true
+    emit('update:mobilePopupFlag', true)
   }
 }
 
 onLoad(() => {
-  init()
+  // init()
 })
 </script>
 

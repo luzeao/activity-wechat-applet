@@ -69,7 +69,7 @@
       </view>
     </view>
   </view>
-  <uni-popup ref="loginPopup" type="bottom" :safe-area="false" @change="popupChange">
+  <!-- <uni-popup ref="loginPopup" type="bottom" :safe-area="false" @change="popupChange">
     <view class="auth-popup">
       <view class="auth-header">
         <image src="@/assets/images/logo.png" mode="aspectFit" style="width: 50rpx; height: 50rpx; border-radius: 50%">
@@ -83,14 +83,18 @@
         <button class="btn-allow" @click="handleWxLogin">允许</button>
       </view>
     </view>
-  </uni-popup>
-  <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+  </uni-popup> -->
+  <EChackLogin
+    v-model:loginPopupFlag="loginPopupFlag"
+    v-model:mobilePopupFlag="mobilePopupFlag"
+    @popupChange="popupChange"
+  ></EChackLogin>
 </template>
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores'
 import { wxLogin } from '@/core/sign/index'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getUserInfoAPI } from '@/api/user'
 import img_pt from './assets/pt.svg'
@@ -106,9 +110,10 @@ import bangzhu from '@/assets/icons/bangzhu.svg'
 import fenxiang from '@/assets/icons/fenxiang.svg'
 import wendang from '@/assets/icons/wendang.svg'
 
-import { checkAndGetUserInfo } from '@/utils/user'
+import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 
 const loginPopupFlag = ref(false)
+const mobilePopupFlag = ref(false)
 
 const userInfo = ref({
   customerName: '',
@@ -184,32 +189,43 @@ const scanQRCode = () => {
     },
   })
 }
-const popupChange = (e: any) => {
-  if (e.show) {
-    //隐藏tabbar
-    uni.hideTabBar()
-  } else {
-    //显示tabbar
+const popupChange = ({ showTabbar }) => {
+  console.log(showTabbar, 'popupChange=>>>showTabbar')
+
+  if (showTabbar) {
+    //展示
     uni.showTabBar()
+    return
   }
 }
 const login = async () => {
-  loginPopup.value.open()
+  const { isLogin, isBindMobile } = await checkUserState()
+
+  if (!isLogin) {
+    uni.hideTabBar()
+    loginPopupFlag.value = true
+    return false
+  }
+  if (!isBindMobile) {
+    uni.hideTabBar()
+    mobilePopupFlag.value = true
+    return false
+  }
+
+  await getUserInfos()
+  return true
 }
+
 const toMenu = async (item: any) => {
   if (item.name !== '系统设置') {
-    const userInfo = await checkAndGetUserInfo(() => {
-      getUserInfos()
+    const flag = await login()
+
+    if (!flag) return
+    uni.navigateTo({
+      url: item.url,
     })
-    if (!userInfo) {
-      uni.hideTabBar()
-      loginPopupFlag.value = true
-      return
-    } else {
-      uni.showTabBar()
-    }
   }
-  console.log(item, 'item')
+
   uni.navigateTo({
     url: item.url,
   })
@@ -230,7 +246,7 @@ const getUserInfos = async () => {
 onShow(() => {
   const token = uni.getStorageSync('token')
   console.log(token, 'token')
-  if (token) {
+  if (!token && token !== '' && token.length > 0) {
     getUserInfo()
   }
 })
@@ -251,33 +267,11 @@ const getUserInfo = async () => {
   }
 }
 const toRecord = async (item: any) => {
-  const userInfo = await checkAndGetUserInfo(() => {
-    getUserInfos()
-  })
-
-  if (!userInfo) {
-    uni.hideTabBar()
-    loginPopupFlag.value = true
-    return
-  } else {
-    uni.showTabBar()
-  }
-  console.log(item, 'item')
+  const flag = await login()
+  if (!flag) return
   uni.navigateTo({
     url: item.url,
   })
-}
-const loginPopup = ref()
-
-const closePopup = async () => {
-  uni.showTabBar()
-  loginPopup.value.close()
-}
-
-const handleWxLogin = async () => {
-  await wxLogin()
-  await getUserInfos()
-  loginPopup.value.close()
 }
 const nextPage = (url: string) => {
   uni.navigateTo({
@@ -285,6 +279,8 @@ const nextPage = (url: string) => {
   })
 }
 onLoad(() => {
+  console.log('onload执行了')
+
   navBarHeight.value = uni.getStorageSync('navBarHeight') + 30 + 'px'
 })
 </script>
