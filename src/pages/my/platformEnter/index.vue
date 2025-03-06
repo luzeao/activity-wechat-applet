@@ -99,8 +99,12 @@ const onHomeClick = () => {
 }
 
 onLoad(async (options: any) => {
-  cityId.value = options.cityId
-  channel.value = options.channel
+  const scene = decodeURIComponent(options.scene)
+  if (scene !== 'undefined') {
+    channel.value = scene
+  } else {
+    channel.value = options.channel
+  }
   console.log(options, 'options')
   const {
     data: { online },
@@ -109,7 +113,7 @@ onLoad(async (options: any) => {
     const { data }: any = await getUserInfoAPI()
     showBtn.value = !data.promoter
   }
-  if (cityId.value || channel.value) {
+  if (channel.value) {
     joinFlag.value = true
   }
 })
