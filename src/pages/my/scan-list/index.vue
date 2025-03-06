@@ -59,7 +59,7 @@
           <image
             class="img"
             mode="widthFit"
-            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/activity/ScanCodeRegistrationEmpty.svg"
+            src="https://oss.qieziyk.com/customer-applet/static/activity/ScanCodeRegistrationEmpty.svg"
           />
           <view class="text">暂无数据</view>
         </view>

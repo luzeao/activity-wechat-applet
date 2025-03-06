@@ -295,24 +295,22 @@ const popup = ref<any>(null)
 const sharePopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
-  console.log(item.activityTypeCode, 'item.activityTypeCode')
-
   shareData.value.activityTypeCode = item.activityTypeCode
   shareData.value.title = item.title
   shareData.value.activityId = item.id
-  const file: any = await getActivityPosterHandleUrl(item.id)
-  const res: any = await getActivityInfoCodeHandle(item.id)
 
-  if (res.code === 2000) {
-    qrCodeUrl.value = file.data.message
-
-    shareData.value.imageUrl = res.data.activityCoverPictureUrl
-
-    shareData.value.shareRecordId = res.data.shareRecordId
-  }
   if (type === 1) {
+    const file: any = await getActivityPosterHandleUrl(item.id)
+    if (file.code === 2000) {
+      qrCodeUrl.value = file.data.message
+    }
     popup.value.open()
   } else {
+    const res: any = await getActivityInfoCodeHandle(item.id)
+    if (res.code === 2000) {
+      shareData.value.imageUrl = res.data.activityCoverPictureUrl
+      shareData.value.shareRecordId = res.data.shareRecordId
+    }
     sharePopup.value.open()
   }
 }

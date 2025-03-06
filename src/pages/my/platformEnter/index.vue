@@ -34,14 +34,9 @@
         </view>
       </view>
     </view> -->
-    <image
-      class="bg"
-      src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/defaulted/expert/invitation.png"
-      mode="widthFix"
-    />
+    <image class="bg" src="https://oss.qieziyk.com/defaulted/expert/invitation.png" mode="widthFix" />
     <view class="toJoin" @click="join" v-if="joinFlag && showBtn">
-      <image class="bg" src="@/assets/images/expertEnterWelfareBtnBg.png" mode="center"></image>
-      立即入驻
+      <view class="btn">立即入驻</view>
     </view>
   </view>
 </template>
@@ -263,33 +258,29 @@ onLoad(async (options: any) => {
 
   .toJoin {
     position: fixed;
-    bottom: calc(72rpx + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    // background: linear-gradient(to bottom, #fff08b #ef7da0);
-    width: 648rpx;
-    height: 80rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 40rpx;
-    font-family: PingFang SC;
-    font-size: 36rpx;
-    color: #fff;
-    overflow: hidden;
+    bottom: 0;
+    left: 0;
+    background-color: #fff;
+    width: 100%;
+    height: 166rpx;
     z-index: 2;
-
-    .bg {
+    .btn {
+      width: 650rpx;
+      height: 82rpx;
+      color: #130031;
       position: absolute;
-      width: 100%;
-      height: 100%;
-      left: 0;
-      top: 0;
-      z-index: -1;
-    }
-
-    &:active {
-      opacity: 0.8;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 16rpx;
+      border-radius: 40rpx;
+      background: linear-gradient(180deg, rgb(255, 237, 61), rgb(253, 183, 69) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgb(19, 0, 49);
+      font-size: 36rpx;
+      font-weight: 500;
+      letter-spacing: 0px;
     }
   }
 }

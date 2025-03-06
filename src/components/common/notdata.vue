@@ -1,35 +1,67 @@
 <template>
   <view class="not-data">
     <template v-if="type === 'college'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/not_college.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/not_college.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">暂无学员</view>
     </template>
     <template v-else-if="type === 'course'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/not_course.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/not_course.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">暂无课程</view>
     </template>
     <template v-else-if="type === 'event'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/not_event.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/not_event.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">暂无活动</view>
     </template>
     <template v-else-if="type === 'record'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/not_record.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/not_record.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">暂无记录</view>
     </template>
     <template v-else-if="type === 'network'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/network_error.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/network_error.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">网络错误</view>
     </template>
     <template v-else-if="type === '404'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/404.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/404.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">页面丢失不存在</view>
     </template>
     <template v-else-if="type === 'server'">
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/server_error.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/server_error.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">服务器错误</view>
     </template>
     <template v-else>
-      <image class="not-data-img" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/default/not_order.png" mode="widthFix"></image>
+      <image
+        class="not-data-img"
+        src="https://oss.qieziyk.com/customer-applet/static/default/not_order.png"
+        mode="widthFix"
+      ></image>
       <view class="not-data-text">暂无订单</view>
     </template>
   </view>

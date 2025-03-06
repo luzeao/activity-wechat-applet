@@ -3,7 +3,11 @@
   <view class="order-detail">
     <view class="order-detail-top" @click="openClick()">
       <view class="order-detail-top-text">淮北市恒大名都</view>
-      <image class="order-detail-top-icon" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more_black.png"></image>
+      <image
+        class="order-detail-top-icon"
+        mode="widthFix"
+        src="https://oss.qieziyk.com/customer-applet/static/my/icon_more_black.png"
+      ></image>
     </view>
     <view class="order-detail-content">
       <view class="order-detail-item">

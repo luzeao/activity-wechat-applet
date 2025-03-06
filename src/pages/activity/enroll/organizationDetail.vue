@@ -1,6 +1,6 @@
 <template>
   <div>
-    <view class="banner">
+    <view class="banner" v-if="organizationDetailInfo.publicityCoverPictureUrl">
       <image class="img" mode="aspectFit" :src="organizationDetailInfo.publicityCoverPictureUrl || ''" />
     </view>
     <view class="agencyList">

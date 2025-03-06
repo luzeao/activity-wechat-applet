@@ -37,10 +37,7 @@
                   style="width: 64rpx; height: 64rpx; border-radius: 50%"
                   v-for="(imgItems, imgIndex) in item.customerItems"
                   :key="imgIndex"
-                  :src="
-                    imgItems.customerAvatarUrl ||
-                    'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_use.png'
-                  "
+                  :src="imgItems.customerAvatarUrl || 'https://oss.qieziyk.com/customer-applet/static/my/icon_use.png'"
                 ></image>
                 <text>{{ item.customerItems.length }} 位成员</text>
                 <view @click="openPopup(item)">查看详情</view>
@@ -71,10 +68,7 @@
                 style="width: 48rpx; height: 48rpx; border-radius: 50%"
                 v-for="(imgItems, imgIndex) in state.activeDemandData.customerItems"
                 :key="imgIndex"
-                :src="
-                  imgItems.customerAvatarUrl ||
-                  'https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_use.png'
-                "
+                :src="imgItems.customerAvatarUrl || 'https://oss.qieziyk.com/customer-applet/static/my/icon_use.png'"
               ></image>
               <text style="color: #222222; font-size: 12px; margin-left: 3px"
                 >共{{ state.activeDemandData.customerItems.length }}位成员</text

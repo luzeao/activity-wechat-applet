@@ -3,7 +3,11 @@
   <view class="order-detail">
     <view class="order-detail-top" @click="openClick()">
       <view class="order-detail-top-text">{{ state.details.agencyName }}</view>
-      <image class="order-detail-top-icon" mode="widthFix" src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more_black.png"></image>
+      <image
+        class="order-detail-top-icon"
+        mode="widthFix"
+        src="https://oss.qieziyk.com/customer-applet/static/my/icon_more_black.png"
+      ></image>
     </view>
     <view class="order-detail-content">
       <view @click="goActiveDetails" class="order-detail-item-info">
@@ -11,7 +15,14 @@
         <view class="order-detail-item-right">
           <view class="order-detail-item-title">{{ state.details.waresName }}</view>
           <view class="order-detail-item-tip">
-            <view style="margin-right: 8rpx;" class="order-detail-item-tips" v-for="(items, index) in state.details.activityTags" :key="index" :class="{ red: false, blue: true }">{{ items }}</view>
+            <view
+              style="margin-right: 8rpx"
+              class="order-detail-item-tips"
+              v-for="(items, index) in state.details.activityTags"
+              :key="index"
+              :class="{ red: false, blue: true }"
+              >{{ items }}</view
+            >
           </view>
         </view>
       </view>
@@ -20,7 +31,8 @@
         <view class="order-detail-item-value">
           <view class="order-detail-item-num">
             <view class="order-detail-item-price"
-              ><text class="unit">￥</text>{{ state.details.amount.integer }}<text class="float">{{state.details.amount.fraction }}</text></view
+              ><text class="unit">￥</text>{{ state.details.amount.integer
+              }}<text class="float">{{ state.details.amount.fraction }}</text></view
             >
           </view>
         </view>
@@ -29,28 +41,38 @@
         <view class="order-detail-item-label">订单编号：</view>
         <view class="order-detail-item-value">{{ state.details.orderId }}</view>
       </view>
-	  <view class="order-detail-item">
-	    <view class="order-detail-item-label">订单时间：</view>
-	    <view class="order-detail-item-value">{{ state.details.orderTime }}</view>
-	  </view>
+      <view class="order-detail-item">
+        <view class="order-detail-item-label">订单时间：</view>
+        <view class="order-detail-item-value">{{ state.details.orderTime }}</view>
+      </view>
       <view v-if="state.details.orderStateCode === 3" class="order-detail-item">
         <view class="order-detail-item-label">支付时间：</view>
         <view class="order-detail-item-value">{{ state.details.transactionTime }}</view>
       </view>
     </view>
     <view class="order-detail-bottom">
-      <view v-if="state.details.orderStateCode === 3" class="order-detail-bottom-btn" @click="btnClick('afterSales')">售后</view>
-      <view v-if="[2, 5].includes(state.details.orderStateCode)" class="order-detail-bottom-btn" @click="btnClick('buyAgain')">重新购买</view>
+      <view v-if="state.details.orderStateCode === 3" class="order-detail-bottom-btn" @click="btnClick('afterSales')"
+        >售后</view
+      >
+      <view
+        v-if="[2, 5].includes(state.details.orderStateCode)"
+        class="order-detail-bottom-btn"
+        @click="btnClick('buyAgain')"
+        >重新购买</view
+      >
       <template v-if="state.details.orderStateCode === 1">
         <view class="order-detail-bottom-num">
           需支付：
           <view class="order-detail-bottom-price"
-            ><text class="unit">￥</text>{{ state.details.amount.integer }}<text class="float">{{ state.details.amount.fraction }}</text></view
+            ><text class="unit">￥</text>{{ state.details.amount.integer
+            }}<text class="float">{{ state.details.amount.fraction }}</text></view
           >
         </view>
         <view @click="paymentOrder" class="order-detail-bottom-btn primary-btn">
           立即支付
-          <view class="order-detail-bottom-btn-time">剩余{{state.details.pendingTime.minutes}}：{{state.details.pendingTime.seconds}}</view>
+          <view class="order-detail-bottom-btn-time"
+            >剩余{{ state.details.pendingTime.minutes }}：{{ state.details.pendingTime.seconds }}</view
+          >
         </view>
       </template>
     </view>
@@ -61,68 +83,73 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue'
 import dialogAfterSales from '@/components/dialog/dialog-after-sales.vue'
-import { onLoad } from '@dcloudio/uni-app';
-import { getOrderDetail, getOrderPayment } from '@/api/my';
-import { removeTrailingZeros, callbackTime } from '@/utils/common';
-import {payment} from '@/utils/common'
+import { onLoad } from '@dcloudio/uni-app'
+import { getOrderDetail, getOrderPayment } from '@/api/my'
+import { removeTrailingZeros, callbackTime } from '@/utils/common'
+import { payment } from '@/utils/common'
 
 const dialogVisible = ref(false)
 const state = reactive({
-	queryInfo: {},
-	details: {
-		amount: {
-			integer: 0,
-			fraction: 0
-		}
-	}
-}) as any;
+  queryInfo: {},
+  details: {
+    amount: {
+      integer: 0,
+      fraction: 0,
+    },
+  },
+}) as any
 
 onLoad((options: any) => {
-	if (options) {
-	  state.queryInfo = options as Record<string, any>;
-	  init()
-	}
+  if (options) {
+    state.queryInfo = options as Record<string, any>
+    init()
+  }
 })
 
 // 初始化
 const init = async () => {
-	const detailRes: any = await getOrderDetail(state.queryInfo.orderId);
-	if (detailRes.code === 2000) {
-		state.details = { ...detailRes.data, pendingTime: callbackTime(detailRes.data.paymentExpireTime), amount: removeTrailingZeros(detailRes.data?.orderAmount) } || {};
-	} else {
-		state.details = {};
-		uni.showToast({
-			title:detailRes.msg
-		})
-	}
+  const detailRes: any = await getOrderDetail(state.queryInfo.orderId)
+  if (detailRes.code === 2000) {
+    state.details =
+      {
+        ...detailRes.data,
+        pendingTime: callbackTime(detailRes.data.paymentExpireTime),
+        amount: removeTrailingZeros(detailRes.data?.orderAmount),
+      } || {}
+  } else {
+    state.details = {}
+    uni.showToast({
+      title: detailRes.msg,
+    })
+  }
 }
 
 // 跳转活动详情
 const goActiveDetails = () => {
-	if (state.details.orderTypeCode === 1) {
-		const {waresId, activityTypeCode} = state.details;
-		const activeType = {
-			1: `/pages/index/detail?id=${waresId}&activeType=${activityTypeCode}`,
-			2: `/pages/index/detail?id=${waresId}&activeType=${activityTypeCode}`,
-			3: `/pages/price/price-detail?id=${waresId}&activeType=${activityTypeCode}`,
-			4: `/pages/vote/vote-details?id=${waresId}&activeType=${activityTypeCode}`,
-		} as any;
-		uni.navigateTo({
-			url: activeType[state.details.activityTypeCode]
-		})
-	}
+  if (state.details.orderTypeCode === 1) {
+    const { waresId, activityTypeCode } = state.details
+    const activeType = {
+      1: `/pages/index/detail?id=${waresId}&activeType=${activityTypeCode}`,
+      2: `/pages/index/detail?id=${waresId}&activeType=${activityTypeCode}`,
+      3: `/pages/price/price-detail?id=${waresId}&activeType=${activityTypeCode}`,
+      4: `/pages/vote/vote-details?id=${waresId}&activeType=${activityTypeCode}`,
+    } as any
+    uni.navigateTo({
+      url: activeType[state.details.activityTypeCode],
+    })
+  }
 }
 
 // 支付
 const paymentOrder = async () => {
-	const { data, msg, code } = await getOrderPayment(state.queryInfo.orderId) as any;
-	if (code === 2000) {
-		payment(data, "支付成功，已投票给当前选手", "用户取消支付")
-	} else {
-		uni.showToast({
-			title: msg
-		})
-	}
+  const { data, msg, code } = (await getOrderPayment(state.queryInfo.orderId)) as any
+  if (code === 2000) {
+    payment(data, '支付成功，已投票给当前选手', '用户取消支付')
+  } else {
+    uni.showToast({
+      title: msg,
+    })
+  }
 }
 
 const btnClick = (btnName: string) => {

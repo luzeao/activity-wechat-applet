@@ -12,14 +12,14 @@
             <image
               class="left_icon_back"
               mode="widthFix"
-              src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_more_black.png"
+              src="https://oss.qieziyk.com/customer-applet/static/my/icon_more_black.png"
               @click="onBackClick"
             ></image>
             <view class="left_icon_line"></view>
             <image
               class="left_icon_home"
               mode="widthFix"
-              src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/my/icon_home.png"
+              src="https://oss.qieziyk.com/customer-applet/static/my/icon_home.png"
               @click="onHomeClick"
             ></image>
           </view>

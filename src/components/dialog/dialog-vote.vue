@@ -16,7 +16,7 @@
           <image
             class="dialog-vote-header-close"
             mode="widthFix"
-            src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/icon_close.png"
+            src="https://oss.qieziyk.com/customer-applet/static/vote/icon_close.png"
           ></image
         ></view>
       </view>
@@ -33,7 +33,7 @@
               <image
                 class="prize-icon"
                 mode="widthFix"
-                src="https://qiezi-yk.oss-cn-shanghai.aliyuncs.com/customer-applet/static/vote/money.png"
+                src="https://oss.qieziyk.com/customer-applet/static/vote/money.png"
               ></image>
               {{ item.type === 'custom' ? '自定义' : item.num ? `${item.num}票` : '' }}
             </view>

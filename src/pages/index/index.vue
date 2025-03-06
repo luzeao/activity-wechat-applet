@@ -545,6 +545,7 @@ onUnload(() => {
         width: calc(100% - 232rpx - 16rpx);
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
 
         .title {
           font-size: 28rpx;
@@ -567,8 +568,8 @@ onUnload(() => {
             background-color: #f6fbff;
             color: #4cabfe;
             min-width: 80rpx;
-            padding: 0 20rpx;
-            max-width: 104rpx;
+            padding: 7rpx 20rpx;
+            max-width: 140rpx;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -577,7 +578,7 @@ onUnload(() => {
             align-items: center;
             justify-content: center;
             border-radius: 14rpx;
-            height: 28rpx;
+            height: 36rpx;
           }
         }
 
