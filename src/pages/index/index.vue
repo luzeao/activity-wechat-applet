@@ -16,14 +16,8 @@
     </view>
 
     <view class="setMode">
-      <image
-        class="img"
-        mode="widthFix"
-        src="@/assets/images/row.svg"
-        v-if="listMode === 'list'"
-        @click="listMode = ''"
-      />
-      <image class="img" mode="widthFix" src="@/assets/images/col.svg" v-else @click="listMode = 'list'" />
+      <image class="img" src="@/assets/images/row.svg" v-if="listMode === 'list'" @click="listMode = ''" />
+      <image class="img" src="@/assets/images/col.svg" v-else @click="listMode = 'list'" />
     </view>
   </view>
 
@@ -51,7 +45,7 @@
     </view>
 
     <view class="cityActive"> 当前城市 </view>
-    <view class="list" v-if="recordItems.length && recordItems.length > 0">
+    <view :class="listMode === 'list' ? 'list' : 'list col'" v-if="recordItems.length && recordItems.length > 0">
       <template v-for="item in recordItems" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
@@ -108,7 +102,11 @@
         </view>
       </template>
     </view>
-    <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else />
+    <!-- <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else /> -->
+    <view class="cityEmpty" v-else>
+      <image src="@/assets/images/indexEmpty.png" style="width: 106rpx; height: 82rpx" />
+      <view style="margin-top: 8rpx">您的城市暂时无活动，敬请期待</view>
+    </view>
 
     <view class="cityActive" v-if="recordItems.length <= 0"> 推荐活动 </view>
     <view class="list" v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0">
@@ -461,23 +459,27 @@ onUnload(() => {
 
   .setMode {
     width: 48rpx;
-
+    height: 48rpx;
     .img {
       width: 100%;
+      height: 100%;
     }
   }
 }
 
 .home-view {
-  padding: 20rpx 20rpx 0;
+  padding: 0 20rpx 20rpx 20rpx;
   font-size: 14px;
   color: #13111a;
 
   .banner {
     .swiper {
       background-color: #fff;
-      height: 400rpx;
-      border-radius: 24rpx;
+      height: 520rpx;
+      border-radius: 22rpx;
+      swiper-item {
+        border-radius: 22rpx;
+      }
     }
 
     .dot {
@@ -509,9 +511,13 @@ onUnload(() => {
   }
 
   .cityEmpty {
-    margin: 10rpx auto 30rpx;
-    display: block;
-    width: 210rpx;
+    width: 100%;
+    height: 160rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 16rpx;
+    color: #4d4b53;
   }
 
   .list {
@@ -538,6 +544,7 @@ onUnload(() => {
         .img {
           width: 100%;
           height: 100%;
+          border-radius: 8rpx;
         }
       }
 
