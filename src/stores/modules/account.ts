@@ -1,71 +1,116 @@
-import { ref } from 'vue'
+import { reactive } from 'vue'
 import { defineStore } from 'pinia'
+import { getCustomerInfoAPI } from '@/https/customer/index'
+export interface AccountConfig {
+  /**
+   * 请求令牌
+   */
+  token: string
+
+  /**
+   * 账户openId
+   */
+  openId: string
+
+  /**
+   * 账户昵称
+   */
+  nickName: string
+
+  /**
+   * 手机号码
+   */
+  phoneNumber: string
+
+  /**
+   * 性别
+   */
+  gender: boolean
+
+  /**
+   * 客户头像URL
+   */
+  avatarUrl: string
+
+  /**
+   * 是否是活动达人
+   */
+  promoter: boolean
+
+  /**
+   * 开启推荐达人
+   */
+  enableRecommendExpert: boolean
+
+  /**
+   * 推荐达人渠道
+   */
+  recommendExpertChannel: number
+}
 
 export const useAccountStore = defineStore(
   'account',
   () => {
-    // token
-    const token = ref<string>('')
-
-    // 保存token，登录时使用
-    const setToken = (val: string) => {
-      token.value = val
-    }
-    // 清理token，退出时使用
-    const clearToken = () => {
-      token.value = ''
-    }
-
-    // 用户信息
-    const userInfo = ref<Record<string, any>>({
-      bindMobile: false,
-      openId: '',
-      token: '',
+    /**
+     * 账户配置信息
+     */
+    const config = reactive<AccountConfig>({
+      token: null,
+      openId: null,
+      nickName: null,
+      phoneNumber: null,
+      gender: null,
+      avatarUrl: null,
+      promoter: false,
+      enableRecommendExpert: false,
+      recommendExpertChannel: null,
     })
 
-    //用户当前可提现余额
-    const usableAmount = ref(0)
-
-    // 保存用户信息，登录时使用
-    const setUserInfo = (val: any) => {
-      userInfo.value = val
+    /**
+     * 获取账户配置信息
+     * @returns
+     */
+    const getAccountConfig = async (): AccountConfig => {
+      const { customerName, phoneNumber, gender, avatarUrl, promoter, enableRecommendExpert, recommendExpertChannel } =
+        await getCustomerInfoAPI()
+      config.nickName = customerName
+      config.phoneNumber = phoneNumber
+      config.avatarUrl = avatarUrl
+      config.gender = gender
+      config.promoter = promoter
+      config.enableRecommendExpert = enableRecommendExpert
+      config.recommendExpertChannel = recommendExpertChannel
+      return config
     }
 
-    // 清理用户信息，退出时使用
-    const clearUserInfo = () => {
-      userInfo.value = {
-        bindMobile: false,
-        openId: '',
-        token: '',
-      }
-      usableAmount.value = 0
+    const setToken = (token: string) => {
+      config.token = token
     }
 
-    // 清空
-    const clearAll = () => {
-      clearUserInfo()
-      clearToken()
-      uni.removeStorageSync('token')
-      uni.removeStorageSync('userInfo')
+    const setOpenId = (openId: string) => {
+      config.openId = openId
     }
 
-    const updateUsableAmount = (val: number) => {
-      usableAmount.value = val
+    const clearConfig = () => {
+      config.token = null
+      config.openId = null
+      config.nickName = null
+      config.phoneNumber = null
+      config.avatarUrl = null
+      config.gender = null
+      config.promoter = false
+      config.enableRecommendExpert = false
+      config.recommendExpertChannel = null
     }
 
     return {
-      token,
-      userInfo,
-      usableAmount,
-      setUserInfo,
+      config,
+      getAccountConfig,
       setToken,
-      clearUserInfo,
-      clearToken,
-      clearAll,
-      updateUsableAmount,
+      setOpenId,
+      clearConfig,
     }
   },
-  // TODO: 持久化
   {
     persist: {
       // 调整为兼容多端的API

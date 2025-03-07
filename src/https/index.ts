@@ -1,4 +1,4 @@
-import { useUserStore } from '@/stores'
+import { useAccountStore } from '@/stores'
 import { HttpResult } from './index.d'
 import { isNotEmpty } from '@/utils/common'
 
@@ -12,7 +12,9 @@ const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
     // 非 http 开头需拼接地址
     if (!options.url.startsWith('http')) {
-      options.url = `${baseURL}/api/${options.url}`
+      console.log('options.url before>>>', options.url)
+      options.url = baseURL + options.url
+      console.log('options.url after>>>', options.url)
     }
     options.timeout = 10000
     // 添加请求头标识
@@ -21,8 +23,9 @@ const httpInterceptor = {
       ...options.header,
     }
     // 添加 token 请求头标识
-    const userStore = useUserStore()
-    const token = userStore?.token
+    const {
+      config: { token },
+    } = useAccountStore()
     if (token) {
       options.header.Authorization = `Bearer ${token}`
     }
@@ -40,23 +43,23 @@ uni.addInterceptor('request', httpInterceptor)
 uni.addInterceptor('uploadFile', httpInterceptor)
 
 /**
- * Http请求
+ * Http请求 响应data值
  * @param options 请求参数
  * @returns 响应结果
  */
-const http = <T>(options: UniApp.RequestOptions): T => {
+export const httpData = <T>(options: UniApp.RequestOptions): T => {
   return new Promise<HttpResult<T>>((resolve, reject) => {
     uni.request({
       ...options,
       // 响应成功
       async success(response) {
-        const userStore = useUserStore()
-        const res: any = response.data
+        const accountStore = useAccountStore()
+        const res: HttpResult<T> = response.data
         const { code, msg, data } = res
         const outCode = [3003, 3004, 3005, 4004]
         if (outCode.includes(code)) {
-          userStore.clearAll()
-          return reject(res.data as HttpResult<T>)
+          accountStore.clearConfig()
+          return reject(res.data)
         }
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []
@@ -70,7 +73,7 @@ const http = <T>(options: UniApp.RequestOptions): T => {
           if (msg !== 'SUCCESS') {
             // uni.showToast({ title: msg, icon: 'none' })
           }
-          return resolve(res.data as HttpResult<T>)
+          return resolve(res.data)
         }
 
         const warningCode = [4002, 4003]
@@ -78,15 +81,15 @@ const http = <T>(options: UniApp.RequestOptions): T => {
           if (!msg.includes('data')) {
             uni.showToast({ title: msg, icon: 'none' })
           }
-          return resolve(res.data as HttpResult<T>)
+          return resolve(res.data)
         }
 
         const errorCode = [2001, 3000, 3001, 3002, 3006, 3007, 4000, 4001, 4005, 4006, 4007, 5001, 5002, 5003]
         if (errorCode.includes(code)) {
           uni.showToast({ icon: 'none', title: msg })
-          return resolve(res.data as HttpResult<T>)
+          return resolve(res.data)
         }
-        return resolve(res.data as HttpResult<T>)
+        return resolve(res.data)
       },
       // 响应失败
       fail(err) {
@@ -100,4 +103,63 @@ const http = <T>(options: UniApp.RequestOptions): T => {
   })
 }
 
-export default http
+/**
+ * Http请求 响应全部值
+ * @param options
+ * @returns
+ */
+export const http = <T>(options: UniApp.RequestOptions): HttpResult<T> => {
+  return new Promise<HttpResult<T>>((resolve, reject) => {
+    uni.request({
+      ...options,
+      // 响应成功
+      async success(response) {
+        const accountStore = useAccountStore()
+        const res: HttpResult<T> = response.data
+        const { code, msg, data } = res
+        const outCode = [3003, 3004, 3005, 4004]
+        if (outCode.includes(code)) {
+          accountStore.clearConfig()
+          return reject(res)
+        }
+        if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
+          res.data.items = isNotEmpty(data.items) ? data.items : []
+        }
+        if (data === null) {
+          res.data = {}
+        }
+
+        const successCode = [2000]
+        if (successCode.includes(code)) {
+          if (msg !== 'SUCCESS') {
+            // uni.showToast({ title: msg, icon: 'none' })
+          }
+          return resolve(res)
+        }
+
+        const warningCode = [4002, 4003]
+        if (warningCode.includes(code)) {
+          if (!msg.includes('data')) {
+            uni.showToast({ title: msg, icon: 'none' })
+          }
+          return resolve(res)
+        }
+
+        const errorCode = [2001, 3000, 3001, 3002, 3006, 3007, 4000, 4001, 4005, 4006, 4007, 5001, 5002, 5003]
+        if (errorCode.includes(code)) {
+          uni.showToast({ icon: 'none', title: msg })
+          return resolve(res)
+        }
+        return resolve(res)
+      },
+      // 响应失败
+      fail(err) {
+        uni.showToast({
+          icon: 'none',
+          title: '网络错误，换个网络试试',
+        })
+        reject(err)
+      },
+    })
+  })
+}

@@ -1,6 +1,6 @@
-import request from '@/https'
+import { http, httpData } from '@/https'
 
-import { OperateResult, SetsResult } from '@/https/index.d'
+import { OperateResult, SetsResult, HttpResult } from '@/https/index.d'
 import { BindMobileRequest, CheckOnlineResultResponse, CustomerInfoResponse, SignInResponse } from './index.d'
 
 /**
@@ -8,8 +8,8 @@ import { BindMobileRequest, CheckOnlineResultResponse, CustomerInfoResponse, Sig
  * @returns 在线状态
  */
 export const checkOnlineAPI = (): CheckOnlineResultResponse => {
-  return request({
-    url: 'customer/online/check',
+  return httpData<CheckOnlineResultResponse>({
+    url: '/api/customer/online/check',
     method: 'GET',
   })
 }
@@ -20,8 +20,8 @@ export const checkOnlineAPI = (): CheckOnlineResultResponse => {
  * @returns
  */
 export const wechatAppletSignInAPI = (code: string): SignInResponse => {
-  return request({
-    url: 'customer/authorized/signIn',
+  return httpData<SignInResponse>({
+    url: '/api/customer/authorized/signIn',
     method: 'POST',
     data: { code },
   })
@@ -32,9 +32,9 @@ export const wechatAppletSignInAPI = (code: string): SignInResponse => {
  * @param data 绑定参数
  * @returns
  */
-export const wechatAppletBindMobileAPI = (data: BindMobileRequest): OperateResult => {
-  return request({
-    url: 'customer/bind/authorized/phoneNumber',
+export const wechatAppletBindMobileAPI = (data: BindMobileRequest): HttpResult<OperateResult> => {
+  return http<OperateResult>({
+    url: '/api/customer/bind/authorized/phoneNumber',
     method: 'POST',
     data,
   })
@@ -44,9 +44,9 @@ export const wechatAppletBindMobileAPI = (data: BindMobileRequest): OperateResul
  * 微信小程序退出登录
  * @returns
  */
-export const wechatAppletSignOutAPI = (): OperateResult => {
-  return request({
-    url: 'customer/signOut',
+export const wechatAppletSignOutAPI = (): HttpResult<OperateResult> => {
+  return http<OperateResult>({
+    url: '/api/customer/signOut',
     method: 'PUT',
   })
 }
@@ -56,8 +56,8 @@ export const wechatAppletSignOutAPI = (): OperateResult => {
  * @returns
  */
 export const getCustomerInfoAPI = (): CustomerInfoResponse => {
-  return request({
-    url: 'customer/info',
+  return httpData<CustomerInfoResponse>({
+    url: '/api/customer/info',
     method: 'GET',
   })
 }

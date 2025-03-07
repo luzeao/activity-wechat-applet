@@ -24,14 +24,16 @@
 <script setup lang="ts" name="CustomAuthorize">
 import { ref, reactive } from 'vue'
 import { PageViewData } from './index.d'
-import { useUserStore } from '@/stores'
-import { wechatAppletSignInAPI, wechatAppletBindMobileAPI } from '@/https/customer/index'
+import { useAccountStore } from '@/stores'
+import { isEmpty, isNotEmpty } from '@/utils/common'
+import { checkOnlineAPI, wechatAppletSignInAPI, wechatAppletBindMobileAPI } from '@/https/customer/index'
 
+const isLoadAccountConfig = ref<boolean>(false)
 const isRefresh = ref<boolean>(false)
 const isVerifyAuthorize = ref<boolean>(false)
-const userStore = useUserStore()
+const { config, setToken, setOpenId, getAccountConfig } = useAccountStore()
 const emits = defineEmits<{
-  (e: 'onLogged', value: { openId: string; isBindMobie: boolean }): void
+  (e: 'onLogged', value: { openId: string; isBindMobile: boolean }): void
   (e: 'onCancelLogin'): void
   (e: 'onLoginFailed', value: { errCode: number; errMsg: string }): void
   (e: 'onAuthorized'): void
@@ -59,10 +61,25 @@ const switchViewData = (isSignIn: boolean) => {
 }
 
 /**
+ * 检查登录状态
+ */
+const checkLoginState = async (): { isLogin: boolean; isBindMobile: boolean; isPromoter: boolean } => {
+  if (isEmpty(config.token)) {
+    return { isLogin: false, isBindMobile: false, isPromoter: false }
+  }
+  const { online } = await checkOnlineAPI()
+  if (!online) {
+    return { isLogin: false, isBindMobile: false, isPromoter: false }
+  }
+  const { phoneNumber, promoter } = await getAccountConfig()
+  return { isLogin: true, isBindMobile: isNotEmpty(phoneNumber), isPromoter: promoter }
+}
+
+/**
  * 显示授权登录弹窗
  * @param verifyAuthorize 是否验证手机号码授权
  */
-const showLoginPopup = (verifyAuthorize: boolean) => {
+const showLoginPopup = (verifyAuthorize: boolean = false) => {
   switchViewData(true)
   isVerifyAuthorize.value = verifyAuthorize
   isRefresh.value = true
@@ -77,6 +94,14 @@ const showAuthorizePopup = () => {
 }
 
 /**
+ * 关闭授权弹窗
+ */
+const closePopup = () => {
+  isRefresh.value = false
+  switchViewData(true)
+}
+
+/**
  * 处理微信授权登录
  */
 const handleWxLogin = () => {
@@ -84,15 +109,20 @@ const handleWxLogin = () => {
     async success({ code }) {
       if (code) {
         const { openId, bindMobile, token } = await wechatAppletSignInAPI(code)
-        // 保存Token令牌
-        uni.setStorageSync('token', token)
-        emits('onLogged', { openId, isBindMobie: bindMobile })
+        // 保存Token令牌和openId
+        setOpenId(openId)
+        setToken(token)
+        setTimeout(() => {
+          getAccountConfig()
+        }, 300)
+        isLoadAccountConfig.value = true
+        emits('onLogged', { openId, isBindMobile: bindMobile })
         // 是否进行绑定手机号码操作
         if (!bindMobile && isVerifyAuthorize.value) {
           switchViewData(false)
         }
       } else {
-        emits('onLoginFailed', { errCode: 0, errMsg: 'wx.login获取code失败!' })
+        emits('onLoginFailed', { errCode: -1, errMsg: 'wx.login获取code失败!' })
       }
     },
     fail({ errMsg, errno }) {
@@ -104,12 +134,23 @@ const handleWxLogin = () => {
 /**
  * 处理微信手机号授权
  */
-const handleGetPhoneNumber = (e) => {
+const handleGetPhoneNumber = async (e) => {
   const {
     detail: { code, errMsg, errno },
   } = e
   if (code) {
-    wechatAppletBindMobileAPI({ code, openId: null })
+    const {
+      data: { state },
+      msg,
+    } = await wechatAppletBindMobileAPI({ code, openId: config.openId })
+    if (state) {
+      if (!isLoadAccountConfig.value) {
+        getAccountConfig()
+      }
+      emits('onAuthorized')
+    } else {
+      emits('onAuthorizeFailed', { errCode: -1, errMsg: msg })
+    }
   } else {
     emits('onAuthorizeFailed', { errCode: errno, errMsg })
   }
@@ -127,8 +168,10 @@ const handleCancel = () => {
 }
 
 defineExpose({
+  checkLoginState,
   showLoginPopup,
   showAuthorizePopup,
+  closePopup,
 })
 </script>
 
