@@ -78,7 +78,9 @@ export const checkAndGetUserInfo = async (callback?: () => void, login: boolean 
   }
 }
 
-export const checkUserState = async (): { isLogin: boolean; isBindMobile: boolean; isPromoter: boolean } => {
+export const checkUserState = async (
+  callBack: () => void,
+): Promise<{ isLogin: boolean; isBindMobile: boolean; isPromoter: boolean }> => {
   const token = uni.getStorageSync('token')
   if (!token) {
     return { isLogin: false, isBindMobile: false, isPromoter: false }

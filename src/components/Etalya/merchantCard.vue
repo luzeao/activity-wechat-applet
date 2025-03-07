@@ -25,6 +25,10 @@
                 }}</view>
                 <view class="item" v-for="(tag, i) in item.industryCategoryNames" :key="i">{{ tag }}</view>
               </view>
+              <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
+                简介
+                <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
+              </view>
             </view>
             <view class="storeInfo">
               <view class="storeName">{{ item.storeName }}</view>
@@ -35,14 +39,10 @@
             </view>
             <view class="address">
               <view class="icon">
-                <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix"></image>
+                <image class="img" src="@/assets/images/address_icon.svg"></image>
               </view>
               <view class="text">{{ item.storeAddress }}</view>
             </view>
-          </view>
-          <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
-            简介
-            <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
           </view>
         </view>
       </view>
@@ -185,6 +185,7 @@ const isActive = (agencyId: number, storeId: number) =>
 
       .nameAndTags {
         display: flex;
+        align-items: flex-start;
         gap: 8rpx;
 
         .name {
@@ -235,7 +236,7 @@ const isActive = (agencyId: number, storeId: number) =>
 
         .storeTime {
           display: flex;
-
+          margin-top: 4rpx;
           .text {
             font-size: 20rpx;
             color: #999999;
@@ -245,14 +246,17 @@ const isActive = (agencyId: number, storeId: number) =>
 
       .address {
         display: flex;
-        align-items: center;
+        align-items: start;
         gap: 8rpx;
 
         .icon {
           width: 28rpx;
-
+          height: 28rpx;
+          flex-shrink: 0;
+          margin-top: 4rpx;
           .img {
             width: 100%;
+            height: 100%;
           }
         }
 

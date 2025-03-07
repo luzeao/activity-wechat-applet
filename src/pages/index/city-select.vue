@@ -185,32 +185,28 @@ const resetPos = async () => {
     positonState.value = 2
     positionFail.value.open()
   }
-  // uni.navigateBack({
-  //   success: () => {
-  //     uni.$emit('updateHome', { update: true })
-  //   },
-  // })
+  setCityInfo(currencyCity.value.cityId, currencyCity.value.cityName)
 }
 
 const getCityDebounced = debounce(resetPos, 500)
 const positionToHome = () => {
   if (positonState.value === 3) {
     setCityInfo(currencyCity.value.cityId, currencyCity.value.cityName)
-
-    uni.navigateBack({
-      success: () => {
-        uni.$emit('updateHome', {
-          update: true,
-          cityId: currencyCity.value.cityId,
-          cityName: currencyCity.value.cityName,
-        })
-        uni.$emit('update', {
-          update: true,
-          cityId: currencyCity.value.cityId,
-          cityName: currencyCity.value.cityName,
-        })
-      },
-    })
+    uni.navigateBack()
+    // uni.navigateBack({
+    //   success: () => {
+    //     uni.$emit('updateHome', {
+    //       update: true,
+    //       cityId: currencyCity.value.cityId,
+    //       cityName: currencyCity.value.cityName,
+    //     })
+    //     uni.$emit('update', {
+    //       update: true,
+    //       cityId: currencyCity.value.cityId,
+    //       cityName: currencyCity.value.cityName,
+    //     })
+    //   },
+    // })
   }
 }
 const init = async () => {
@@ -271,13 +267,13 @@ const searchCity = (name: string) => {
 
 const onClick = (item: any) => {
   setCityInfo(item.cityId, item.cityName)
-
-  uni.navigateBack({
-    success: () => {
-      uni.$emit('updateHome', { update: true, cityId: item.cityId, cityName: item.cityName })
-      uni.$emit('update', { update: true, cityId: item.cityId, cityName: item.cityName })
-    },
-  })
+  uni.navigateBack()
+  // uni.navigateBack({
+  //   success: () => {
+  //     uni.$emit('updateHome', { update: true, cityId: item.cityId, cityName: item.cityName })
+  //     uni.$emit('update', { update: true, cityId: item.cityId, cityName: item.cityName })
+  //   },
+  // })
 }
 
 onLoad(() => {

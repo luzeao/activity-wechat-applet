@@ -120,7 +120,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+import { onLoad, onReachBottom, onShow } from '@dcloudio/uni-app'
 // import SharePopup from '@/components/SharePopup.vue'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
@@ -353,24 +353,15 @@ onReachBottom(() => {
     getActivityList()
   }
 })
-onLoad(async (options: any) => {
-  console.log('走进来了load')
-  console.log(options, 'options')
-
-  if (options.activityId) {
-    uni.reLaunch({
-      url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
-    })
-  }
-
-  uni.$on('update', async ({ update, cityId, cityName }) => {
-    currentCity.value = cityName
-    currentCityId.value = cityId
-    if (update) {
-      getActivityList(true)
-      return
-    }
-  })
+onShow(async () => {
+  // uni.$on('update', async ({ update, cityId, cityName }) => {
+  //   currentCity.value = cityName
+  //   currentCityId.value = cityId
+  //   if (update) {
+  //     getActivityList(true)
+  //     return
+  //   }
+  // })
   const { cityId, cityName } = await getLocation()
   if (cityId) {
     currentCity.value = cityName
@@ -378,6 +369,16 @@ onLoad(async (options: any) => {
     getActivityList(true)
   } else {
     // todo 缺省
+  }
+})
+onLoad(async (options: any) => {
+  // console.log('走进来了load')
+  // console.log(options, 'options')
+
+  if (options.activityId) {
+    uni.reLaunch({
+      url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
+    })
   }
 })
 </script>

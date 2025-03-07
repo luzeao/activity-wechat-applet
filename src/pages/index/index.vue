@@ -45,15 +45,15 @@
     </view>
 
     <view class="cityActive"> 当前城市 </view>
-    <view :class="listMode === 'list' ? 'list' : 'list col'" v-if="recordItems.length && recordItems.length > 0">
+    <view :class="listMode === 'list' ? 'list' : 'masonry'" v-if="recordItems.length && recordItems.length > 0">
       <template v-for="item in recordItems" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
-            <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
-              mode="scaleToFill"
-              class="img"
-            ></image>
+            <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
+            <view v-else class="quesheng">
+              <image :src="activequesheng" class="activequesheng" />
+              <view class="queshengText">暂无活动图</view>
+            </view>
           </view>
           <view class="info">
             <view class="title">{{ item.activityTitle }}</view>
@@ -77,12 +77,15 @@
             </view>
           </view>
         </view>
-        <view v-else class="list-group type_2" @click="onClick(item.activityTypeCode, item.activityId)">
-          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" class="storeImg"></image>
+        <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
+          <image
+            :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : activequesheng"
+            class="storeImg"
+          ></image>
           <view class="title">
             {{ item.activityTitle }}
           </view>
-          <view class="tags">
+          <view class="tags" v-if="item.activityTags">
             <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
           </view>
           <view class="price">
@@ -114,7 +117,7 @@
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
             <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : activequesheng"
               mode="scaleToFill"
               class="img"
             ></image>
@@ -182,10 +185,11 @@ import {
   onUnload,
   onReachBottom,
   onPullDownRefresh,
+  onShow,
 } from '@dcloudio/uni-app'
 import { useCommonStore, useLocationStore } from '@/stores'
 import { refreshPageHooks } from '@/core/hooks/refresh-list'
-import hotquesheng from '@/assets/images/hotquesheng.svg'
+import activequesheng from '@/assets/images/activequesheng.png'
 import { apiActivityRecords, getActivityPopularRecords, apiRecommendActivityRecords } from '@/api/activity'
 
 import { useCustomLocation } from '@/core/hooks/common'
@@ -374,25 +378,34 @@ onPullDownRefresh(() => {
     uni.stopPullDownRefresh()
   }, 1000)
 })
-onLoad(async () => {
+onShow(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
+  console.log('首页=>>>>>>onShow执行')
   currentName.value = cityName
   Fixedparameters.lng = longitude
   Fixedparameters.lat = latitude
   currentCityId.value = cityId
   getRecordItems(true)
-  uni.$on('updateHome', async ({ update, cityId, cityName }) => {
-    console.log(update, 'update')
-    console.log(cityId, 'cityId')
-    currentCityId.value = cityId
-    currentName.value = cityName
-    if (update) {
-      getRecordItems(true)
-      return
-    }
-  })
   getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
+})
+onLoad(async () => {
+  // const { longitude, latitude, cityId, cityName } = await getLocation()
+  // currentName.value = cityName
+  // Fixedparameters.lng = longitude
+  // Fixedparameters.lat = latitude
+  // currentCityId.value = cityId
+  // getRecordItems(true)
+  // uni.$on('updateHome', async ({ update, cityId, cityName }) => {
+  //   console.log(update, 'update')
+  //   console.log(cityId, 'cityId')
+  //   currentCityId.value = cityId
+  //   currentName.value = cityName
+  //   if (update) {
+  //     getRecordItems(true)
+  //     return
+  //   }
+  // })
 })
 
 // watch(
@@ -528,7 +541,6 @@ onUnload(() => {
     display: flex;
     flex-wrap: wrap;
     gap: 20rpx;
-
     .list-group {
       width: 100%;
       background-color: #fff;
@@ -539,7 +551,7 @@ onUnload(() => {
       overflow: hidden;
 
       .group-left {
-        background-color: #c7c2ca;
+        background-color: #f9f5ff;
         border-radius: 8rpx;
         width: 232rpx;
         height: 174rpx;
@@ -549,6 +561,21 @@ onUnload(() => {
           width: 100%;
           height: 100%;
           border-radius: 8rpx;
+        }
+        .quesheng {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          .activequesheng {
+            width: 120rpx;
+            height: 82rpx;
+          }
+          .queshengText {
+            margin-top: 17rpx;
+            font-size: 20rpx;
+            color: #8041e6;
+          }
         }
       }
 
@@ -597,7 +624,6 @@ onUnload(() => {
           width: 100%;
           display: flex;
           justify-content: space-between;
-          padding-top: 10rpx;
           align-items: flex-end;
 
           .price {
@@ -627,79 +653,75 @@ onUnload(() => {
           }
         }
       }
-
-      &.type_2 {
-        width: calc((100% - 20rpx) / 2);
-        border-radius: 16rpx;
-        flex-direction: column;
-
-        .storeImg {
-          background-color: rgb(199, 194, 202);
-          width: 100%;
-          height: 228rpx;
-          border-radius: 8rpx;
+    }
+  }
+  .masonry {
+    column-count: 2;
+    column-gap: 20rpx;
+    .masonry-item {
+      margin-bottom: 20rpx;
+      background-color: #fff;
+      border-radius: 16rpx;
+      padding: 20rpx;
+      break-inside: avoid; /* 防止内容跨列 */
+      .storeImg {
+        width: 306rpx;
+        height: 228rpx;
+        border-radius: 8rpx;
+      }
+      .title {
+        font-size: 28rpx;
+        font-weight: 500;
+        color: #0d0919;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 8rpx;
+      }
+      .tags {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4rpx;
+        margin-top: 8rpx;
+        margin-bottom: 8rpx;
+        .tag {
+          height: 28rpx;
+          padding: 3rpx 12rpx;
+          font-size: 16rpx;
+          color: #4cabfe;
+          background-color: #f6fbff;
+          border-radius: 20rpx;
+          line-height: 22rpx;
         }
-
-        .title {
-          padding: 8rpx;
-          font-size: 28rpx;
-          color: #0d0919;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-          overflow: hidden;
-          text-overflow: ellipsis;
+      }
+      .price {
+        display: flex;
+        align-items: flex-end;
+        gap: 7rpx;
+        margin-top: 8rpx;
+        margin-bottom: 8rpx;
+        .new {
+          font-size: 36rpx;
+          color: #8041e6;
         }
-
-        .tags {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 4rpx;
-
-          .tag {
-            background-color: #f6fbff;
-            color: #4cabfe;
-            min-width: 80rpx;
-            padding: 0 20rpx;
-            max-width: 104rpx;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-size: 20rpx;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 14rpx;
-            height: 28rpx;
-          }
+        .old {
+          font-size: 24rpx;
+          color: #ff5858;
+          text-decoration: line-through;
         }
-
-        .price {
-          display: flex;
-          align-items: flex-end;
-          padding: 8rpx 0;
-          gap: 8rpx;
-
-          .new {
-            font-size: 36rpx;
-            color: #8041e6;
-            line-height: 1;
-          }
-
-          .old {
-            color: #ff5858;
-            font-size: 20rpx;
-            line-height: 1;
-            text-decoration: line-through;
-          }
+      }
+      .address {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        color: #928f94;
+        font-size: 20rpx;
+        .text {
         }
-
-        .address {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 20rpx;
-          color: #928f94;
+        .distance {
         }
       }
     }
