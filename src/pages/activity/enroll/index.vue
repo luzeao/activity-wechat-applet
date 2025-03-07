@@ -343,7 +343,7 @@ const shareData = reactive({
 const activityData = ref<any>()
 const quoteFull = ref<boolean>(false)
 const getActivityInfo = async (activityId: string) => {
-  const res = await getRegistrationActivityInfo(activityId)
+  const res = await getRegistrationActivityInfo(activityId, shareRecordId.value)
   const data = res.data as ActivityInfo
   activityData.value = data
   quoteFull.value = data.quoteFull

@@ -280,7 +280,7 @@ const shareData = reactive({
   imageUrl: '',
 })
 const handleGetActivity = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityInfo(activityId)
+  const res: any = await getGroupBuyActivityInfo(activityId, shareRecordId.value)
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
   await handleGetBannerPictures(activityId)
@@ -419,9 +419,14 @@ const calculateTimeLeft = (endTime: string) => {
 const activityId = ref('')
 
 const getActivityId = async (sceneRecordId: any) => {
+  // const res: any = await getActivityBySceneHandle(sceneRecordId)
+  // if (res.code === 2000) {
+  //   activityId.value = res.data.activityId
+  // }
   const res: any = await getActivityBySceneHandle(sceneRecordId)
   if (res.code === 2000) {
     activityId.value = res.data.activityId
+    shareRecordId.value = res.data.shareRecordId
   }
 }
 
