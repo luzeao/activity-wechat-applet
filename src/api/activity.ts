@@ -526,3 +526,15 @@ export const getConfirmReceiveHandle = <T>(recordId?: any) => {
     method: 'POST',
   })
 }
+
+/**
+ * 客户报名状态
+ * @param data
+ * @returns
+ */
+export const customerRegistrationState = <T>(activityId?: any) => {
+  return http<T>({
+    url: `/api/registration/activity/customer/registration/state/${activityId}`,
+    method: 'GET',
+  })
+}

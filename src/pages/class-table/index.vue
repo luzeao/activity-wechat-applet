@@ -16,7 +16,7 @@
         <Tasb :tabs="tabs" :activeTab="activeTab" @tab-change="handleTabChange" v-if="!eCalendarActive" />
       </view>
       <view class="course-list">
-        <LoadingView ref="loadingRef">
+        <LoadingView ref="loadingRef" emptyText="你还没报名任何课程">
           <view class="course-li flex" v-for="(item, key) in courseList" :key="key" @click="goDetails(item)">
             <image class="li-image" />
             <view class="info flex-1">

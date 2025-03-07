@@ -76,17 +76,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { getUserInfoAPI, updateCustomerInfoAPI } from '@/api/user'
 import { onLoad } from '@dcloudio/uni-app'
 import Avatar from '@/components/xform/avatar.vue'
 import XForm from '@/components/xform/index.vue'
 import { apiCustomerBindMobile } from '@/api/sign'
-import { useUserStore } from '@/stores/modules/user'
+import { useUserStore, useAccountStore } from '@/stores'
 const userStore = useUserStore()
 const genderPopup = ref(false)
 
 const formRef = ref()
+
 const defaultValue = reactive({
   gender: null,
   avatarKey: '',
@@ -266,18 +267,15 @@ watch(
 )
 
 const getuserInfo = () => {
-  getUserInfoAPI().then((res: any) => {
-    console.log(res, '个人资料')
-    defaultValue.avatarUrl = res.data.avatarUrl
-    defaultValue.avatarKey = res.data.avatarKey
-    defaultValue.nickName = res.data.customerName
-    defaultValue.gender = res.data.gender
-    defaultValue.phoneNumber = res.data.phoneNumber
-    // userInfo.value = res.data
-    newValue.value = { ...defaultValue }
-    console.log(newValue.value, 'newValue')
-    console.log(defaultValue, 'defaultValue')
-  })
+  const { config } = useAccountStore()
+  defaultValue.avatarUrl = config.avatarUrl
+  defaultValue.avatarKey = config.avatarKey
+  defaultValue.nickName = config.nickName
+  defaultValue.gender = config.gender
+  defaultValue.phoneNumber = config.phoneNumber
+  newValue.value = { ...defaultValue }
+  console.log(newValue.value, 'newValue')
+  console.log(defaultValue, 'defaultValue')
 }
 
 onLoad(() => {

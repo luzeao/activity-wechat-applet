@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts" name="CustomAuthorize">
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { PageViewData } from './index.d'
 import { useAccountStore } from '@/stores'
 import { isEmpty, isNotEmpty } from '@/utils/common'
@@ -39,6 +39,7 @@ const emits = defineEmits<{
   (e: 'onAuthorized'): void
   (e: 'onCancelAuthorize'): void
   (e: 'onAuthorizeFailed', value: { errCode: number; errMsg: string }): void
+  (e: 'onClosed'): void
 }>()
 
 /**
@@ -98,9 +99,14 @@ const showAuthorizePopup = () => {
  */
 const closePopup = () => {
   isRefresh.value = false
+  emits('onClosed')
   switchViewData(true)
 }
-
+watch(isRefresh, (val) => {
+  if (!val) {
+    emits('onClosed')
+  }
+})
 /**
  * 处理微信授权登录
  */
@@ -184,6 +190,9 @@ defineExpose({
   flex-direction: column;
   justify-content: flex-end;
   background-color: rgba(0, 0, 0, 0.5);
+  position: fixed;
+  bottom: 0;
+  left: 0;
 }
 
 .popup-container {

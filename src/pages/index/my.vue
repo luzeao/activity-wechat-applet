@@ -9,18 +9,18 @@
         </view>
         <view class="avatar" v-else>
           <image src="./assets/bgc.png" mode="aspectFill"></image>
-          <view class="text">{{ userInfo?.customerName[0] }}</view>
+          <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
-          <template v-if="userInfo?.customerName">
-            <view class="title">{{ userInfo?.customerName }}</view>
+          <template v-if="userInfo?.nickName">
+            <view class="title">{{ userInfo?.nickName }}</view>
             <view class="descs" v-if="userInfo?.promoter">
               <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
               <text>活动达人</text>
             </view>
           </template>
           <template v-else>
-            <view class="title" @click="login">未登录</view>
+            <view class="title" @click="toNextPage('')">未登录</view>
             <view class="desc">点击登录享受更多精彩瞬间</view>
           </template>
         </view>
@@ -43,13 +43,13 @@
     <view class="container">
       <view class="record-section">
         <template v-if="userInfo?.promoter">
-          <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toRecord(item)">
+          <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toNextPage(item.url)">
             <image :src="item.icon" mode="aspectFit"></image>
             <text>{{ item.name }}</text>
           </view>
         </template>
 
-        <view class="record-item" v-for="(item, index) in records" :key="index" @click="toRecord(item)">
+        <view class="record-item" v-for="(item, index) in records" :key="index" @click="toNextPage(item.url)">
           <image :src="item.icon" mode="aspectFit"></image>
           <text>{{ item.name }}</text>
         </view>
@@ -57,7 +57,12 @@
 
       <!-- 功能列表 -->
       <view class="menu-list">
-        <view class="menu-item" v-for="(item, index) in menus" :key="index" @click="toMenu(item)">
+        <view
+          class="menu-item"
+          v-for="(item, index) in menus"
+          :key="index"
+          @click="toNextPage(item.url, false, item.auth)"
+        >
           <view class="menu-icon">
             <image :src="item.icon" mode="aspectFit"></image>
           </view>
@@ -84,18 +89,28 @@
       </view>
     </view>
   </uni-popup> -->
-  <EChackLogin
+  <!-- <EChackLogin
     v-model:loginPopupFlag="loginPopupFlag"
     v-model:mobilePopupFlag="mobilePopupFlag"
     @popupChange="popupChange"
     @getUserInfo="getUser"
-  ></EChackLogin>
+  ></EChackLogin> -->
+  <!-- @on-login-failed="handleOnLoginFailed" -->
+  <!-- @on-authorize-failed="handleOnAuthorizeFailed" -->
+  <CustomAuth
+    ref="customAuthorizeRef"
+    @on-logged="handleOnLogged"
+    @on-cancel-login="handleOnCancelLogin"
+    @on-authorized="handleOnAuthorized"
+    @on-cancel-authorize="handleOnCancelAuthorize"
+    @onClosed="hanldeOnClosed"
+  />
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '@/stores'
+import { useUserStore, useAccountStore, AccountConfig } from '@/stores'
 import { wxLogin } from '@/core/sign/index'
-import { ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getUserInfoAPI } from '@/api/user'
 import img_pt from './assets/pt.svg'
@@ -115,14 +130,22 @@ import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 
 const loginPopupFlag = ref(false)
 const mobilePopupFlag = ref(false)
+const customAuthorizeRef = ref()
 
-const userInfo = ref({
+const userInfo = computed(() => {
+  const accountStore = useAccountStore()
+  console.log('userInfo>>>computed>>>', accountStore)
+  return accountStore.config
+})
+/**
+ * const userInfo = ref({
   customerName: '',
   avatarUrl: '',
   promoter: false,
   enableRecommendExpert: false,
   recommendExpertChannel: null,
 })
+ */
 
 const navBarHeight = ref()
 const expertMenus = [
@@ -141,10 +164,10 @@ const records = [
 ]
 
 const menus = [
-  { name: '个人资料', icon: img_menu1, url: '/pages/my/personal-data/index' },
+  { name: '个人资料', icon: img_menu1, url: '/pages/my/personal-data/index', auth: true },
   // { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
-  { name: '课程表', icon: img_menu3, url: '/pages/class-table/index' },
-  { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index' },
+  { name: '课程表', icon: img_menu3, url: '/pages/class-table/index', auth: true },
+  { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index', auth: false },
 ]
 const openCodeClick = () => {
   uni.authorize({
@@ -205,6 +228,70 @@ const getUser = () => {
 
   // getUserInfo()
 }
+const isNeedMobile = ref<boolean>(false)
+const pageRouterPath = ref<string>('')
+const toNextPage = async (url: string, isMobile: boolean = false, isAuth: boolean = true) => {
+  if (!isAuth) {
+    uni.navigateTo({
+      url,
+    })
+    return false
+  }
+
+  // const { isLogin, isBindMobile, isPromoter } = await customAuthorizeRef.value?.checkLoginState()
+  // console.log('isLogin, isBindMobile, isPromoter>>>', isLogin, isBindMobile, isPromoter)
+  // if (isLogin) {
+  //   uni.navigateTo({
+  //     url,
+  //   })
+  //   return false
+  // } else {
+  //   uni.hideTabBar()
+  // }
+
+  // isNeedMobile.value = isMobile
+  // pageRouterPath.value = url
+
+  // customAuthorizeRef.value?.showLoginPopup(isMobile)
+}
+
+const handleOnLogged = ({ openId, isBindMobile }) => {
+  if (!isNeedMobile.value) {
+    customAuthorizeRef.value?.closePopup()
+    if (pageRouterPath.value) {
+      uni.navigateTo({
+        url: pageRouterPath.value,
+      })
+    }
+  }
+
+  console.log('handleOnLogged>>>', openId, isBindMobile)
+}
+
+const handleOnCancelLogin = () => {
+  console.log('handleOnCancelLogin>>>用户取消了授权登录')
+  customAuthorizeRef.value?.closePopup()
+}
+
+const handleOnAuthorized = () => {
+  console.log('handleOnAuthorized>>>用户授权绑定手机号成功')
+  customAuthorizeRef.value?.closePopup()
+  if (pageRouterPath.value) {
+    uni.navigateTo({
+      url: pageRouterPath.value,
+    })
+  }
+}
+
+const handleOnCancelAuthorize = () => {
+  console.log('handleOnCancelAuthorize>>>用户取消了授权手机号码')
+  customAuthorizeRef.value?.closePopup()
+}
+
+const hanldeOnClosed = () => {
+  uni.showTabBar()
+}
+
 const login = async () => {
   const { isLogin } = await checkUserState()
 
@@ -232,15 +319,18 @@ const toMenu = async (item: any) => {
 }
 
 onShow(() => {
-  const token = uni.getStorageSync('token')
-  console.log('执行了')
+  // const token = uni.getStorageSync('token')
+  /**
+   * console.log('执行了')
   console.log(token, 'onShow=>>>token')
   if (token && token !== '' && token.length > 0) {
-    getUserInfo()
+    // getUserInfo()
   }
+   */
 })
 
 const userStore = useUserStore()
+const { config } = useAccountStore()
 const getUserInfo = async () => {
   try {
     const res: any = await getUserInfoAPI()

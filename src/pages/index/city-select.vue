@@ -36,8 +36,8 @@
         </view>
       </template>
       <template v-else>
-        <image src="@/assets/images/searchEmpty.svg" mode="widthFix" class="empty"></image>
-        <view class="emptyText">搜索失败</view>
+        <image src="./assets/searchEmpty.png" mode="widthFix" class="empty"></image>
+        <view class="emptyText">没找到你说的地方~</view>
       </template>
     </view>
 

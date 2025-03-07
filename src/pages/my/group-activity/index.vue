@@ -52,7 +52,10 @@
         </view>
       </view>
     </view>
-    <view class="empty" v-else> 暂无平台活动~ </view>
+    <view class="empty" v-else>
+      <image :src="emptyImg" mode="scaleToFill" />
+      <view class="text">暂无平台活动~</view>
+    </view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
@@ -119,18 +122,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { onLoad, onReachBottom, onShow } from '@dcloudio/uni-app'
-// import SharePopup from '@/components/SharePopup.vue'
+import emptyImg from '../static/images/group-active-empty.png'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
-import {
-  apiHomeCityPoint,
-  distributionRecordHandle,
-  getActivityInfoCodeHandle,
-  getActivityPosterHandleUrl,
-} from '@/api/activity'
-import { computed } from 'vue'
+
+import { distributionRecordHandle, getActivityInfoCodeHandle, getActivityPosterHandleUrl } from '@/api/activity'
+
 import { useLocationStore } from '@/stores'
 const { getLocation } = useLocationStore()
 const currentCity = ref<any>('')
@@ -388,6 +386,19 @@ onLoad(async (options: any) => {
   padding-top: 10vh;
   text-align: center;
   font-size: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  .text {
+    font-size: 24rpx;
+    color: #0d0919;
+    margin-top: 26rpx;
+  }
+  image {
+    width: 230rpx;
+    height: 200rpx;
+  }
 }
 
 .group-activity {

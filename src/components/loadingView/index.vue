@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import LockImg from '@/assets/images/lack.svg'
+import LockImg from '@/assets/images/lack.png'
 
 const props = defineProps({
   emptyText: {
@@ -80,11 +80,14 @@ defineExpose({
   .empty-img {
     display: block;
     margin: 0 auto;
+    width: 240rpx;
+    height: 200rpx;
   }
 
   .empty-text {
-    color: #c0bcc9;
+    color: #0d0919;
     font-size: 24rpx;
+    margin-top: 40rpx;
   }
 }
 </style>

@@ -5,6 +5,7 @@ import getPhone from '@/components/common/getPhone.vue'
 import notdata from '@/components/common/notdata.vue'
 import navigationBar from '@/components/common/navigation-bar.vue'
 import EChackLogin from '@/components/Etalya/login.vue'
+import CustomAuth from '@/components/CustomAuthorize/index.vue'
 import '@/assets/scss/main.scss'
 
 import App from './App.vue'
@@ -16,6 +17,7 @@ export function createApp() {
   app.component('notdata', notdata)
   app.component('navigationBar', navigationBar)
   app.component('EChackLogin', EChackLogin)
+  app.component('CustomAuth', CustomAuth)
   return {
     app,
   }

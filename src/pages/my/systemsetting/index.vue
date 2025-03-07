@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useAccountStore } from '@/stores'
 import { apiCustomerSignOut } from '@/api/sign'
 const nextPage = (title: string, src: string) => {
   uni.navigateTo({
@@ -73,7 +74,10 @@ const handleClearCache = () => {
 
 // 退出登录
 const handleLogout = async () => {
-  const token = uni.getStorageSync('token')
+  const {
+    config: { token },
+    clearConfig,
+  } = useAccountStore()
   if (!token) return
   uni.showModal({
     title: '提示',
@@ -83,8 +87,7 @@ const handleLogout = async () => {
         await apiCustomerSignOut()
 
         // 清除本地存储的用户信息
-        uni.removeStorageSync('token')
-        uni.removeStorageSync('userInfo')
+        clearConfig()
 
         // 跳转到登录页
         uni.reLaunch({
