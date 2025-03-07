@@ -280,7 +280,13 @@ const shareData = reactive({
   imageUrl: '',
 })
 const handleGetActivity = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityInfo(activityId, shareRecordId.value)
+  let params: any = {
+    shareRecordId: shareRecordId.value,
+  }
+  if (!shareRecordId.value) {
+    params = {}
+  }
+  const res: any = await getGroupBuyActivityInfo(activityId, params)
   shareData.title = res.data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
   await handleGetBannerPictures(activityId)
