@@ -78,10 +78,11 @@
           </view>
         </view>
         <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
-          <image
-            :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : activequesheng"
-            class="storeImg"
-          ></image>
+          <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
+          <view v-else class="quesheng">
+            <image :src="activequesheng" class="activequesheng" />
+            <view class="queshengText">暂无活动图</view>
+          </view>
           <view class="title">
             {{ item.activityTitle }}
           </view>
@@ -112,15 +113,18 @@
     </view>
 
     <view class="cityActive" v-if="recordItems.length <= 0"> 推荐活动 </view>
-    <view class="list" v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0">
+    <view
+      :class="listMode === 'list' ? 'list' : 'masonry'"
+      v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0"
+    >
       <template v-for="item in recommendList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
-            <image
-              :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : activequesheng"
-              mode="scaleToFill"
-              class="img"
-            ></image>
+            <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
+            <view v-else class="quesheng">
+              <image :src="activequesheng" class="activequesheng" />
+              <view class="queshengText">暂无活动图</view>
+            </view>
           </view>
           <view class="info">
             <view class="title">{{ item.activityTitle }}</view>
@@ -144,13 +148,17 @@
             </view>
           </view>
         </view>
-        <view v-else class="list-group type_2" @click="onClick(item.activityTypeCode, item.activityId)">
-          <image :src="item.activityCoverPictureUrl" mode="scaleToFill" class="storeImg"></image>
+        <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
+          <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
+          <view v-else class="quesheng">
+            <image :src="activequesheng" class="activequesheng" />
+            <view class="queshengText">暂无活动图</view>
+          </view>
 
           <view class="title">
             {{ item.activityTitle }}
           </view>
-          <view class="tags">
+          <view class="tags" v-if="item.activityTags">
             <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
           </view>
           <view class="price">
@@ -330,6 +338,8 @@ const getRecommendList = async (flag = false) => {
   recommendList.value.push(...res.data.items)
   isLoad.value = res.data.finished
 }
+// 帮我写一个方法我传入一个数组，你帮我把数组处理成例如[1,2,3,4,5,....]处理成[1,]
+// const
 
 onReachBottom(() => {
   console.log('滚动到底部了')
@@ -389,24 +399,7 @@ onShow(async () => {
   getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
 })
-onLoad(async () => {
-  // const { longitude, latitude, cityId, cityName } = await getLocation()
-  // currentName.value = cityName
-  // Fixedparameters.lng = longitude
-  // Fixedparameters.lat = latitude
-  // currentCityId.value = cityId
-  // getRecordItems(true)
-  // uni.$on('updateHome', async ({ update, cityId, cityName }) => {
-  //   console.log(update, 'update')
-  //   console.log(cityId, 'cityId')
-  //   currentCityId.value = cityId
-  //   currentName.value = cityName
-  //   if (update) {
-  //     getRecordItems(true)
-  //     return
-  //   }
-  // })
-})
+onLoad(async () => {})
 
 // watch(
 //   userLocation,
@@ -563,6 +556,7 @@ onUnload(() => {
           border-radius: 8rpx;
         }
         .quesheng {
+          height: 100%;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -658,16 +652,37 @@ onUnload(() => {
   .masonry {
     column-count: 2;
     column-gap: 20rpx;
+
     .masonry-item {
       margin-bottom: 20rpx;
       background-color: #fff;
       border-radius: 16rpx;
       padding: 20rpx;
       break-inside: avoid; /* 防止内容跨列 */
+      clear: both; /* 防止内容跨列 */
       .storeImg {
         width: 306rpx;
         height: 228rpx;
         border-radius: 8rpx;
+      }
+      .quesheng {
+        width: 306rpx;
+        height: 228rpx;
+        border-radius: 8rpx;
+        background-color: #f9f5ff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        .activequesheng {
+          width: 120rpx;
+          height: 82rpx;
+        }
+        .queshengText {
+          margin-top: 17rpx;
+          font-size: 20rpx;
+          color: #8041e6;
+        }
       }
       .title {
         font-size: 28rpx;
@@ -725,27 +740,6 @@ onUnload(() => {
         }
       }
     }
-  }
-
-  .tag-group {
-    margin: 22rpx 0 24rpx;
-  }
-
-  .tag-li {
-    display: flex;
-    align-items: center;
-    height: 36rpx;
-    padding: 0 15rpx;
-    text-align: center;
-    border: 1px solid #b09cfa;
-    border-radius: 9px;
-    color: #b09cfa;
-    font-weight: 400;
-    font-size: 10px;
-  }
-
-  .gap-22 {
-    gap: 22rpx;
   }
 }
 </style>

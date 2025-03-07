@@ -201,7 +201,9 @@ const popupChange = ({ showTabbar }) => {
 }
 
 const getUser = () => {
-  getUserInfo()
+  console.log('执行了')
+
+  // getUserInfo()
 }
 const login = async () => {
   const { isLogin } = await checkUserState()
@@ -231,6 +233,7 @@ const toMenu = async (item: any) => {
 
 onShow(() => {
   const token = uni.getStorageSync('token')
+  console.log('执行了')
   console.log(token, 'onShow=>>>token')
   if (token && token !== '' && token.length > 0) {
     getUserInfo()
