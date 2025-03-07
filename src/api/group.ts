@@ -1,10 +1,11 @@
 import { http } from '@/utils/http'
 
 // 获取拼团活动详情
-export const getGroupBuyActivityInfo = <T>(activityId: any) => {
+export const getGroupBuyActivityInfo = <T>(activityId: any, data: any) => {
   return http<T>({
     url: `/api/group/buying/activity/info/${activityId}`,
     method: 'GET',
+    data,
   })
 }
 // 获取拼团活动图片
@@ -129,10 +130,21 @@ export const getCustomerWinningRecordDetail = <T>(recordId: any) => {
   })
 }
 // 获取报名活动详情
-export const getRegistrationActivityInfo = <T>(activityId: any) => {
+// export const getRegistrationActivityInfo = <T>(activityId: any, shareRecordId: any) => {
+//   return http<T>({
+//     url: `/api/registration/activity/info/${activityId}`,
+//     method: 'GET',
+//     data: {
+//       shareRecordId: shareRecordId,
+//     },
+//   })
+// }
+// 获取报名活动详情
+export const getRegistrationActivityInfo = <T>(activityId: any, data: any) => {
   return http<T>({
     url: `/api/registration/activity/info/${activityId}`,
     method: 'GET',
+    data,
   })
 }
 // 参与报名活动报名

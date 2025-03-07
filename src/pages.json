@@ -70,28 +70,7 @@
         "navigationBarTitleText": "学员管理",
         "navigationStyle": "custom"
       }
-    },
-    // {
-    //   "path": "pages/scan-code/list",
-    //   "style": {
-    //     "navigationBarTitleText": "扫码报名",
-    //     "navigationStyle": "custom"
-    //   }
-    // },
-    {
-      "path": "pages/scan-code/add-sign",
-      "style": {
-        "navigationBarTitleText": "填写学员信息",
-        "navigationStyle": "custom"
-      }
     }
-    // ,
-    // {
-    //   "path": "pages/login/index",
-    //   "style": {
-    //     "navigationBarTitleText": "登录"
-    //   }
-    // }
   ],
   "subPackages": [
     {
