@@ -16,7 +16,7 @@
     </view>
 
     <view class="setMode">
-      <image class="img" src="@/assets/images/row.svg" v-if="listMode === 'list'" @click="listMode = ''" />
+      <image class="img" src="@/assets/images/row.svg" v-if="listMode === 'list'" @click="listMode = 'masonry'" />
       <image class="img" src="@/assets/images/col.svg" v-else @click="listMode = 'list'" />
     </view>
   </view>
@@ -46,7 +46,7 @@
 
     <view class="cityActive"> 当前城市 </view>
     <view :class="listMode === 'list' ? 'list' : 'masonry'" v-if="recordItems.length && recordItems.length > 0">
-      <template v-for="item in recordItems" :key="item.activityId">
+      <template v-for="item in listMode === 'list' ? recordItems : masonryRecordList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
             <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
@@ -117,7 +117,7 @@
       :class="listMode === 'list' ? 'list' : 'masonry'"
       v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0"
     >
-      <template v-for="item in recommendList" :key="item.activityId">
+      <template v-for="item in listMode === 'list' ? recommendList : masonryRecommendList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
             <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
@@ -220,9 +220,20 @@ const recommendList = ref<any>([]) //推荐活动列表
 
 const listMode = ref('list')
 const bannerList = ref<any[]>([])
-
+const masonryRecordList = ref<any[]>([]) // 城市活动瀑布流列表
+const masonryRecommendList = ref<any[]>([]) // 推荐活动瀑布流列表
 const { getLocation, userLocation } = useLocationStore()
-
+watch(
+  listMode,
+  (value) => {
+    console.log(value, 'listMode')
+    if (value === 'masonry') {
+      masonryRecordList.value = handleArr(recordItems.value)
+      masonryRecommendList.value = handleArr(recommendList.value)
+    }
+  },
+  { deep: true, immediate: true },
+)
 const onClickCity = () => {
   uni.navigateTo({
     url: '/pages/index/city-select',
@@ -260,7 +271,7 @@ const keyword = ref('')
 const recordItems = ref<any[]>([]) // 活动列表
 const currentCityId = ref(userLocation.cityId)
 const pageIndex = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(15)
 const isLoad = ref(false)
 const currentName = ref<any>('')
 const isRecommend = ref(false)
@@ -283,20 +294,22 @@ const getRecordItems = async (flag = false) => {
   const { code, data, msg } = await apiActivityRecords({
     ...Fixedparameters,
     pageIndex: pageIndex.value,
-    pageSize: 10,
+    pageSize: pageSize.value,
     keyword: keyword.value,
     cityId: currentCityId.value,
   })
   uni.hideLoading()
   const { items, total, finished } = data
-  console.log(items)
 
   if (total <= 0) {
     isRecommend.value = true
     isLoad.value = false
-    getRecommendList()
+    getRecommendList(true)
   } else {
     recordItems.value.push(...items)
+    if (listMode.value === 'masonry') {
+      masonryRecordList.value = handleArr(recordItems.value)
+    }
     isLoad.value = finished
   }
 }
@@ -334,12 +347,29 @@ const getRecommendList = async (flag = false) => {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
-
   recommendList.value.push(...res.data.items)
+  if (listMode.value === 'masonry') {
+    masonryRecommendList.value = handleArr(recommendList.value)
+  }
   isLoad.value = res.data.finished
 }
-// 帮我写一个方法我传入一个数组，你帮我把数组处理成例如[1,2,3,4,5,....]处理成[1,]
-// const
+
+const handleArr = (arr: any) => {
+  const newArr: any = []
+  arr.forEach((item, index) => {
+    if ((index + 1) % 2 !== 0) {
+      newArr.push(item)
+    }
+  })
+  arr.forEach((item, index) => {
+    if ((index + 1) % 2 === 0) {
+      newArr.push(item)
+    }
+  })
+  console.log(newArr, 123)
+
+  return newArr
+}
 
 onReachBottom(() => {
   console.log('滚动到底部了')
@@ -636,6 +666,7 @@ onUnload(() => {
               color: #ff5858;
               line-height: 1;
               text-decoration: line-through;
+              margin-bottom: 6rpx;
             }
           }
 
@@ -660,6 +691,8 @@ onUnload(() => {
       padding: 20rpx;
       break-inside: avoid; /* 防止内容跨列 */
       clear: both; /* 防止内容跨列 */
+      display: inline-block;
+      vertical-align: top; /* 顶部对齐 */
       .storeImg {
         width: 306rpx;
         height: 228rpx;
@@ -726,6 +759,7 @@ onUnload(() => {
           font-size: 24rpx;
           color: #ff5858;
           text-decoration: line-through;
+          margin-bottom: 6rpx;
         }
       }
       .address {
