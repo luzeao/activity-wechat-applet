@@ -261,7 +261,7 @@ onMounted(() => {
   min-height: 100vh;
 
   .group-list-container {
-    height: calc(100vh - var(--window-top));
+    height: 93vh;
     box-sizing: border-box;
   }
 

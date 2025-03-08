@@ -66,7 +66,7 @@
           <view :class="['btn', activeDay === 30 && 'active']" @click="checkDay(30)">30天</view>
         </view>
       </view>
-      <view style="width: 650rpx; height: 564rpx"><l-echart ref="chartRef"></l-echart></view>
+      <view style="width: 650rpx; height: 650rpx"><l-echart ref="chartRef"></l-echart></view>
     </view>
 
     <view class="footer">
