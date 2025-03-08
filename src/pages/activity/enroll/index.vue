@@ -91,13 +91,14 @@
           ]"
           @click="handleToEnroll"
         >
+          <!-- <text v-if="activityData && !quoteFull" class="text">
+            {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }}
+          </text>
+          <text v-else class="text"> 名额已满 </text> -->
           <text class="text">
             <!-- {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }} -->
             {{ getText }}
           </text>
-          <!-- <text v-else-if="quoteFull" class="text"> 名额已满 </text>
-          <text v-else-if="isEnd" class="text"> 报名已截止 </text>
-          <text v-else-if="!activityData.allowDuplicate && !activityData.canRegistration" class="text"> 已报名 </text> -->
         </view>
       </view>
     </view>
@@ -215,7 +216,6 @@ const handleToHome = () => {
     url: '/pages/index/index',
   })
 }
-
 const getStatus = computed(() => {
   if (!activityData.value) return
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
@@ -265,6 +265,12 @@ const handleToEnroll = async () => {
       return
     }
   }
+  // activityStore.setActivityInfo({
+  //   activityId: activityId.value,
+  //   registrationFee: details.value.registrationFee,
+  //   remainingQuantity: details.value.activityQuota,
+  // })
+  // selectedMembers.value = []
 
   if (details.value.isOptionalMerchant) {
     const url =

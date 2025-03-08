@@ -300,12 +300,11 @@ const popup = ref<any>(null)
 const sharePopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
-  if (!item.canShared) {
+  if (!item.canShared)
     return uni.showToast({
       title: '当前活动不可分享',
       icon: 'none',
     })
-  }
   shareData.value.activityTypeCode = item.activityTypeCode
   shareData.value.title = item.title
   shareData.value.activityId = item.id

@@ -10,10 +10,23 @@
         <view class="selected" v-if="isActive(item.agencyId, item.storeId)">已选当前商家</view>
       </view>
       <view class="body">
-        <view class="imgBox">
-          <image class="image" :src="item.agencyLogoUrl" mode="aspectFill" v-if="item.agencyLogoUrl" />
-          <image class="image" :src="hotquesheng" mode="aspectFill" v-else />
+        <view class="imgBox" v-if="item.allowContact" @click="handleCall(item.phoneNumber)">
+          <view class="logo">
+            <image class="image" :src="item.agencyLogoUrl" v-if="item.agencyLogoUrl" />
+            <image class="image" :src="hotquesheng" v-else />
+          </view>
+          <view class="callBtn">
+            <image :src="callIcon" class="icon" />
+            <view class="text">联系商家</view>
+          </view>
         </view>
+        <view class="imgBox" v-else>
+          <view class="logo">
+            <image class="image" :src="item.agencyLogoUrl" v-if="item.agencyLogoUrl" />
+            <image class="image" :src="hotquesheng" v-else />
+          </view>
+        </view>
+
         <view class="describeAndActions">
           <view class="describe">
             <view class="nameAndTags">
@@ -54,6 +67,7 @@
 import { getAge } from '@/utils/common'
 import { defineProps } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
+import callIcon from '@/assets/icons/call-icon.png'
 /**
  *  agencyId	            商家机构编号
     agencyLogoUrl	        商家机构Logo
@@ -68,20 +82,28 @@ import hotquesheng from '@/assets/images/hotquesheng.svg'
     storeName	            门店名称
  */
 export interface MerchantItem {
-  agencyId: number
-  storeId: number
-  course: string
-  area: string
-  agencyLogoUrl: string
-  agencyName: string
-  storeName: string
-  industryCategoryNames: string[]
-  storeAddress: string
-  childMinAge: number
-  childMaxAge: number
-  courseQuantity: number
-  singleCourseDuration: number
-  existedDetails: boolean
+  agencyId?: number | string
+  storeId?: number | string
+  course?: string
+  area?: string
+  agencyLogoUrl?: string
+  agencyName?: string
+  storeName?: string
+  industryCategoryNames?: string[]
+  storeAddress?: string
+  childMinAge?: number
+  childMaxAge?: number | null
+  courseQuantity?: number
+  singleCourseDuration?: number
+  existedDetails?: boolean
+  phoneNumber?: string | number
+  allowContact?: boolean
+}
+
+const handleCall = (phoneNumber: string | number) => {
+  wx.makePhoneCall({
+    phoneNumber: `${phoneNumber}`,
+  })
 }
 
 const getAgeRange = (childMinAge: number, childMaxAge: number) => {
@@ -109,6 +131,10 @@ const props = defineProps({
   gap: {
     type: Number,
     default: 0,
+  },
+  canCall: {
+    type: Boolean,
+    default: false,
   },
 })
 
@@ -148,14 +174,33 @@ const isActive = (agencyId: number, storeId: number) =>
     gap: 28rpx;
 
     .imgBox {
-      background-color: #707070;
-      width: 128rpx;
-      height: 128rpx;
-
-      .image {
-        width: 100%;
-        height: 100%;
-        display: block;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: start;
+      .logo {
+        width: 128rpx;
+        height: 128rpx;
+        .image {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+      }
+      .callBtn {
+        display: flex;
+        align-items: center;
+        margin-top: 24rpx;
+        .icon {
+          width: 16rpx;
+          height: 16rpx;
+          display: block;
+          margin-right: 8rpx;
+        }
+        .text {
+          color: #409eff;
+          font-size: 16rpx;
+        }
       }
     }
 
@@ -246,7 +291,7 @@ const isActive = (agencyId: number, storeId: number) =>
 
       .address {
         display: flex;
-        align-items: start;
+        align-items: flex-start;
         gap: 8rpx;
 
         .icon {

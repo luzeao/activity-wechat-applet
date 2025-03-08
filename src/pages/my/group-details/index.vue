@@ -262,6 +262,7 @@ onMounted(() => {
 
   .group-list-container {
     height: 93vh;
+    box-sizing: border-box;
   }
 
   .nav-header {

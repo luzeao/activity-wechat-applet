@@ -35,8 +35,8 @@
         <view class="other" v-if="orderData.orderStateCode === 1">
           <view class="time">剩余支付时间：{{ getCountdownTime(orderData.paymentExpireTime) }}</view>
           <view class="actions">
-            <view class="cancel" @click="cancelOrder(orderData)"> 取消支付 </view>
-            <view class="pay" @click="payOrder(orderData)"> 立即支付 </view>
+            <view class="cancel" @click="cancelOrder()"> 取消支付 </view>
+            <view class="pay" @click="payOrder()"> 立即支付 </view>
           </view>
         </view>
         <view class="payed" v-if="orderData.orderStateCode === 4"> 支付时间{{ orderData.transactionTime }} </view>
@@ -57,8 +57,22 @@ import { getTransactionOrder, getSelectedMerchantRecords } from '@/api/order'
 import { payment } from '@/utils/common'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
+interface orderData {
+  orderId: string
+  orderStateCode: number
+  orderStateDesc: string
+  orderSubjectName: string
+  orderAmount: number
+  orderTime: string
+  transactionTime: string
+  paymentExpireTime: string
+  coverPictureUrl: string
+  activityAddress: string
+  agencyLogo: string
+  agencyName: string
+}
 const orderId = ref<string>('')
-const orderData = ref({})
+const orderData = ref<orderData>()
 
 const storeList = ref<MerchantItem[]>([])
 const merchantDetail = (item: MerchantItem) => {
@@ -74,9 +88,10 @@ const payOrder = async () => {
   payment(res.data, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
       // 支付成功，跳转到成功页面
-      uni.navigateTo({
-        url: '/pages/activity/enroll/successful?text=查看更多活动',
-      })
+      // uni.navigateTo({
+      //   url: '/pages/activity/enroll/successful?text=查看更多活动',
+      // })
+      getOrderDetail()
     } else {
       // 支付失败只提示，不刷新页面
       uni.showToast({
@@ -96,6 +111,7 @@ const cancelOrder = () => {
         const res = await cancelOrderpending(orderData.value.orderId)
         if (res.code === 2000) {
           uni.showToast({ title: '取消成功' })
+          getOrderDetail()
         } else {
           uni.showToast({ title: res.msg })
         }
@@ -125,7 +141,6 @@ const getOrderDetail = async () => {
   const res: any = await getTransactionOrder(orderId.value)
   if (res.code === 2000) {
     orderData.value = res.data
-    getStoreList()
   }
 }
 const getStoreList = async () => {
@@ -138,6 +153,7 @@ const getStoreList = async () => {
 onLoad((options: any) => {
   orderId.value = options.orderId
   getOrderDetail()
+  getStoreList()
 })
 // 在 onUnmounted 中清除定时器
 onUnmounted(() => {
