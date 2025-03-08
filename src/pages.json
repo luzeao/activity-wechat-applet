@@ -91,29 +91,6 @@
           }
         },
         {
-          "path": "order/index",
-          "style": {
-            "navigationBarTitleText": "订单管理",
-            "enablePullDownRefresh": true,
-            "onReachBottomDistance": 100, //上拉刷新距离
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "order/detail",
-          "style": {
-            "navigationBarTitleText": "订单详情",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "order/sales",
-          "style": {
-            "navigationBarTitleText": "处理进度",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "help/index",
           "style": {
             "navigationBarTitleText": "帮助与反馈",
@@ -155,6 +132,12 @@
           "path": "order-details/index",
           "style": {
             "navigationBarTitleText": "订单记录"
+          }
+        },
+        {
+          "path": "order-details/detail",
+          "style": {
+            "navigationBarTitleText": "订单详情"
           }
         },
         {

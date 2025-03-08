@@ -68,20 +68,20 @@ import hotquesheng from '@/assets/images/hotquesheng.svg'
     storeName	            门店名称
  */
 export interface MerchantItem {
-  agencyId: number
-  storeId: number
-  course: string
-  area: string
-  agencyLogoUrl: string
-  agencyName: string
-  storeName: string
-  industryCategoryNames: string[]
-  storeAddress: string
-  childMinAge: number
-  childMaxAge: number
-  courseQuantity: number
-  singleCourseDuration: number
-  existedDetails: boolean
+  agencyId?: number | string
+  storeId?: number | string
+  course?: string
+  area?: string
+  agencyLogoUrl?: string
+  agencyName?: string
+  storeName?: string
+  industryCategoryNames?: string[]
+  storeAddress?: string
+  childMinAge?: number
+  childMaxAge?: number | null
+  courseQuantity?: number
+  singleCourseDuration?: number
+  existedDetails?: boolean
 }
 
 const getAgeRange = (childMinAge: number, childMaxAge: number) => {
