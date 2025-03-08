@@ -113,7 +113,7 @@ export interface SearchCustomerTransactionOrderRecordRequest extends Paging {
   /**
    * 订单状态
    */
-  orderState: PayOrderStateEnums
+  orderState?: PayOrderStateEnums
 }
 
 /**
@@ -182,6 +182,81 @@ export interface CustomerTransactionOrderRecordResponse {
 
   /**
    * 是否存在详情
+   */
+  existedDetails: boolean
+}
+
+/**
+ * 客户已选活动商家记录
+ */
+export interface CustomerSelectedActivityMerchantRecordResponse {
+  /**
+   * 商家机构编号
+   */
+  agencyId: number
+
+  /**
+   * 商家机构名称
+   */
+  agencyName: string
+
+  /**
+   * 商家机构Logo
+   */
+  agencyLogoUrl: string
+
+  /**
+   * 是否允许联系商家
+   */
+  allowContact: boolean
+
+  /**
+   * 商家联系电话
+   */
+  phoneNumber: string
+
+  /**
+   * 行业类目
+   */
+  industryCategoryNames: string[]
+
+  /**
+   * 适龄年龄段-最小年龄
+   */
+  childMinAge: number
+
+  /**
+   * 适龄年龄段-最大年龄
+   */
+  childMaxAge: number
+
+  /**
+   * 单节课程时长
+   */
+  singleCourseDuration: number
+
+  /**
+   * 课程数量
+   */
+  courseQuantity: number
+
+  /**
+   * 门店编号
+   */
+  storeId: number
+
+  /**
+   * 门店名称
+   */
+  storeName: string
+
+  /**
+   * 门店地址
+   */
+  storeAddress: string
+
+  /**
+   * 是否存在详情数据
    */
   existedDetails: boolean
 }

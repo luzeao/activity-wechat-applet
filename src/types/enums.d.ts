@@ -22,3 +22,36 @@ export enum PayOrderStateEnums {
    */
   Paid = 4,
 }
+
+/**
+ * 选择器数据类型枚举
+ */
+export enum SelectorTypeEnums {
+  /**
+   * 热门城市
+   */
+  PopularCity = 1,
+  /**
+   * 省份城市
+   */
+  ProvinceCity = 2,
+  /**
+   * 城市区县
+   */
+  CityDistrict = 3,
+  /**
+   * 行业类目
+   */
+  IndustryCategory = 4,
+  /**
+   * 账单状态
+   */
+  BillState = 5,
+}
+
+/**
+ * 项目文件夹枚举
+ */
+export enum ProjectFileDirectoryEnums {
+  MpCustomerAvatar = 100,
+}

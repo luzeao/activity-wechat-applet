@@ -174,3 +174,38 @@ export interface AliOssUploadResult {
    */
   fileKey: string
 }
+
+/**
+ * 微信支付请求参数(wx.requestPayment)
+ */
+export interface PaymentRequest {
+  /**
+   * 时间戳，标准北京时间，时区为东八区，自1970年1月1日 0点0分0秒以来的秒数。注意：部分系统取到的值为毫秒级，需要转换成秒(10位数字)。
+   */
+  timeStamp: string
+
+  /**
+   * 随机字符串，不长于32位。
+   */
+  nonceStr: string
+
+  /**
+   * 预支付订单编号
+   */
+  prepaymentId: string
+
+  /**
+   * 小程序下单接口返回的prepay_id参数值，提交格式如：prepay_id=***
+   */
+  prepayPackage: string
+
+  /**
+   * 签名类型，默认为RSA，仅支持RSA。
+   */
+  signType: string
+
+  /**
+   * 签名，使用字段AppID、timeStamp、nonceStr、package计算得出的签名值
+   */
+  paySign: string
+}
