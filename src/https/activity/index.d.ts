@@ -1,4 +1,4 @@
-import { Paging } from '@/https/index.d'
+import { Paging, PaymentRequest } from '@/https/index.d'
 
 /**
  * 查询机构活动记录请求参数

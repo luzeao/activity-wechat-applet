@@ -1,4 +1,4 @@
-import { http, httpData } from '@/https'
+import { httpData } from '@/https'
 
 import { SetsResult, HttpResult } from '@/https/index.d'
 import {

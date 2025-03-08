@@ -1,0 +1,173 @@
+import { http, httpData } from '@/https'
+import { SetsResult, HttpResult, OperateResult, Paging } from '@/https/index.d'
+import {
+  ApplyJoinMpExpertRequest,
+  ApplyWalletWithdrawRewardRequest,
+  ExpertFullNameRequest,
+  ExpertRewardSettlementRecordResponse,
+  MerchantTransferResultResponse,
+  MpActivityRecordResponse,
+  MpActivityShareRecordResponse,
+  MpExpertCommissionRecordResponse,
+  MpExpertDailyRewardItemResponse,
+  MpExpertWalletInfoResponse,
+  SearchMpActivityRecordRequest,
+  SearchMpExpertCommissionRecordRequest,
+} from './index.d'
+
+/**
+ * 申请加入平台达人
+ * @param data 请求参数
+ * @returns
+ */
+export const applyJoinMpExpertAPI = (data: ApplyJoinMpExpertRequest): HttpResult<OperateResult> => {
+  return http<HttpResult<OperateResult>>({
+    url: '/api/expert/apply/join/mp/expert',
+    method: 'POST',
+    data,
+  })
+}
+
+/**
+ * 获取平台分销活动记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getMpActivityRecordAPI = (data: SearchMpActivityRecordRequest): SetsResult<MpActivityRecordResponse> => {
+  return httpData<SetsResult<MpActivityRecordResponse>>({
+    url: '/api/expert/rebate/activity/records',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取分享的平台分销活动记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getShareMpActivityRecordAPI = (
+  data: SearchMpActivityRecordRequest,
+): SetsResult<MpActivityRecordResponse> => {
+  return httpData<SetsResult<MpActivityRecordResponse>>({
+    url: '/api/expert/share/rebate/activity/records',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取平台分销活动分享记录
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getMpActivityShareRecordAPI = (activityId: number): SetsResult<MpActivityShareRecordResponse> => {
+  return httpData<SetsResult<MpActivityShareRecordResponse>>({
+    url: `/api/expert/rebate/activity/share/records/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取当前达人钱包信息
+ * @returns
+ */
+export const getMpExpertWalletInfoAPI = (): MpExpertWalletInfoResponse => {
+  return httpData<MpExpertWalletInfoResponse>({
+    url: '/api/expert/wallet/info',
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取指定天数达人回报记录
+ * @param days 指定天数
+ * @returns
+ */
+export const getMpExpertDailyRewardRecordAPI = (days?: number): SetsResult<MpExpertDailyRewardItemResponse> => {
+  return httpData<SetsResult<MpExpertDailyRewardItemResponse>>({
+    url: '/api/expert/daily/reward/records',
+    method: 'GET',
+    data: { days },
+  })
+}
+
+/**
+ * 获取达人分佣记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getMpExpertCommissionRecordAPI = (
+  data: SearchMpExpertCommissionRecordRequest,
+): SetsResult<MpExpertCommissionRecordResponse> => {
+  return httpData<SetsResult<MpExpertCommissionRecordResponse>>({
+    url: '/api/expert/commission/records',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 达人信息实名操作
+ * @param data 请求参数
+ * @returns
+ */
+export const expertFullNameAPI = (data: ExpertFullNameRequest): HttpResult<OperateResult> => {
+  return http<HttpResult<OperateResult>>({
+    url: '/api/expert/fullName',
+    method: 'PUT',
+    data,
+  })
+}
+
+/**
+ * 申请钱包提现
+ * @param data 请求参数
+ * @returns
+ */
+export const applyWalletWithdrawRewardAPI = (
+  data: ApplyWalletWithdrawRewardRequest,
+): MerchantTransferResultResponse => {
+  return httpData<MerchantTransferResultResponse>({
+    url: '/api/expert/apply/wallet/withdraw/reward',
+    method: 'POST',
+    data,
+  })
+}
+
+/**
+ * 获取达人提现记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getExpertRewardSettlementRecordAPI = (data: Paging): SetsResult<ExpertRewardSettlementRecordResponse> => {
+  return httpData<SetsResult<ExpertRewardSettlementRecordResponse>>({
+    url: '/api/expert/reward/settlement/records',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 确认达人提现结算收款
+ * @param recordId 提现记录编号
+ * @returns
+ */
+export const confirmRewardSettlementReceiveAPI = (recordId: number): MerchantTransferResultResponse => {
+  return httpData<MerchantTransferResultResponse>({
+    url: `/api/expert/confirm/receive/${recordId}`,
+    method: 'POST',
+  })
+}
+
+/**
+ * 取消达人提现结算收款
+ * @param recordId 提现记录编号
+ * @returns
+ */
+export const cancelRewardSettlementReceiveAPI = (recordId: number): HttpResult<OperateResult> => {
+  return http<HttpResult<OperateResult>>({
+    url: `/api/expert/cancel/receive/${recordId}`,
+    method: 'POST',
+  })
+}

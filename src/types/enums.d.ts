@@ -55,3 +55,118 @@ export enum SelectorTypeEnums {
 export enum ProjectFileDirectoryEnums {
   MpCustomerAvatar = 100,
 }
+
+/**
+ * 机构拼团活动开团团记录状态枚举
+ */
+export enum AgencyGroupRecordStateEnums {
+  /**
+   * 待成团
+   */
+  UnformedGroup = 1,
+
+  /**
+   * 已成团
+   */
+  CompletedGroup = 2,
+
+  /**
+   * 未成团
+   */
+  NotGroup = 3,
+}
+
+/**
+ * 机构活动状态枚举
+ */
+export enum AgencyActivityStateEnums {
+  /**
+   * 未发布
+   */
+  Unpublished = 1,
+
+  /**
+   * 待开始
+   */
+  Pending = 2,
+
+  /**
+   * 进行中
+   */
+  InProgress = 3,
+
+  /**
+   * 已结束
+   */
+  Ended = 4,
+}
+
+/**
+ * 机构课包类型枚举
+ */
+export enum AgencyCoursePackageTypeEnums {
+  /**
+   * 课时卡
+   */
+  LessonCard = 1,
+
+  /**
+   * 期限卡
+   */
+  DeadlineCard = 2,
+
+  /**
+   * 储值卡
+   */
+  StoredCard = 3,
+}
+
+/**
+ * 达人入驻渠道枚举
+ */
+export enum ExpertJoinChannelEnums {
+  /**
+   * 平台活动
+   */
+  PlatformActivity = 1,
+
+  /**
+   * 商户活动
+   */
+  MerchantActivity = 2,
+
+  /**
+   * 邀约链接
+   */
+  InvitationLink = 3,
+
+  /**
+   * 自然入驻
+   */
+  Natural = 4,
+
+  /**
+   * 线下推广
+   */
+  Offline = 5,
+}
+
+/**
+ * 账单状态枚举
+ */
+export enum BillStateEnums {
+  /**
+   * 待提现
+   */
+  PendingExtract = 1,
+
+  /**
+   * 提取中
+   */
+  Extracting = 2,
+
+  /**
+   * 已提现
+   */
+  Extracted = 3,
+}

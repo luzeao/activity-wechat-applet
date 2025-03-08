@@ -209,3 +209,28 @@ export interface PaymentRequest {
    */
   paySign: string
 }
+
+/**
+ * 预支付订单结果
+ */
+export interface PrePayOrderResult {
+  /**
+   * 是否成功
+   */
+  successful: boolean
+
+  /**
+   * 说明消息
+   */
+  message: string
+
+  /**
+   * 后续的活动编号
+   */
+  followingActivityId: number
+
+  /**
+   * 调用wx.requestPayment发起微信支付请求参数
+   */
+  paymentRequest: PaymentRequest
+}
