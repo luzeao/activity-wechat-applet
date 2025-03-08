@@ -1,10 +1,7 @@
 {
-  // 组件自动导入
   "easycom": {
-    // 开启自动扫描
     "autoscan": true,
     "custom": {
-      // uni-ui 规则如下配置
       "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
     }
   },
@@ -33,12 +30,6 @@
       }
     },
     {
-      "path": "pages/index/freemap",
-      "style": {
-        "navigationBarTitleText": "自由需求开团"
-      }
-    },
-    {
       "path": "pages/price/price-detail",
       "style": {
         "navigationBarTitleText": "",
@@ -55,20 +46,6 @@
       "path": "pages/class-table/class-record",
       "style": {
         "navigationBarTitleText": "上课记录"
-      }
-    },
-    {
-      "path": "pages/merch/merch-in",
-      "style": {
-        "navigationBarTitleText": "学员管理",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/merch/add-student",
-      "style": {
-        "navigationBarTitleText": "学员管理",
-        "navigationStyle": "custom"
       }
     }
   ],
@@ -91,13 +68,6 @@
           }
         },
         {
-          "path": "help/index",
-          "style": {
-            "navigationBarTitleText": "帮助与反馈",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "sign-record/index",
           "style": {
             "navigationBarTitleText": "投票记录",
@@ -108,12 +78,6 @@
           "path": "group-details/index",
           "style": {
             "navigationBarTitleText": "拼团记录"
-          }
-        },
-        {
-          "path": "member-manage/index",
-          "style": {
-            "navigationBarTitleText": "成员管理"
           }
         },
         {
@@ -215,8 +179,6 @@
           "path": "expert/subcommissionRecord",
           "style": {
             "navigationBarTitleText": "分佣记录",
-            
-            
           }
         },
         {
@@ -249,31 +211,6 @@
           "path": "platformEnter/index",
           "style": {
             "navigationBarTitleText": "平台邀约入驻"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages/vote",
-      "pages": [
-        {
-          "path": "openmap",
-          "style": {
-            "navigationBarTitleText": "开团"
-          }
-        },
-        {
-          "path": "detail",
-          "style": {
-            "navigationBarTitleText": "",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "vote-details",
-          "style": {
-            "navigationBarTitleText": "",
-            "navigationStyle": "custom"
           }
         }
       ]
@@ -318,18 +255,6 @@
           }
         },
         {
-          "path": "group/member-manage",
-          "style": {
-            "navigationBarTitleText": "成员管理"
-          }
-        },
-        {
-          "path": "group/add-member",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
-        {
           "path": "group/index",
           "style": {
             "navigationBarTitleText": "拼团活动详情"
@@ -346,18 +271,6 @@
           "path": "vote/index",
           "style": {
             "navigationBarTitleText": "活动详情"
-          }
-        },
-        // {
-        //   "path": "pages/activity/group/member",
-        //   "style": {
-        //     "navigationBarTitleText": "活动参团" //TODO：暂无使用
-        //   }
-        // },
-        {
-          "path": "group/registrationGroup",
-          "style": {
-            "navigationBarTitleText": "活动报名"
           }
         },
         {
@@ -393,7 +306,6 @@
     "navigationBarBackgroundColor": "#F8F8F8",
     "backgroundColor": "#F8F8F8"
   },
-  // 设置 TabBar
   "tabBar": {
     "color": "#333",
     "selectedColor": "#000000",
