@@ -25,7 +25,7 @@
         <template v-if="!loading && groupList.length === 0">
           <view class="empty-state">
             <image class="empty-image" :src="emptyImg" />
-            <text class="empty-text">暂无订单记录~</text>
+            <text class="empty-text">还没有订单</text>
           </view>
         </template>
         <template v-else>
@@ -618,7 +618,7 @@ onUnmounted(() => {
   .empty-image {
     width: 230rpx;
     height: 186rpx;
-    margin-bottom: 40rpx;
+    margin-bottom: 32rpx;
   }
 
   .empty-text {

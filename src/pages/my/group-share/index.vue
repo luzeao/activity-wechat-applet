@@ -15,7 +15,7 @@
       </view>
     </view>
 
-    <view class="activity-list" v-if="activityList.length > 0">
+    <view class="activity-list" v-if="activityList && activityList.length > 0">
       <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
         <view class="body">
           <view class="imgBox">
@@ -57,7 +57,6 @@
           </view>
         </view>
       </view>
-      <view style="width: 100%; text-align: center">{{ finished ? '已加载全部' : '正在加载中...' }}</view>
     </view>
     <view class="empty" v-else>
       <image :src="emptyImg" />

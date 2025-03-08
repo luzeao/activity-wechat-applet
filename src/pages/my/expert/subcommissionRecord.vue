@@ -11,58 +11,66 @@
         {{ item.value }}
       </view>
     </view>
-
-    <view v-if="listData.length === 0" class="empty-state">
-      <image class="empty-image" :src="emptyImg" />
-      <text class="empty-text">暂无分佣记录~</text>
-    </view>
-    <view class="list" v-if="listData && listData.length > 0">
-      <view class="loadMore">
-        {{ loadMoreStatus }}
+    <scroll-view
+      scroll-y
+      class="scroll-view"
+      :refresher-enabled="true"
+      @scrolltolower="loadMore"
+      @refresherpulling="onRefresherPulling"
+      :refresher-triggered="isRefreshing"
+    >
+      <view v-if="listData.length === 0" class="empty-state">
+        <image class="empty-image" :src="emptyImg" />
+        <text class="empty-text">暂无分佣记录~</text>
       </view>
-      <view class="card" v-for="(item, index) in listData" :key="index">
-        <view :class="['status', `type_${item.billStateCode}`]">
-          {{ item.billStateDesc }}
+      <view class="list" v-if="listData && listData.length > 0">
+        <view class="loadMore">
+          {{ loadMoreStatus }}
         </view>
-        <view class="body">
-          <view class="info">
-            <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
-            <view class="describe">
-              <view class="name">{{ item.activityTitle }}</view>
-              <view class="price">￥{{ item.orderAmount }}</view>
-            </view>
+        <view class="card" v-for="(item, index) in listData" :key="index">
+          <view :class="['status', `type_${item.billStateCode}`]">
+            {{ item.billStateDesc }}
           </view>
-        </view>
-        <view class="footer">
-          <view class="item">
-            <view class="label"> 下单客户 </view>
-            <view class="value">
-              <view class="avatar">
-                <image class="img" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
-                <view class="empty" v-else-if="item.customerName">{{ item.customerName[0] }}</view>
+          <view class="body">
+            <view class="info">
+              <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              <view class="describe">
+                <view class="name">{{ item.activityTitle }}</view>
+                <view class="price">￥{{ item.orderAmount }}</view>
               </view>
-              <view class="text">{{ item.customerName }}</view>
             </view>
           </view>
-          <view class="item">
-            <view class="label"> 下单时间 </view>
-            <view class="value">
-              <view class="text">{{ item.orderTime }}</view>
+          <view class="footer">
+            <view class="item">
+              <view class="label"> 下单客户 </view>
+              <view class="value">
+                <view class="avatar">
+                  <image class="img" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
+                  <view class="empty" v-else-if="item.customerName">{{ item.customerName[0] }}</view>
+                </view>
+                <view class="text">{{ item.customerName }}</view>
+              </view>
+            </view>
+            <view class="item">
+              <view class="label"> 下单时间 </view>
+              <view class="value">
+                <view class="text">{{ item.orderTime }}</view>
+              </view>
+            </view>
+            <view class="item">
+              <view class="label"> 分佣金额 </view>
+              <view class="value">
+                <view class="text">¥{{ item.rebateAmount }}</view>
+              </view>
             </view>
           </view>
-          <view class="item">
-            <view class="label"> 分佣金额 </view>
-            <view class="value">
-              <view class="text">¥{{ item.rebateAmount }}</view>
-            </view>
+          <view class="other" v-if="item.billStateCode !== 1">
+            <view class="withdrawalTime t"> 提现时间{{ item.extractionTime }} </view>
+            <view class="accountingTime t" v-if="item.billStateCode === 3"> 到账时间{{ item.arrivalTime }} </view>
           </view>
-        </view>
-        <view class="other" v-if="item.billStateCode !== 1">
-          <view class="withdrawalTime t"> 提现时间{{ item.extractionTime }} </view>
-          <view class="accountingTime t" v-if="item.billStateCode === 3"> 到账时间{{ item.arrivalTime }} </view>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </div>
 </template>
 
@@ -71,7 +79,7 @@ import { getCommissionRecordsHandle } from '@/api/activity'
 import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getSelectOptionsHandle } from '@/api/common'
-import emptyImg from '../static/images/class-enpty.png'
+import emptyImg from '../static/images/sub-empty.png'
 const tabIndex = ref(0)
 const tabList = ref<any>([{ keyId: 0, value: '全部' }])
 const pageIndex = ref(1)
@@ -123,19 +131,19 @@ const getList = async (flag = false) => {
     loadMoreIndex.value = 2
   }
 }
-
-onReachBottom(() => {
+const loadMore = () => {
   if (!finished.value) {
     pageIndex.value++
     getList()
   }
-})
-onPullDownRefresh(() => {
+}
+const onRefresherPulling = () => {
+  isRefreshing.value = true
   getList(true)
   setTimeout(() => {
-    uni.stopPullDownRefresh()
+    isRefreshing.value = false
   }, 500)
-})
+}
 onLoad(() => {
   getTabList()
 })
@@ -156,7 +164,6 @@ onLoad(() => {
     .empty-image {
       width: 230rpx;
       height: 186rpx;
-      margin-bottom: 40rpx;
     }
 
     .empty-text {
@@ -376,6 +383,10 @@ onLoad(() => {
         }
       }
     }
+  }
+  .scroll-view {
+    padding-top: 90rpx;
+    height: 93vh;
   }
 }
 </style>

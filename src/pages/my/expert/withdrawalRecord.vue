@@ -1,45 +1,58 @@
 <template>
   <div class="page">
-    <view class="list">
-      <view class="card" v-for="item in dataList" :key="item.recordId">
-        <view :class="['status', `${item.transferStateCode}`]">
-          {{ item.transferStateDesc }}
+    <scroll-view
+      scroll-y
+      class="scroll-view"
+      :refresher-enabled="true"
+      @scrolltolower="loadMore"
+      @refresherpulling="onRefresherPulling"
+      :refresher-triggered="isRefreshing"
+    >
+      <view class="list" v-if="dataList && dataList.length > 0">
+        <view class="card" v-for="item in dataList" :key="item.recordId">
+          <view :class="['status', `${item.transferStateCode}`]">
+            {{ item.transferStateDesc }}
+          </view>
+          <view class="body">
+            <view class="item">
+              <view class="label"> 提现金额 </view>
+              <view class="value">
+                <view class="price">￥{{ item.settlementAmount }}</view>
+              </view>
+            </view>
+            <view class="item">
+              <view class="label"> 提现说明 </view>
+              <view class="value">
+                <view class="text">{{ item.transferRemark }}</view>
+              </view>
+            </view>
+            <view class="item">
+              <view class="label"> 提现时间 </view>
+              <view class="value">
+                <view class="text">{{ item.extractionTime }}</view>
+              </view>
+            </view>
+            <view class="item">
+              <view class="label"> 入账时间 </view>
+              <view class="value">
+                <view class="text">{{ item.arrivalTime || '-' }}</view>
+              </view>
+            </view>
+          </view>
+          <view class="footer" v-if="item.transferStateCode === 'WAIT_USER_CONFIRM'">
+            <view class="btn" @click="cancelReceive(item.recordId)"> 取消收款 </view>
+            <view class="btn" @click="toDeposit(item.recordId)"> 确认收款 </view>
+          </view>
         </view>
-        <view class="body">
-          <view class="item">
-            <view class="label"> 提现金额 </view>
-            <view class="value">
-              <view class="price">￥{{ item.settlementAmount }}</view>
-            </view>
-          </view>
-          <view class="item">
-            <view class="label"> 提现说明 </view>
-            <view class="value">
-              <view class="text">{{ item.transferRemark }}</view>
-            </view>
-          </view>
-          <view class="item">
-            <view class="label"> 提现时间 </view>
-            <view class="value">
-              <view class="text">{{ item.extractionTime }}</view>
-            </view>
-          </view>
-          <view class="item">
-            <view class="label"> 入账时间 </view>
-            <view class="value">
-              <view class="text">{{ item.arrivalTime || '-' }}</view>
-            </view>
-          </view>
-        </view>
-        <view class="footer" v-if="item.transferStateCode === 'WAIT_USER_CONFIRM'">
-          <view class="btn" @click="cancelReceive(item.recordId)"> 取消收款 </view>
-          <view class="btn" @click="toDeposit(item.recordId)"> 确认收款 </view>
+        <view class="loadMoreText" style="display: flex; justify-content: center">
+          {{ loadMoreStatus }}
         </view>
       </view>
-      <view class="loadMoreText" style="display: flex; justify-content: center">
-        {{ loadMoreStatus }}
+      <view v-else class="empty-state">
+        <image class="empty-image" :src="emptyImg" />
+        <text class="empty-text">暂无提现记录</text>
       </view>
-    </view>
+    </scroll-view>
   </div>
 </template>
 
@@ -47,15 +60,15 @@
 import { getWithdrawalRecordsHandle, getCancelReceiveHandle, getConfirmReceiveHandle } from '@/api/activity'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+import emptyImg from '../static/images/drawal-empty.png'
 
 const dataList = ref<any>([])
-
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const finished = ref(false)
 
 const loadMoreIndex = ref(0)
-
+const isRefreshing = ref(false)
 const loadMoreStatus = computed(() => {
   return finished.value ? '已加载全部数据' : '加载中~'
 })
@@ -143,12 +156,20 @@ const toDeposit = async (recordId: any) => {
   // })
 }
 
-onReachBottom(() => {
+const onRefresherPulling = () => {
+  isRefreshing.value = true
+  getList(true)
+  setTimeout(() => {
+    isRefreshing.value = false
+  }, 500)
+}
+const loadMore = async () => {
   if (!finished.value) {
     pageIndex.value++
     getList()
   }
-})
+}
+
 onLoad(() => {
   getList(true)
 })
@@ -158,6 +179,24 @@ onLoad(() => {
 .page {
   min-height: 100vh;
   background-color: #f8f7fa;
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 200rpx 0;
+
+    .empty-image {
+      width: 230rpx;
+      height: 186rpx;
+      margin-bottom: 32rpx;
+    }
+
+    .empty-text {
+      font-size: 28rpx;
+      color: #0d0919;
+    }
+  }
 
   .list {
     display: flex;
