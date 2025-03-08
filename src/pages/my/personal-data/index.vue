@@ -109,7 +109,7 @@ onLoad(() => {
  * @param avatarKey 头像文件Key
  */
 const avatarUploaded = async (avatarKey) => {
-  const { config, getAccountConfig } = accountStore
+  const { config } = accountStore
   const {
     data: { state },
     msg,
@@ -117,7 +117,7 @@ const avatarUploaded = async (avatarKey) => {
   if (!state) {
     accountInfo.avatarUrl = config.avatarUrl
   }
-  getAccountConfig()
+  accountStore.getAccountConfig()
   uni.showToast({ title: msg, icon: 'none' })
 }
 
@@ -125,7 +125,7 @@ const avatarUploaded = async (avatarKey) => {
  * 处理客户昵称变更
  */
 const handleChangeCustomerName = async () => {
-  const { config, getAccountConfig } = accountStore
+  const { config } = accountStore
   const { nickName } = accountInfo
   if (isEmpty(nickName)) {
     uni.showToast({ title: '昵称不能为空', icon: 'none' })
@@ -142,7 +142,7 @@ const handleChangeCustomerName = async () => {
   if (!state) {
     accountInfo.nickName = config.nickName
   }
-  getAccountConfig()
+  accountStore.getAccountConfig()
   uni.showToast({ title: msg, icon: 'none' })
 }
 
@@ -183,7 +183,7 @@ const closeGenderPopup = async () => {
  */
 const changeGender = async (gender: boolean) => {
   accountInfo.gender = gender
-  const { config, getAccountConfig } = accountStore
+  const { config } = accountStore
   if (isEmpty(gender)) {
     uni.showToast({ title: '请选择性别', icon: 'none' })
     accountInfo.gender = config.gender
@@ -200,7 +200,7 @@ const changeGender = async (gender: boolean) => {
     accountInfo.gender = config.gender
   }
   closeGenderPopup()
-  getAccountConfig()
+  accountStore.getAccountConfig()
   uni.showToast({ title: msg, icon: 'none' })
 }
 

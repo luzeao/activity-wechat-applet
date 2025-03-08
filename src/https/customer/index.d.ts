@@ -1,3 +1,6 @@
+import { Paging } from '@/https/index.d'
+import { PayOrderStateEnums } from '@/types/enums.d'
+
 /**
  * 检查客户在线状态响应结果
  */
@@ -101,4 +104,84 @@ export interface UpdateCustomerInfoRequest {
    * 客户性别
    */
   gender?: boolean
+}
+
+/**
+ * 查询客户交易订单记录请求参数
+ */
+export interface SearchCustomerTransactionOrderRecordRequest extends Paging {
+  /**
+   * 订单状态
+   */
+  orderState: PayOrderStateEnums
+}
+
+/**
+ * 客户交易订单记录
+ */
+export interface CustomerTransactionOrderRecordResponse {
+  /**
+   * 订单编号
+   */
+  orderId: string
+
+  /**
+   * 机构编号
+   */
+  agencyId: number
+
+  /**
+   * 机构名称
+   */
+  agencyName: string
+
+  /**
+   * 机构Logo
+   */
+  agencyLogo: string
+
+  /**
+   * 订单主题名称
+   */
+  orderSubjectName: string
+
+  /**
+   * 封面图Url
+   */
+  coverPictureUrl: string
+
+  /**
+   * 订单金额
+   */
+  orderAmount: number
+
+  /**
+   * 订单时间
+   */
+  orderTime: string
+
+  /**
+   * 订单支付过期时间
+   */
+  paymentExpireTime: string
+
+  /**
+   * 交易时间
+   */
+  transactionTime: string
+
+  /**
+   * 订单状态码
+   */
+  orderStateCode: number
+
+  /**
+   * 订单状态说明
+   */
+  orderStateDesc: string
+
+  /**
+   * 是否存在详情
+   */
+  existedDetails: boolean
 }
