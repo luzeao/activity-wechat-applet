@@ -74,9 +74,10 @@ const payOrder = async () => {
   payment(res.data, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
       // 支付成功，跳转到成功页面
-      uni.navigateTo({
-        url: '/pages/activity/enroll/successful?text=查看更多活动',
-      })
+      // uni.navigateTo({
+      //   url: '/pages/activity/enroll/successful?text=查看更多活动',
+      // })
+      getOrderDetail()
     } else {
       // 支付失败只提示，不刷新页面
       uni.showToast({
@@ -96,6 +97,7 @@ const cancelOrder = () => {
         const res = await cancelOrderpending(orderData.value.orderId)
         if (res.code === 2000) {
           uni.showToast({ title: '取消成功' })
+          getOrderDetail()
         } else {
           uni.showToast({ title: res.msg })
         }
@@ -125,7 +127,6 @@ const getOrderDetail = async () => {
   const res: any = await getTransactionOrder(orderId.value)
   if (res.code === 2000) {
     orderData.value = res.data
-    getStoreList()
   }
 }
 const getStoreList = async () => {
@@ -138,6 +139,7 @@ const getStoreList = async () => {
 onLoad((options: any) => {
   orderId.value = options.orderId
   getOrderDetail()
+  getStoreList()
 })
 // 在 onUnmounted 中清除定时器
 onUnmounted(() => {

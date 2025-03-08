@@ -73,7 +73,7 @@
           </view>
         </view>
       </view>
-      <view class="toDeposit" @click="toDeposit"> 立即提现 </view>
+      <view :class="['toDeposit', { 'disabled-btn': disabledButton }]" @click="toDeposit"> 立即提现 </view>
     </view>
     <uni-popup ref="popup" type="dialog" style="width: 100%; height: 100%" :is-mask-click="false">
       <view class="confirm-modal">
@@ -111,7 +111,9 @@ const realName = ref('')
 const loadMoreStatus = computed(() => {
   return finished.value ? '已加载全部内容' : '加载中~'
 })
-
+const disabledButton = computed(() => {
+  return amount.value <= 0 || amount.value > 200
+})
 const amount = computed(() => {
   if (!selectIndex.value.length) return 0
   return recordList.value.reduce((acc: any, cur: any) => {
@@ -139,6 +141,7 @@ const confirmName = async () => {
   }
 }
 const toDeposit = async () => {
+  if (disabledButton.value) return
   const res: any = await requestWithdrawalHandle({
     recordIds: selectIndex.value,
   })
@@ -531,5 +534,8 @@ onLoad(() => {
       justify-content: center;
     }
   }
+}
+.disabled-btn {
+  background-color: #c5c5c5 !important;
 }
 </style>
