@@ -256,6 +256,7 @@ const getActivityList = async (cityId: any) => {
         commission: item.shareRebateAmount || 0,
         activityTypeCode: item.activityTypeCode,
         rebatePrice: item.rebatePrice,
+        canShared: item.canShared,
       }
     })
     finished.value = res.data.finished
