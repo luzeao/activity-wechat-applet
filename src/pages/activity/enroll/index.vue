@@ -86,17 +86,19 @@
             'btn',
             { active: activityData && activityData.activityStateCode !== 4 },
             {
-              disabled:
-                quoteFull ||
-                (activityData && (activityData.activityStateCode === 4 || activityData.activityStateCode === 1)),
+              disabled: getStatus,
             },
           ]"
           @click="handleToEnroll"
         >
-          <text v-if="activityData && !quoteFull" class="text">
+          <!-- <text v-if="activityData && !quoteFull" class="text">
             {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }}
           </text>
-          <text v-else class="text"> 名额已满 </text>
+          <text v-else class="text"> 名额已满 </text> -->
+          <text class="text">
+            <!-- {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }} -->
+            {{ getText }}
+          </text>
         </view>
       </view>
     </view>
@@ -171,7 +173,7 @@ import course from '@/assets/images/course.svg'
 // import { useActivityStore } from '@/stores/activity'
 // import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
-import { onUnmounted } from 'vue'
+import { computed, onUnmounted } from 'vue'
 const sharePopup = ref<any>(null)
 const loginPopupFlag = ref(false)
 const mobilePopupFlag = ref(false)
@@ -188,7 +190,7 @@ const shareTimeLine = () => {
  * 报名活动详情
  */
 import { ref, reactive } from 'vue'
-import { getActivityBySceneHandle } from '@/api/activity'
+import { customerRegistrationState, getActivityBySceneHandle } from '@/api/activity'
 // import { payment } from '@/utils/common'
 const activityId = ref('')
 const shareRecordId = ref(null)
@@ -214,18 +216,55 @@ const handleToHome = () => {
     url: '/pages/index/index',
   })
 }
-// const { selectedMembers } = storeToRefs(activityStore)//添加成员
+const getStatus = computed(() => {
+  if (!activityData.value) return
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  console.log(quoteFull, 'getStatus')
+  if (quoteFull) return true
+  if (closedRegistration) return true
+  if (!allowDuplicate && !canRegistration) return true
+  if (activityStateCode === 1) return true
+  if (activityStateCode === 4) return true
+  return false
+})
 
+const getText = computed(() => {
+  if (!activityData.value) return
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  console.log(quoteFull, 'getText')
+
+  if (quoteFull) return '名额已满'
+  if (closedRegistration) return '报名已截止'
+  if (!allowDuplicate && !canRegistration) return '已报名'
+  if (activityStateCode === 1) return '活动已下架'
+  if (activityStateCode === 4) return '活动已结束'
+  return details.value.isOptionalMerchant ? '立即查看' : '立即报名'
+})
 const courseNum = ref(0)
 const handleToEnroll = async () => {
-  if (activityData.value.activityStateCode === 4) return
-  if (activityData.value.activityStateCode === 1) return
-  if (quoteFull.value) return
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  if (quoteFull) return
+  if (closedRegistration) return
+  if (!allowDuplicate && !canRegistration) return
+  if (activityStateCode === 1) return
+  if (activityStateCode === 4) return
   // const userInfo = await checkAndGetUserInfo()
   const { isLogin, isBindMobile } = await checkUserState()
   if (!isLogin) return (loginPopupFlag.value = true)
   if (!isBindMobile) return (mobilePopupFlag.value = true)
-
+  if (!allowDuplicate) {
+    const {
+      data: { data },
+    } = await customerRegistrationState(activityId.value)
+    if (data) {
+      uni.showToast({
+        title: '您已报名该活动',
+        icon: 'none',
+      })
+      activityData.value.canRegistration = false
+      return
+    }
+  }
   // activityStore.setActivityInfo({
   //   activityId: activityId.value,
   //   registrationFee: details.value.registrationFee,

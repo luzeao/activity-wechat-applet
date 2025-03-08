@@ -277,6 +277,13 @@ const toPay = async () => {
     console.log(res)
     if (res.code === 2000) {
       payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+        if (!res.data.successful) {
+          uni.showToast({
+            title: res.data.message,
+            icon: 'none',
+          })
+          return
+        }
         if (isPaid) {
           // 支付成功后的业务逻辑
           uni.navigateTo({

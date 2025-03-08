@@ -274,7 +274,7 @@ const shareRecordPopup = ref<any>(null)
 const getQrCode = async (item: any, type = 1) => {
   if (!item.canShared)
     return uni.showToast({
-      title: '活动已结束',
+      title: '当前活动不可分享',
       icon: 'none',
     })
   shareData.value.imageUrl = item.imageUrl
