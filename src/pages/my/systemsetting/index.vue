@@ -23,12 +23,12 @@
     <view class="agreement-info">
       <text
         class="agreement-text"
-        @click="nextPage('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')"
+        @click="navigateToPath('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')"
         >《隐私协议》</text
       >
       <text
         class="agreement-text"
-        @click="nextPage('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
+        @click="navigateToPath('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
         >《用户协议》</text
       >
     </view>
@@ -38,12 +38,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAccountStore } from '@/stores'
-import { apiCustomerSignOut } from '@/api/sign'
-const nextPage = (title: string, src: string) => {
+
+/**
+ * 跳转页面
+ * @param title 页面标题
+ * @param src 页面地址
+ */
+const navigateToPath = (title: string, src: string) => {
   uni.navigateTo({
-    url: '/pages/my/systemsetting/outLine?title=' + title + '&src=' + src,
+    url: `/pages/my/systemsetting/outLine?title=${title}&src=${src}`,
   })
 }
+
 // 清除缓存
 const handleClearCache = () => {
   uni.showModal({
@@ -72,27 +78,19 @@ const handleClearCache = () => {
   })
 }
 
-// 退出登录
+/**
+ * 退出登录
+ */
 const handleLogout = async () => {
-  const {
-    config: { token },
-    clearConfig,
-  } = useAccountStore()
-  if (!token) return
+  const { signOut } = useAccountStore()
   uni.showModal({
     title: '提示',
     content: '确定要退出登录吗？',
     success: async (res: UniApp.ShowModalRes) => {
       if (res.confirm) {
-        await apiCustomerSignOut()
-
-        // 清除本地存储的用户信息
-        clearConfig()
-
+        signOut()
         // 跳转到登录页
-        uni.reLaunch({
-          url: '/pages/index/index',
-        })
+        uni.reLaunch({ url: '/pages/index/index' })
       }
     },
   })

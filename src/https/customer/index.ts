@@ -1,7 +1,13 @@
 import { http, httpData } from '@/https'
 
 import { OperateResult, SetsResult, HttpResult } from '@/https/index.d'
-import { BindMobileRequest, CheckOnlineResultResponse, CustomerInfoResponse, SignInResponse } from './index.d'
+import {
+  BindMobileRequest,
+  CheckOnlineResultResponse,
+  CustomerInfoResponse,
+  SignInResponse,
+  UpdateCustomerInfoRequest,
+} from './index.d'
 
 /**
  * 检查客户在线状态
@@ -44,8 +50,8 @@ export const wechatAppletBindMobileAPI = (data: BindMobileRequest): HttpResult<O
  * 微信小程序退出登录
  * @returns
  */
-export const wechatAppletSignOutAPI = (): HttpResult<OperateResult> => {
-  return http<OperateResult>({
+export const wechatAppletSignOutAPI = (): OperateResult => {
+  return httpData<OperateResult>({
     url: '/api/customer/signOut',
     method: 'PUT',
   })
@@ -59,5 +65,18 @@ export const getCustomerInfoAPI = (): CustomerInfoResponse => {
   return httpData<CustomerInfoResponse>({
     url: '/api/customer/info',
     method: 'GET',
+  })
+}
+
+/**
+ * 更新客户基本信息
+ * @param data 请求参数
+ * @returns
+ */
+export const updateCustomerInfoAPI = (data: UpdateCustomerInfoRequest): HttpResult<OperateResult> => {
+  return http<OperateResult>({
+    url: '/api/customer/info',
+    method: 'PUT',
+    data,
   })
 }

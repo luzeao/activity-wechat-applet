@@ -82,3 +82,23 @@ export interface CustomerInfoResponse {
    */
   recommendExpertChannel: number
 }
+
+/**
+ * 更新客户信息请求参数
+ */
+export interface UpdateCustomerInfoRequest {
+  /**
+   * 客户昵称
+   */
+  nickName?: string
+
+  /**
+   * 客户头像文件Key
+   */
+  avatarKey?: string
+
+  /**
+   * 客户性别
+   */
+  gender?: boolean
+}

@@ -245,4 +245,13 @@ export const isEmpty = (obj: any): boolean => {
   return false
 }
 
+/**
+ * 判断数据是否相同
+ * @param {*} v1
+ * @param {*} v2
+ * @returns
+ */
+export const isEquals = (v1: any, v2: any): boolean => {
+  return v1 === v2 || (v1 !== null && v1 !== undefined && v1 === v2)
+}
 export const common = () => {}
