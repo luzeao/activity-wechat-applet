@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed } from 'vue'
 import { ProjectFileDirectoryEnums } from '@/api/oss.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import AvatarBg from '@/assets/images/avatar-bg.png'
@@ -28,35 +28,17 @@ const nameAvatar = computed(() => {
 
 const emits = defineEmits<{
   (e: 'update:avatarUrl', value: string): void
-  (e: 'update:imgKey', value: string): void
+  (e: 'uploaded', value: string): void
 }>()
 
 const { httpUploadFile } = useUploadFile(ProjectFileDirectoryEnums.AgencyMerchantCAvatar)
 
-const handleChooseAvatarUpload = () => {}
-
-const chooseavatar = async (e) => {
+const handleChooseAvatarUpload = async (e) => {
   const rawFile = e.detail.avatarUrl
-  imageUrl.value = rawFile
+  emits('update:avatarUrl', rawFile)
   const fileKey = await httpUploadFile(rawFile)
-  emits('update:imgKey', fileKey)
+  emits('uploaded', fileKey)
 }
-
-watch(
-  () => props.imgurl,
-  (val: string) => {
-    console.log('imageUrlimageUrl', val)
-
-    if (val) {
-      imageUrl.value = val
-    } else {
-      imageUrl.value = ''
-    }
-  },
-  {
-    immediate: true,
-  },
-)
 </script>
 
 <style lang="scss" scoped>
