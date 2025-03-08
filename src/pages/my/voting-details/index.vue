@@ -22,6 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
+        <image class="empty-image" :src="emptyImg" />
         <text class="empty-text">暂无报名记录~</text>
       </view>
       <view v-else>
@@ -95,6 +96,7 @@ import { ref, onMounted, reactive } from 'vue'
 import { getCustomerRegistrationRecords } from '@/api/group'
 import dizhi from '@/assets/images/pos.svg'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
+import emptyImg from '../static/images/enroll-empty.png'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未开始', '进行中', '已结束']
@@ -248,7 +250,7 @@ onMounted(() => {
 
 .record-list {
   padding: 20rpx;
-  height: calc(100vh - 88rpx); // 减去顶部tab的高度
+  height: 93vh;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -474,14 +476,14 @@ onMounted(() => {
   padding: 200rpx 0;
 
   .empty-image {
-    width: 240rpx;
-    height: 240rpx;
-    margin-bottom: 20rpx;
+    width: 230rpx;
+    height: 186rpx;
+    margin-bottom: 40rpx;
   }
 
   .empty-text {
     font-size: 28rpx;
-    color: #999;
+    color: #0d0919;
   }
 }
 </style>

@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
+        <image class="empty-image" :src="emptyImg" />
         <text class="empty-text">暂无中奖记录~</text>
       </view>
       <view v-else>
@@ -98,6 +98,7 @@ import { getCustomerWinningRecords, getCustomerWinningRecordDetail } from '@/api
 import dizhi from '@/assets/images/pos.svg'
 import UQRCode from 'uqrcodejs'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
+import emptyImg from '../static/images/prize-empty.png'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未领取', '已领取']
@@ -285,7 +286,7 @@ onMounted(() => {
 
 .record-list {
   padding: 20rpx;
-  height: calc(100vh - 88rpx); // 减去顶部tab的高度
+  height: 93vh; // 减去顶部tab的高度
   box-sizing: border-box;
 
   .record-item {
@@ -570,14 +571,14 @@ onMounted(() => {
   padding: 200rpx 0;
 
   .empty-image {
-    width: 240rpx;
-    height: 240rpx;
-    margin-bottom: 20rpx;
+    width: 230rpx;
+    height: 186rpx;
+    margin-bottom: 40rpx;
   }
 
   .empty-text {
     font-size: 28rpx;
-    color: #999;
+    color: #0d0919;
   }
 }
 

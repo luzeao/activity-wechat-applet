@@ -22,7 +22,7 @@
     >
       <!-- 添加空状态展示 -->
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <!-- <image class="empty-image" src="@/static/empty.png" mode="aspectFit" /> -->
+        <image class="empty-image" :src="emptyImg" />
         <text class="empty-text">暂无拼团记录~</text>
       </view>
 
@@ -123,7 +123,7 @@ import { getGroupBuyActivityCustomerGroupRecords } from '@/api/group'
 import arans from '@/assets/icons/avatar.svg'
 import dizhi from '@/assets/images/pos.svg'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-
+import emptyImg from '../static/images/group-empty.png'
 const sharePopup = ref<any>(null)
 const shareData = ref({
   title: '',
@@ -258,11 +258,10 @@ onMounted(() => {
 <style lang="scss" scoped>
 .group-records {
   background: #f5f5f5;
-  min-height: 100vh;
+  min-height: 100%;
 
   .group-list-container {
-    height: calc(100vh - var(--window-top));
-    box-sizing: border-box;
+    height: 93vh;
   }
 
   .nav-header {
@@ -506,14 +505,14 @@ onMounted(() => {
     padding: 200rpx 0;
 
     .empty-image {
-      width: 240rpx;
-      height: 240rpx;
-      margin-bottom: 20rpx;
+      width: 230rpx;
+      height: 186rpx;
+      margin-bottom: 40rpx;
     }
 
     .empty-text {
       font-size: 28rpx;
-      color: #999;
+      color: #0d0919;
     }
   }
 }

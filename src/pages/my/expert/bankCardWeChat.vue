@@ -47,7 +47,7 @@
             </view>
           </view>
           <view class="item">
-            <view class="label"> 分拥金额 </view>
+            <view class="label"> 分佣金额 </view>
             <view class="value">
               <view class="text">¥{{ item.rebateAmount }}</view>
             </view>

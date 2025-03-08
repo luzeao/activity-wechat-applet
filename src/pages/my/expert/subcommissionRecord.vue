@@ -11,6 +11,11 @@
         {{ item.value }}
       </view>
     </view>
+
+    <view v-if="listData.length === 0" class="empty-state">
+      <image class="empty-image" :src="emptyImg" />
+      <text class="empty-text">暂无分佣记录~</text>
+    </view>
     <view class="list" v-if="listData && listData.length > 0">
       <view class="loadMore">
         {{ loadMoreStatus }}
@@ -46,7 +51,7 @@
             </view>
           </view>
           <view class="item">
-            <view class="label"> 分拥金额 </view>
+            <view class="label"> 分佣金额 </view>
             <view class="value">
               <view class="text">¥{{ item.rebateAmount }}</view>
             </view>
@@ -58,21 +63,15 @@
         </view>
       </view>
     </view>
-    <view
-      v-else
-      style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center; font-size: 30rpx"
-    >
-      暂无{{ text }}数据
-    </view>
   </div>
 </template>
 
 <script setup lang="ts">
 import { getCommissionRecordsHandle } from '@/api/activity'
-import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getSelectOptionsHandle } from '@/api/common'
-
+import emptyImg from '../static/images/class-enpty.png'
 const tabIndex = ref(0)
 const tabList = ref<any>([{ keyId: 0, value: '全部' }])
 const pageIndex = ref(1)
@@ -80,7 +79,7 @@ const pageSize = ref(10)
 const finished = ref(false)
 
 const loadMoreIndex = ref(0)
-
+const isRefreshing = ref(false)
 const loadMoreStatus = computed(() => {
   return loadMoreIndex.value === 0 ? '下拉加载更多' : loadMoreIndex.value === 1 ? '加载中..' : '暂无更多数据'
 })
@@ -91,32 +90,22 @@ const getTabList = async () => {
   })
   if (res.code == 2000) {
     tabList.value = tabList.value.concat(res.data.items)
-    getList()
+    getList(true)
   }
 }
-
-const text = computed(() => {
-  switch (tabIndex.value) {
-    case 1:
-      return '待提现'
-    case 2:
-      return '提现中'
-    case 3:
-      return '已提现'
-    default:
-      return ''
-  }
-})
 
 const changeTab = (keyId: number) => {
   tabIndex.value = keyId
-  pageIndex.value = 1
-  pageSize.value = 10
-  listData.value = []
-  finished.value = false
-  getList()
+
+  getList(true)
 }
-const getList = async () => {
+const getList = async (flag = false) => {
+  uni.showLoading()
+  if (flag) {
+    pageIndex.value = 1
+    listData.value = []
+    finished.value = false
+  }
   let obj = {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
@@ -126,6 +115,7 @@ const getList = async () => {
     delete obj.billState
   }
   const res: any = await getCommissionRecordsHandle(obj)
+  uni.hideLoading()
   if (res.code === 2000) {
     listData.value.push(...res.data.items)
     finished.value = res.data.finished
@@ -140,6 +130,12 @@ onReachBottom(() => {
     getList()
   }
 })
+onPullDownRefresh(() => {
+  getList(true)
+  setTimeout(() => {
+    uni.stopPullDownRefresh()
+  }, 500)
+})
 onLoad(() => {
   getTabList()
 })
@@ -149,6 +145,25 @@ onLoad(() => {
 .page {
   min-height: 100vh;
   background-color: #f8f7fa;
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 200rpx 0;
+
+    .empty-image {
+      width: 230rpx;
+      height: 186rpx;
+      margin-bottom: 40rpx;
+    }
+
+    .empty-text {
+      font-size: 28rpx;
+      color: #0d0919;
+    }
+  }
 
   .tabs {
     display: flex;

@@ -123,7 +123,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onLoad, onReachBottom, onShow } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import emptyImg from '../static/images/group-active-empty.png'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 
@@ -261,6 +261,12 @@ const getActivityList = async (flag = false) => {
 const searchList = () => {
   getActivityList(true)
 }
+onPullDownRefresh(async () => {
+  getActivityList(true)
+  setTimeout(() => {
+    uni.stopPullDownRefresh()
+  }, 500)
+})
 const toDetail = (item: any) => {
   let baseUrl = ''
   switch (item.activityTypeCode) {

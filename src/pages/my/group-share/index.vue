@@ -1,7 +1,7 @@
 <template>
   <view class="group-activity">
     <view class="header">
-      <view class="address">
+      <view class="address" @click="handlerClickCity">
         <view class="icon">
           <image class="img" src="@/assets/images/address_2.svg" mode="widthFix" />
         </view>
@@ -11,12 +11,12 @@
         <view class="icon">
           <image class="img" src="@/assets/images/search_icon.svg" mode="widthFix" />
         </view>
-        <input class="input" type="text" v-model="searchKey" placeholder="活动名称" />
+        <input class="input" type="text" v-model="searchKey" placeholder="活动名称" @input="searchList" />
       </view>
     </view>
 
     <view class="activity-list" v-if="activityList.length > 0">
-      <view class="activity-item" v-for="item in filterData" :key="item.id" @click="toDetail(item)">
+      <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
         <view class="body">
           <view class="imgBox">
             <image class="img" :src="item.image" mode="aspectFill" />
@@ -57,8 +57,12 @@
           </view>
         </view>
       </view>
+      <view style="width: 100%; text-align: center">{{ finished ? '已加载全部' : '正在加载中...' }}</view>
     </view>
-    <view class="empty" v-else> 暂无分享记录~</view>
+    <view class="empty" v-else>
+      <image :src="emptyImg" />
+      <view>还没有分享任何东西</view>
+    </view>
     <view>
       <uni-popup type="center" ref="popup" :safe-area="false">
         <view class="popup-content">
@@ -138,34 +142,17 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import ShareToolsPopup from '@/components/ShareToolsPopup/index.vue'
-import {
-  apiHomeCityPoint,
-  distributionShareRecordHandle,
-  getActivityQRCodeHandle,
-  getActivityRecordsHandle,
-} from '@/api/activity'
-
-import { useCustomLocation } from '@/core/hooks/common'
-const { getHomeCityPoint } = useCustomLocation()
-
+import { distributionShareRecordHandle, getActivityQRCodeHandle, getActivityRecordsHandle } from '@/api/activity'
+import { useLocationStore } from '@/stores'
+import emptyImg from '../static/images/share-empty.png'
+const { getLocation } = useLocationStore()
 const sharePopupData = ref<any>({}) //分享弹窗需要的数据
-const cityId = ref<any>()
-const currentCity = ref('')
+const currentCity = ref<string | null | undefined>('')
 const searchKey = ref('')
 const activityList = ref<any[]>([])
-
-const filterData = computed(() => {
-  if (searchKey.value) {
-    return activityList.value.filter((item) => {
-      return item.title.includes(searchKey.value)
-    })
-  } else {
-    return activityList.value
-  }
-})
+const currentCityId = ref<number>(0)
 
 const saveToLocal = () => {
   uni.downloadFile({
@@ -195,7 +182,9 @@ const saveToLocal = () => {
   })
 }
 const qrCodeUrl = ref<any>(null)
-
+const searchList = () => {
+  getActivityList(true)
+}
 const shareData = ref({
   title: '',
   imageUrl: '',
@@ -233,15 +222,22 @@ const shareTimeLine = () => {
 }
 
 const currentPage = ref(1)
-const finished = ref(true)
+const finished = ref(false)
 
 // 获取活动列表
-const getActivityList = async (cityId: any) => {
+const getActivityList = async (flag = false) => {
+  uni.showLoading()
+  if (flag) {
+    currentPage.value = 1
+    finished.value = false
+    activityList.value = []
+  }
   const res: any = await distributionShareRecordHandle({
-    cityId,
+    cityId: currentCityId.value,
     pageIndex: currentPage.value,
     pageSize: 10,
   })
+  uni.hideLoading()
   if (res.code === 2000) {
     activityList.value = res.data.items.map((item: any) => {
       return {
@@ -271,11 +267,13 @@ const sharePopup = ref<any>(null)
 const shareRecordPopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
-  if (!item.canShared)
+  if (!item.canShared) {
     return uni.showToast({
       title: '活动已结束',
       icon: 'none',
     })
+  }
+
   shareData.value.imageUrl = item.imageUrl
   shareData.value.title = item.title
   shareData.value.activityId = item.id
@@ -343,20 +341,40 @@ const toggleRecords = async (item: any) => {
   }
 }
 
-const getCity = async () => {
-  const city: any = await getHomeCityPoint()
-
-  cityId.value = city.cityId
-  currentCity.value = city.cityName
-  getActivityList(city.cityId)
+const handlerClickCity = () => {
+  uni.navigateTo({
+    url: '/pages/index/city-select',
+  })
 }
+
+onShow(async () => {
+  const { cityId, cityName } = await getLocation()
+  if (cityId) {
+    currentCity.value = cityName
+    currentCityId.value = cityId
+    getActivityList(true)
+  } else {
+    activityList.value = []
+  }
+})
+onReachBottom(async () => {
+  if (!finished.value) {
+    currentPage.value += 1
+    getActivityList()
+  }
+})
+onPullDownRefresh(async () => {
+  getActivityList(true)
+  setTimeout(() => {
+    uni.stopPullDownRefresh()
+  }, 500)
+})
 onLoad((options: any) => {
   if (options.activityId) {
     uni.navigateTo({
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
     })
   }
-  getCity()
 })
 </script>
 
@@ -365,6 +383,15 @@ onLoad((options: any) => {
   padding-top: 10vh;
   text-align: center;
   font-size: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  image {
+    width: 220rpx;
+    height: 200rpx;
+    margin-bottom: 46rpx;
+  }
 }
 
 .group-activity {

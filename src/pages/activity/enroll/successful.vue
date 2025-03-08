@@ -1,40 +1,27 @@
 <template>
   <view class="success-page">
-    <view class="success-card">
-      <!-- 成功图标 -->
-      <text class="title">支付成功</text>
-
-      <view class="success-icon">
-        <image src="@/assets/images/success.png" mode="aspectFit"></image>
+    <view class="top-box">
+      <view class="image-box">
+        <image src="@/assets/images/paySuccess.png" mode="scaleToFill" />
       </view>
-
-      <button class="primary-btn" @tap="viewRecord">{{ text }}</button>
-      <button v-if="SharedWorker === true" class="secondary-btn" @tap="stayOnPage">留在活动页</button>
+      <view class="text">支付成功</view>
+    </view>
+    <view class="bottom-box">
+      <view class="left-btn" @click="viewRecord">更多活动</view>
+      <view class="right-btn" @click="goPage">查看报名记录</view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { onLoad } from '@dcloudio/uni-app'
-import { ref } from 'vue'
-const text = ref('查看更多活动')
-const SharedWorker = ref(false)
-onLoad((options: any) => {
-  console.log(options, 'options')
-  text.value = options.text || '查看更多活动'
-  SharedWorker.value = options?.SharedWorker === 'true' || options?.SharedWorker === true
-  console.log(SharedWorker.value, 'SharedWorker.value')
-})
 const viewRecord = () => {
   uni.switchTab({
     url: '/pages/index/index',
   })
 }
 
-const stayOnPage = () => {
-  uni.navigateBack({
-    delta: 1,
-  })
+const goPage = () => {
+  uni.redirectTo({ url: '/pages/my/voting-details/index' })
 }
 </script>
 
@@ -44,65 +31,58 @@ const stayOnPage = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background-color: #f5f5f5;
-}
-
-.success-card {
-  background: #fff;
-  padding: 64rpx;
-  border-radius: 32rpx;
-  text-align: center;
-  width: 85%;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-}
-
-.success-icon {
-  width: 160rpx;
-  height: 160rpx;
-  margin: 0 auto 48rpx;
-
-  image {
-    width: 100%;
-    height: 100%;
+  justify-content: start;
+  background-color: #fff;
+  .top-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    .image-box {
+      width: 226rpx;
+      height: 200rpx;
+      margin-bottom: 40rpx;
+      margin-top: 430rpx;
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .text {
+      font-size: 34rpx;
+      color: #58bf39;
+    }
   }
-}
+  .bottom-box {
+    width: 90%;
+    height: 70rpx;
+    margin-top: 200rpx;
 
-.title {
-  display: block;
-  font-size: 48rpx;
-  color: #333;
-  margin-bottom: 64rpx;
-  font-weight: 500;
-}
-
-.primary-btn {
-  width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  border: none;
-  border-radius: 44rpx;
-  background: #7c4dff;
-  color: #fff;
-  font-size: 32rpx;
-  margin-bottom: 32rpx;
-
-  &::after {
-    border: none;
-  }
-}
-
-.secondary-btn {
-  width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  border: none;
-  background: none;
-  color: #666;
-  font-size: 32rpx;
-
-  &::after {
-    border: none;
+    font-size: 28rpx;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .left-btn {
+      width: 45%;
+      height: 100%;
+      background-color: #f8f7fa;
+      color: #0d0919;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 48rpx;
+    }
+    .right-btn {
+      width: 50%;
+      height: 100%;
+      background-color: #8041e6;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 5%;
+      border-radius: 48rpx;
+    }
   }
 }
 </style>

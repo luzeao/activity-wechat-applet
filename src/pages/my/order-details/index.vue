@@ -15,6 +15,7 @@
     <!-- 报名记录列表 -->
     <scroll-view
       scroll-y
+      class="order-list"
       @scrolltolower="loadMore"
       :refresher-enabled="true"
       :refresher-triggered="isRefreshing"
@@ -23,6 +24,7 @@
       <view class="record-list">
         <template v-if="!loading && groupList.length === 0">
           <view class="empty-state">
+            <image class="empty-image" :src="emptyImg" />
             <text class="empty-text">暂无订单记录~</text>
           </view>
         </template>
@@ -87,7 +89,7 @@ import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
 import { checkAndGetUserInfo } from '@/utils/user'
-
+import emptyImg from '../static/images/order-empty.png'
 // const loginPopupFlag = ref(false)
 
 const payOrder = async (item: any) => {
@@ -323,6 +325,9 @@ onUnmounted(() => {
   .more-icon {
     font-size: 32rpx;
   }
+}
+.order-list {
+  height: 93vh;
 }
 
 .tab-container {
@@ -601,14 +606,14 @@ onUnmounted(() => {
   padding: 200rpx 0;
 
   .empty-image {
-    width: 240rpx;
-    height: 240rpx;
-    margin-bottom: 20rpx;
+    width: 230rpx;
+    height: 186rpx;
+    margin-bottom: 40rpx;
   }
 
   .empty-text {
     font-size: 28rpx;
-    color: #999;
+    color: #0d0919;
   }
 }
 </style>
