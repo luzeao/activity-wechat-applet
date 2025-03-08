@@ -238,21 +238,21 @@ const toNextPage = async (url: string, isMobile: boolean = false, isAuth: boolea
     return false
   }
 
-  // const { isLogin, isBindMobile, isPromoter } = await customAuthorizeRef.value?.checkLoginState()
-  // console.log('isLogin, isBindMobile, isPromoter>>>', isLogin, isBindMobile, isPromoter)
-  // if (isLogin) {
-  //   uni.navigateTo({
-  //     url,
-  //   })
-  //   return false
-  // } else {
-  //   uni.hideTabBar()
-  // }
+  const { isLogin, isBindMobile, isPromoter } = await customAuthorizeRef.value?.checkLoginState()
+  console.log('isLogin, isBindMobile, isPromoter>>>', isLogin, isBindMobile, isPromoter)
+  if (isLogin) {
+    uni.navigateTo({
+      url,
+    })
+    return false
+  } else {
+    uni.hideTabBar()
+  }
 
-  // isNeedMobile.value = isMobile
-  // pageRouterPath.value = url
+  isNeedMobile.value = isMobile
+  pageRouterPath.value = url
 
-  // customAuthorizeRef.value?.showLoginPopup(isMobile)
+  customAuthorizeRef.value?.showLoginPopup(isMobile)
 }
 
 const handleOnLogged = ({ openId, isBindMobile }) => {

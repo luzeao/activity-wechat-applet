@@ -29,7 +29,12 @@
           </view>
         </template>
         <template v-else>
-          <view v-for="(item, index) in groupList" :key="index" :class="['record-item', item.status]">
+          <view
+            v-for="(item, index) in groupList"
+            :key="index"
+            :class="['record-item', item.status]"
+            @click="toDetail(item)"
+          >
             <text :class="['status', `type_${item.orderStateCode}`]">
               {{ item.orderStateDesc }}
             </text>
@@ -91,7 +96,12 @@ import { payment } from '@/utils/common'
 import { checkAndGetUserInfo } from '@/utils/user'
 import emptyImg from '../static/images/order-empty.png'
 // const loginPopupFlag = ref(false)
-
+const toDetail = (item: any) => {
+  if (!item.existedDetails) return
+  uni.navigateTo({
+    url: '/pages/my/order-details/detail?orderId=' + item.orderId,
+  })
+}
 const payOrder = async (item: any) => {
   const res: any = await payOrderpending(item.orderId)
   console.log(res, 'res')
@@ -362,7 +372,7 @@ onUnmounted(() => {
 
 .record-list {
   padding: 20rpx;
-  height: calc(100vh - 88rpx); // 减去顶部tab的高度
+  height: 100%; // 减去顶部tab的高度
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

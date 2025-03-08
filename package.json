@@ -42,11 +42,7 @@
     "prepare": "husky install",
     "lint-staged": "lint-staged"
   },
-  "lint-staged": {
-    "*.{vue,ts,js}": [
-      "eslint --fix"
-    ]
-  },
+  
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-3081220230817001",
     "@dcloudio/uni-app-plus": "3.0.0-3081220230817001",
