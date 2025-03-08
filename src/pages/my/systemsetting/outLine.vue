@@ -1,20 +1,19 @@
 <template>
   <div>
-    <web-view :src="src"></web-view>
+    <web-view :src="viewSrc"></web-view>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 
-const src = ref('')
+const viewSrc = ref<string>()
 
-onLoad((options: any) => {
-  src.value = options.src
-  uni.setNavigationBarTitle({
-    title: options.title,
-  })
+onLoad((options) => {
+  const { title, src } = options
+  viewSrc.value = src
+  uni.setNavigationBarTitle({ title })
 })
 </script>
 

@@ -1,7 +1,15 @@
 import { reactive } from 'vue'
 import { defineStore } from 'pinia'
-import { getCustomerInfoAPI } from '@/https/customer/index'
-export interface AccountConfig {
+import { isEmpty, isNotEmpty } from '@/utils/common'
+import {
+  checkOnlineAPI,
+  wechatAppletSignInAPI,
+  wechatAppletBindMobileAPI,
+  getCustomerInfoAPI,
+  wechatAppletSignOutAPI,
+} from '@/https/customer/index'
+
+export interface IAccountConfig {
   /**
    * 请求令牌
    */
@@ -48,13 +56,30 @@ export interface AccountConfig {
   recommendExpertChannel: number
 }
 
+export interface IAccountLoginState {
+  /**
+   * 是否登录
+   */
+  readonly isLogin: boolean
+
+  /**
+   * 是否绑定了手机号码
+   */
+  readonly isMobile: boolean
+
+  /**
+   * 是否是活动达人
+   */
+  readonly isPromoter: boolean
+}
+
 export const useAccountStore = defineStore(
   'account',
   () => {
     /**
      * 账户配置信息
      */
-    const config = reactive<AccountConfig>({
+    const config = reactive<IAccountConfig>({
       token: null,
       openId: null,
       nickName: null,
@@ -67,10 +92,41 @@ export const useAccountStore = defineStore(
     })
 
     /**
+     * 用户登录
+     * @param code 授权code
+     * @returns
+     */
+    const signIn = async (code: string): { openId: string; isAuthMobile: boolean } => {
+      const { openId, bindMobile, token } = await wechatAppletSignInAPI(code)
+      // 保存Token令牌和openId
+      config.openId = openId
+      config.token = token
+      setTimeout(() => {
+        getAccountConfig()
+      }, 300)
+      return { openId, isAuthMobile: bindMobile }
+    }
+
+    /**
+     * 授权手机号码
+     * @param code 授权code
+     */
+    const authMobile = async (code: string): { successful: boolean; msg: string } => {
+      const {
+        data: { state },
+        msg,
+      } = await wechatAppletBindMobileAPI({ code, openId: config.openId })
+      setTimeout(() => {
+        getAccountConfig()
+      }, 300)
+      return { successful: state, msg }
+    }
+
+    /**
      * 获取账户配置信息
      * @returns
      */
-    const getAccountConfig = async (): AccountConfig => {
+    const getAccountConfig = async (): IAccountConfig => {
       const { customerName, phoneNumber, gender, avatarUrl, promoter, enableRecommendExpert, recommendExpertChannel } =
         await getCustomerInfoAPI()
       config.nickName = customerName
@@ -83,14 +139,34 @@ export const useAccountStore = defineStore(
       return config
     }
 
-    const setToken = (token: string) => {
-      config.token = token
+    /**
+     * 检查用户登录状态
+     * @returns 登录状态
+     */
+    const checkLoginState = async (): IAccountLoginState => {
+      if (isEmpty(config.token)) {
+        return { isLogin: false, isMobile: false, isPromoter: false }
+      }
+      const { online } = await checkOnlineAPI()
+      if (!online) {
+        return { isLogin: false, isMobile: false, isPromoter: false }
+      }
+      return { isLogin: true, isMobile: isNotEmpty(config.phoneNumber), isPromoter: config.promoter }
     }
 
-    const setOpenId = (openId: string) => {
-      config.openId = openId
+    /**
+     * 用户退出登录
+     */
+    const signOut = async () => {
+      const { state } = await wechatAppletSignOutAPI()
+      if (state) {
+        clearConfig()
+      }
     }
 
+    /**
+     * 清除配置
+     */
     const clearConfig = () => {
       config.token = null
       config.openId = null
@@ -105,10 +181,12 @@ export const useAccountStore = defineStore(
 
     return {
       config,
+      signIn,
+      authMobile,
       getAccountConfig,
-      setToken,
-      setOpenId,
+      checkLoginState,
       clearConfig,
+      signOut,
     }
   },
   {

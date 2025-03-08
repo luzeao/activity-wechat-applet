@@ -12,7 +12,7 @@
           <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
-          <template v-if="userInfo?.nickName">
+          <template v-if="userInfo?.openId">
             <view class="title">{{ userInfo?.nickName }}</view>
             <view class="descs" v-if="userInfo?.promoter">
               <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
@@ -20,12 +20,12 @@
             </view>
           </template>
           <template v-else>
-            <view class="title" @click="toNextPage('')">未登录</view>
+            <view class="title" @click="toNextPage('', true)">未登录</view>
             <view class="desc">点击登录享受更多精彩瞬间</view>
           </template>
         </view>
 
-        <view class="scan-btn" @click="openCodeClick">
+        <view class="scan-btn" @click="handleWxScanCode">
           <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
         </view>
       </view>
@@ -34,7 +34,7 @@
         <view class="describe">分享活动，领红包</view>
         <view
           class="toShare"
-          @click="nextPage(`/pages/my/platformEnter/index?channel=${userInfo?.recommendExpertChannel}`)"
+          @click="navigateToPath(`/pages/my/platformEnter/index?channel=${userInfo?.recommendExpertChannel}`)"
           >去参与</view
         >
       </view>
@@ -43,13 +43,18 @@
     <view class="container">
       <view class="record-section">
         <template v-if="userInfo?.promoter">
-          <view class="record-item" v-for="(item, index) in expertMenus" :key="index" @click="toNextPage(item.url)">
+          <view
+            class="record-item"
+            v-for="(item, index) in expertMenuItems"
+            :key="index"
+            @click="toNextPage(item.path)"
+          >
             <image :src="item.icon" mode="aspectFit"></image>
             <text>{{ item.name }}</text>
           </view>
         </template>
 
-        <view class="record-item" v-for="(item, index) in records" :key="index" @click="toNextPage(item.url)">
+        <view class="record-item" v-for="(item, index) in commonMenuItems" :key="index" @click="toNextPage(item.path)">
           <image :src="item.icon" mode="aspectFit"></image>
           <text>{{ item.name }}</text>
         </view>
@@ -59,9 +64,9 @@
       <view class="menu-list">
         <view
           class="menu-item"
-          v-for="(item, index) in menus"
+          v-for="(item, index) in basicMenuItems"
           :key="index"
-          @click="toNextPage(item.url, false, item.auth)"
+          @click="toNextPage(item.path, false, item.isAuth)"
         >
           <view class="menu-icon">
             <image :src="item.icon" mode="aspectFit"></image>
@@ -74,45 +79,24 @@
       </view>
     </view>
   </view>
-  <!-- <uni-popup ref="loginPopup" type="bottom" :safe-area="false" @change="popupChange">
-    <view class="auth-popup">
-      <view class="auth-header">
-        <image src="@/assets/images/logo.png" mode="aspectFit" style="width: 50rpx; height: 50rpx; border-radius: 50%">
-        </image>
-        <text>茄子有课 申请</text>
-      </view>
-      <view class="auth-content"> 获取你的授权信息 </view>
-      <view class="auth-desc"> 你的授权信息将用于小程序登录 </view>
-      <view class="auth-btns">
-        <button class="btn-refuse" @click="closePopup">拒绝</button>
-        <button class="btn-allow" @click="handleWxLogin">允许</button>
-      </view>
-    </view>
-  </uni-popup> -->
-  <!-- <EChackLogin
-    v-model:loginPopupFlag="loginPopupFlag"
-    v-model:mobilePopupFlag="mobilePopupFlag"
-    @popupChange="popupChange"
-    @getUserInfo="getUser"
-  ></EChackLogin> -->
-  <!-- @on-login-failed="handleOnLoginFailed" -->
-  <!-- @on-authorize-failed="handleOnAuthorizeFailed" -->
+
   <CustomAuth
     ref="customAuthorizeRef"
     @on-logged="handleOnLogged"
-    @on-cancel-login="handleOnCancelLogin"
     @on-authorized="handleOnAuthorized"
-    @on-cancel-authorize="handleOnCancelAuthorize"
+    @on-cancel-login="handleOnCancelAuth"
+    @on-cancel-authorize="handleOnCancelAuth"
+    @on-login-failed="handleOnAuthFailed"
+    @on-authorize-failed="handleOnAuthFailed"
     @onClosed="hanldeOnClosed"
   />
 </template>
 
 <script setup lang="ts">
-import { useUserStore, useAccountStore, AccountConfig } from '@/stores'
-import { wxLogin } from '@/core/sign/index'
-import { computed, reactive, ref, watch } from 'vue'
-import { onLoad, onShow } from '@dcloudio/uni-app'
-import { getUserInfoAPI } from '@/api/user'
+import { ref, computed } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { useAccountStore } from '@/stores'
+
 import img_pt from './assets/pt.svg'
 import img_bm from './assets/bm.svg'
 import img_zj from './assets/zj.svg'
@@ -126,55 +110,174 @@ import bangzhu from '@/assets/icons/bangzhu.svg'
 import fenxiang from '@/assets/icons/fenxiang.svg'
 import wendang from '@/assets/icons/wendang.svg'
 
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
+const accountStore = useAccountStore()
 
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
-const customAuthorizeRef = ref()
+/**
+ * 自定义授权组件
+ */
+const customAuthorizeRef = ref<InstanceType<typeof CustomAuth>>()
 
+/**
+ * 获取用户基本信息
+ */
 const userInfo = computed(() => {
-  const accountStore = useAccountStore()
-  console.log('userInfo>>>computed>>>', accountStore)
   return accountStore.config
 })
+
 /**
- * const userInfo = ref({
-  customerName: '',
-  avatarUrl: '',
-  promoter: false,
-  enableRecommendExpert: false,
-  recommendExpertChannel: null,
-})
+ * 导航条高度
  */
+const navBarHeight = computed(() => {
+  return uni.getStorageSync('navBarHeight') + 30 + 'px'
+})
 
-const navBarHeight = ref()
-const expertMenus = [
-  { name: '平台活动', icon: pintai, url: '/pages/my/group-activity/index' },
-  { name: '分享记录', icon: fenxiang, url: '/pages/my/group-share/index' },
-  { name: '我的钱包', icon: wendang, url: '/pages/my/expert/wallet' },
-  // { name: '帮助文档', icon: bangzhu, url: '/pages/my/group-word/index' },
-  { name: '帮助文档', icon: bangzhu, url: '/pages/my/platformEnter/index' },
+/**
+ * 页面菜单接口
+ */
+interface IPageMenu {
+  /**
+   * 菜单名称
+   */
+  readonly name: string
+
+  /**
+   * 菜单icon
+   */
+  readonly icon: string
+
+  /**
+   * 菜单路径
+   */
+  readonly path: string
+
+  /**
+   * 是否需要授权
+   */
+  readonly isAuth?: boolean
+}
+
+/**
+ * 达人模块菜单
+ */
+const expertMenuItems: IPageMenu[] = [
+  { name: '平台活动', icon: pintai, path: '/pages/my/group-activity/index' },
+  { name: '分享记录', icon: fenxiang, path: '/pages/my/group-share/index' },
+  { name: '我的钱包', icon: wendang, path: '/pages/my/expert/wallet' },
+  { name: '帮助文档', icon: bangzhu, path: '/pages/my/platformEnter/index' },
 ]
 
-const records = [
-  { name: '拼团记录', icon: img_pt, url: '/pages/my/group-details/index' },
-  { name: '报名记录', icon: img_bm, url: '/pages/my/voting-details/index' },
-  { name: '中奖记录', icon: img_zj, url: '/pages/my/winning-details/index' },
-  { name: '订单记录', icon: img_dd, url: '/pages/my/order-details/index' },
+/**
+ * 公共菜单
+ */
+const commonMenuItems: IPageMenu[] = [
+  { name: '拼团记录', icon: img_pt, path: '/pages/my/group-details/index' },
+  { name: '报名记录', icon: img_bm, path: '/pages/my/voting-details/index' },
+  { name: '中奖记录', icon: img_zj, path: '/pages/my/winning-details/index' },
+  { name: '订单记录', icon: img_dd, path: '/pages/my/order-details/index' },
 ]
 
-const menus = [
-  { name: '个人资料', icon: img_menu1, url: '/pages/my/personal-data/index', auth: true },
-  // { name: '成员管理', icon: img_menu2, url: '/pages/my/member-manage/index' },
-  { name: '课程表', icon: img_menu3, url: '/pages/class-table/index', auth: true },
-  { name: '系统设置', icon: img_menu4, url: '/pages/my/systemsetting/index', auth: false },
+/**
+ * 基础菜单
+ */
+const basicMenuItems: IPageMenu[] = [
+  { name: '个人资料', icon: img_menu1, path: '/pages/my/personal-data/index' },
+  { name: '课程表', icon: img_menu3, path: '/pages/class-table/index' },
+  { name: '系统设置', icon: img_menu4, path: '/pages/my/systemsetting/index', isAuth: false },
 ]
-const openCodeClick = () => {
+
+/**
+ * 是否需要验证手机号
+ */
+const isNeedAuthMobile = ref<boolean>(false)
+
+/**
+ * 跳转页面路径
+ */
+const jumpPagePath = ref<string>('')
+
+/**
+ * 跳转下级页面
+ * @param path 页面地址
+ * @param isAuthMobile 是否需要验证手机号码
+ * @param isAuth 是否需要登录
+ */
+const toNextPage = async (path: string, isAuthMobile: boolean = false, isAuth: boolean = true) => {
+  if (!isAuth) {
+    navigateToPath(path)
+    return Promise.resolve()
+  }
+  const { isLogin, isMobile } = await accountStore.checkLoginState()
+  if (isLogin) {
+    navigateToPath(path)
+    return Promise.resolve()
+  }
+  uni.hideTabBar()
+  isNeedAuthMobile.value = isAuthMobile
+  jumpPagePath.value = path
+  customAuthorizeRef.value.showLoginPopup(isAuthMobile)
+}
+
+/**
+ * 导航跳转页面
+ * @param url 跳转路径
+ */
+const navigateToPath = (url: string) => {
+  if (url) {
+    uni.navigateTo({ url })
+  }
+}
+
+/**
+ * 处理登录成功回调
+ * @param param
+ */
+const handleOnLogged = ({ openId, isAuthMobile }) => {
+  if (!isNeedAuthMobile.value || isAuthMobile) {
+    customAuthorizeRef.value?.closePopup()
+    navigateToPath(jumpPagePath.value)
+  }
+}
+
+/**
+ * 处理授权手机号成功回调
+ */
+const handleOnAuthorized = () => {
+  customAuthorizeRef.value?.closePopup()
+  navigateToPath(jumpPagePath.value)
+}
+
+/**
+ * 处理取消事件
+ */
+const handleOnCancelAuth = () => {
+  customAuthorizeRef.value?.closePopup()
+  // TODO 弹窗提示处理取消授权
+}
+
+/**
+ * 处理授权失败
+ */
+const handleOnAuthFailed = () => {
+  customAuthorizeRef.value?.closePopup()
+  // TODO 弹窗提示处理授权失败
+}
+
+/**
+ * 处理授权关闭事件
+ */
+const hanldeOnClosed = () => {
+  uni.showTabBar()
+}
+
+/**
+ * 处理微信扫码
+ */
+const handleWxScanCode = () => {
   uni.authorize({
     scope: 'scope.camera',
     success() {
       // 用户同意授权
-      scanQRCode()
+      handleScanQRCode()
     },
     fail() {
       // 用户拒绝授权
@@ -185,13 +288,15 @@ const openCodeClick = () => {
     },
   })
 }
-const scanQRCode = () => {
-  console.log(111)
+
+/**
+ * 处理扫描二维码
+ */
+const handleScanQRCode = () => {
+  // TODO 此处需要测试
   uni.scanCode({
     success(res) {
       if (res.result) {
-        // 扫描成功，处理二维码内容
-        console.log('扫描结果：', res.result)
         uni.navigateTo({
           url: '/pages/my/scan-list/index?storeId=' + res.result,
         })
@@ -213,153 +318,6 @@ const scanQRCode = () => {
     },
   })
 }
-const popupChange = ({ showTabbar }) => {
-  console.log(showTabbar, 'popupChange=>>>showTabbar')
-
-  if (showTabbar) {
-    //展示
-    uni.showTabBar()
-    return
-  }
-}
-
-const getUser = () => {
-  console.log('执行了')
-
-  // getUserInfo()
-}
-const isNeedMobile = ref<boolean>(false)
-const pageRouterPath = ref<string>('')
-const toNextPage = async (url: string, isMobile: boolean = false, isAuth: boolean = true) => {
-  if (!isAuth) {
-    uni.navigateTo({
-      url,
-    })
-    return false
-  }
-
-  const { isLogin, isBindMobile, isPromoter } = await customAuthorizeRef.value?.checkLoginState()
-  console.log('isLogin, isBindMobile, isPromoter>>>', isLogin, isBindMobile, isPromoter)
-  if (isLogin) {
-    uni.navigateTo({
-      url,
-    })
-    return false
-  } else {
-    uni.hideTabBar()
-  }
-
-  isNeedMobile.value = isMobile
-  pageRouterPath.value = url
-
-  customAuthorizeRef.value?.showLoginPopup(isMobile)
-}
-
-const handleOnLogged = ({ openId, isBindMobile }) => {
-  if (!isNeedMobile.value) {
-    customAuthorizeRef.value?.closePopup()
-    if (pageRouterPath.value) {
-      uni.navigateTo({
-        url: pageRouterPath.value,
-      })
-    }
-  }
-
-  console.log('handleOnLogged>>>', openId, isBindMobile)
-}
-
-const handleOnCancelLogin = () => {
-  console.log('handleOnCancelLogin>>>用户取消了授权登录')
-  customAuthorizeRef.value?.closePopup()
-}
-
-const handleOnAuthorized = () => {
-  console.log('handleOnAuthorized>>>用户授权绑定手机号成功')
-  customAuthorizeRef.value?.closePopup()
-  if (pageRouterPath.value) {
-    uni.navigateTo({
-      url: pageRouterPath.value,
-    })
-  }
-}
-
-const handleOnCancelAuthorize = () => {
-  console.log('handleOnCancelAuthorize>>>用户取消了授权手机号码')
-  customAuthorizeRef.value?.closePopup()
-}
-
-const hanldeOnClosed = () => {
-  uni.showTabBar()
-}
-
-const login = async () => {
-  const { isLogin } = await checkUserState()
-
-  if (!isLogin) {
-    uni.hideTabBar()
-    loginPopupFlag.value = true
-    return false
-  }
-  return true
-}
-
-const toMenu = async (item: any) => {
-  if (item.name !== '系统设置') {
-    const flag = await login()
-
-    if (!flag) return
-    uni.navigateTo({
-      url: item.url,
-    })
-  }
-
-  uni.navigateTo({
-    url: item.url,
-  })
-}
-
-onShow(() => {
-  // const token = uni.getStorageSync('token')
-  /**
-   * console.log('执行了')
-  console.log(token, 'onShow=>>>token')
-  if (token && token !== '' && token.length > 0) {
-    // getUserInfo()
-  }
-   */
-})
-
-const userStore = useUserStore()
-const { config } = useAccountStore()
-const getUserInfo = async () => {
-  try {
-    const res: any = await getUserInfoAPI()
-    console.log(res, '获取用户信息')
-    const { data } = res
-    if (data) {
-      userStore.setUserInfo({ ...data, ...userStore.userInfo })
-      userInfo.value = data
-      console.log(userStore.userInfo, '1111111111111111111111')
-    }
-  } catch (error) {
-    console.error('获取用户信息失败:', error)
-  }
-}
-const toRecord = async (item: any) => {
-  const flag = await login()
-  if (!flag) return
-  uni.navigateTo({
-    url: item.url,
-  })
-}
-const nextPage = (url: string) => {
-  uni.navigateTo({
-    url,
-  })
-}
-onLoad(() => {
-  navBarHeight.value = uni.getStorageSync('navBarHeight') + 30 + 'px'
-})
 </script>
 
 <style lang="scss">
@@ -370,8 +328,6 @@ onLoad(() => {
   .container {
     padding: 0 20rpx;
   }
-
-  // padding-bottom: 212rpx;
 
   .bgcimg {
     position: absolute;
