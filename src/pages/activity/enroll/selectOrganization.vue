@@ -56,12 +56,10 @@ import { onLoad } from '@dcloudio/uni-app'
 import EtalyaTabs, { TabItem } from '@/components/Etalya/tabs.vue'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { useCustomLocation } from '@/core/hooks/common'
-import { getActivityManyMerchantHandle, getActivityManyMerchantApplyHandle } from '@/api/activity'
 import { payment } from '@/utils/common'
-import { getSelectOptionsHandle } from '@/api/common'
-
-const { getHomeCityPoint } = useCustomLocation()
+import { getActivityMerchantRecordAPI } from '@/https/activity'
+import { optionalMerchantActivityRegistrationAPI } from '@/https/activity/registration'
+import { getSelectorOptionsAPI } from '@/https/component'
 
 const activityId = ref(0) //活动id
 const shareRecordId = ref(0) //分享id
@@ -148,20 +146,20 @@ const getMerchantList = async (type = 1) => {
   }
   loadMoreState.value = LoadMoreState.LOADING_MORE
 
-  const res: any = await getActivityManyMerchantHandle(params)
+  const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
   uni.hideLoading()
-  if (res.code === 2000) {
-    if (type === 1) {
-      merchantList.value.push(...res.data.items)
-    } else {
-      merchantList.value = res.data.items
-    }
+
+  if (type === 1) {
+    merchantList.value.push(...items)
+  } else {
+    merchantList.value = items
   }
-  finished.value = res.data.finished
-  if (res.data.total === '0') {
+
+  finished.value = finish
+  if (total <= 0) {
     merchantList.value = []
   }
-  if (res.data.finished) {
+  if (finish) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
   }
 }
@@ -239,21 +237,15 @@ const toHome = () => {
 
 const init = async () => {
   try {
-    // const { cityId } = await getHomeCityPoint()
-    const area: any = await getSelectOptionsHandle({
-      cityIds: activityCityId.value,
+    const { items: areaItems } = await getSelectorOptionsAPI({
+      cityIds: [activityCityId.value],
       selectorType: 3,
     })
-    if (area.code === 2000) {
-      tabsList_area.value.push(...area.data.items)
-      console.log(tabsList_area.value)
-    }
-    const course: any = await getSelectOptionsHandle({
+    tabsList_area.value.push(...areaItems)
+    const { items: courseItems } = await getSelectorOptionsAPI({
       selectorType: 4,
     })
-    if (course.code === 2000) {
-      tabsList_course.value.push(...course.data.items)
-    }
+    tabsList_course.value.push(...courseItems)
 
     getMerchantList()
   } catch (error) {
@@ -264,7 +256,7 @@ const init = async () => {
 const toPay = async () => {
   if (selectMerchantListIndex.value.length === Number(courseNum.value)) {
     uni.showLoading()
-    const res = await getActivityManyMerchantApplyHandle({
+    const data = await optionalMerchantActivityRegistrationAPI({
       activityId: activityId.value,
       shareRecordId: shareRecordId.value,
       businessItems: selectMerchantListIndex.value.map((item: any) => {
@@ -274,38 +266,31 @@ const toPay = async () => {
         }
       }),
     })
-    console.log(res)
-    if (res.code === 2000) {
-      payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-        if (!res.data.successful) {
-          uni.showToast({
-            title: res.data.message,
-            icon: 'none',
-          })
-          return
-        }
-        if (isPaid) {
-          // 支付成功后的业务逻辑
-          uni.navigateTo({
-            url: '/pages/activity/enroll/successful',
-          })
-          console.log('用户完成支付')
-        } else {
-          // 支付失败后的业务逻辑
-          uni.showToast({
-            title: '支付未完成',
-          })
-          uni.reLaunch({
-            url: '/pages/my/order-details/index',
-          })
-        }
-        uni.hideLoading()
-      })
-    }
-  } else {
-    uni.showToast({
-      title: '请选择商家',
-      icon: 'none',
+
+    payment(data, '支付成功', '支付已取消', (isPaid) => {
+      if (!data.successful) {
+        uni.showToast({
+          title: data.message,
+          icon: 'none',
+        })
+        return
+      }
+      if (isPaid) {
+        // 支付成功后的业务逻辑
+        uni.navigateTo({
+          url: '/pages/activity/enroll/successful',
+        })
+        console.log('用户完成支付')
+      } else {
+        // 支付失败后的业务逻辑
+        uni.showToast({
+          title: '支付未完成',
+        })
+        uni.reLaunch({
+          url: '/pages/my/order-details/index',
+        })
+      }
+      uni.hideLoading()
     })
   }
 }

@@ -15,7 +15,7 @@ import {
  * @returns
  */
 export const getRegistrationActivityInfoAPI = (
-  activityId: number,
+  activityId: number | string,
   shareRecordId?: number,
 ): RegistrationActivityInfoResponse => {
   return httpData<RegistrationActivityInfoResponse>({
@@ -30,7 +30,9 @@ export const getRegistrationActivityInfoAPI = (
  * @param activityId 活动编号
  * @returns
  */
-export const getCustomerActivityRegistrationStateAPI = (activityId: number): ExecuteResult<boolean> => {
+export const getCustomerActivityRegistrationStateAPI = (
+  activityId: number | string | undefined,
+): ExecuteResult<boolean> => {
   return httpData<ExecuteResult<boolean>>({
     url: `/api/registration/activity/customer/registration/state/${activityId}`,
     method: 'GET',

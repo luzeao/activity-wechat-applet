@@ -61,7 +61,7 @@ export const getActivityBannerPictureRecordAPI = (activityId: number): SetsResul
  * @returns
  */
 export const getActivityPictureRecordAPI = (activityId: number): SetsResult<ActivityPictureRecordResponse> => {
-  return httpData<>({
+  return httpData<SetsResult<ActivityPictureRecordResponse>>({
     url: `/api/activity/pictures/${activityId}`,
     method: 'GET',
   })

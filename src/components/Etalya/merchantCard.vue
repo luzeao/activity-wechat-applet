@@ -64,7 +64,6 @@
 </template>
 
 <script setup lang="ts">
-import { getAge } from '@/utils/common'
 import { defineProps } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import callIcon from '@/assets/icons/call-icon.png'
@@ -177,7 +176,7 @@ const isActive = (agencyId: number, storeId: number) =>
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: start;
+      align-items: flex-start;
       .logo {
         width: 128rpx;
         height: 128rpx;

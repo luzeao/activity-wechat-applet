@@ -85,7 +85,6 @@ const showAuthorizePopup = () => {
  */
 const closePopup = () => {
   isRefresh.value = false
-  emits('onClosed')
   switchViewData(true)
 }
 watch(isRefresh, (val) => {

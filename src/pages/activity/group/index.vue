@@ -214,21 +214,30 @@
 
 <script setup lang="ts">
 import header from '../assets/header.png'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { ref, reactive, onUnmounted } from 'vue'
 import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import {
-  getGroupBuyActivityInfo,
-  getGroupBuyActivityPictures,
-  getGroupBuyActivityBannerPictures,
-  getGroupBuyActivityGroupRecords,
-} from '@/api/group'
-import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
+import { useAccountStore } from '@/stores'
+import { getGroupBuyingActivityGroupRecordAPI, getGroupBuyingActivityInfoAPI } from '@/https/activity/group.buying'
+import {
+  getActivityBannerPictureRecordAPI,
+  getActivityPictureRecordAPI,
+  getActivityQRCodeSceneInfoAPI,
+} from '@/https/activity'
+
 const sharePopup = ref<any>(null)
-const shareRecordId = ref(null)
+const shareRecordId = ref<number>()
 const customAuthorizeRef = ref()
-const pageUrl = ref('')
+const hasBackgroundMusic = ref(false)
+const musicActive = ref(false)
+let interval: any
+const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 })
+const bannerPictures = ref<any>([])
+const pictures = ref<any>([])
+const joinsList = ref<any>([])
+const activityId = ref<number | string>()
+const { checkLoginState } = useAccountStore()
+
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -237,26 +246,17 @@ const shareTimeLine = () => {
   })
   sharePopup.value.close()
 }
-const hasBackgroundMusic = ref(false)
-const musicActive = ref(false)
-let interval: any
-const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 })
-const bannerPictures = ref<any>([])
-const pictures = ref<any>([])
-const joinsList = ref<any>([])
-import { useAccountStore } from '@/stores'
-const { checkLoginState } = useAccountStore()
 const handleGetPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityPictures(activityId)
-  pictures.value = res.data.items
+  const { items } = await getActivityPictureRecordAPI(activityId)
+  pictures.value = items
 }
 const handleGetJoinList = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityGroupRecords(activityId)
-  joinsList.value = res.data.items
+  const { items } = await getGroupBuyingActivityGroupRecordAPI(activityId)
+  joinsList.value = items
 }
 const handleGetBannerPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityBannerPictures(activityId)
-  bannerPictures.value = res.data.items
+  const { items } = await getActivityBannerPictureRecordAPI(activityId)
+  bannerPictures.value = items
 }
 const shareData = reactive({
   title: '',
@@ -264,18 +264,12 @@ const shareData = reactive({
   imageUrl: '',
 })
 const handleGetActivity = async (activityId: any) => {
-  let params: any = {
-    shareRecordId: shareRecordId.value,
-  }
-  if (!shareRecordId.value) {
-    params = {}
-  }
-  const res: any = await getGroupBuyActivityInfo(activityId, params)
-  shareData.title = res.data.activityTitle
+  const data = await getGroupBuyingActivityInfoAPI(activityId, shareRecordId.value)
+  shareData.title = data.activityTitle
   shareData.path = '/pages/activity/group/index?activityId=' + activityId
   await handleGetBannerPictures(activityId)
   shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
-  Object.assign(details, res.data)
+  Object.assign(details, data)
   console.log(details, '拼团活动详情')
   if (details.backgroundMusic) {
     initAudio(details.backgroundMusic)
@@ -404,13 +398,11 @@ const calculateTimeLeft = (endTime: string) => {
     .padStart(2, '0')}分钟${seconds.toString().padStart(2, '0')}秒`
 }
 
-const activityId = ref('')
 const getActivityId = async (sceneRecordId: any) => {
-  const res: any = await getActivityBySceneHandle(sceneRecordId)
-  if (res.code === 2000) {
-    activityId.value = res.data.activityId
-    shareRecordId.value = res.data.shareRecordId
-  }
+  const { activityId: id, shareRecordId: shareId } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
+
+  activityId.value = id
+  shareRecordId.value = shareId
 }
 
 let audio: any = {}

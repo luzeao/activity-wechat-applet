@@ -113,7 +113,7 @@ import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage, on
 
 import { getMpActivityRecordAPI } from '@/https/expert'
 import { MpActivityRecordResponse } from '@/https/expert/index.d'
-import { distributionRecordHandle, getActivityInfoCodeHandle, getActivityPosterHandleUrl } from '@/api/activity'
+import { getActivityInfoCodeHandle, getActivityPosterHandleUrl } from '@/api/activity'
 
 const { getLocation } = useLocationStore()
 const currentCity = ref<any>('')

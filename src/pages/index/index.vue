@@ -186,43 +186,24 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import {
-  onLoad,
-  onShareAppMessage,
-  onShareTimeline,
-  onUnload,
-  onReachBottom,
-  onPullDownRefresh,
-  onShow,
-} from '@dcloudio/uni-app'
-import { useCommonStore, useLocationStore } from '@/stores'
-import { refreshPageHooks } from '@/core/hooks/refresh-list'
+import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
+import { useLocationStore } from '@/stores'
 import activequesheng from '@/assets/images/activequesheng.png'
-import { apiActivityRecords, getActivityPopularRecords, apiRecommendActivityRecords } from '@/api/activity'
-
-import { useCustomLocation } from '@/core/hooks/common'
-
-import SearchIcon from '@/assets/images/search.svg'
 import SelectIcon from '@/assets/images/select.svg'
-import BlockIcon from '@/assets/images/block.svg'
-import ListIcon from '@/assets/images/list.svg'
 import { reactive } from 'vue'
-import { getHomeBannerDataHandle } from '@/api/home'
-
+import { getHomeBannerRecordAPI } from '@/https/home/index'
+import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
 const navBarHeight = ref(0)
-
 const swiperCurrentIndex = ref(0)
-const changIndex = (e: any) => {
-  swiperCurrentIndex.value = e.detail.current
-}
-
 const recommendList = ref<any>([]) //推荐活动列表
-
 const listMode = ref('list')
 const bannerList = ref<any[]>([])
 const masonryRecordList = ref<any[]>([]) // 城市活动瀑布流列表
 const masonryRecommendList = ref<any[]>([]) // 推荐活动瀑布流列表
 const { getLocation, userLocation } = useLocationStore()
+const changIndex = (e: any) => {
+  swiperCurrentIndex.value = e.detail.current
+}
 watch(
   listMode,
   (value) => {
@@ -262,7 +243,6 @@ const onClick = (type: number, activityId: string) => {
       uni.navigateTo({ url: `/pages/activity/vote/index?activityId=${activityId}` })
       break
     default:
-      // uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
       break
   }
 }
@@ -291,15 +271,15 @@ const getRecordItems = async (flag = false) => {
   }
   isRecommend.value = false
   isLoad.value = false
-  const { code, data, msg } = await apiActivityRecords({
+  const { items, total, finished } = await getAgencyActivityRecordAPI({
     ...Fixedparameters,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     keyword: keyword.value,
     cityId: currentCityId.value,
   })
+
   uni.hideLoading()
-  const { items, total, finished } = data
 
   if (total <= 0) {
     isRecommend.value = true
@@ -324,10 +304,8 @@ const onKeyInput = (e: any) => {
 }
 
 const getBanner = async () => {
-  const res: any = await getHomeBannerDataHandle({})
-  if (res.code === 2000) {
-    bannerList.value = res.data.items
-  }
+  const { items } = await getHomeBannerRecordAPI()
+  bannerList.value = items
 }
 const nextPage = (item: any) => {
   if (item.isJump) {
@@ -343,15 +321,16 @@ const getRecommendList = async (flag = false) => {
     recommendList.value = []
     isLoad.value = false
   }
-  const res: any = await apiRecommendActivityRecords({
+  const { items, finished } = await getRecommendActivityRecordAPI({
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
-  recommendList.value.push(...res.data.items)
+
+  recommendList.value.push(...items)
   if (listMode.value === 'masonry') {
     masonryRecommendList.value = handleArr(recommendList.value)
   }
-  isLoad.value = res.data.finished
+  isLoad.value = finished
 }
 
 const handleArr = (arr: any) => {
@@ -428,24 +407,6 @@ onShow(async () => {
   getRecordItems(true)
   getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
-})
-onLoad(async () => {})
-
-// watch(
-//   userLocation,
-//   (newVal, oldVal) => {
-//     if (newVal.cityId !== oldVal.cityId) {
-//       initParams.cityId = newVal.cityId
-//       requestList()
-//     }
-//   },
-//   {
-//     deep: true,
-//   },
-// )
-
-onUnload(() => {
-  uni.$off('updateHome')
 })
 </script>
 

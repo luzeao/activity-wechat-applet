@@ -243,18 +243,6 @@
           }
         },
         {
-          "path": "enroll/registration",
-          "style": {
-            "navigationBarTitleText": "活动报名"
-          }
-        },
-        {
-          "path": "enroll/addregistration",
-          "style": {
-            "navigationBarTitleText": "活动报名"
-          }
-        },
-        {
           "path": "enroll/successful",
           "style": {
             "navigationBarTitleText": "支付成功"

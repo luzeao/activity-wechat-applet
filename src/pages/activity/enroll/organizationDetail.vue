@@ -46,37 +46,25 @@
 </template>
 
 <script setup lang="ts">
-import { getMerchantDetailHandle, getMerchantStoreListHandle } from '@/api/activity'
-import { useCustomLocation } from '@/core/hooks/common'
+import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
-const { getHomeCityPoint } = useCustomLocation()
-
 const agencyId = ref()
-
 const organizationDetailInfo = ref<any>({})
-
 const storeList = ref<any>()
 
 const init = async () => {
-  const { lat, lng } = await getHomeCityPoint()
-  const infoData = await getMerchantDetailHandle(agencyId.value)
-
-  if (infoData.code === 2000) {
-    organizationDetailInfo.value = infoData.data
-    uni.setNavigationBarTitle({
-      title: organizationDetailInfo.value.agencyName,
-    })
-  }
-  const store: any = await getMerchantStoreListHandle({
-    agencyId: agencyId.value,
-    // lat,
-    // lng
+  const infoData = await getActivityMerchantInfoAPI(agencyId.value)
+  organizationDetailInfo.value = infoData
+  uni.setNavigationBarTitle({
+    title: organizationDetailInfo.value.agencyName,
   })
-  if (store.code === 2000) {
-    storeList.value = store.data.items
-  }
+
+  const { items } = await getActivityMerchantStoreRecordAPI({
+    agencyId: agencyId.value,
+  })
+  storeList.value = items
 }
 
 onLoad((options: any) => {

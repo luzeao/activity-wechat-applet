@@ -80,7 +80,7 @@
 
 <style lang="scss">
 	/* #ifndef APP-NVUE */
-	@import './uniicons.css';
+	@use './uniicons.css';
 	@font-face {
 		font-family: uniicons;
 		src: url('./uniicons.ttf') format('truetype');

@@ -138,11 +138,6 @@
         </view>
       </view>
     </uni-popup>
-    <!-- <EChackLogin
-      v-model:loginPopupFlag="loginPopupFlag"
-      v-model:mobilePopupFlag="mobilePopupFlag"
-      :nextPage="pageUrl"
-    ></EChackLogin> -->
     <CustomAuth
       ref="customAuthorizeRef"
       @on-authorized="handleOnAuthorized"
@@ -152,19 +147,11 @@
       @on-authorize-failed="hanldeOnClosed"
       @onClosed="hanldeOnClosed"
     />
-    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
 
 <script setup lang="ts">
 import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import {
-  getRegistrationActivityInfo,
-  getGroupBuyActivityBannerPictures,
-  getGroupBuyActivityPictures,
-  // getOrderPayment,
-} from '@/api/group'
-
 import shijian from '../assets/shijian.png'
 import time from '../assets/time.png'
 import money from '../assets/money.png'
@@ -174,63 +161,21 @@ import phone from '../assets/phone.png'
 import address from '../assets/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
-// import { useActivityStore } from '@/stores/activity'
-// import { storeToRefs } from 'pinia'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { computed, onUnmounted } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ref, reactive } from 'vue'
-import { customerRegistrationState, getActivityBySceneHandle } from '@/api/activity'
-interface ActivityInfo {
-  activityDate: string
-  startActivityDate: string
-  endActivityDate: string
-  deadlineTime: string
-  activityPrice: string
-  activityQuota: string
-  activityDirector: string
-  directorPhoneNumber: string
-  activityAddress: string
-  activityTags: string[]
-  activityTitle: string
-  backgroundMusic: string
-  optionalMerchantQuantity: number
-  merchantCourseQuantity: number
-  isOptionalMerchant: boolean
-  enableRecommendExpert: boolean
-  recommendExpertChannel: string
-  limitedQuota: boolean
-  quoteFull: boolean
-  platformed: boolean
-  originalPrice: string
-  agencyName: string
-  agencyLogo: string
-  storeName: string
-  onlyNew: boolean
-  closedRegistration: boolean
-}
+import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
+import {
+  getActivityBannerPictureRecordAPI,
+  getActivityPictureRecordAPI,
+  getActivityQRCodeSceneInfoAPI,
+} from '@/https/activity'
 
-interface DetailInfo {
-  icon: string
-  label: string
-  name: string
-}
-
-interface Details {
-  activityTitle: string
-  info: DetailInfo[]
-  activityTags: string[]
-  deadlineTime: string
-  registrationFee: string
-  endActivityDate: string
-  activityQuota: string
-}
 const { checkLoginState } = useAccountStore()
 const sharePopup = ref<any>(null)
 const customAuthorizeRef = ref()
-const pageUrl = ref('')
-const activityId = ref('')
-const shareRecordId = ref(null)
+const activityId = ref<number | string>()
+const shareRecordId = ref<number>()
 const courseNum = ref(0)
 const musicActive = ref(false)
 const hasBackgroundMusic = ref(false)
@@ -247,14 +192,13 @@ const shareTimeLine = () => {
 }
 
 const handleGetBannerPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityBannerPictures(activityId)
-  bannerPictures.value = res.data.items
+  const { items } = await getActivityBannerPictureRecordAPI(activityId)
+  bannerPictures.value = items
 }
 
 const handleGetPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityPictures(activityId)
-  imageList.value = res.data.items
-  console.log(res.data.items, '图片')
+  const { items } = await getActivityPictureRecordAPI(activityId)
+  imageList.value = items
 }
 const handleToHome = () => {
   uni.switchTab({
@@ -264,7 +208,6 @@ const handleToHome = () => {
 const getStatus = computed(() => {
   if (!activityData.value) return
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  console.log(quoteFull, 'getStatus')
   if (quoteFull) return true
   if (closedRegistration) return true
   if (!allowDuplicate && !canRegistration) return true
@@ -276,8 +219,6 @@ const getStatus = computed(() => {
 const getText = computed(() => {
   if (!activityData.value) return
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  console.log(quoteFull, 'getText')
-
   if (quoteFull) return '名额已满'
   if (closedRegistration) return '报名已截止'
   if (!allowDuplicate && !canRegistration) return '已报名'
@@ -297,10 +238,9 @@ const hanldeOnClosed = () => {
 const handleOnAuthorized = async () => {
   hanldeOnClosed()
   const { allowDuplicate } = activityData.value
+  console.log(allowDuplicate, 'allowDuplicate')
   if (!allowDuplicate) {
-    const {
-      data: { data },
-    } = await customerRegistrationState(activityId.value)
+    const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
     if (data) {
       uni.showToast({
         title: '您已报名该活动',
@@ -356,16 +296,19 @@ const handleToEnroll = async () => {
   if (!allowDuplicate && !canRegistration) return
   if (activityStateCode === 1) return
   if (activityStateCode === 4) return
-  // const userInfo = await checkAndGetUserInfo()
+
   const { isLogin, isMobile } = await checkLoginState()
+
   if (!isLogin) {
     customAuthorizeRef.value.showLoginPopup(true)
     return Promise.resolve()
   }
+
   if (!isMobile) {
-    customAuthorizeRef.value.showAuthorizePopup(true)
+    customAuthorizeRef.value.showAuthorizePopup()
     return Promise.resolve()
   }
+
   handleOnAuthorized()
 }
 
@@ -376,16 +319,8 @@ const shareData = reactive({
 })
 
 const getActivityInfo = async (activityId: string) => {
-  let params: any = {
-    shareRecordId: shareRecordId.value,
-  }
-  if (!shareRecordId.value) {
-    params = {}
-  }
-  const res = await getRegistrationActivityInfo(activityId, params)
-  const data = res.data as ActivityInfo
+  const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId.value)
   activityData.value = data
-
   if (data.backgroundMusic) {
     initAudio(data.backgroundMusic)
     hasBackgroundMusic.value = true
@@ -460,11 +395,6 @@ const getActivityInfo = async (activityId: string) => {
     courseNum.value = data.optionalMerchantQuantity
     details.value.info = [
       ...baseInfo.slice(0, 3),
-      // {
-      //   icon: leader,
-      //   label: '活动负责人',
-      //   name: data.activityDirector,
-      // },
       {
         label: '',
         icon: organization,
@@ -527,15 +457,11 @@ const details = ref<any>({
 })
 
 const getActivityId = async (sceneRecordId: any) => {
-  const res: any = await getActivityBySceneHandle(sceneRecordId)
-  if (res.code === 2000) {
-    activityId.value = res.data.activityId
-    shareRecordId.value = res.data.shareRecordId
-  }
+  const { activityId: id, shareRecordId: shareId } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
+  activityId.value = id
+  shareRecordId.value = shareId
 }
 onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
   return {
     title: shareData.title,
     path: shareData.path,
@@ -604,12 +530,6 @@ onLoad((options: any) => {
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
   }
-  // if (options.sceneRecordId) {
-  //   getActivityId(options.sceneRecordId)
-  // }
-  // if (options.scene) {
-  //   getActivityId(options.scene)
-  // }
   init(scene, options)
 })
 

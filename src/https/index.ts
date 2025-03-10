@@ -22,6 +22,21 @@ const httpInterceptor = {
       'request-client': 'wechart-app',
       ...options.header,
     }
+    // 处理请求参数
+    if (isNotEmpty(options.data)) {
+      const data = {}
+      Object.keys(options.data).forEach((key) => {
+        const value = options.data[key]
+        if (isNotEmpty(value)) {
+          if (Array.isArray(value) && options.method === 'GET') {
+            data[key] = value.filter((i) => i).join(',')
+          } else {
+            data[key] = value
+          }
+        }
+      })
+      options.data = data
+    }
     // 添加 token 请求头标识
     const {
       config: { token },
