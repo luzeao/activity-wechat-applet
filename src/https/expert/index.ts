@@ -1,5 +1,5 @@
 import { http, httpData } from '@/https'
-import { SetsResult, HttpResult, OperateResult, Paging } from '@/https/index.d'
+import { SetsResult, HttpResult, OperateResult, Paging, ExecuteResult } from '@/https/index.d'
 import {
   ApplyJoinMpExpertRequest,
   ApplyWalletWithdrawRewardRequest,
@@ -14,6 +14,17 @@ import {
   SearchMpActivityRecordRequest,
   SearchMpExpertCommissionRecordRequest,
 } from './index.d'
+
+/**
+ * 获取达人入驻背景图
+ * @returns
+ */
+export const getExpertApplyJoinBackgroundAPI = (): ExecuteResult<string> => {
+  return httpData<ExecuteResult<string>>({
+    url: '/api/expert/apply/join/background',
+    method: 'GET',
+  })
+}
 
 /**
  * 申请加入平台达人

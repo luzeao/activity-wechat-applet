@@ -105,8 +105,12 @@ const handleWxLogin = () => {
         isLoadAccountConfig.value = true
         emits('onLogged', { openId, isAuthMobile })
         // 是否进行绑定手机号码操作
-        if (!isAuthMobile && isVerifyAuthorize.value) {
-          switchViewData(false)
+        if (isVerifyAuthorize.value) {
+          if (isAuthMobile) {
+            emits('onAuthorized')
+          } else {
+            switchViewData(false)
+          }
         }
       } else {
         emits('onLoginFailed', { errCode: -1, errMsg: 'wx.login获取code失败!' })

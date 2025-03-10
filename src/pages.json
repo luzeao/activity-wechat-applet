@@ -51,6 +51,29 @@
   ],
   "subPackages": [
     {
+      "root": "pages/expert",
+      "pages": [
+        {
+          "path": "register/index",
+          "style": {
+            "navigationBarTitleText": "平台邀约入驻"
+          }
+        },
+        {
+          "path": "activity/index",
+          "style": {
+            "navigationBarTitleText": "平台活动"
+          }
+        },
+        {
+          "path": "activity/share/index",
+          "style": {
+            "navigationBarTitleText": "分享记录"
+          }
+        }
+      ]
+    },
+    {
       "root": "pages/my",
       "pages": [
         {

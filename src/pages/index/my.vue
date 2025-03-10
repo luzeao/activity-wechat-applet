@@ -160,10 +160,10 @@ interface IPageMenu {
  * 达人模块菜单
  */
 const expertMenuItems: IPageMenu[] = [
-  { name: '平台活动', icon: pintai, path: '/pages/my/group-activity/index' },
-  { name: '分享记录', icon: fenxiang, path: '/pages/my/group-share/index' },
+  { name: '平台活动', icon: pintai, path: '/pages/expert/activity/index' },
+  { name: '分享记录', icon: fenxiang, path: '/pages/expert/activity/share/index' },
   { name: '我的钱包', icon: wendang, path: '/pages/my/expert/wallet' },
-  { name: '帮助文档', icon: bangzhu, path: '/pages/my/platformEnter/index' },
+  { name: '帮助文档', icon: bangzhu, path: '/pages/expert/register/index' },
 ]
 
 /**
