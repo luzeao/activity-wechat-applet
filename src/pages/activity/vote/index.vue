@@ -11,14 +11,6 @@
       >
       </image>
     </view>
-    <!-- <view class="activity-name">
-      <view class="name-box">
-        <text class="name">{{ activityInfo.activityTitle }}</text>
-      </view>
-      <view class="trophy-box">
-        <image class="trophy" src="@/assets/images/jiangbei.png" mode="aspectFit" />
-      </view>
-    </view> -->
 
     <view class="banner">
       <image class="img" src="../assets/voteBanner.svg" mode="widthFix" />
@@ -37,7 +29,7 @@
         <view
           :class="['card', `type_${index + 1}`]"
           v-for="(item, index) in rankList"
-          :key="item.id"
+          :key="item.playerId"
           @click="handlegodetail(item)"
         >
           <view class="cardBg">
@@ -106,66 +98,58 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
-import {
-  getGroupBuyActivityVote,
-  getGroupBuyActivityVoteChance,
-  getGroupBuyActivityVoteVoteinvolved,
-  getGroupBuyActivityDetail,
-} from '@/api/group'
-import { getActivityBySceneHandle } from '@/api/activity'
-import { reactive } from 'vue'
-import { onUnmounted } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
+import {
+  getVotingActivityCustomerChanceAPI,
+  getVotingActivityInfoAPI,
+  getVotingActivityPlayerRankingRecordAPI,
+  involvedActivityVotingAPI,
+} from '@/https/activity/voting'
+import { isNotEmpty } from '@/utils/common'
+import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
+import { VotingActivityPlayerRankingRecordResponse } from '@/https/activity/voting/index.d'
 const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
-const activityId = ref('')
+const activityId = ref<number>()
 const successPopup = ref<any>(null)
 const shareData = reactive({
   title: '',
   path: '',
   imageUrl: '',
 })
-const pageUrl = ref('')
 
-const getVoteChance = async (activityIdPrivate: any) => {
-  const token = uni.getStorageSync('token')
-  if (!token) return
-  const res: any = await getGroupBuyActivityVoteChance(activityIdPrivate)
-  console.log('投票机会', res)
-  remainVotes.value = res?.data?.chanceQuantity || 0
+const getVoteChance = async (activityId: number) => {
+  const { chanceQuantity } = await getVotingActivityCustomerChanceAPI(activityId)
+  remainVotes.value = chanceQuantity || 0
 }
-const getVoteList = async (activityIdPrivate: any) => {
-  const res: any = await getGroupBuyActivityVote(activityIdPrivate)
-  console.log('投票记录', res)
-  rankList.value = res.data.items
+const getVoteList = async (activityId: number) => {
+  const { items } = await getVotingActivityPlayerRankingRecordAPI(activityId)
+  rankList.value = items
   shareData.imageUrl = rankList.value[0].playerAvatarUrl
 }
-const getActivityDetail = async (activityIdPrivate: any) => {
-  const res: any = await getGroupBuyActivityDetail(activityIdPrivate)
-  console.log('活动详情', res)
-  if (res.code === 2000) {
-    activityInfo.value = res.data
-    activityId.value = res.data.activityId
-    shareData.title = res.data.activityTitle
-    if (res.data.backgroundMusic) {
-      initAudio(res.data.backgroundMusic)
-      hasBackgroundMusic.value = true
-    }
+const getActivityDetail = async (activityId: number) => {
+  activityInfo.value = await getVotingActivityInfoAPI(activityId)
+  const { activityTitle, backgroundMusic } = activityInfo.value
+  shareData.title = activityTitle
+  if (isNotEmpty(backgroundMusic)) {
+    initAudio(backgroundMusic)
+    hasBackgroundMusic.value = true
   }
 }
-const handlegodetail = (item: any) => {
+const handlegodetail = (item: VotingActivityPlayerRankingRecordResponse) => {
+  const { playerId, activityId } = item
+  const { activityStateCode } = activityInfo.value
   uni.navigateTo({
-    url: `/pages/activity/vote/detail?playerId=${item.playerId}&activityId=${activityId.value}&activityStateCode=${activityInfo.value.activityStateCode}`,
+    url: `/pages/activity/vote/detail?playerId=${playerId}&activityId=${activityId}&activityStateCode=${activityStateCode}`,
   })
 }
 
 // 活动详情
 const activityInfo = ref<any>({})
 // 排名列表数据
-const rankList = ref<any[]>([])
+const rankList = ref<VotingActivityPlayerRankingRecordResponse[]>([])
 // 剩余票数
 const remainVotes = ref(0)
 /**
@@ -177,7 +161,7 @@ const hanldeOnClosed = () => {
 /**
  * 登陆成功处理
  */
-const handleLogged = async (playerId) => {
+const handleLogged = async (playerId: number) => {
   hanldeOnClosed()
   if (remainVotes.value <= 0) {
     uni.showToast({
@@ -187,12 +171,11 @@ const handleLogged = async (playerId) => {
     return
   }
 
-  const params = {
-    activityId: activityId.value,
-    playerId: playerId,
-  }
-  const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
-  if (res.data.state) {
+  const {
+    data: { state },
+    msg,
+  } = await involvedActivityVotingAPI({ activityId: activityId.value, playerId: playerId })
+  if (state) {
     uni.showToast({
       title: '投票成功',
       icon: 'none',
@@ -202,13 +185,13 @@ const handleLogged = async (playerId) => {
     getVoteChance(activityId.value)
   } else {
     uni.showToast({
-      title: res.msg || '投票失败',
+      title: msg || '投票失败',
       icon: 'none',
     })
   }
 }
 // 投票方法
-const handleVote = async (item: any) => {
+const handleVote = async (item: VotingActivityPlayerRankingRecordResponse) => {
   if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
 
   const { isLogin } = await checkLoginState()
@@ -218,50 +201,9 @@ const handleVote = async (item: any) => {
   }
   handleLogged(item.playerId)
 }
-const getActivityId = async (sceneRecordId: any) => {
-  const res: any = await getActivityBySceneHandle(sceneRecordId)
-  if (res.code === 2000) {
-    activityId.value = res.data.activityId
-  }
-}
-
-const numberToChinese = (num: any) => {
-  const chineseNumbers = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
-  const chineseUnits = ['', '十', '百', '千']
-
-  if (num === 0) {
-    return chineseNumbers[0]
-  }
-
-  let result = ''
-  let strNum = num.toString()
-  let length = strNum.length
-
-  for (let i = 0; i < length; i++) {
-    let digit = parseInt(strNum[i])
-    let unit = chineseUnits[length - i - 1]
-
-    if (digit === 0) {
-      // 避免重复的“零”
-      if (result[result.length - 1] !== chineseNumbers[0]) {
-        result += chineseNumbers[digit]
-      }
-    } else {
-      result += chineseNumbers[digit] + unit
-    }
-  }
-
-  // 处理以“一十”开头的特殊情况，通常简化为“十”
-  if (result.startsWith('一十')) {
-    result = result.substring(1)
-  }
-
-  // 去除末尾的“零”
-  if (result.endsWith('零')) {
-    result = result.substring(0, result.length - 1)
-  }
-
-  return result
+const getActivityId = async (sceneRecordId: string) => {
+  const { activityId: id } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
+  activityId.value = id
 }
 
 const musicActive = ref(true)
@@ -302,9 +244,7 @@ const nextPage = (url: string) => {
   })
 }
 
-onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
+onShareAppMessage(() => {
   return {
     title: shareData.title,
     path: '/pages/activity/vote/index?activityId' + activityId.value,
@@ -321,12 +261,7 @@ onShareTimeline(() => {
 
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
-  // if (options.sceneRecordId) {
-  //   getActivityId(options.sceneRecordId)
-  // }
-  // if (options.scene) {
-  //   getActivityId(options.scene)
-  // }
+
   if (scene !== 'undefined') {
     getActivityId(scene)
   }

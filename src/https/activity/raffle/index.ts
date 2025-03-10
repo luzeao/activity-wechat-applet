@@ -57,7 +57,7 @@ export const getRaffleActivityWinningRecordAPI = (
  * @param activityId 活动编号
  * @returns
  */
-export const getRaffleActivityChanceAPI = (activityId: number): RaffleActivityChanceResponse => {
+export const getRaffleActivityChanceAPI = (activityId: number | string): RaffleActivityChanceResponse => {
   return httpData<RaffleActivityChanceResponse>({
     url: `/api/raffle/activity/chance/${activityId}`,
     method: 'GET',

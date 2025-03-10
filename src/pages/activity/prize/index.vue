@@ -22,32 +22,6 @@
     <view class="bg">
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/prize_bg.svg" mode="widthFix" />
     </view>
-    <!-- <view class="prize-container">
-      <view class="prize-item-container" style="margin: 60rpx">
-        <view class="prize-item" v-for="(prize, index) in prizeList" :key="index">
-          <image v-if="currentIndex === index" src="../assets/active.png" class="bgcred"></image>
-          <image v-else src="../assets/bgcred.png" class="bgcred"></image>
-
-          <view class="prize-content" :class="index == 4 ? 'clickedclas' : ''">
-            <view v-if="prize.prizeName === '点击抽奖'" @click="handleClick(prize)" class="clickedclass">
-              <view class="clicked-text"> {{ '点击' }}</view>
-              <view class="clicked-text"> {{ '抽奖' }}</view>
-              <text class="clicked-text-2">剩余{{ remainingTimes }}次机会</text>
-            </view>
-            <view v-else>
-              <view class="prize-item-content" v-if="!prize.comforted">
-                <image style="width: 70rpx; height: 70rpx" :src="prize.prizePictureUrl"></image>
-                <view class="prize-count">{{ prize.prizeName }}</view>
-              </view>
-              <view class="prize-item-content" v-else>
-                <image style="width: 70rpx; height: 70rpx" src="../assets/smile.png"></image>
-                <view class="prize-count">{{ '谢谢参与' }}</view>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view> -->
 
     <view class="trueTable">
       <image class="tBg" src="@/assets/images/tureTable.svg" mode="widthFix" />
@@ -69,17 +43,6 @@
         </view>
       </view>
     </view>
-
-    <!-- <view class="button-container">
-      <view class="button-item" @click="toWinningPrize">
-        <image src="../assets/button.png" class="button-img"></image>
-        <button class="record-button">中奖记录</button>
-      </view>
-      <view class="button-item" @click="sharePopup.open()">
-        <image src="../assets/button.png" class="button-img"></image>
-        <button class="invite-button">邀请好友</button>
-      </view>
-    </view> -->
     <view class="actionsBtn">
       <view class="item" @click="toWinningPrize">
         <image class="icon" src="../assets/record.svg" mode="widthFix" />
@@ -134,14 +97,6 @@
             兑奖说明：{{ activityInfo.exchangeRemarks }}
           </view>
           <view class="button" @click="openclose"> 我知道了 </view>
-          <!-- <view class="popup-title">恭喜你获得{{ winningval.prizeName }}</view>
-          <view class="popup-cont" style="text-align: center">
-            <image :src="winningval.prizePictureUrl" class="popup-img"></image>
-            <view class="popup-text">可在个人中心——中奖记录中查看</view>
-          </view>
-          <view class="popup-button">
-            <button class="popup-button-item" @click="openclose">我知道了</button>
-          </view> -->
         </view>
       </uni-popup>
     </view>
@@ -202,17 +157,19 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { onHide, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
-import {
-  getGroupBuyActivityChance,
-  getGroupBuyActivityPrizePoll,
-  getGroupBuyActivityPrizeRecord,
-  getGroupBuyActivityInvolved,
-} from '@/api/group'
-import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { useAccountStore } from '@/stores'
+import {
+  getRaffleActivityChanceAPI,
+  getRaffleActivityInfoAPI,
+  getRaffleActivityPrizePoolRecordAPI,
+  getRaffleActivityWinningRecordAPI,
+  involvedPrizeDrawAPI,
+} from '@/https/activity/raffle'
+import { RaffleActivityInfoResponse } from '@/https/activity/raffle/index.d'
+import { isNotEmpty } from '@/utils/common'
+import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
 const { checkLoginState } = useAccountStore()
-const activityId = ref('')
+const activityId = ref<number>()
 const popup = ref()
 const recordList = ref<any>([])
 const prizeList = ref<any>([])
@@ -220,10 +177,10 @@ const remainingTimes = ref(0)
 const currentIndex = ref(-1)
 const musicActive = ref(true)
 const hasBackgroundMusic = ref(false)
-const activityInfo = ref<any>({})
+const activityInfo = ref<RaffleActivityInfoResponse>()
 const sharePopup = ref<any>(null)
 const customAuthorizeRef = ref()
-const pageUrl = ref('')
+
 const goBack = () => {
   uni.navigateBack()
 }
@@ -309,36 +266,36 @@ const toWinningPrize = async () => {
   }
   handleLogged(2)
 }
-const handelActivePrizeDetail = async (activityId: string) => {
-  const res: any = await getActivePrizeDetail(activityId)
-  Object.assign(activityInfo.value, res.data)
-  if (res.data.backgroundMusic) {
-    initAudio(res.data.backgroundMusic)
+const handelActivePrizeDetail = async (activityId: number) => {
+  activityInfo.value = await getRaffleActivityInfoAPI(activityId)
+  const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
+  if (isNotEmpty(backgroundMusic)) {
+    initAudio(backgroundMusic)
     hasBackgroundMusic.value = true
   }
 
-  shareData.title = res.data.activityTitle
+  shareData.title = activityTitle
   shareData.path = '/pages/activity/prize/index?activityId=' + activityId
-  shareData.imageUrl = res.data.activityBackgroundPictureUrl
+  shareData.imageUrl = activityBackgroundPictureUrl
 }
 // API 调用函数
-const handelChance = async (activityId: string) => {
-  const res: any = await getGroupBuyActivityChance(activityId)
-  remainingTimes.value = res.data.chanceQuantity
+const handelChance = async (activityId: number) => {
+  const { chanceQuantity } = await getRaffleActivityChanceAPI(activityId)
+  remainingTimes.value = chanceQuantity
 }
 
-const handelPrizePoll = async (activityId: string) => {
-  const res: any = await getGroupBuyActivityPrizePoll(activityId)
-  if (res && res.data.items) {
-    prizeList.value = res.data.items
+const handelPrizePoll = async (activityId: number) => {
+  const { items } = await getRaffleActivityPrizePoolRecordAPI(activityId)
+  if (items && items.length) {
+    prizeList.value = items
     prizeList.value.splice(4, 0, { prizeName: '点击抽奖' })
   }
 }
 
-const handelPrizeRecord = async (activityId: string) => {
-  const res: any = await getGroupBuyActivityPrizeRecord(activityId)
-  if (res && res.data.items) {
-    recordList.value = res.data.items
+const handelPrizeRecord = async (activityId: number) => {
+  const { items } = await getRaffleActivityWinningRecordAPI(activityId)
+  if (items && items.length) {
+    recordList.value = items
   }
 }
 
@@ -411,9 +368,15 @@ const handleOnAuthorized = async () => {
     return
   }
 
-  const res: any = await getGroupBuyActivityInvolved(activityId.value)
-  console.log('中奖记录', res)
-  Object.assign(winningval, res.data.data)
+  const { data, successful, message } = await involvedPrizeDrawAPI(activityId.value)
+  if (!successful) {
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+    return
+  }
+  Object.assign(winningval, data)
   let prizeId = 0
   remainingTimes.value--
   handelChance(activityId.value)
@@ -450,10 +413,8 @@ const handleClick = async () => {
 }
 
 const getActivityId = async (sceneRecordId: any) => {
-  const res: any = await getActivityBySceneHandle(sceneRecordId)
-  if (res.code === 2000) {
-    activityId.value = res.data.activityId
-  }
+  const { activityId: id } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
+  activityId.value = id
 }
 onShareAppMessage((res: any) => {
   return {

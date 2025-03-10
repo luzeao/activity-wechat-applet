@@ -24,16 +24,11 @@
     <view class="vote-info">
       <view class="vote-info-item" v-for="item in playerInfo.pictureUrls" :key="item.id">
         <image class="vote-info-img" :src="item" mode="aspectFill"></image>
-        <!-- <text class="vote-info-text">{{ item.text }}</text> -->
       </view>
     </view>
 
     <view class="footer">
       <view class="actions">
-        <!-- <view class="item" @click="handleToHome">
-          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
-          <view class="text">首页</view>
-        </view> -->
         <view class="item" @click="sharePopup.open()">
           <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
@@ -126,24 +121,20 @@
 
 <script setup lang="ts">
 import { payment } from '@/utils/common'
-import SharePopup from '@/components/SharePopup.vue'
 import { ref, reactive, nextTick, computed } from 'vue'
-import {
-  getGroupBuyActivityVotePlayerDetail,
-  getGroupBuyActivityChancePackagePurchase,
-  getGroupBuyActivityVoteChance,
-  getGroupBuyActivityVoteVoteinvolved,
-  getGroupBuyActivityChancePackageRecords,
-} from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { useAccountStore } from '@/stores'
+import {
+  getVotingActivityChancePackageRecordAPI,
+  getVotingActivityCustomerChanceAPI,
+  getVotingActivityPlayerInfoAPI,
+  involvedActivityVotingAPI,
+  purchaseVotingActivityChancePackageAPI,
+} from '@/https/activity/voting'
 const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
 const sharePopup = ref<any>(null)
-
 const activityStateCode = ref(0)
-
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -153,42 +144,29 @@ const shareTimeLine = () => {
   sharePopup.value.close()
 }
 
-const handleToHome = () => {
-  uni.switchTab({
-    url: '/pages/index/index',
-  })
-}
-
-const token = ref(uni.getStorageSync('token'))
-const sharePopupRef = ref()
-// 显示分享弹窗
-const showShare = () => {
-  sharePopupRef.value.open()
-}
 const shareData = reactive({
   title: '',
   path: '',
   imageUrl: '',
 })
-const playerId = ref('')
+const playerId = ref<number>()
 const getVotePlayerDetail = async (playerId: any) => {
-  const res: any = await getGroupBuyActivityVotePlayerDetail(playerId)
-
-  playerInfo.value = res.data
-  shareData.title = res.data.playerName
+  playerInfo.value = await getVotingActivityPlayerInfoAPI(playerId)
+  const { playerName, playerAvatarUrl } = playerInfo.value
+  shareData.title = playerName
   shareData.path = '/pages/activity/vote/detail?playerId=' + playerId
-  shareData.imageUrl = res.data?.playerAvatarUrl
+  shareData.imageUrl = playerAvatarUrl
 }
-const activityId = ref('')
+const activityId = ref<number>()
 const remainVotes = ref(0)
 const getVoteChance = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityVoteChance(activityId)
-  remainVotes.value = res.data?.chanceQuantity || 0
+  const { chanceQuantity } = await getVotingActivityCustomerChanceAPI(activityId)
+  remainVotes.value = chanceQuantity || 0
 }
 const getChancePackageRecords = async () => {
-  const res: any = await getGroupBuyActivityChancePackageRecords()
+  const { items } = await getVotingActivityChancePackageRecordAPI()
 
-  voteOptions.value = res.data?.items
+  voteOptions.value = items
   nextTick(() => {
     if (voteOptions.value?.length) {
       selectedVote.value = voteOptions.value[0]
@@ -200,14 +178,6 @@ const formatDate = (dateString: string) => {
   if (!dateString) return ''
   const date = new Date(dateString)
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
-}
-
-const formatTime = (dateString: string) => {
-  if (!dateString) return ''
-  const date = new Date(dateString)
-  const hours = date.getHours().toString().padStart(2, '0')
-  const minutes = date.getMinutes().toString().padStart(2, '0')
-  return `${hours}:${minutes}`
 }
 
 // 可以添加需要的数据和方法
@@ -227,10 +197,11 @@ const handleLogged = async () => {
     activityId: activityId.value,
     playerId: playerId.value,
   }
-  console.log('投票参数', params)
-  const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
-  console.log('投票结果', res)
-  if (res.data.state) {
+  const {
+    data: { state },
+    msg,
+  } = await involvedActivityVotingAPI(params)
+  if (state) {
     uni.showToast({
       title: '投票成功',
       icon: 'none',
@@ -238,7 +209,7 @@ const handleLogged = async () => {
     getVoteChance(activityId.value)
   } else {
     uni.showToast({
-      title: res.msg || '投票失败',
+      title: msg || '投票失败',
       icon: 'none',
     })
   }
@@ -246,7 +217,7 @@ const handleLogged = async () => {
 
 // 投票方法
 const handleVote = async () => {
-  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
+  if (activityStateCode.value == 1 || activityStateCode.value == 4) return
   const { isLogin } = await checkLoginState()
   if (!isLogin) {
     customAuthorizeRef.value.showLoginPopup()
@@ -272,36 +243,36 @@ const selectVoteOption = (option: any, index: number) => {
  */
 const handleOnAuthorized = async () => {
   hanldeOnClosed()
-  const res: any = await getGroupBuyActivityChancePackagePurchase({
+  const res = await purchaseVotingActivityChancePackageAPI({
     activityId: activityId.value,
     playerId: playerId.value,
     chancePackageId: selectedVote.value.chancePackageId,
   })
-  if (res.code === 2000) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 支付成功后的业务逻辑
-        uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=3&status=1',
-        })
+  const { successful, message } = res
+  payment(res, '支付成功', '支付已取消', (isPaid) => {
+    if (!successful) {
+      uni.showToast({
+        title: message,
+        icon: 'none',
+      })
+    }
+    if (isPaid) {
+      // 支付成功后的业务逻辑
+      uni.navigateTo({
+        url: '/pages/activity/activityPaySuccess/index?activityType=3&status=1',
+      })
 
-        console.log('用户完成支付')
-      } else {
-        // 支付失败后的业务逻辑
-        uni.showToast({
-          title: '支付未完成',
-        })
-        uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=3&status=2',
-        })
-      }
-    })
-  } else {
-    uni.showToast({
-      title: res.msg,
-    })
-  }
-  console.log('购买投票机会包结果', res)
+      c
+    } else {
+      // 支付失败后的业务逻辑
+      uni.showToast({
+        title: '支付未完成',
+      })
+      uni.navigateTo({
+        url: '/pages/activity/activityPaySuccess/index?activityType=3&status=2',
+      })
+    }
+  })
   // 处理购买逻辑
   popup.value?.close()
 }
