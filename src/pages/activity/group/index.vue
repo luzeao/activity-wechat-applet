@@ -162,7 +162,7 @@
     </view>
     <view
       class="beMember"
-      @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
+      @click="nextPage('/pages/expert/register/index?channel=' + details.recommendExpertChannel)"
       v-if="details.enableRecommendExpert"
     >
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />

@@ -91,12 +91,7 @@
           ]"
           @click="handleToEnroll"
         >
-          <!-- <text v-if="activityData && !quoteFull" class="text">
-            {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }}
-          </text>
-          <text v-else class="text"> 名额已满 </text> -->
           <text class="text">
-            <!-- {{ details.isOptionalMerchant === true ? '立即查看' : '立即报名' }} -->
             {{ getText }}
           </text>
         </view>
@@ -105,7 +100,7 @@
 
     <view
       class="beMember"
-      @click="nextPage('/pages/my/platformEnter/index?channel=' + details.recommendExpertChannel)"
+      @click="nextPage('/pages/expert/register/index?channel=' + details.recommendExpertChannel)"
       v-if="details.enableRecommendExpert"
     >
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />

@@ -204,20 +204,7 @@
             "navigationBarTitleText": "验证"
           }
         },
-        {
-          "path": "group-activity/index",
-          "style": {
-            "navigationBarTitleText": "平台活动",
-            "enablePullDownRefresh": true
-          }
-        },
-        {
-          "path": "group-share/index",
-          "style": {
-            "navigationBarTitleText": "分享记录",
-            "enablePullDownRefresh": true
-          }
-        },
+        
         {
           "path": "group-word/index",
           "style": {

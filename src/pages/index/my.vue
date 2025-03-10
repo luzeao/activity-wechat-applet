@@ -34,7 +34,7 @@
         <view class="describe">分享活动，领红包</view>
         <view
           class="toShare"
-          @click="navigateToPath(`/pages/my/platformEnter/index?channel=${userInfo?.recommendExpertChannel}`)"
+          @click="navigateToPath(`/pages/expert/register/index?channel=${userInfo?.recommendExpertChannel}`)"
           >去参与</view
         >
       </view>

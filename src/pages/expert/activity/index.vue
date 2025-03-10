@@ -15,7 +15,7 @@
       </view>
     </view>
 
-    <view class="activity-list" v-if="recordItems.length > 0">
+    <view class="activity-list" v-if="recordItems && recordItems.length > 0">
       <view class="activity-item" v-for="item in recordItems" :key="item.activityId" @click="toDetail(item)">
         <view class="body">
           <view class="imgBox">
@@ -121,7 +121,7 @@ const searchKey = ref<any>('')
 const currentCityId = ref<any>(null)
 const activityList = ref<List>([])
 
-const recordItems = ref<MpActivityRecordResponse[]>()
+const recordItems = ref<MpActivityRecordResponse[]>([])
 
 const shareData = ref({
   title: '',
@@ -134,7 +134,7 @@ const shareData = ref({
 const qrCodeUrl = ref<any>(null)
 
 const currentPage = ref(1)
-const finished = ref(true)
+const isFinished = ref(false)
 
 const handlerClickCity = () => {
   uni.navigateTo({
@@ -208,14 +208,16 @@ const getActivityList = async (flag = false) => {
     recordItems.value = []
   }
   uni.showLoading()
-  const { items, finished } = getMpActivityRecordAPI({
+  const { items, finished } = await getMpActivityRecordAPI({
     cityId: currentCityId.value,
     pageIndex: currentPage.value,
     pageSize: 10,
     keyword: searchKey.value,
   })
-  recordItems.value = [...recordItems.value, ...items]
-  finished.value = finished
+  console.log(items, finished, 'getActivityList=>>>items,finished')
+
+  recordItems.value = recordItems.value.concat(items)
+  isFinished.value = finished
   uni.hideLoading()
 }
 
@@ -223,7 +225,7 @@ const searchList = () => {
   getActivityList(true)
 }
 onPullDownRefresh(async () => {
-  getActivityList(true)
+  await getActivityList(true)
   setTimeout(() => {
     uni.stopPullDownRefresh()
   }, 500)
@@ -292,7 +294,7 @@ const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
 const shareToolsPopupFlag = ref(false)
 
 onReachBottom(() => {
-  if (!finished.value) {
+  if (!isFinished.value) {
     currentPage.value++
     getActivityList()
   }
@@ -307,7 +309,7 @@ onShow(async () => {
     // todo 缺省
   }
 })
-onLoad(async (options: any) => {
+onLoad((options: any) => {
   if (options.activityId) {
     uni.reLaunch({
       url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
