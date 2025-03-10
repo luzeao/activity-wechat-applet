@@ -16,15 +16,15 @@
     </view>
 
     <view class="activity-list" v-if="activityList && activityList.length > 0">
-      <view class="activity-item" v-for="item in activityList" :key="item.id" @click="toDetail(item)">
+      <view class="activity-item" v-for="item in activityList" :key="item.activityId" @click="toDetail(item)">
         <view class="body">
           <view class="imgBox">
-            <image class="img" :src="item.image" mode="aspectFill" />
+            <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
           </view>
           <view class="describe">
-            <view class="title">{{ item.title }}</view>
+            <view class="title">{{ item.activityTitle }}</view>
             <view class="priceBox">
-              <view class="price"> ￥{{ item.price }} </view>
+              <view class="price"> ￥{{ item.activityPrice }} </view>
               <view class="money">
                 分佣价格
                 <text class="value"> ￥{{ item.rebatePrice }} </text>
@@ -67,7 +67,7 @@
         <view class="popup-content">
           <view class="popup-title">活动海报</view>
           <view class="popup-qrcode">
-            <image :src="qrCodeUrl" mode="widthFix" class="qrcode" v-if="qrCodeUrl" />
+            <image :src="qrCodeUrl" class="qrcode" v-if="qrCodeUrl" mode="widthFix" />
           </view>
           <view class="close" @click="popup.close()">
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
@@ -121,9 +121,9 @@
             <view class="info">
               <view class="avatar">
                 <image class="img" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
-                <view class="avatarEmpty" v-else-if="item.customerName">{{ item.customerName[0] }}</view>
+                <view class="avatarEmpty" v-else>{{ item.customerName[0] }}</view>
               </view>
-              <view class="name">{{ item.customerName[0] }}</view>
+              <view class="name">{{ item.customerName }}</view>
             </view>
             <view class="time">{{ item.latestViewTime }}</view>
             <view :class="['status', { buy: item.transacted }]">{{
@@ -143,7 +143,13 @@
 import { ref, computed } from 'vue'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { distributionShareRecordHandle, getActivityQRCodeHandle, getActivityRecordsHandle } from '@/api/activity'
+import {
+  distributionShareRecordHandle,
+  getActivityQRCodeHandle,
+  getActivityRecordsHandle,
+  getActivityPosterHandleUrl,
+  getActivityInfoCodeHandle,
+} from '@/api/activity'
 import { useLocationStore } from '@/stores'
 import emptyImg from '@/assets/images/share-empty.png'
 const { getLocation } = useLocationStore()
@@ -235,31 +241,15 @@ const getActivityList = async (flag = false) => {
     cityId: currentCityId.value,
     pageIndex: currentPage.value,
     pageSize: 10,
+    keyword: searchKey.value,
   })
   uni.hideLoading()
   if (res.code === 2000) {
-    activityList.value = res.data.items.map((item: any) => {
-      return {
-        id: item.activityId,
-        title: item.activityTitle,
-        image: item.activityCoverPictureUrl,
-        price: item.activityPrice,
-        location: '淮北市',
-        showRecords: false,
-        shareCount: item.shareQuantity || 0,
-        dealCount: item.dealQuantity || 0,
-        commission: item.shareRebateAmount || 0,
-        activityTypeCode: item.activityTypeCode,
-        rebatePrice: item.rebatePrice,
-        canShared: item.canShared,
-      }
+    res.data.items = res.data.items.map((item: any) => {
+      return { ...item, showRecords: false }
     })
+    activityList.value = activityList.value.concat(res.data.items)
     finished.value = res.data.finished
-  } else {
-    // uni.showToast({
-    //   title: res.msg,
-    //   icon: 'none',
-    // })
   }
 }
 const popup = ref<any>(null)
@@ -267,25 +257,28 @@ const sharePopup = ref<any>(null)
 const shareRecordPopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
+  console.log(item, 'item')
+
   if (!item.canShared) {
     return uni.showToast({
       title: '当前活动不可分享',
       icon: 'none',
     })
   }
-
-  shareData.value.imageUrl = item.imageUrl
-  shareData.value.title = item.title
-  shareData.value.activityId = item.id
-  const res: any = await getActivityQRCodeHandle(item.id)
-
-  if (res.code === 2000) {
-    qrCodeUrl.value = res.data.shareActivityQRCodePictureUrl
-    shareData.value.shareRecordId = res.data.shareRecordId
-  }
   if (type === 1) {
+    const file: any = await getActivityPosterHandleUrl(item.activityId)
+    if (file.code === 2000) {
+      qrCodeUrl.value = file.data.message
+    }
     popup.value.open()
   } else {
+    const res: any = await getActivityInfoCodeHandle(item.activityId)
+    if (res.code === 2000) {
+      shareData.value.imageUrl = item.activityCoverPictureUrl
+      shareData.value.title = item.activityTitle
+      shareData.value.activityId = item.activityId
+      shareData.value.shareRecordId = res.data.shareRecordId
+    }
     sharePopup.value.open()
   }
 }
@@ -295,7 +288,7 @@ const toDetail = (item: any) => {
   switch (item.activityTypeCode) {
     case 1:
       // 拼团
-      baseUrl = '/pages/activity/group/index'
+      baseUrl = `/pages/activity/group/index`
       break
     case 2:
       // 报名
@@ -314,7 +307,7 @@ const toDetail = (item: any) => {
       break
   }
   uni.navigateTo({
-    url: baseUrl + '?activityId=' + item.id + '&shareRecordId=' + shareData.value.shareRecordId,
+    url: baseUrl + '?activityId=' + item.activityId + '&shareRecordId=' + shareData.value.shareRecordId,
   })
 }
 //分享弹窗
@@ -326,7 +319,7 @@ const toggleRecords = async (item: any) => {
     ...item,
   }
   if (!item.showRecords) {
-    const res: any = await getActivityRecordsHandle(item.id)
+    const res: any = await getActivityRecordsHandle(item.activityId)
     if (res.code === 2000) {
       sharePopupData.value.shareRecords = res.data.items
     }
@@ -619,14 +612,14 @@ onLoad((options: any) => {
   }
 
   .popup-qrcode {
-    width: 584rpx;
+    width: 100%;
+    height: 800rpx;
     background: #eaeaea;
-    margin-top: 28rpx;
-    margin-bottom: 68rpx;
-
+    padding-bottom: 16rpx;
+    border-bottom: 2rpx solid #f5f5f5;
+    overflow: auto;
     .qrcode {
       width: 100%;
-      display: block;
     }
   }
 

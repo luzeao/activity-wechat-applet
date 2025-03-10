@@ -214,8 +214,6 @@ const getActivityList = async (flag = false) => {
     pageSize: 10,
     keyword: searchKey.value,
   })
-  console.log(items, finished, 'getActivityList=>>>items,finished')
-
   recordItems.value = recordItems.value.concat(items)
   isFinished.value = finished
   uni.hideLoading()
@@ -262,24 +260,26 @@ const popup = ref<any>(null)
 const sharePopup = ref<any>(null)
 // 获取二维码
 const getQrCode = async (item: any, type = 1) => {
+  console.log(item, 'item')
+
   if (!item.canShared)
     return uni.showToast({
       title: '当前活动不可分享',
       icon: 'none',
     })
-  shareData.value.activityTypeCode = item.activityTypeCode
-  shareData.value.title = item.title
-  shareData.value.activityId = item.id
 
   if (type === 1) {
-    const file: any = await getActivityPosterHandleUrl(item.id)
+    const file: any = await getActivityPosterHandleUrl(item.activityId)
     if (file.code === 2000) {
       qrCodeUrl.value = file.data.message
     }
     popup.value.open()
   } else {
-    const res: any = await getActivityInfoCodeHandle(item.id)
+    const res: any = await getActivityInfoCodeHandle(item.activityId)
     if (res.code === 2000) {
+      shareData.value.activityTypeCode = item.activityTypeCode
+      shareData.value.title = item.title
+      shareData.value.activityId = item.activityId
       shareData.value.imageUrl = res.data.activityCoverPictureUrl
       shareData.value.shareRecordId = res.data.shareRecordId
     }
