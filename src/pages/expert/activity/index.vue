@@ -1,20 +1,25 @@
 <template>
   <view class="group-activity">
     <view class="header">
-      <view class="address" @click="handlerClickCity">
+      <view class="address" @click="navigateToPage('/pages/index/city-select')">
         <view class="icon">
           <image class="img" src="@/assets/images/address_2.svg" mode="widthFix" />
         </view>
-        <view class="text">{{ currentCity || '请选择城市' }}</view>
+        <view class="text">{{ currentCityName }}</view>
       </view>
       <view class="search">
         <view class="icon">
           <image class="img" src="@/assets/images/search_icon.svg" mode="widthFix" />
         </view>
-        <input class="input" type="text" v-model="searchKey" placeholder="活动名称" @input="searchList" />
+        <input
+          class="input"
+          type="text"
+          v-model="recordQuery.keyword"
+          placeholder="活动名称"
+          @input="loadActivityRecord(true)"
+        />
       </view>
     </view>
-
     <view class="activity-list" v-if="recordItems && recordItems.length > 0">
       <view class="activity-item" v-for="item in recordItems" :key="item.activityId" @click="toDetail(item)">
         <view class="body">
@@ -37,18 +42,18 @@
           </view>
         </view>
         <view class="footer">
-          <view class="poster btn" @click.stop="getQrCode(item)">
+          <view class="poster btn" @click.stop="showPosterPopop(item)">
             <view class="icon">
               <image class="img" src="@/assets/images/pic.svg" mode="widthFix" />
             </view>
             活动海报
           </view>
-          <view class="share btn" @click.stop="getQrCode(item, 2)">
+          <button class="share btn" open-type="share" :id="item.activityId">
             <view class="icon">
               <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
             </view>
             分享
-          </view>
+          </button>
         </view>
       </view>
     </view>
@@ -56,95 +61,176 @@
       <image src="@/assets/default/active-empty.png" mode="scaleToFill" />
       <view class="text">暂无平台活动~</view>
     </view>
-    <view>
-      <uni-popup type="center" ref="popup" :safe-area="false">
-        <view class="popup-content">
-          <view class="popup-title">活动海报</view>
-          <view class="popup-qrcode">
-            <image :src="qrCodeUrl" class="qrcode" v-if="qrCodeUrl" mode="widthFix" />
+  </view>
+  <!--海报弹窗-->
+  <uni-popup ref="posterPopupRef" type="center" :safe-area="false">
+    <view class="popup-content">
+      <view class="popup-title">活动海报</view>
+      <view class="popup-qrcode">
+        <image :src="posterImageUrl" class="qrcode" mode="widthFix" />
+      </view>
+      <view class="close" @click="closePosterPopup">
+        <image class="img" src="@/assets/images/close.svg" />
+      </view>
+      <view class="popup-share">
+        <view class="item" @click="downloadPosterImage">
+          <view class="icon">
+            <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
           </view>
-          <view class="close" @click="popup.close()">
-            <image class="img" src="@/assets/images/close.svg" />
-          </view>
-          <view class="popup-share">
-            <view class="item" @click="saveToLocal">
-              <view class="icon">
-                <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
-              </view>
-              <view class="text">保存到本地</view>
-            </view>
-          </view>
-        </view>
-      </uni-popup>
-    </view>
-    <uni-popup ref="sharePopup" type="center">
-      <view class="sharePopup">
-        <view class="close" @click="sharePopup.close()">
-          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
-        </view>
-        <view class="title"> 分享至 </view>
-        <view class="list">
-          <button open-type="share" class="item">
-            <view class="icon">
-              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
-            </view>
-            <view class="text">微信</view>
-          </button>
-          <view class="item" @click="shareTimeLine">
-            <view class="icon">
-              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
-            </view>
-            <view class="text">朋友圈</view>
-          </view>
-        </view>
-
-        <view class="action">
-          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
+          <view class="text">保存到本地</view>
         </view>
       </view>
-    </uni-popup>
-  </view>
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
+import { navigateToPage, generatePathQuery } from '@/utils/common'
 import { useLocationStore } from '@/stores'
-import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-
+import { ActivityTypeEnums } from '@/types/enums.d'
+import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { getMpActivityRecordAPI } from '@/https/expert'
-import { MpActivityRecordResponse } from '@/https/expert/index.d'
 import { getActivityInfoCodeHandle, getActivityPosterHandleUrl } from '@/api/activity'
+import { SearchMpActivityRecordRequest, MpActivityRecordResponse } from '@/https/expert/index.d'
+import { generateActivitySharePosterFileAPI, getActivityShareRecordResultAPI } from '@/https/activity'
 
+const currentCityName = ref<string>('请选择城市')
 const { getLocation } = useLocationStore()
-const currentCity = ref<any>('')
-const searchKey = ref<any>('')
-const currentCityId = ref<any>(null)
-const activityList = ref<List>([])
 
-const recordItems = ref<MpActivityRecordResponse[]>([])
-
-const shareData = ref({
-  title: '',
-  imageUrl: '',
-  shareRecordId: '',
-  activityId: 0,
-  activityTypeCode: null,
+/**
+ * 记录查询条件
+ */
+const recordQuery = reactive<SearchMpActivityRecordRequest>({
+  keyword: null,
+  cityId: null,
+  pageIndex: 0,
+  pageSize: 10,
 })
 
-const qrCodeUrl = ref<any>(null)
+/**
+ * 记录数据
+ */
+const recordItems = ref<MpActivityRecordResponse[]>([])
 
-const currentPage = ref(1)
-const isFinished = ref(false)
+/**
+ * 记录数据是否返回结束
+ */
+const isFinished = ref<boolean>(false)
 
-const handlerClickCity = () => {
-  uni.navigateTo({
-    url: '/pages/index/city-select',
-  })
+/**
+ * 加载活动记录数据
+ * @param refreshed 是否是刷新
+ */
+const loadActivityRecord = async (refreshed: boolean = false) => {
+  if (refreshed) {
+    recordQuery.pageIndex = 1
+    isFinished.value = false
+    recordItems.value = []
+  } else {
+    recordQuery.pageIndex += 1
+  }
+  if (isFinished.value) {
+    return Promise.resolve()
+  }
+  // TODO 此处的Loading状态后期优化
+  uni.showLoading()
+  const { items, finished } = await getMpActivityRecordAPI(recordQuery)
+  recordItems.value = recordItems.value.concat(items)
+  isFinished.value = finished
+  uni.hideLoading()
 }
 
-const saveToLocal = () => {
+onShow(async () => {
+  const { cityId, cityName } = await getLocation()
+  currentCityName.value = cityName
+  recordQuery.cityId = cityId
+  loadActivityRecord(true)
+})
+
+onLoad(() => {
+  // 隐藏当前页面小程序分享功能
+  wx.hideShareMenu({
+    menus: ['shareAppMessage', 'shareTimeline'],
+  })
+})
+/**
+ * 页面下拉刷新
+ */
+onPullDownRefresh(async () => {
+  loadActivityRecord(true)
+  uni.stopPullDownRefresh()
+})
+
+/**
+ * 页面上拉触底事件的处理函数
+ */
+onReachBottom(() => {
+  if (!isFinished.value) {
+    loadActivityRecord()
+  }
+})
+
+/**
+ * 跳转详情页面
+ * @param item
+ */
+const toDetail = (item: MpActivityRecordResponse) => {
+  const { activityId, activityTypeCode } = item
+  switch (item.activityTypeCode) {
+    case ActivityTypeEnums.GroupBuying:
+      navigateToPage('/pages/activity/group/index', { activityId })
+      break
+    case ActivityTypeEnums.Registration:
+      navigateToPage('/pages/activity/enroll/index', { activityId })
+      break
+    case ActivityTypeEnums.Raffle:
+      navigateToPage('/pages/activity/prize/index', { activityId })
+      break
+    case ActivityTypeEnums.Vote:
+      navigateToPage('/pages/activity/vote/index', { activityId })
+      break
+  }
+}
+
+/**
+ * 海报显示弹窗组件
+ */
+const posterPopupRef = ref(null)
+const posterImageUrl = ref<string>(null)
+const isLoadingPoster = ref<boolean>(false)
+
+/**
+ * 显示海报弹窗
+ */
+const showPosterPopop = async (item: MpActivityRecordResponse) => {
+  const { activityId, canShared } = item
+  if (!canShared) {
+    return uni.showToast({ title: '当前活动不可分享', icon: 'none' })
+  }
+  // TODO 此处的Loading状态后期优化
+  isLoadingPoster.value = true
+  uni.showLoading()
+  posterPopupRef.value?.open()
+  const { data } = await generateActivitySharePosterFileAPI(activityId)
+  posterImageUrl.value = data
+  isLoadingPoster.value = false
+  uni.hideLoading()
+}
+
+/**
+ * 关闭海报弹窗
+ */
+const closePosterPopup = async () => {
+  posterPopupRef.value?.close()
+}
+
+/**
+ * 下载海报图片到本地
+ */
+const downloadPosterImage = () => {
   uni.downloadFile({
-    url: qrCodeUrl.value,
+    url: posterImageUrl.value,
     success: (res) => {
       if (res.statusCode === 200) {
         wx.saveImageToPhotosAlbum({
@@ -168,152 +254,21 @@ const saveToLocal = () => {
   })
 }
 
-onShareAppMessage(() => {
-  let path
-  if (shareData.value.activityTypeCode === 2) {
-    path = `/pages/activity/enroll/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
-  } else if (shareData.value.activityTypeCode === 1) {
-    path = `/pages/activity/group/index?activityId=${shareData.value.activityId}&shareRecordId=${shareData.value.shareRecordId}`
-  }
-
+/**
+ * 处理分享给朋友
+ */
+onShareAppMessage(async (res) => {
+  const { id } = res.target
+  const { activityId, activityTitle, activityCoverPictureUrl, shareRecordId, sharePagePath } =
+    await getActivityShareRecordResultAPI(id)
+  const path = generatePathQuery(sharePagePath, { activityId, shareRecordId })
   const params = {
-    title: shareData.value.title,
-    path, // 路径+参数直接拼接到 path
-    imageUrl: shareData.value.imageUrl,
+    title: activityTitle,
+    path,
+    imageUrl: activityCoverPictureUrl,
   }
-
   return {
     ...params,
-  }
-})
-onShareTimeline(() => {
-  return {
-    title: shareData.value.title,
-    query: `shareRecordId=${shareData.value.shareRecordId}&activityId=${shareData.value.activityId}`,
-    imageUrl: shareData.value.imageUrl,
-  }
-})
-const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
-}
-
-// 获取活动列表
-const getActivityList = async (flag = false) => {
-  if (flag) {
-    currentPage.value = 1
-    recordItems.value = []
-  }
-  uni.showLoading()
-  const { items, finished } = await getMpActivityRecordAPI({
-    cityId: currentCityId.value,
-    pageIndex: currentPage.value,
-    pageSize: 10,
-    keyword: searchKey.value,
-  })
-  recordItems.value = recordItems.value.concat(items)
-  isFinished.value = finished
-  uni.hideLoading()
-}
-
-const searchList = () => {
-  getActivityList(true)
-}
-onPullDownRefresh(async () => {
-  await getActivityList(true)
-  setTimeout(() => {
-    uni.stopPullDownRefresh()
-  }, 500)
-})
-const toDetail = (item: MpActivityRecordResponse) => {
-  let baseUrl = ''
-  switch (item.activityTypeCode) {
-    case 1:
-      // 拼团
-      baseUrl = '/pages/activity/group/index'
-      break
-    case 2:
-      // 报名
-      baseUrl = '/pages/activity/enroll/index'
-      break
-    case 3:
-      // 抽奖
-      baseUrl = '/pages/activity/prize/index'
-
-      break
-    case 4:
-      // 投票
-      baseUrl = '/pages/activity/vote/index'
-      break
-    default:
-      break
-  }
-  uni.navigateTo({
-    url: baseUrl + '?activityId=' + item.activityId + '&shareRecordId=' + shareData.value.shareRecordId,
-  })
-}
-
-const popup = ref<any>(null)
-const sharePopup = ref<any>(null)
-// 获取二维码
-const getQrCode = async (item: any, type = 1) => {
-  console.log(item, 'item')
-
-  if (!item.canShared)
-    return uni.showToast({
-      title: '当前活动不可分享',
-      icon: 'none',
-    })
-
-  if (type === 1) {
-    const file: any = await getActivityPosterHandleUrl(item.activityId)
-    if (file.code === 2000) {
-      qrCodeUrl.value = file.data.message
-    }
-    popup.value.open()
-  } else {
-    const res: any = await getActivityInfoCodeHandle(item.activityId)
-    if (res.code === 2000) {
-      shareData.value.activityTypeCode = item.activityTypeCode
-      shareData.value.title = item.title
-      shareData.value.activityId = item.activityId
-      shareData.value.imageUrl = res.data.activityCoverPictureUrl
-      shareData.value.shareRecordId = res.data.shareRecordId
-    }
-    sharePopup.value.open()
-  }
-}
-// ArrayBuffer转base64
-const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
-  return uni.arrayBufferToBase64(buffer)
-}
-//分享弹窗
-const shareToolsPopupFlag = ref(false)
-
-onReachBottom(() => {
-  if (!isFinished.value) {
-    currentPage.value++
-    getActivityList()
-  }
-})
-onShow(async () => {
-  const { cityId, cityName } = await getLocation()
-  if (cityId) {
-    currentCity.value = cityName
-    currentCityId.value = cityId
-    getActivityList(true)
-  } else {
-    // todo 缺省
-  }
-})
-onLoad((options: any) => {
-  if (options.activityId) {
-    uni.reLaunch({
-      url: `/pages/activity/group/index?activityId=${options.activityId}&shareRecordId=${options.shareRecordId}`,
-    })
   }
 })
 </script>
@@ -337,7 +292,6 @@ onLoad((options: any) => {
     height: 200rpx;
   }
 }
-
 .group-activity {
   min-height: 100vh;
   background: #f8f7fa;
@@ -534,7 +488,6 @@ onLoad((options: any) => {
     }
   }
 }
-
 .popup-content {
   width: 640rpx;
   box-sizing: border-box;
@@ -603,103 +556,6 @@ onLoad((options: any) => {
         line-height: 1;
       }
     }
-  }
-}
-
-.popup-shares {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 5rpx;
-}
-
-.share-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin: 0;
-  font-size: 24rpx;
-
-  text {
-    color: #fff;
-  }
-}
-
-.sharePopup {
-  background-color: #fff;
-  margin: auto;
-  width: 640rpx;
-  box-sizing: border-box;
-  padding: 36rpx 64rpx 64rpx;
-  position: relative;
-  border-radius: 32rpx;
-
-  .close {
-    width: 32rpx;
-    position: absolute;
-    top: 40rpx;
-    right: 30rpx;
-
-    .img {
-      width: 100%;
-    }
-  }
-
-  .title {
-    font-size: 34rpx;
-    color: #0d0919;
-    text-align: center;
-  }
-
-  .list {
-    padding: 64rpx 0 80rpx;
-    display: flex;
-    gap: 70rpx;
-
-    .item {
-      flex: 1;
-      padding: 16rpx 0;
-      border-radius: 4rpx;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8rpx;
-
-      .icon {
-        width: 60rpx;
-
-        .img {
-          width: 100%;
-        }
-      }
-
-      .text {
-        font-size: 24rpx;
-        color: #4d4b53;
-        line-height: 1;
-      }
-
-      &:nth-child(1) {
-        background-color: #f7fcf5;
-      }
-
-      &:nth-child(2) {
-        background-color: #fffaf6;
-      }
-    }
-  }
-
-  .cancel {
-    width: 100%;
-    background-color: #edebf2;
-    border-radius: 36rpx;
-    height: 72rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34rpx;
-    color: #4d4b53;
   }
 }
 </style>

@@ -210,6 +210,11 @@ export interface ActivityShareRecordResultResponse {
   shareRecordId: number
 
   /**
+   * 分享页面路径
+   */
+  sharePagePath: string
+
+  /**
    * 分享活动二维码图片URL
    */
   shareActivityQRCodePictureUrl: string

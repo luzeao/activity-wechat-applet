@@ -77,31 +77,6 @@ export enum AgencyGroupRecordStateEnums {
 }
 
 /**
- * 机构活动状态枚举
- */
-export enum AgencyActivityStateEnums {
-  /**
-   * 未发布
-   */
-  Unpublished = 1,
-
-  /**
-   * 待开始
-   */
-  Pending = 2,
-
-  /**
-   * 进行中
-   */
-  InProgress = 3,
-
-  /**
-   * 已结束
-   */
-  Ended = 4,
-}
-
-/**
  * 机构课包类型枚举
  */
 export enum AgencyCoursePackageTypeEnums {
@@ -169,4 +144,54 @@ export enum BillStateEnums {
    * 已提现
    */
   Extracted = 3,
+}
+
+/**
+ * 活动类型枚举
+ */
+export enum ActivityTypeEnums {
+  /**
+   * 拼团活动
+   */
+  GroupBuying = 1,
+
+  /**
+   * 报名活动
+   */
+  Registration = 2,
+
+  /**
+   * 抽奖活动
+   */
+  Raffle = 3,
+
+  /**
+   * 投票活动
+   */
+  Vote = 4,
+}
+
+/**
+ * 活动状态枚举
+ */
+export enum ActivityStateEnums {
+  /**
+   * 未发布
+   */
+  Unpublished = 1,
+
+  /**
+   * 待开始
+   */
+  Pending = 2,
+
+  /**
+   * 进行中
+   */
+  InProgress = 3,
+
+  /**
+   * 已结束
+   */
+  Ended = 4,
 }

@@ -2,19 +2,8 @@
 export function getPagePath() {
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]
-  console.log(currentPage)
   const currentPath = currentPage.route
   const path = currentPath
-  // const query = currentPage.options
-  // console.log(query)
-  // let path = '/' + currentPath
-  // Object.entries(query).forEach(([key, value], index) => {
-  //   if (index == 0) {
-  //     path += '?'
-  //   }
-  //   path += `${key}=${value}${index < Object.keys(query).length - 1 ? '&' : ''}`
-  // })
-  // console.log('页面路径以及参数:', path)
   return path
 }
 
@@ -97,6 +86,7 @@ export const getFileSuffix = (fileName: string) => {
   }
   return null
 }
+
 // 支付
 export const payment = (
   data: any,
@@ -105,8 +95,6 @@ export const payment = (
   callback?: (isPaid: boolean) => void,
 ) => {
   try {
-    console.log(data, 'data')
-
     uni.requestPayment({
       ...(data?.paymentRequest || data),
       package: (data?.paymentRequest || data)?.prepayPackage,
@@ -254,4 +242,48 @@ export const isEmpty = (obj: any): boolean => {
 export const isEquals = (v1: any, v2: any): boolean => {
   return v1 === v2 || (v1 !== null && v1 !== undefined && v1 === v2)
 }
+
+/**
+ * Object类型转换成Query字符串
+ * 仅限于单层对象转换
+ * @param data 对象数据
+ * @returns
+ */
+export const objectToQueryString = (data: object): string => {
+  if (isEmpty(data)) {
+    return ''
+  }
+  return Object.keys(data)
+    .map((key) => {
+      const value = data[key]
+      return `${key}=${value}`
+    })
+    .join('&')
+}
+
+/**
+ * 生成路径参数
+ * @param path 路径
+ * @param params 参数
+ */
+export const generatePathQuery = (path: string, params: object): string => {
+  const query = objectToQueryString(params)
+  if (isNotEmpty(query)) {
+    return `${path}?${query}`
+  }
+  return path
+}
+
+/**
+ * 跳转至指定页面
+ * @param path 页面路径
+ * @param params 请求参数
+ */
+export const navigateToPage = (path: string, params?: Object) => {
+  if (isNotEmpty(path)) {
+    const url = generatePathQuery(path, params)
+    uni.navigateTo({ url })
+  }
+}
+
 export const common = () => {}

@@ -1,5 +1,5 @@
 import { Paging } from '@/https/index.d'
-import { AgencyActivityStateEnums } from '@/types/enums.d'
+import { ActivityStateEnums } from '@/types/enums.d'
 
 /**
  * 报名活动详情
@@ -233,7 +233,7 @@ export interface SearchCustomerActivityRegistrationRecordRequest extends Paging 
   /**
    * 活动状态
    */
-  activityState: AgencyActivityStateEnums
+  activityState: ActivityStateEnums
 }
 
 /**
