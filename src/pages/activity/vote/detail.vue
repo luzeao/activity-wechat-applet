@@ -111,8 +111,16 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag" v-model:mobilePopupFlag="mobilePopupFlag"></EChackLogin>
-    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-authorized="handleOnAuthorized"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+      @onLogged="handleLogged"
+    />
   </view>
 </template>
 
@@ -129,9 +137,9 @@ import {
 } from '@/api/group'
 import { onLoad } from '@dcloudio/uni-app'
 import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
-
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
+import { useAccountStore } from '@/stores'
+const { checkLoginState } = useAccountStore()
+const customAuthorizeRef = ref()
 const sharePopup = ref<any>(null)
 
 const activityStateCode = ref(0)
@@ -165,7 +173,7 @@ const shareData = reactive({
 const playerId = ref('')
 const getVotePlayerDetail = async (playerId: any) => {
   const res: any = await getGroupBuyActivityVotePlayerDetail(playerId)
-  console.log('投票选手详情', res)
+
   playerInfo.value = res.data
   shareData.title = res.data.playerName
   shareData.path = '/pages/activity/vote/detail?playerId=' + playerId
@@ -176,11 +184,10 @@ const remainVotes = ref(0)
 const getVoteChance = async (activityId: any) => {
   const res: any = await getGroupBuyActivityVoteChance(activityId)
   remainVotes.value = res.data?.chanceQuantity || 0
-  console.log('投票机会', remainVotes.value)
 }
 const getChancePackageRecords = async () => {
   const res: any = await getGroupBuyActivityChancePackageRecords()
-  console.log('投票机会包记录', res)
+
   voteOptions.value = res.data?.items
   nextTick(() => {
     if (voteOptions.value?.length) {
@@ -205,13 +212,17 @@ const formatTime = (dateString: string) => {
 
 // 可以添加需要的数据和方法
 const playerInfo = ref<any>({})
-
-// 投票方法
-const handleVote = async () => {
-  const { isLogin, isBindMobile } = await checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true)
-  if (!isBindMobile) return (mobilePopupFlag.value = true)
-
+/**
+ * 关闭授权的回调
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+/**
+ * 仅授权登录的回调
+ */
+const handleLogged = async () => {
+  hanldeOnClosed()
   const params = {
     activityId: activityId.value,
     playerId: playerId.value,
@@ -231,8 +242,17 @@ const handleVote = async () => {
       icon: 'none',
     })
   }
+}
 
-  // TODO: 调用投票接口
+// 投票方法
+const handleVote = async () => {
+  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
+  }
+  handleLogged()
 }
 const popup = ref<any>(null)
 const voteOptions = ref<any>([])
@@ -247,11 +267,11 @@ const selectVoteOption = (option: any, index: number) => {
   activeSelIndex.value = index
   selectedVote.value = option
 }
-
-const confirmVote = async () => {
-  const { isLogin, isBindMobile } = await checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true)
-  if (!isBindMobile) return (mobilePopupFlag.value = true)
+/**
+ * 全部授权成功的回调
+ */
+const handleOnAuthorized = async () => {
+  hanldeOnClosed()
   const res: any = await getGroupBuyActivityChancePackagePurchase({
     activityId: activityId.value,
     playerId: playerId.value,
@@ -284,6 +304,18 @@ const confirmVote = async () => {
   console.log('购买投票机会包结果', res)
   // 处理购买逻辑
   popup.value?.close()
+}
+const confirmVote = async () => {
+  const { isLogin, isMobile } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup(true)
+    return Promise.resolve()
+  }
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
 }
 
 const popupChange = (e: any) => {

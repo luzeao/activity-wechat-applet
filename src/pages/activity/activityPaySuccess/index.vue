@@ -62,8 +62,8 @@ onLoad((options: any) => {
 .successIcon {
   margin: auto;
   margin-top: 220rpx;
-  width: 200rpx;
-  // background-color: #8a8585;
+  width: 220rpx;
+  height: 200rpx;
 
   .img {
     width: 100%;

@@ -93,11 +93,15 @@
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
     </view>
-    <EChackLogin
-      v-model:loginPopupFlag="loginPopupFlag"
-      v-model:mobilePopupFlag="mobilePopupFlag"
-      :nextPage="pageUrl"
-    ></EChackLogin>
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+      @onLogged="handleLogged"
+    />
   </view>
 </template>
 
@@ -114,18 +118,16 @@ import {
 import { getActivityBySceneHandle } from '@/api/activity'
 import { reactive } from 'vue'
 import { onUnmounted } from 'vue'
+import { useAccountStore } from '@/stores'
+const { checkLoginState } = useAccountStore()
+const customAuthorizeRef = ref()
 const activityId = ref('')
-
 const successPopup = ref<any>(null)
-
 const shareData = reactive({
   title: '',
   path: '',
   imageUrl: '',
 })
-
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
 const pageUrl = ref('')
 
 const getVoteChance = async (activityIdPrivate: any) => {
@@ -166,18 +168,17 @@ const activityInfo = ref<any>({})
 const rankList = ref<any[]>([])
 // 剩余票数
 const remainVotes = ref(0)
-
-// 投票方法
-const handleVote = async (item: any) => {
-  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
-  console.log('投票', item)
-  // const userInfo = await checkAndGetUserInfo(() => {
-  //   getVoteChance(activityId.value)
-  // })
-  const { isLogin, isBindMobile } = await checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true)
-  if (!isBindMobile) return (mobilePopupFlag.value = true)
-
+/**
+ * 取消授权处理
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+/**
+ * 登陆成功处理
+ */
+const handleLogged = async (playerId) => {
+  hanldeOnClosed()
   if (remainVotes.value <= 0) {
     uni.showToast({
       title: '已无剩余票数',
@@ -188,11 +189,9 @@ const handleVote = async (item: any) => {
 
   const params = {
     activityId: activityId.value,
-    playerId: item.playerId,
+    playerId: playerId,
   }
-  console.log('投票参数', params)
   const res: any = await getGroupBuyActivityVoteVoteinvolved(params)
-  console.log('投票结果', res)
   if (res.data.state) {
     uni.showToast({
       title: '投票成功',
@@ -207,6 +206,17 @@ const handleVote = async (item: any) => {
       icon: 'none',
     })
   }
+}
+// 投票方法
+const handleVote = async (item: any) => {
+  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
+
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
+  }
+  handleLogged(item.playerId)
 }
 const getActivityId = async (sceneRecordId: any) => {
   const res: any = await getActivityBySceneHandle(sceneRecordId)

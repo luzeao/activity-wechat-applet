@@ -21,10 +21,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { useAccountStore } from '@/stores'
 import { isNotEmpty } from '@/utils/common'
 import { ExpertJoinChannelEnums } from '@/types/enums.d'
 import { getExpertApplyJoinBackgroundAPI, applyJoinMpExpertAPI } from '@/https/expert'
+import { useAccountStore } from '@/stores'
 const { checkLoginState } = useAccountStore()
 
 const pageBackgroudImage = ref<string>('')

@@ -110,7 +110,7 @@
                 </view>
                 <view
                   :class="['payBtn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
-                  @click="handleClick('2', details.activityQuota, item.recordId, item.remainingQuantity)"
+                  @click="handleClick('2', item.recordId)"
                   v-if="calculateTimeLeft(item.endTime) != '已结束'"
                 >
                   直接拼
@@ -142,7 +142,7 @@
       <view class="btns">
         <view
           :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
-          @click="handleClick('3', details.originalPrice, '', details.requiredQuantity)"
+          @click="handleClick('3', '')"
           style="border-radius: 36rpx 0 0 36rpx"
         >
           <text class="text">原价购买</text>
@@ -151,7 +151,7 @@
         </view>
         <view
           :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
-          @click="handleClick('1', details.activityPrice, '', details.requiredQuantity)"
+          @click="handleClick('1', '')"
           style="border-radius: 0 36rpx 34rpx 0"
         >
           <text class="text">立即拼单</text>
@@ -200,22 +200,21 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin
-      v-model:loginPopupFlag="loginPopupFlag"
-      v-model:mobilePopupFlag="mobilePopupFlag"
-      :nextPage="pageUrl"
-    ></EChackLogin>
-    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-authorized="handleOnAuthorized"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
 import header from '../assets/header.png'
 import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
-
-/**
- * 拼团活动详情
- */
 import { ref, reactive, onUnmounted } from 'vue'
 import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import {
@@ -223,22 +222,12 @@ import {
   getGroupBuyActivityPictures,
   getGroupBuyActivityBannerPictures,
   getGroupBuyActivityGroupRecords,
-  // getGroupBuyActivityRegistration,
-  // getGroupBuyActivityRegistrationinvolved,
-  // getGroupBuyActivityRegistrationoriginal,
 } from '@/api/group'
 import { getActivityBySceneHandle } from '@/api/activity'
 import { useActivityStore } from '@/stores/activity'
-// import { storeToRefs } from 'pinia'
-// import { payment } from '@/utils/common'
-// 显示分享弹窗
 const sharePopup = ref<any>(null)
 const shareRecordId = ref(null)
-
-// const sharePopupRef = ref()
-
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
+const customAuthorizeRef = ref()
 const pageUrl = ref('')
 const shareTimeLine = () => {
   uni.showModal({
@@ -248,31 +237,26 @@ const shareTimeLine = () => {
   })
   sharePopup.value.close()
 }
-
-const useStore = useActivityStore()
-
 const hasBackgroundMusic = ref(false)
 const musicActive = ref(false)
-
 let interval: any
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 })
 const bannerPictures = ref<any>([])
 const pictures = ref<any>([])
 const joinsList = ref<any>([])
+import { useAccountStore } from '@/stores'
+const { checkLoginState } = useAccountStore()
 const handleGetPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityPictures(activityId)
   pictures.value = res.data.items
-  console.log(res.data.items, '图片')
 }
 const handleGetJoinList = async (activityId: any) => {
   const res: any = await getGroupBuyActivityGroupRecords(activityId)
   joinsList.value = res.data.items
-  console.log(res.data.items, '拼团记录')
 }
 const handleGetBannerPictures = async (activityId: any) => {
   const res: any = await getGroupBuyActivityBannerPictures(activityId)
   bannerPictures.value = res.data.items
-  console.log(res.data.items, 'banner图片')
 }
 const shareData = reactive({
   title: '',
@@ -348,24 +332,15 @@ const details = reactive<any>({
     },
   ],
 })
-const activityStore = useActivityStore()
-// const { selectedMembers } = storeToRefs(activityStore)
-const handleClick = async (type: string, price: number, recordId: string, remainingQuantity: number) => {
-  if (details.activityStateCode === 4) return
-  if (details.activityStateCode === 1) return
-  // const userInfo = await checkAndGetUserInfo()
-  // console.log(userInfo, '-----------------------')
+/**
+ * 处理授权弹窗关闭
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
 
-  // console.log(recordId, ' groupRecordId')
-  // const activityStore = useActivityStore()
-  // activityStore.setActivityInfo({
-  //   activityId: activityId.value,
-  //   registrationFee: price,
-  //   activityType: type,
-  //   groupRecordId: recordId,
-  //   remainingQuantity: remainingQuantity,
-  // })
-  // activityStore.selectedMembers = []
+const handleOnAuthorized = (type, recordId) => {
+  hanldeOnClosed()
   const params = {
     activityId: activityId.value,
     shareRecordId: shareRecordId.value,
@@ -383,17 +358,24 @@ const handleClick = async (type: string, price: number, recordId: string, remain
     onlyNew: details.onlyNew,
   }
   uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
-  const { isLogin, isBindMobile } = checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
-  if (!isBindMobile) return (mobilePopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
+
   uni.navigateTo({
     url: `/pages/activity/orderConfirm/index`,
   })
-
-  // uni.navigateTo({
-  //   url:
-  //     '/pages/activity/group/registrationGroup' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
-  // })
+}
+const handleClick = async (type: string, recordId: string) => {
+  if (details.activityStateCode === 4) return
+  if (details.activityStateCode === 1) return
+  const { isLogin, isMobile } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup(true)
+    return Promise.resolve()
+  }
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized(type, recordId)
 }
 const goHome = () => {
   uni.switchTab({
@@ -423,12 +405,7 @@ const calculateTimeLeft = (endTime: string) => {
 }
 
 const activityId = ref('')
-
 const getActivityId = async (sceneRecordId: any) => {
-  // const res: any = await getActivityBySceneHandle(sceneRecordId)
-  // if (res.code === 2000) {
-  //   activityId.value = res.data.activityId
-  // }
   const res: any = await getActivityBySceneHandle(sceneRecordId)
   if (res.code === 2000) {
     activityId.value = res.data.activityId
@@ -497,16 +474,8 @@ onLoad((options: any) => {
     shareRecordId.value = options.shareRecordId
   }
   init(scene, options)
-  // if (options.sceneRecordId) {
-  //   getActivityId(options.sceneRecordId)
-  // }
-  // if (options.scene) {
-  //   getActivityId(options.scene)
-  // }
 })
 onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
   return {
     title: shareData.title,
     path: shareData.path,

@@ -1,12 +1,11 @@
 <template>
   <div class="page">
-    <view class="status">
-      <image class="icon" src="@/assets/images/paySuccess.svg" mode="widthFix" v-if="status === 1" />
-      <image class="icon" src="@/assets/images/payfail.svg" mode="widthFix" v-else />
-      <view :class="['text', `type_${status}`]">
-        {{ status === 1 ? '支付成功' : '支付失败' }}
-      </view>
+    <view class="successIcon">
+      <image class="img" src="@/assets/images/paySuccess.png" v-if="Number(status) === 1" />
+      <image class="img" src="@/assets/images/payfail.png" v-else />
     </view>
+    <view :class="['payStatus', `type_${status}`]"> {{ Number(status) === 1 ? '支付成功' : '支付失败' }} </view>
+
     <view class="btn" @click="toDetail">知道了</view>
   </div>
 </template>
@@ -35,49 +34,45 @@ onLoad((options: any) => {
 .page {
   min-height: 100vh;
   background-color: #fff;
+  overflow: hidden;
 }
 
-.status {
-  padding-top: 19vh;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 32rpx;
+.successIcon {
+  margin: auto;
+  margin-top: 220rpx;
+  width: 220rpx;
+  height: 200rpx;
+  // background-color: #8a8585;
 
-  .icon {
-    width: 160rpx;
-    display: block;
-  }
-
-  .text {
-    text-align: center;
-    font-size: 34rpx;
-
-    &.type_1 {
-      color: #58bf39;
-    }
-
-    &.type_2 {
-      color: #ff5858;
-    }
+  .img {
+    width: 100%;
+    height: 100%;
   }
 }
 
+.payStatus {
+  font-size: 34rpx;
+  text-align: center;
+  padding-top: 32rpx;
+
+  &.type_1 {
+    color: #58bf39;
+  }
+
+  &.type_2 {
+    color: #ff5858;
+  }
+}
 .btn {
-  width: 710rpx;
-  height: 80rpx;
-  background-color: rgb(128, 65, 230);
-  border-radius: 40rpx;
-  font-size: 28rpx;
-  color: #fff;
+  width: 90%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: auto;
-  margin-top: 33vh;
-
-  &:active {
-    opacity: 0.8;
-  }
+  margin: 200rpx auto 0;
+  background-color: #8041e6;
+  color: #fff;
+  font-size: 28rpx;
+  height: 72rpx;
+  border-radius: 48rpx;
 }
 </style>

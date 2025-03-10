@@ -143,11 +143,20 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin
+    <!-- <EChackLogin
       v-model:loginPopupFlag="loginPopupFlag"
       v-model:mobilePopupFlag="mobilePopupFlag"
       :nextPage="pageUrl"
-    ></EChackLogin>
+    ></EChackLogin> -->
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-authorized="handleOnAuthorized"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+    />
     <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
   </view>
 </template>
@@ -174,162 +183,9 @@ import course from '@/assets/images/course.svg'
 // import { storeToRefs } from 'pinia'
 import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { computed, onUnmounted } from 'vue'
-const sharePopup = ref<any>(null)
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
-const pageUrl = ref('')
-const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
-  sharePopup.value.close()
-}
-/**
- * 报名活动详情
- */
+import { useAccountStore } from '@/stores'
 import { ref, reactive } from 'vue'
 import { customerRegistrationState, getActivityBySceneHandle } from '@/api/activity'
-// import { payment } from '@/utils/common'
-const activityId = ref('')
-const shareRecordId = ref(null)
-// const activityStore = useActivityStore()
-
-const musicActive = ref(false)
-const hasBackgroundMusic = ref(false)
-
-const bannerPictures = ref<any>([])
-const handleGetBannerPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityBannerPictures(activityId)
-  bannerPictures.value = res.data.items
-  console.log(res.data, 'banner图片')
-}
-const imageList = ref<any>([])
-const handleGetPictures = async (activityId: any) => {
-  const res: any = await getGroupBuyActivityPictures(activityId)
-  imageList.value = res.data.items
-  console.log(res.data.items, '图片')
-}
-const handleToHome = () => {
-  uni.switchTab({
-    url: '/pages/index/index',
-  })
-}
-const getStatus = computed(() => {
-  if (!activityData.value) return
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  console.log(quoteFull, 'getStatus')
-  if (quoteFull) return true
-  if (closedRegistration) return true
-  if (!allowDuplicate && !canRegistration) return true
-  if (activityStateCode === 1) return true
-  if (activityStateCode === 4) return true
-  return false
-})
-
-const getText = computed(() => {
-  if (!activityData.value) return
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  console.log(quoteFull, 'getText')
-
-  if (quoteFull) return '名额已满'
-  if (closedRegistration) return '报名已截止'
-  if (!allowDuplicate && !canRegistration) return '已报名'
-  if (activityStateCode === 1) return '活动已下架'
-  if (activityStateCode === 4) return '活动已结束'
-  return details.value.isOptionalMerchant ? '立即查看' : '立即报名'
-})
-const courseNum = ref(0)
-const handleToEnroll = async () => {
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  if (quoteFull) return
-  if (closedRegistration) return
-  if (!allowDuplicate && !canRegistration) return
-  if (activityStateCode === 1) return
-  if (activityStateCode === 4) return
-  // const userInfo = await checkAndGetUserInfo()
-  const { isLogin, isBindMobile } = await checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true)
-  if (!isBindMobile) return (mobilePopupFlag.value = true)
-  if (!allowDuplicate) {
-    const {
-      data: { data },
-    } = await customerRegistrationState(activityId.value)
-    if (data) {
-      uni.showToast({
-        title: '您已报名该活动',
-        icon: 'none',
-      })
-      activityData.value.canRegistration = false
-      return
-    }
-  }
-  // activityStore.setActivityInfo({
-  //   activityId: activityId.value,
-  //   registrationFee: details.value.registrationFee,
-  //   remainingQuantity: details.value.activityQuota,
-  // })
-  // selectedMembers.value = []
-
-  if (details.value.isOptionalMerchant) {
-    const url =
-      '/pages/activity/enroll/selectOrganization?activityId=' +
-      activityId.value +
-      (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}` +
-      '&cityId=' +
-      activityData.value.cityId
-
-    // const userInfo = await checkAndGetUserInfo()
-    const { isLogin, isBindMobile } = await checkUserState()
-    if (!isLogin) return (loginPopupFlag.value = true), (pageUrl.value = url)
-    if (!isBindMobile) return (mobilePopupFlag.value = true), (pageUrl.value = url)
-    uni.navigateTo({
-      // url: '/pages/activity/enroll/selectOrganization?activityId=' + '75300977901569' + (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') + `&courseNum=2`
-      url,
-    })
-
-    return
-  } else {
-    const params = {
-      activityId: activityId.value,
-      shareRecordId: shareRecordId.value,
-      originalPrice: details.value.originalPrice,
-      activityPrice: details.value.activityPrice,
-      activityType: 2,
-      platformed: details.value.platformed,
-      activityTitle: details.value.activityTitle,
-      agencyName: details.value.agencyName,
-      agencyLogo: details.value.agencyLogo,
-      storeName: details.value.storeName,
-      activityAddress: details.value.activityAddress,
-      onlyNew: details.value.onlyNew,
-    }
-    console.log(params, 'params')
-
-    uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
-    const userInfo = await checkAndGetUserInfo()
-    if (!userInfo) return (loginPopupFlag.value = true), (pageUrl.value = '/pages/activity/orderConfirm/index')
-    uni.navigateTo({
-      url: `/pages/activity/orderConfirm/index`,
-    })
-
-    // uni.navigateTo({
-    //   url:
-    //     '/pages/activity/orderConfirm/index?activityId=' +
-    //     activityId.value +
-    //     (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-    //     '&price=' +
-    //     details.value.registrationFee +
-    //     '&activityType=2',
-    // })
-  }
-
-  // uni.navigateTo({
-  //   url: '/pages/activity/enroll/registration' + (shareRecordId.value ? `?shareRecordId=${shareRecordId.value}` : ''),
-  // })
-}
 interface ActivityInfo {
   activityDate: string
   startActivityDate: string
@@ -374,13 +230,156 @@ interface Details {
   endActivityDate: string
   activityQuota: string
 }
+const { checkLoginState } = useAccountStore()
+const sharePopup = ref<any>(null)
+const customAuthorizeRef = ref()
+const pageUrl = ref('')
+const activityId = ref('')
+const shareRecordId = ref(null)
+const courseNum = ref(0)
+const musicActive = ref(false)
+const hasBackgroundMusic = ref(false)
+const bannerPictures = ref<any>([])
+const imageList = ref<any>([])
+const activityData = ref<any>()
+const shareTimeLine = () => {
+  uni.showModal({
+    title: '提示',
+    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+    showCancel: false,
+  })
+  sharePopup.value.close()
+}
+
+const handleGetBannerPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityBannerPictures(activityId)
+  bannerPictures.value = res.data.items
+}
+
+const handleGetPictures = async (activityId: any) => {
+  const res: any = await getGroupBuyActivityPictures(activityId)
+  imageList.value = res.data.items
+  console.log(res.data.items, '图片')
+}
+const handleToHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+const getStatus = computed(() => {
+  if (!activityData.value) return
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  console.log(quoteFull, 'getStatus')
+  if (quoteFull) return true
+  if (closedRegistration) return true
+  if (!allowDuplicate && !canRegistration) return true
+  if (activityStateCode === 1) return true
+  if (activityStateCode === 4) return true
+  return false
+})
+
+const getText = computed(() => {
+  if (!activityData.value) return
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  console.log(quoteFull, 'getText')
+
+  if (quoteFull) return '名额已满'
+  if (closedRegistration) return '报名已截止'
+  if (!allowDuplicate && !canRegistration) return '已报名'
+  if (activityStateCode === 1) return '活动已下架'
+  if (activityStateCode === 4) return '活动已结束'
+  return details.value.isOptionalMerchant ? '立即查看' : '立即报名'
+})
+/**
+ * 处理授权弹窗关闭
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+/**
+ * 处理授权流程走完逻辑
+ */
+const handleOnAuthorized = async () => {
+  hanldeOnClosed()
+  const { allowDuplicate } = activityData.value
+  if (!allowDuplicate) {
+    const {
+      data: { data },
+    } = await customerRegistrationState(activityId.value)
+    if (data) {
+      uni.showToast({
+        title: '您已报名该活动',
+        icon: 'none',
+      })
+      activityData.value.canRegistration = false
+      return
+    }
+  }
+  if (details.value.isOptionalMerchant) {
+    const url =
+      '/pages/activity/enroll/selectOrganization?activityId=' +
+      activityId.value +
+      (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
+      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}` +
+      '&cityId=' +
+      activityData.value.cityId
+    uni.navigateTo({
+      url,
+    })
+
+    return
+  } else {
+    const params = {
+      activityId: activityId.value,
+      shareRecordId: shareRecordId.value,
+      originalPrice: details.value.originalPrice,
+      activityPrice: details.value.activityPrice,
+      activityType: 2,
+      platformed: details.value.platformed,
+      activityTitle: details.value.activityTitle,
+      agencyName: details.value.agencyName,
+      agencyLogo: details.value.agencyLogo,
+      storeName: details.value.storeName,
+      activityAddress: details.value.activityAddress,
+      onlyNew: details.value.onlyNew,
+    }
+
+    uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
+    const url = '/pages/activity/orderConfirm/index'
+    uni.navigateTo({
+      url,
+    })
+  }
+}
+/**
+ * 处理点击按钮的逻辑
+ */
+const handleToEnroll = async () => {
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  if (quoteFull) return
+  if (closedRegistration) return
+  if (!allowDuplicate && !canRegistration) return
+  if (activityStateCode === 1) return
+  if (activityStateCode === 4) return
+  // const userInfo = await checkAndGetUserInfo()
+  const { isLogin, isMobile } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup(true)
+    return Promise.resolve()
+  }
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup(true)
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
+}
+
 const shareData = reactive({
   title: '分享标题',
   path: '/pages/index/index',
   imageUrl: '分享图片地址',
 })
 
-const activityData = ref<any>()
 const getActivityInfo = async (activityId: string) => {
   let params: any = {
     shareRecordId: shareRecordId.value,
@@ -555,21 +554,6 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
-
-// const showPlayButton = ref(true);
-
-// // 播放音频的方法
-// const playAudio = () => {
-//   audio.value.play();
-// };
-
-// // 处理用户触摸事件
-// const handleTouchStart = () => {
-//   if (!audio.value.paused) return;
-//   audio.value.play().catch(() => {
-//     showPlayButton.value = true;
-//   });
-// };
 
 let audio: any = {}
 const initAudio = (src: string) => {

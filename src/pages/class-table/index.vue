@@ -24,7 +24,6 @@
               <view class="class">{{ item.className }}</view>
               <view class="address">{{ item.agencyName }}-{{ item.storeName }}-{{ item.classRoomName }}</view>
             </view>
-
             <view :class="['state', `color${getState(item)}`]">{{ item.scheduleStateDesc }}</view>
           </view>
         </LoadingView>

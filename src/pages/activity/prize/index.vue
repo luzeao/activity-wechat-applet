@@ -85,7 +85,7 @@
         <image class="icon" src="../assets/record.svg" mode="widthFix" />
         <view class="text"> 中奖记录 </view>
       </view>
-      <view class="item" @click="sharePopup.open()">
+      <view class="item" @click="handleShare">
         <image class="icon" src="../assets/share.svg" mode="widthFix" />
         <view class="text"> 邀请好友 </view>
       </view>
@@ -186,12 +186,16 @@
         </view>
       </view>
     </uni-popup>
-    <EChackLogin
-      v-model:loginPopupFlag="loginPopupFlag"
-      v-model:mobilePopupFlag="mobilePopupFlag"
-      :nextPage="pageUrl"
-    ></EChackLogin>
-    <!-- <share-popup ref="sharePopupRef" :shareData="shareData" /> -->
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-authorized="handleOnAuthorized"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+      @onLogged="handleLogged"
+    />
   </view>
 </template>
 
@@ -206,24 +210,19 @@ import {
 } from '@/api/group'
 import { getActivePrizeDetail, getActivityBySceneHandle } from '@/api/activity'
 import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
-// import SharePopup from '@/components/SharePopup.vue'
-// 基础数据
+import { useAccountStore } from '@/stores'
+const { checkLoginState } = useAccountStore()
 const activityId = ref('')
 const popup = ref()
 const recordList = ref<any>([])
 const prizeList = ref<any>([])
 const remainingTimes = ref(0)
 const currentIndex = ref(-1)
-
 const musicActive = ref(true)
 const hasBackgroundMusic = ref(false)
-
 const activityInfo = ref<any>({})
-
 const sharePopup = ref<any>(null)
-
-const loginPopupFlag = ref(false)
-const mobilePopupFlag = ref(false)
+const customAuthorizeRef = ref()
 const pageUrl = ref('')
 const goBack = () => {
   uni.navigateBack()
@@ -278,11 +277,37 @@ onBeforeUnmount(() => {
     clearInterval(scrollInterval)
   }
 })
-
-const toWinningPrize = () => {
-  uni.navigateTo({
-    url: '/pages/my/winning-details/index',
-  })
+const handleLogged = (type) => {
+  hanldeOnClosed()
+  if (type == 1) {
+    sharePopup.value.open()
+  } else {
+    uni.navigateTo({
+      url: '/pages/my/winning-details/index',
+    })
+  }
+}
+/**
+ * 点击分享
+ */
+const handleShare = async () => {
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
+  }
+  handleLogged(1)
+}
+/**
+ * 点击中奖记录
+ */
+const toWinningPrize = async () => {
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
+  }
+  handleLogged(2)
 }
 const handelActivePrizeDetail = async (activityId: string) => {
   const res: any = await getActivePrizeDetail(activityId)
@@ -367,15 +392,17 @@ function frame() {
     frame()
   }, speed)
 }
-
-// 点击抽奖
-const handleClick = async () => {
-  // const userInfo = await checkAndGetUserInfo(() => {
-  //   handelChance(activityId.value)
-  // })
-  const { isLogin, isBindMobile } = checkUserState()
-  if (!isLogin) return (loginPopupFlag.value = true)
-  if (!isBindMobile) return (mobilePopupFlag.value = true)
+/**
+ * 关闭授权弹窗
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+/**
+ * 全部授权成功回调
+ */
+const handleOnAuthorized = async () => {
+  hanldeOnClosed()
   if (remainingTimes.value <= 0) {
     uni.showToast({
       title: '抽奖次数已用完',
@@ -404,6 +431,23 @@ const handleClick = async () => {
   speed = 80
   frame()
 }
+/**
+ * 仅授权登录成功回调
+ */
+
+// 点击抽奖
+const handleClick = async () => {
+  const { isLogin, isMobile } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup(true)
+    return Promise.resolve()
+  }
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
+}
 
 const getActivityId = async (sceneRecordId: any) => {
   const res: any = await getActivityBySceneHandle(sceneRecordId)
@@ -412,8 +456,6 @@ const getActivityId = async (sceneRecordId: any) => {
   }
 }
 onShareAppMessage((res: any) => {
-  // if (res.from === 'button') {
-  // }
   return {
     title: shareData.title,
     path: shareData.path,
@@ -466,12 +508,6 @@ const nextPage = (url: string) => {
 // 生命周期钩子
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
-  // if (options.sceneRecordId) {
-  //   getActivityId(options.sceneRecordId)
-  // }
-  // if (options.scene) {
-  //   getActivityId(options.scene)
-  // }
   if (scene !== undefined && scene !== '' && scene !== null && scene !== 'undefined') {
     getActivityId(scene)
   }
