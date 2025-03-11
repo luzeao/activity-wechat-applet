@@ -75,7 +75,7 @@
 import { ref, onMounted, reactive, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { payment } from '@/utils/common'
-import emptyImg from '../static/images/order-empty.png'
+import emptyImg from '@/assets/my/order-empty.png'
 import {
   cancelCustomerPendingOrderAPI,
   getCustomerPrePayOrderAPI,

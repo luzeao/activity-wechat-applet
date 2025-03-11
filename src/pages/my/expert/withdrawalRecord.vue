@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import emptyImg from '../static/images/drawal-empty.png'
+import emptyImg from '@/assets/my/drawal-empty.png'
 import {
   cancelRewardSettlementReceiveAPI,
   confirmRewardSettlementReceiveAPI,

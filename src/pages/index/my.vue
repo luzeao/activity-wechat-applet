@@ -8,7 +8,7 @@
           <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
         </view>
         <view class="avatar" v-else>
-          <image src="./assets/bgc.png" mode="aspectFill"></image>
+          <image src="@/assets/index/bgc.png" mode="aspectFill"></image>
           <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
@@ -26,7 +26,7 @@
         </view>
 
         <view class="scan-btn" @click="handleWxScanCode">
-          <image style="width: 40rpx; height: 40rpx" src="./assets/scan.png" mode="aspectFit"></image>
+          <image style="width: 40rpx; height: 40rpx" src="@/assets/index/scan.png" mode="aspectFit"></image>
         </view>
       </view>
 
@@ -98,14 +98,14 @@ import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import { navigateToPage } from '@/utils/common'
 
-import img_pt from './assets/pt.svg'
-import img_bm from './assets/bm.svg'
-import img_zj from './assets/zj.svg'
-import img_dd from './assets/dd.svg'
-import img_menu1 from './assets/gr.png'
-import img_menu2 from './assets/cy.png'
-import img_menu3 from './assets/kcb.png'
-import img_menu4 from './assets/xt.png'
+import img_pt from '@/assets/index/pt.svg'
+import img_bm from '@/assets/index/bm.svg'
+import img_zj from '@/assets/index/zj.svg'
+import img_dd from '@/assets/index/dd.svg'
+import img_menu1 from '@/assets/index/gr.png'
+import img_menu2 from '@/assets/index/cy.png'
+import img_menu3 from '@/assets/index/kcb.png'
+import img_menu4 from '@/assets/index/xt.png'
 import pintai from '@/assets/icons/pintai.svg'
 import bangzhu from '@/assets/icons/bangzhu.svg'
 import fenxiang from '@/assets/icons/fenxiang.svg'

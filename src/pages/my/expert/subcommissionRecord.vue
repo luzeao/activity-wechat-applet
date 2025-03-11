@@ -76,7 +76,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import emptyImg from '../static/images/sub-empty.png'
+import emptyImg from '@/assets/my/sub-empty.png'
 import { getMpExpertCommissionRecordAPI } from '@/https/expert'
 import { getSelectorOptionsAPI } from '@/https/component'
 const tabIndex = ref(0)

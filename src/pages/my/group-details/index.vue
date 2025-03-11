@@ -120,7 +120,7 @@ import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
 import arans from '@/assets/icons/avatar.svg'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import emptyImg from '../static/images/group-empty.png'
+import emptyImg from '@/assets/my/group-empty.png'
 import { getCustomerGroupBuyingActivityRecordAPI } from '@/https/activity/group.buying'
 import { CustomerGroupBuyingActivityRecordResponse } from '@/https/activity/group.buying/index.d'
 const sharePopup = ref<any>(null)

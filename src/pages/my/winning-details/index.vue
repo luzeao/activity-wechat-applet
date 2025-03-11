@@ -96,7 +96,7 @@
 import { ref, onMounted, reactive } from 'vue'
 import UQRCode from 'uqrcodejs'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import emptyImg from '../static/images/prize-empty.png'
+import emptyImg from '@/assets/my/prize-empty.png'
 import {
   getCustomerActivityRaffleWinningRecordAPI,
   getCustomerActivityRaffleWinningRecordInfoAPI,
