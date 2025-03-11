@@ -45,11 +45,11 @@
     </view>
     <view class="actionsBtn">
       <view class="item" @click="toWinningPrize">
-        <image class="icon" src="../assets/record.svg" mode="widthFix" />
+        <image class="icon" src="@/assets/activity/record.svg" mode="widthFix" />
         <view class="text"> 中奖记录 </view>
       </view>
       <view class="item" @click="handleShare">
-        <image class="icon" src="../assets/share.svg" mode="widthFix" />
+        <image class="icon" src="@/assets/activity/share.svg" mode="widthFix" />
         <view class="text"> 邀请好友 </view>
       </view>
     </view>
@@ -78,7 +78,7 @@
             <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
           </view>
           <view class="goodsImg">
-            <image src="../assets/errorImg.svg" class="img" />
+            <image src="@/assets/activity/errorImg.svg" class="img" />
           </view>
           <view class="title">很遗憾，未中奖</view>
           <view class="notice"> 这次未中奖!下次好运爆棚 </view>

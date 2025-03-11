@@ -30,7 +30,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
         <view class="describe"> 截止至{{ formatDate(playerInfo.deadlineTime) }}前可以报名 </view>

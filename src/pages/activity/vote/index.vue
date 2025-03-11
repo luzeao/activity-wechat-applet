@@ -13,7 +13,7 @@
     </view>
 
     <view class="banner">
-      <image class="img" src="../assets/voteBanner.svg" mode="widthFix" />
+      <image class="img" src="@/assets/activity/voteBanner.svg" mode="widthFix" />
       <view class="noActive" v-if="activityInfo.activityStateCode === 1"> 活动已下架 </view>
       <view class="noActive" v-if="activityInfo.activityStateCode === 4"> 活动已结束 </view>
     </view>
@@ -33,9 +33,9 @@
           @click="handlegodetail(item)"
         >
           <view class="cardBg">
-            <image class="img" src="../assets/first.svg" mode="widthFix" v-if="index === 0" />
-            <image class="img" src="../assets/second.svg" mode="widthFix" v-else-if="index === 1" />
-            <image class="img" src="../assets/third.svg" mode="widthFix" v-else-if="index === 2" />
+            <image class="img" src="@/assets/activity/first.svg" mode="widthFix" v-if="index === 0" />
+            <image class="img" src="@/assets/activity/second.svg" mode="widthFix" v-else-if="index === 1" />
+            <image class="img" src="@/assets/activity/third.svg" mode="widthFix" v-else-if="index === 2" />
           </view>
           <view class="noun"> 第{{ index + 1 }}名 </view>
           <view class="avatar">
@@ -65,7 +65,7 @@
           <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
         </view>
         <view class="goodsImg">
-          <image class="img" src="../assets/success.svg" mode="widthFix" />
+          <image class="img" src="@/assets/activity/success.svg" mode="widthFix" />
         </view>
         <view class="title">投票成功</view>
         <view class="button" @click="successPopup.close()"> 继续投票 </view>

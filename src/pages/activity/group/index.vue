@@ -131,11 +131,11 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="goHome">
-          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouyeicon.png" alt="" class="img" mode="widthFix" />
           <view class="text">首页</view>
         </view>
         <view class="item" @click="sharePopup.open()">
-          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -213,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import header from '../assets/header.png'
+import header from '@/assets/activity/header.png'
 import { ref, reactive, onUnmounted } from 'vue'
 import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'

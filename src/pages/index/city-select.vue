@@ -36,7 +36,7 @@
         </view>
       </template>
       <template v-else>
-        <image src="./assets/searchEmpty.png" mode="widthFix" class="empty"></image>
+        <image src="@/assets/index/searchEmpty.png" mode="widthFix" class="empty"></image>
         <view class="emptyText">没找到你说的地方~</view>
       </template>
     </view>

@@ -85,7 +85,7 @@
 import { ref, onMounted, reactive } from 'vue'
 
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import emptyImg from '../static/images/enroll-empty.png'
+import emptyImg from '@/assets/my/enroll-empty.png'
 import { getCustomerActivityRegistrationRecordAPI } from '@/https/activity/registration'
 import { CustomerActivityRegistrationRecordResponse } from '@/https/activity/registration/index.d'
 // 状态定义

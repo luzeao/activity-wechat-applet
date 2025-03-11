@@ -71,11 +71,11 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="handleToHome">
-          <image src="../assets/shouyeicon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouyeicon.png" alt="" class="img" mode="widthFix" />
           <view class="text">首页</view>
         </view>
         <view class="item" @click="sharePopup.open()">
-          <image src="../assets/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
         <view class="text"> 截止至{{ details.deadlineTime }}前可以报名 </view>
@@ -141,24 +141,24 @@
     <CustomAuth
       ref="customAuthorizeRef"
       @on-authorized="handleOnAuthorized"
-      @on-cancel-login="hanldeOnClosed"
-      @on-cancel-authorize="hanldeOnClosed"
-      @on-login-failed="hanldeOnClosed"
-      @on-authorize-failed="hanldeOnClosed"
-      @onClosed="hanldeOnClosed"
+      @on-cancel-login="handleOnClosed"
+      @on-cancel-authorize="handleOnClosed"
+      @on-login-failed="handleOnClosed"
+      @on-authorize-failed="handleOnClosed"
+      @onClosed="handleOnClosed"
     />
   </view>
 </template>
 
 <script setup lang="ts">
 import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import shijian from '../assets/shijian.png'
-import time from '../assets/time.png'
-import money from '../assets/money.png'
-import people from '../assets/people.png'
-import leader from '../assets/leader.png'
-import phone from '../assets/phone.png'
-import address from '../assets/address.png'
+import shijian from '@/assets/activity/shijian.png'
+import time from '@/assets/activity/time.png'
+import money from '@/assets/activity/money.png'
+import people from '@/assets/activity/people.png'
+import leader from '@/assets/activity/leader.png'
+import phone from '@/assets/activity/phone.png'
+import address from '@/assets/activity/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
 import { computed, onUnmounted } from 'vue'
@@ -229,14 +229,14 @@ const getText = computed(() => {
 /**
  * 处理授权弹窗关闭
  */
-const hanldeOnClosed = () => {
+const handleOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
 /**
  * 处理授权流程走完逻辑
  */
 const handleOnAuthorized = async () => {
-  hanldeOnClosed()
+  handleOnClosed()
   const { allowDuplicate } = activityData.value
 
   if (!allowDuplicate) {
@@ -286,16 +286,16 @@ const handleOnAuthorized = async () => {
     })
   }
 }
+const canEnroll = computed(() => {
+  if (!activityData.value) return false
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  return !quoteFull && !closedRegistration && (allowDuplicate || canRegistration) && ![1, 4].includes(activityStateCode)
+})
 /**
  * 处理点击按钮的逻辑
  */
 const handleToEnroll = async () => {
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  if (quoteFull) return
-  if (closedRegistration) return
-  if (!allowDuplicate && !canRegistration) return
-  if (activityStateCode === 1) return
-  if (activityStateCode === 4) return
+  if (!canEnroll.value) return
 
   const { isLogin, isMobile } = await checkLoginState()
 
@@ -569,13 +569,11 @@ onHide(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 30rpx;
   background-color: #fff;
 
   .actions {
     display: flex;
     align-items: center;
-    gap: 30rpx;
 
     .item {
       display: flex;
@@ -592,18 +590,6 @@ onHide(() => {
         font-size: 20rpx;
         color: #13111a;
       }
-    }
-
-    .describe {
-      font-size: 20rpx;
-      color: #5c5869;
-      margin-left: 8rpx;
-      max-width: 194rpx;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
   }
 
@@ -629,6 +615,7 @@ onHide(() => {
       &.active {
         background-color: #8041e6;
       }
+
       &.disabled {
         background-color: #c5c5c5 !important;
       }
