@@ -93,13 +93,6 @@
           }
         },
         {
-          "path": "sign-record/index",
-          "style": {
-            "navigationBarTitleText": "投票记录",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "group-details/index",
           "style": {
             "navigationBarTitleText": "拼团记录"

@@ -53,7 +53,6 @@
                 <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
-              <!-- <view class="participant"> 参与人员：{{ item.studentName }} </view> -->
             </view>
           </view>
           <view class="footer">
@@ -136,9 +135,7 @@ const shareData = ref({
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']
-const groupList = ref<any>([
-  // 可以添加更多数据
-])
+const groupList = ref<any>([])
 const goDetail = (item: any) => {
   uni.navigateTo({
     url: `/pages/activity/group/index?activityId=${item.activityId}`,

@@ -93,11 +93,11 @@
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '@/stores'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import { expertRealNameHandle, getCommissionRecordsHandle, requestWithdrawalHandle } from '@/api/activity'
 import { computed } from 'vue'
+import { isEmpty } from '@/utils/common'
+import { applyWalletWithdrawRewardAPI, expertFullNameAPI, getMpExpertCommissionRecordAPI } from '@/https/expert'
 
 const pageIndex = ref(1)
 const pageSize = ref(10)
@@ -105,9 +105,7 @@ const finished = ref(false)
 const popup = ref()
 const recordList = ref<any>([])
 const selectIndex = ref<any>([])
-
 const realName = ref('')
-
 const loadMoreStatus = computed(() => {
   return finished.value ? '已加载全部内容' : '加载中~'
 })
@@ -122,45 +120,50 @@ const amount = computed(() => {
   }, 0)
 })
 const confirmName = async () => {
-  if (!realName.value) {
+  if (isEmpty(realName.value)) {
     uni.showToast({
       title: '请输入实名姓名',
       icon: 'none',
     })
     return
   }
-  const { data }: any = await expertRealNameHandle({
+  const {
+    data: { state },
+    msg,
+  } = await expertFullNameAPI({
     fullName: realName.value,
   })
-  if (data.state) {
+
+  if (state) {
     uni.showToast({
       title: '实名成功',
       icon: 'none',
     })
-    popup.value?.close()
+  } else {
+    uni.showToast({
+      title: msg,
+      icon: 'none',
+    })
   }
+  popup.value?.close()
 }
 const toDeposit = async () => {
   if (disabledButton.value) return
-  const res: any = await requestWithdrawalHandle({
+  const { successful, message, realName, appId, mchId, packageInfo } = await applyWalletWithdrawRewardAPI({
     recordIds: selectIndex.value,
   })
 
-  if (!res.data.realName) {
+  if (!realName) {
     popup.value?.open()
     return
   }
 
-  let data: any = {}
   let canMerChant = false
-  if (res.code === 2000 && res.data.successful) {
-    data = {
-      ...res.data,
-    }
+  if (successful) {
     canMerChant = true
   } else {
     uni.showToast({
-      title: res.data.message,
+      title: message,
       icon: 'none',
     })
     return
@@ -169,9 +172,9 @@ const toDeposit = async () => {
   if (wx.canIUse('requestMerchantTransfer') && canMerChant) {
     const WX: any = wx
     WX.requestMerchantTransfer({
-      mchId: data.mchId,
-      appId: data.appId,
-      package: data.packageInfo,
+      mchId: mchId,
+      appId: appId,
+      package: packageInfo,
       success: (res: any) => {
         // res.err_msg将在页面展示成功后返回应用时返回ok，并不代表付款成功
         console.log('success:', res)
@@ -205,14 +208,14 @@ const getList = async (flag = false) => {
     recordList.value = []
     finished.value = false
   }
-  const res: any = await getCommissionRecordsHandle({
+  const { items, finished: isFinish } = await getMpExpertCommissionRecordAPI({
     billState: 1,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
 
-  recordList.value.push(...res.data.items)
-  finished.value = res.data.finished
+  recordList.value.push(...items)
+  finished.value = isFinish
 }
 
 onReachBottom(() => {

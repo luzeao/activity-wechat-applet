@@ -113,15 +113,12 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { useLocationStore } from '@/stores'
-
 import { onLoad } from '@dcloudio/uni-app'
-import { getSelectOptionsHandle, getPopularCity } from '@/api/common'
 import { useCustomLocation } from '@/core/hooks/common'
-
 import SearchIcon from '@/assets/images/search.svg'
 import SelectIcon from '@/assets/images/select.svg'
 import PosIcon from '@/assets/images/pos.svg'
-import { apiHomeCityPoint } from '@/api/activity'
+import { getSelectorOptionsAPI } from '@/https/component'
 const { setCityInfo, getLocation } = useLocationStore()
 const positionFail = ref<any>(null)
 type positionState = 0 | 1 | 2 | 3 // 定位状态
@@ -143,23 +140,6 @@ const searchCitys = ref<any>([])
 
 //获取当前城市
 const getCity = async () => {
-  // const location = {
-  //   lat: 0,
-  //   lng: 0,
-  // }
-  // uni.getLocation({
-  //   type: 'wgs84',
-  //   success: (res) => {
-  //     location.lat = res.latitude
-  //     location.lng = res.longitude
-  //     console.log(res);
-
-  //   },
-  //   fail: (err) => {
-  //     console.log(err);
-
-  //   }
-  // })
   const res = await getHomeCityPoint()
   return res
 }
@@ -193,20 +173,6 @@ const positionToHome = () => {
   if (positonState.value === 3) {
     setCityInfo(currencyCity.value.cityId, currencyCity.value.cityName)
     uni.navigateBack()
-    // uni.navigateBack({
-    //   success: () => {
-    //     uni.$emit('updateHome', {
-    //       update: true,
-    //       cityId: currencyCity.value.cityId,
-    //       cityName: currencyCity.value.cityName,
-    //     })
-    //     uni.$emit('update', {
-    //       update: true,
-    //       cityId: currencyCity.value.cityId,
-    //       cityName: currencyCity.value.cityName,
-    //     })
-    //   },
-    // })
   }
 }
 const init = async () => {
@@ -227,16 +193,16 @@ const init = async () => {
 }
 
 const getCitys = async () => {
-  const { data }: any = await getSelectOptionsHandle({
+  const { items: citysData } = await getSelectorOptionsAPI({
     selectorType: 2,
   })
-  citys.value = data.items
+  citys.value = citysData
 }
 const getPopularCitys = async () => {
-  const { data }: any = await getSelectOptionsHandle({
+  const { items: hotCityData } = await getSelectorOptionsAPI({
     selectorType: 1,
   })
-  hotCity.value = data.items
+  hotCity.value = hotCityData
 }
 
 const onKeyInput = (e: any) => {
@@ -268,12 +234,6 @@ const searchCity = (name: string) => {
 const onClick = (item: any) => {
   setCityInfo(item.cityId, item.cityName)
   uni.navigateBack()
-  // uni.navigateBack({
-  //   success: () => {
-  //     uni.$emit('updateHome', { update: true, cityId: item.cityId, cityName: item.cityName })
-  //     uni.$emit('update', { update: true, cityId: item.cityId, cityName: item.cityName })
-  //   },
-  // })
 }
 
 onLoad(() => {

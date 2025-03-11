@@ -6,7 +6,7 @@ import {
   ClassScheduleRecordResponse,
   ClassScheduleStudentRecordResponse,
   SearchClassScheduleRecordRequest,
-} from '.'
+} from './index.d'
 
 /**
  * 获取课程表学员信息

@@ -36,12 +36,15 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'
-import { getScheduleStudentRecords, getScheduleRecords, getScheduleCalendarRecords } from '@/api/my'
-
 import Tasb from '@/components/tabs/index.vue'
 import Calendar from '@/components/calendar/index.vue'
 import LoadingView from '@/components/loadingView/index.vue'
 import eCalendar from '@/components/Etalya/calendar.vue'
+import {
+  getClassScheduleCalendarRecordAPI,
+  getClassScheduleRecordAPI,
+  getClassScheduleStudentRecordAPI,
+} from '@/https/edu.student'
 const loadingRef = ref()
 const calendarRef = ref()
 const tabs = ref<any>([])
@@ -74,11 +77,9 @@ onLoad(() => {
 
 // 初始化
 const init = async () => {
-  // /api/edu/schedule/calendar/records 获取哪几天有课程
-  // /api/edu/schedule/records 当天的课程记录
-  const { data }: any = await getScheduleStudentRecords()
+  const { items } = await getClassScheduleStudentRecordAPI()
   tabs.value =
-    data?.items.map((item: any) => {
+    items.map((item: any) => {
       return {
         ...item,
         title: item.studentName,
@@ -95,16 +96,16 @@ const getCalendarRecords = async (days?: Date | string) => {
 
   const { startDate, endDate } = startEndDates
   if (!studentId.value) return
-  const { data }: any = await getScheduleCalendarRecords({
+  const { items } = await getClassScheduleCalendarRecordAPI({
     startDate,
     endDate,
     studentId: studentId.value,
   })
 
-  data?.items.map((item: any) => (schedule.value[item.scheduleDate] = item.existedSchedule))
+  items.map((item: any) => (schedule.value[item.scheduleDate] = item.existedSchedule))
 }
 
-const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) => {
+const getRecords = async (date: string = dayjs().format('YYYY-MM-DD')) => {
   loadingRef.value?.showLoading()
   courseList.value = []
   if (!studentId.value) {
@@ -112,13 +113,13 @@ const getRecords = async (date: Date | string = dayjs().format('YYYY-MM-DD')) =>
     return
   }
 
-  const res = (await getScheduleRecords({
+  const { items } = await getClassScheduleRecordAPI({
     endDate: date,
     startDate: date,
     studentId: studentId.value,
-  })) as any
-  courseList.value = res.data.items || []
-  loadingRef.value?.setEmpty(!res.data.items)
+  })
+  courseList.value = items || []
+  loadingRef.value?.setEmpty(!items)
 }
 
 const selectDay = (day: any) => {

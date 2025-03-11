@@ -18,21 +18,16 @@
     <view class="record-content">
       <image class="record-image" v-for="(item, index) in imagesList" mode="widthFix" :key="index"></image>
     </view>
-    <!-- <view class="record-share">
-      <button open-type="share">分享上课记录</button>
-    </view> -->
   </view>
 </template>
 
 <script setup lang="ts">
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { ref, reactive, onMounted, getCurrentInstance } from 'vue'
-import { getClassScheduleRecords } from '@/api/my'
-
 import dayjs from 'dayjs'
+import { getClassScheduleClassRecordAPI } from '@/https/edu.student'
 
 const imagesList = ref()
-
 const state = reactive({
   queryData: {},
   details: {},
@@ -45,8 +40,8 @@ onLoad((query) => {
 
 const init = async () => {
   if (!state.queryData.scheduleId) return
-  const { data }: any = await getClassScheduleRecords(state.queryData.scheduleId)
-  imagesList.value = data?.items || []
+  const { items } = await getClassScheduleClassRecordAPI(state.queryData.scheduleId)
+  imagesList.value = items || []
 }
 
 onMounted(() => {

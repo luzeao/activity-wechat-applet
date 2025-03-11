@@ -1,4 +1,3 @@
-<!-- eslint-disable vue/return-in-computed-property -->
 <template>
   <div class="page">
     <view class="tabs">
@@ -75,11 +74,11 @@
 </template>
 
 <script setup lang="ts">
-import { getCommissionRecordsHandle } from '@/api/activity'
-import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { getSelectOptionsHandle } from '@/api/common'
 import emptyImg from '../static/images/sub-empty.png'
+import { getMpExpertCommissionRecordAPI } from '@/https/expert'
+import { getSelectorOptionsAPI } from '@/https/component'
 const tabIndex = ref(0)
 const tabList = ref<any>([{ keyId: 0, value: '全部' }])
 const pageIndex = ref(1)
@@ -93,13 +92,12 @@ const loadMoreStatus = computed(() => {
 })
 const listData = ref<any>([])
 const getTabList = async () => {
-  const res = await getSelectOptionsHandle({
+  const { items } = await getSelectorOptionsAPI({
     selectorType: 5,
   })
-  if (res.code == 2000) {
-    tabList.value = tabList.value.concat(res.data.items)
-    getList(true)
-  }
+
+  tabList.value = tabList.value.concat(items)
+  getList(true)
 }
 
 const changeTab = (keyId: number) => {
@@ -122,14 +120,11 @@ const getList = async (flag = false) => {
   if (tabIndex.value === 0) {
     delete obj.billState
   }
-  const res: any = await getCommissionRecordsHandle(obj)
+  const { items, finished: isFinish } = await getMpExpertCommissionRecordAPI(obj)
   uni.hideLoading()
-  if (res.code === 2000) {
-    listData.value.push(...res.data.items)
-    finished.value = res.data.finished
-  } else {
-    loadMoreIndex.value = 2
-  }
+  listData.value.push(...items)
+  finished.value = isFinish
+  isFinish ? (loadMoreIndex.value = 2) : (loadMoreIndex.value = 1)
 }
 const loadMore = () => {
   if (!finished.value) {

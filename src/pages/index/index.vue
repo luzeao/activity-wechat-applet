@@ -181,7 +181,6 @@
 
     <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
-  <getPhone></getPhone>
 </template>
 
 <script setup lang="ts">
