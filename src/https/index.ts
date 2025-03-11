@@ -37,12 +37,10 @@ const httpInterceptor = {
       })
       options.data = data
     }
+    const { config } = useAccountStore()
     // 添加 token 请求头标识
-    const {
-      config: { token },
-    } = useAccountStore()
-    if (token) {
-      options.header.Authorization = `Bearer ${token}`
+    if (isNotEmpty(config.token)) {
+      options.header.Authorization = `Bearer ${config.token}`
     }
   },
 }

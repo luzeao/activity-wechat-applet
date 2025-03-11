@@ -34,7 +34,7 @@
         <view class="describe">分享活动，领红包</view>
         <view
           class="toShare"
-          @click="navigateToPath(`/pages/expert/register/index?channel=${userInfo?.recommendExpertChannel}`)"
+          @click="navigateToPage('/pages/expert/register/index', { channel: userInfo?.recommendExpertChannel })"
           >去参与</view
         >
       </view>
@@ -94,8 +94,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
+import { navigateToPage } from '@/utils/common'
 
 import img_pt from './assets/pt.svg'
 import img_bm from './assets/bm.svg'
@@ -203,12 +204,12 @@ const jumpPagePath = ref<string>('')
  */
 const toNextPage = async (path: string, isAuthMobile: boolean = false, isAuth: boolean = true) => {
   if (!isAuth) {
-    navigateToPath(path)
+    navigateToPage(path)
     return Promise.resolve()
   }
   const { isLogin, isMobile } = await accountStore.checkLoginState()
   if (isLogin) {
-    navigateToPath(path)
+    navigateToPage(path)
     return Promise.resolve()
   }
   uni.hideTabBar()
@@ -218,23 +219,14 @@ const toNextPage = async (path: string, isAuthMobile: boolean = false, isAuth: b
 }
 
 /**
- * 导航跳转页面
- * @param url 跳转路径
- */
-const navigateToPath = (url: string) => {
-  if (url) {
-    uni.navigateTo({ url })
-  }
-}
-
-/**
  * 处理登录成功回调
  * @param param
  */
 const handleOnLogged = ({ openId, isAuthMobile }) => {
+  uni.showTabBar()
   if (!isNeedAuthMobile.value || isAuthMobile) {
     customAuthorizeRef.value?.closePopup()
-    navigateToPath(jumpPagePath.value)
+    navigateToPage(jumpPagePath.value)
   }
 }
 
@@ -243,7 +235,8 @@ const handleOnLogged = ({ openId, isAuthMobile }) => {
  */
 const handleOnAuthorized = () => {
   customAuthorizeRef.value?.closePopup()
-  navigateToPath(jumpPagePath.value)
+  uni.showTabBar()
+  navigateToPage(jumpPagePath.value)
 }
 
 /**
@@ -252,6 +245,7 @@ const handleOnAuthorized = () => {
 const handleOnCancelAuth = () => {
   customAuthorizeRef.value?.closePopup()
   // TODO 弹窗提示处理取消授权
+  uni.showTabBar()
 }
 
 /**
@@ -260,6 +254,7 @@ const handleOnCancelAuth = () => {
 const handleOnAuthFailed = () => {
   customAuthorizeRef.value?.closePopup()
   // TODO 弹窗提示处理授权失败
+  uni.showTabBar()
 }
 
 /**
@@ -318,6 +313,30 @@ const handleScanQRCode = () => {
     },
   })
 }
+
+/**
+ * 刷新当前账户状态
+ */
+const refreshAccountState = async () => {
+  const { isLogin } = await accountStore.checkLoginState()
+  if (isLogin) {
+    accountStore.getAccountConfig()
+  } else {
+    accountStore.clearConfig()
+  }
+}
+
+onLoad(() => {
+  // 回到个人中心刷新页面登录状态
+  refreshAccountState()
+})
+
+onShow(() => {
+  // 回到页面显示TabBar
+  uni.showTabBar()
+  // 回到个人中心刷新页面登录状态
+  refreshAccountState()
+})
 </script>
 
 <style lang="scss">

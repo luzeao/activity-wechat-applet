@@ -42,7 +42,7 @@
           </view>
         </view>
         <view class="footer">
-          <view class="poster btn" @click.stop="showPosterPopop(item)">
+          <view class="poster btn" @click.stop="handleSharePoster(item)">
             <view class="icon">
               <image class="img" src="@/assets/images/pic.svg" mode="widthFix" />
             </view>
@@ -62,38 +62,17 @@
       <view class="text">暂无平台活动~</view>
     </view>
   </view>
-  <!--海报弹窗-->
-  <uni-popup ref="posterPopupRef" type="center" :safe-area="false">
-    <view class="popup-content">
-      <view class="popup-title">活动海报</view>
-      <view class="popup-qrcode">
-        <image :src="posterImageUrl" class="qrcode" mode="widthFix" />
-      </view>
-      <view class="close" @click="closePosterPopup">
-        <image class="img" src="@/assets/images/close.svg" />
-      </view>
-      <view class="popup-share">
-        <view class="item" @click="downloadPosterImage">
-          <view class="icon">
-            <image class="img" src="@/assets/images/load.svg" mode="widthFix" />
-          </view>
-          <view class="text">保存到本地</view>
-        </view>
-      </view>
-    </view>
-  </uni-popup>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { navigateToPage, generatePathQuery } from '@/utils/common'
 import { useLocationStore } from '@/stores'
-import { ActivityTypeEnums } from '@/types/enums.d'
-import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage } from '@dcloudio/uni-app'
+import { toDetail, handleSharePoster } from './common'
 import { getMpActivityRecordAPI } from '@/https/expert'
-import { getActivityInfoCodeHandle, getActivityPosterHandleUrl } from '@/api/activity'
+import { getActivityShareRecordResultAPI } from '@/https/activity'
+import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { SearchMpActivityRecordRequest, MpActivityRecordResponse } from '@/https/expert/index.d'
-import { generateActivitySharePosterFileAPI, getActivityShareRecordResultAPI } from '@/https/activity'
 
 const currentCityName = ref<string>('请选择城市')
 const { getLocation } = useLocationStore()
@@ -154,6 +133,7 @@ onLoad(() => {
     menus: ['shareAppMessage', 'shareTimeline'],
   })
 })
+
 /**
  * 页面下拉刷新
  */
@@ -170,89 +150,6 @@ onReachBottom(() => {
     loadActivityRecord()
   }
 })
-
-/**
- * 跳转详情页面
- * @param item
- */
-const toDetail = (item: MpActivityRecordResponse) => {
-  const { activityId, activityTypeCode } = item
-  switch (item.activityTypeCode) {
-    case ActivityTypeEnums.GroupBuying:
-      navigateToPage('/pages/activity/group/index', { activityId })
-      break
-    case ActivityTypeEnums.Registration:
-      navigateToPage('/pages/activity/enroll/index', { activityId })
-      break
-    case ActivityTypeEnums.Raffle:
-      navigateToPage('/pages/activity/prize/index', { activityId })
-      break
-    case ActivityTypeEnums.Vote:
-      navigateToPage('/pages/activity/vote/index', { activityId })
-      break
-  }
-}
-
-/**
- * 海报显示弹窗组件
- */
-const posterPopupRef = ref(null)
-const posterImageUrl = ref<string>(null)
-const isLoadingPoster = ref<boolean>(false)
-
-/**
- * 显示海报弹窗
- */
-const showPosterPopop = async (item: MpActivityRecordResponse) => {
-  const { activityId, canShared } = item
-  if (!canShared) {
-    return uni.showToast({ title: '当前活动不可分享', icon: 'none' })
-  }
-  // TODO 此处的Loading状态后期优化
-  isLoadingPoster.value = true
-  uni.showLoading()
-  posterPopupRef.value?.open()
-  const { data } = await generateActivitySharePosterFileAPI(activityId)
-  posterImageUrl.value = data
-  isLoadingPoster.value = false
-  uni.hideLoading()
-}
-
-/**
- * 关闭海报弹窗
- */
-const closePosterPopup = async () => {
-  posterPopupRef.value?.close()
-}
-
-/**
- * 下载海报图片到本地
- */
-const downloadPosterImage = () => {
-  uni.downloadFile({
-    url: posterImageUrl.value,
-    success: (res) => {
-      if (res.statusCode === 200) {
-        wx.saveImageToPhotosAlbum({
-          filePath: res.tempFilePath,
-          success: () => {
-            uni.showToast({
-              title: '保存成功',
-              icon: 'success',
-            })
-          },
-          fail: (err) => {
-            uni.showToast({
-              title: '保存失败',
-              icon: 'error',
-            })
-            console.error('保存失败：', err)
-          },
-        })
-      }
-    },
-  })
-}
 
 /**
  * 处理分享给朋友
@@ -484,76 +381,6 @@ onShareAppMessage(async (res) => {
             }
           }
         }
-      }
-    }
-  }
-}
-.popup-content {
-  width: 640rpx;
-  box-sizing: border-box;
-  padding: 40rpx 20rpx;
-  background: #fff;
-  border-radius: 32rpx;
-  position: relative;
-
-  .close {
-    position: absolute;
-    width: 32rpx;
-    height: 32rpx;
-    top: 40rpx;
-    right: 48rpx;
-
-    .img {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-  }
-
-  .popup-title {
-    color: #0d0919;
-    font-size: 34rpx;
-    text-align: center;
-    padding-bottom: 20rpx;
-  }
-
-  .popup-qrcode {
-    width: 100%;
-    height: 800rpx;
-    background: #eaeaea;
-    padding-bottom: 16rpx;
-    border-bottom: 2rpx solid #f5f5f5;
-    overflow: auto;
-    .qrcode {
-      width: 100%;
-    }
-  }
-
-  .popup-share {
-    display: flex;
-    justify-content: center;
-    padding: 70rpx 40rpx 0;
-
-    .item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20rpx;
-      margin: 0;
-
-      .icon {
-        width: 80rpx;
-
-        .img {
-          width: 100%;
-          display: block;
-        }
-      }
-
-      .text {
-        color: #4d4b53;
-        font-size: 24rpx;
-        line-height: 1;
       }
     }
   }
