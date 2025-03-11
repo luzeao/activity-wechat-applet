@@ -2,6 +2,7 @@ import { createSSRApp } from 'vue'
 import pinia from './stores'
 import navigationBar from '@/components/common/navigation-bar.vue'
 import CustomAuth from '@/components/CustomAuthorize/index.vue'
+import CustomLoading from '@/components/CustomLoading/index.vue'
 import '@/assets/scss/main.scss'
 import App from './App.vue'
 export function createApp() {
@@ -9,6 +10,7 @@ export function createApp() {
   app.use(pinia)
   app.component('navigationBar', navigationBar)
   app.component('CustomAuth', CustomAuth)
+  app.component('Loading', CustomLoading)
   return {
     app,
   }
