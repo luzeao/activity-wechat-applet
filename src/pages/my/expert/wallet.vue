@@ -9,21 +9,6 @@
   </navigationBar>
   <view class="bg"></view>
   <view class="wallet-view h-full">
-    <!-- <view class="top flex items-center justify-between">
-      <image class="img" src="@/assets/images/expert-bg.svg" />
-      <view>
-        <view class="text-label">
-          可用提现余额(元)
-          <image src="@/assets/images/viewNum.svg" mode="widthFix" class="viewDetailNum"></image>
-        </view>
-        <view class="text-value"></view>
-      </view>
-      <view class="line"></view>
-      <view>
-        <view class="text-label">昨日回报(元)</view>
-        <view class="text-value"> +{{ yestDayAmount.toFixed(2) }} </view>
-      </view>
-    </view> -->
     <view class="infoCard">
       <view class="balance">
         <view class="label">
@@ -77,9 +62,10 @@
 
 <script setup lang="ts">
 import { ref, reactive, nextTick } from 'vue'
-import { useUserStore } from '@/stores'
+import { useAccountStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { getMpExpertDailyRewardRecordAPI, getMpExpertWalletInfoAPI } from '@/https/expert'
+import { computed } from 'vue'
 
 const nextPage = (url: string) => {
   uni.navigateTo({
@@ -89,8 +75,6 @@ const nextPage = (url: string) => {
 
 const echarts = require('../../../uni_modules/lime-echart/static/echarts.min')
 
-const userStore = useUserStore()
-
 const usableAmount = ref(0)
 const yestDayAmount = ref(0)
 const extractedAmount = ref(0)
@@ -98,7 +82,11 @@ const extractedAmount = ref(0)
 const activeDay = ref<number>(7)
 
 const chartRef = ref<any>(null)
-const viewFlag = ref(false)
+const accountStore = useAccountStore()
+const viewFlag = computed(() => {
+  return accountStore.config.viewAmount
+})
+
 const goBack = () => {
   uni.navigateBack()
 }
@@ -200,7 +188,7 @@ const getExpertWalletData = async () => {
 const getExpertWalletInfoData = async () => {
   const result = await getMpExpertWalletInfoAPI()
   const { usableAmount: usable, yesterdayAmount: yesterday, extractedAmount: expert } = result
-  userStore.updateUsableAmount(usable)
+
   usableAmount.value = usable
   yestDayAmount.value = yesterday
   extractedAmount.value = expert

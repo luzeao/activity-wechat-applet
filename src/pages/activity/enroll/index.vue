@@ -171,7 +171,7 @@ import {
   getActivityQRCodeSceneInfoAPI,
 } from '@/https/activity'
 
-const { checkLoginState } = useAccountStore()
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const sharePopup = ref<any>(null)
 const customAuthorizeRef = ref()
 const activityId = ref<number | string>()
@@ -516,6 +516,7 @@ const init = async (scene: string, options: any) => {
   if (options.activityId) {
     activityId.value = options.activityId
   }
+  accountAuthorizeLogin()
   getActivityInfo(activityId.value)
   handleGetBannerPictures(activityId.value)
   handleGetPictures(activityId.value)

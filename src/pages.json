@@ -71,6 +71,13 @@
             "navigationBarTitleText": "分享记录",
             "enablePullDownRefresh": true
           }
+        },
+        {
+          "path": "wallet/index",
+          "style": {
+            "navigationBarTitleText": "钱包提现",
+            "enablePullDownRefresh": true
+          }
         }
       ]
     },

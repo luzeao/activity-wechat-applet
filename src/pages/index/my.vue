@@ -163,7 +163,7 @@ interface IPageMenu {
 const expertMenuItems: IPageMenu[] = [
   { name: '平台活动', icon: pintai, path: '/pages/expert/activity/index' },
   { name: '分享记录', icon: fenxiang, path: '/pages/expert/activity/share/index' },
-  { name: '我的钱包', icon: wendang, path: '/pages/my/expert/wallet' },
+  { name: '我的钱包', icon: wendang, path: '/pages/expert/wallet/index' },
   { name: '帮助文档', icon: bangzhu, path: '/pages/expert/register/index' },
 ]
 
@@ -223,7 +223,6 @@ const toNextPage = async (path: string, isAuthMobile: boolean = false, isAuth: b
  * @param param
  */
 const handleOnLogged = ({ openId, isAuthMobile }) => {
-  uni.showTabBar()
   if (!isNeedAuthMobile.value || isAuthMobile) {
     customAuthorizeRef.value?.closePopup()
     navigateToPage(jumpPagePath.value)
@@ -245,7 +244,6 @@ const handleOnAuthorized = () => {
 const handleOnCancelAuth = () => {
   customAuthorizeRef.value?.closePopup()
   // TODO 弹窗提示处理取消授权
-  uni.showTabBar()
 }
 
 /**
@@ -254,7 +252,6 @@ const handleOnCancelAuth = () => {
 const handleOnAuthFailed = () => {
   customAuthorizeRef.value?.closePopup()
   // TODO 弹窗提示处理授权失败
-  uni.showTabBar()
 }
 
 /**

@@ -31,7 +31,7 @@ const isLoadAccountConfig = ref<boolean>(false)
 const isRefresh = ref<boolean>(false)
 const isVerifyAuthorize = ref<boolean>(false)
 
-const { signIn, authMobile } = useAccountStore()
+const { signIn, authMobile, accountAuthorizeLogin } = useAccountStore()
 
 const emits = defineEmits<{
   (e: 'onLogged', value: { openId: string; isAuthMobile: boolean }): void
@@ -97,28 +97,25 @@ watch(isRefresh, (val) => {
  * 处理微信授权登录
  */
 const handleWxLogin = () => {
-  wx.login({
-    async success({ code }) {
-      if (code) {
-        const { openId, isAuthMobile } = await signIn(code)
-        isLoadAccountConfig.value = true
-        emits('onLogged', { openId, isAuthMobile })
-        // 是否进行绑定手机号码操作
-        if (isVerifyAuthorize.value) {
-          if (isAuthMobile) {
-            emits('onAuthorized')
-          } else {
-            switchViewData(false)
-          }
+  accountAuthorizeLogin().then(
+    (res) => {
+      const { openId, isAuthMobile } = res
+      isLoadAccountConfig.value = true
+      emits('onLogged', { openId, isAuthMobile })
+      // 是否进行绑定手机号码操作
+      if (isVerifyAuthorize.value) {
+        if (isAuthMobile) {
+          emits('onAuthorized')
+        } else {
+          switchViewData(false)
         }
-      } else {
-        emits('onLoginFailed', { errCode: -1, errMsg: 'wx.login获取code失败!' })
       }
     },
-    fail({ errMsg, errno }) {
-      emits('onLoginFailed', { errCode: errno, errMsg })
+    (err) => {
+      const { errCode, errMsg } = err
+      emits('onLoginFailed', { errCode, errMsg })
     },
-  })
+  )
 }
 
 /**

@@ -46,6 +46,11 @@ export interface IAccountConfig {
   promoter: boolean
 
   /**
+   * 是否查看金额
+   */
+  viewAmount: boolean
+
+  /**
    * 开启推荐达人
    */
   enableRecommendExpert: boolean
@@ -87,6 +92,7 @@ export const useAccountStore = defineStore(
       gender: null,
       avatarUrl: null,
       promoter: false,
+      viewAmount: true,
       enableRecommendExpert: false,
       recommendExpertChannel: null,
     })
@@ -155,6 +161,28 @@ export const useAccountStore = defineStore(
     }
 
     /**
+     * 用户授权登录
+     * @returns
+     */
+    const accountAuthorizeLogin = (): { openId: string; isAuthMobile: boolean } => {
+      return new Promise((resolve, reject) => {
+        wx.login({
+          async success({ code }) {
+            if (code) {
+              const { openId, isAuthMobile } = await signIn(code)
+              return resolve({ openId, isAuthMobile })
+            } else {
+              return reject({ errCode: -1, errMsg: 'wx.login获取code失败!' })
+            }
+          },
+          fail({ errMsg, errno }) {
+            return reject({ errCode: errno, errMsg })
+          },
+        })
+      })
+    }
+
+    /**
      * 用户退出登录
      */
     const signOut = async () => {
@@ -162,6 +190,14 @@ export const useAccountStore = defineStore(
       if (state) {
         clearConfig()
       }
+    }
+
+    /**
+     * 设置是否查看金额
+     * @param isView 是否查看
+     */
+    const setViewAmount = (isView: boolean) => {
+      config.viewAmount = isView
     }
 
     /**
@@ -175,6 +211,7 @@ export const useAccountStore = defineStore(
       config.avatarUrl = null
       config.gender = null
       config.promoter = false
+      config.viewAmount = true
       config.enableRecommendExpert = false
       config.recommendExpertChannel = null
     }
@@ -185,6 +222,8 @@ export const useAccountStore = defineStore(
       authMobile,
       getAccountConfig,
       checkLoginState,
+      accountAuthorizeLogin,
+      setViewAmount,
       clearConfig,
       signOut,
     }
