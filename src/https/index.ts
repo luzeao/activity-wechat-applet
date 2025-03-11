@@ -12,9 +12,7 @@ const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
     // 非 http 开头需拼接地址
     if (!options.url.startsWith('http')) {
-      console.log('options.url before>>>', options.url)
       options.url = baseURL + options.url
-      console.log('options.url after>>>', options.url)
     }
     options.timeout = 10000
     // 添加请求头标识

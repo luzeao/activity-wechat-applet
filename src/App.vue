@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import { onLaunch, onShow, onHide, onLoad } from '@dcloudio/uni-app'
-import { wxLogin } from '@/core/sign/index'
-// onLaunch(async () => {
-//   console.log('App Launch')
-//   let lohin = await wxLogin()
-//   console.log(lohin, 'lohin')
-// })
-onShow(() => {
-  console.log('App Show')
-})
-onHide(() => {
-  console.log('App Hide')
-})
+import { onShow, onHide } from '@dcloudio/uni-app'
+onShow(() => {})
+onHide(() => {})
 </script>
 <style lang="scss">
 @use '@/uni_modules/uni-scss/variables.scss';

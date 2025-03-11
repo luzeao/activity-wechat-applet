@@ -67,7 +67,7 @@ export interface CityInfoResponse {
   /**
    * 城市名称
    */
-  cityName: number
+  cityName: string
 }
 
 /**

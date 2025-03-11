@@ -32,7 +32,7 @@
           <view
             v-for="(item, index) in groupList"
             :key="index"
-            :class="['record-item', item.status]"
+            :class="['record-item', item.orderStateCode]"
             @click="toDetail(item)"
           >
             <text :class="['status', `type_${item.orderStateCode}`]">
@@ -53,10 +53,6 @@
               <view class="goods-info">
                 <view class="goods-title">{{ item.orderSubjectName }}</view>
                 <view class="price"> ¥ {{ item.orderAmount }} </view>
-                <!-- <view class="location" v-if="[1, 4].includes(item.orderStateCode)">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
-                <view class="text"> {{ item.activityAddress }}</view>
-              </view> -->
                 <view class="time"> 订单时间：{{ item.orderTime }} </view>
               </view>
             </view>
@@ -68,46 +64,33 @@
               </view>
             </view>
             <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
-            <!-- <view class="more-btn" v-if="item.orderStateCode === 1">
-            <view class="activity-time">
-              <text>剩余支付时间：</text>
-              <text>
-                {{ getCountdownTime(item.paymentExpireTime) }}
-              </text>
-            </view>
-            <view class="btns-group">
-              <view class="pay-btn" @click="cancelOrder(item)">取消订单</view>
-              <view class="pay-btn" @click="payOrder(item)">立即支付</view>
-            </view>
-          </view> -->
           </view>
         </template>
       </view>
     </scroll-view>
-    <!-- <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin> -->
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, onUnmounted, watch } from 'vue'
+import { ref, onMounted, reactive, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import { getCustomerOrderRecords, cancelOrderpending, payOrderpending } from '@/api/group'
 import { payment } from '@/utils/common'
-import { checkAndGetUserInfo } from '@/utils/user'
 import emptyImg from '../static/images/order-empty.png'
-// const loginPopupFlag = ref(false)
-const toDetail = (item: any) => {
+import {
+  cancelCustomerPendingOrderAPI,
+  getCustomerPrePayOrderAPI,
+  getCustomerTransactionOrderRecordAPI,
+} from '@/https/customer'
+import { CustomerTransactionOrderRecordResponse } from '@/https/customer/index.d'
+const toDetail = (item: CustomerTransactionOrderRecordResponse) => {
   if (!item.existedDetails) return
   uni.navigateTo({
     url: '/pages/my/order-details/detail?orderId=' + item.orderId,
   })
 }
 const payOrder = async (item: any) => {
-  const res: any = await payOrderpending(item.orderId)
-  console.log(res, 'res')
-  payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-    console.log(isPaid, 'isPaid')
-
+  const result = await getCustomerPrePayOrderAPI(item.orderId)
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
       // 支付成功，跳转到成功页面
       uni.navigateTo({
@@ -122,12 +105,7 @@ const payOrder = async (item: any) => {
     }
   })
 }
-const key_map: any = {
-  1: 'not-started',
-  2: 'not-red',
-  3: 'not-gray',
-  4: 'not-started',
-}
+
 const cancelOrder = (item: any) => {
   uni.showModal({
     title: '提示',
@@ -135,12 +113,15 @@ const cancelOrder = (item: any) => {
     success: async (res) => {
       if (res.confirm) {
         uni.showLoading({ title: '取消中...' })
-        const res = await cancelOrderpending(item.orderId)
-        if (res.code === 2000) {
+        const {
+          data: { state },
+          msg,
+        } = await cancelCustomerPendingOrderAPI(item.orderId)
+        if (state) {
           uni.showToast({ title: '取消成功' })
-          loadGroupList(currentTab.value)
+          loadGroupList()
         } else {
-          uni.showToast({ title: res.msg })
+          uni.showToast({ title: msg })
         }
       }
     },
@@ -150,7 +131,7 @@ const cancelOrder = (item: any) => {
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待支付', '已支付', '已超时', '已取消']
-const groupList = ref<any>([])
+const groupList = ref<CustomerTransactionOrderRecordResponse[]>([])
 
 const isRefreshing = ref(false)
 const isLoading = ref(false)
@@ -167,15 +148,7 @@ const STATE_MAP: any = {
   3: 2, // 已过期
   4: 3, // 已取消
 }
-const confirmOrder = async () => {
-  console.log(res, 'res')
-  popup.value.close()
-
-  // console.log(res, 'res');
-}
 const switchTab = (index: any) => {
-  console.log('切换状态')
-
   formModel.pageIndex = 1
   currentTab.value = index
   const orderState = STATE_MAP[index]
@@ -185,7 +158,7 @@ const switchTab = (index: any) => {
     formModel.orderState = orderState
   }
 
-  loadGroupList(index)
+  loadGroupList()
 }
 
 // 修改表单模型
@@ -197,60 +170,39 @@ const formModel = reactive<any>({
 
 // 刷新方法
 const onRefresh = async () => {
-  console.log('刷新方法')
-
   isRefreshing.value = true
   formModel.pageIndex = 1
-  await loadGroupList(currentTab.value)
+  await loadGroupList()
   isRefreshing.value = false
 }
 
 // 加载更多
 const loadMore = async () => {
-  console.log('加载更多')
-
   if (isLoading.value || !hasMore.value) return
   isLoading.value = true
   formModel.pageIndex++
-  await loadGroupList(currentTab.value, true)
+  await loadGroupList(true)
   isLoading.value = false
 }
 
 const reFetch = ref(false)
 // 修改加载列表方法
-const loadGroupList = async (tabIndex, isLoadMore = false) => {
-  console.log('-----------------------------2')
-
+const loadGroupList = async (isLoadMore = false) => {
   try {
     loading.value = true
-    console.log(formModel, 'formModel')
-
-    const res: any = await getCustomerOrderRecords(formModel)
-    if (res.data) {
-      if (!isLoadMore) {
-        groupList.value = res.data.items || []
-      } else {
-        groupList.value = [...groupList.value, ...(res.data.items || [])]
-      }
-      hasMore.value = res.data.total
+    const { items, finished } = await getCustomerTransactionOrderRecordAPI(formModel)
+    if (!isLoadMore) {
+      groupList.value = items || []
+    } else {
+      groupList.value = [...groupList.value, ...(items || [])]
     }
+    hasMore.value = !finished
   } catch (error) {
-    // uni.showToast({
-    //   title: '加载失败',
-    //   icon: 'none',
-    // })
     reFetch.value = true
   } finally {
     loading.value = false
   }
 }
-// watch(
-//   [reFetch],
-//   () => {
-//     loadGroupList(currentTab.value)
-//   },
-//   { immediate: false },
-// )
 
 const timer = ref(null)
 const getCountdownTime = (expireTime: string) => {
@@ -269,17 +221,9 @@ const getCountdownTime = (expireTime: string) => {
   return `${minutes}分${seconds}秒`
 }
 
-const init = async () => {
-  const userInfo: any = await checkAndGetUserInfo(() => {
-    loadGroupList(currentTab.value)
-  })
-  if (userInfo) {
-    loadGroupList(currentTab.value)
-  }
-}
 // 生命周期
 onMounted(() => {
-  init()
+  loadGroupList()
 
   // 每秒更新倒计时
   timer.value = setInterval(() => {

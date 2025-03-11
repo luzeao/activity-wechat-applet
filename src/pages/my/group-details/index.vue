@@ -118,11 +118,11 @@
 <script setup lang="ts">
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
-import { getGroupBuyActivityCustomerGroupRecords } from '@/api/group'
 import arans from '@/assets/icons/avatar.svg'
-import dizhi from '@/assets/images/pos.svg'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import emptyImg from '../static/images/group-empty.png'
+import { getCustomerGroupBuyingActivityRecordAPI } from '@/https/activity/group.buying'
+import { CustomerGroupBuyingActivityRecordResponse } from '@/https/activity/group.buying/index.d'
 const sharePopup = ref<any>(null)
 const shareData = ref({
   title: '',
@@ -135,8 +135,8 @@ const shareData = ref({
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']
-const groupList = ref<any>([])
-const goDetail = (item: any) => {
+const groupList = ref<CustomerGroupBuyingActivityRecordResponse[]>([])
+const goDetail = (item: CustomerGroupBuyingActivityRecordResponse) => {
   uni.navigateTo({
     url: `/pages/activity/group/index?activityId=${item.activityId}`,
   })
@@ -157,7 +157,7 @@ const switchTab = (index: any) => {
     formModel.groupRecordState = index
   }
   // 这里可以根据tab切换加载不同的数据
-  loadGroupList(index)
+  loadGroupList()
 }
 
 // 修改表单模型
@@ -171,7 +171,7 @@ const formModel = reactive({
 const onRefresh = async () => {
   isRefreshing.value = true
   formModel.pageIndex = 1
-  await loadGroupList(currentTab.value)
+  await loadGroupList()
   isRefreshing.value = false
 }
 
@@ -180,23 +180,22 @@ const loadMore = async () => {
   if (isLoading.value || !hasMore.value) return
   isLoading.value = true
   formModel.pageIndex++
-  await loadGroupList(currentTab.value, true)
+  await loadGroupList(true)
   isLoading.value = false
 }
 
 // 修改加载列表方法
-const loadGroupList = async (tabIndex: any, isLoadMore = false) => {
+const loadGroupList = async (isLoadMore = false) => {
   try {
     loading.value = true
-    const res: any = await getGroupBuyActivityCustomerGroupRecords(formModel)
-    if (res.data) {
-      if (!isLoadMore) {
-        groupList.value = res.data.items || []
-      } else {
-        groupList.value = [...groupList.value, ...(res.data.items || [])]
-      }
-      hasMore.value = res.data.total
+    const { items, finished } = await getCustomerGroupBuyingActivityRecordAPI(formModel)
+
+    if (!isLoadMore) {
+      groupList.value = items || []
+    } else {
+      groupList.value = groupList.value.concat(items || [])
     }
+    hasMore.value = !finished
   } catch (error) {
     uni.showToast({
       title: '加载失败',
@@ -248,7 +247,7 @@ onLoad((options: any) => {
 })
 // 生命周期
 onMounted(() => {
-  loadGroupList(currentTab.value)
+  loadGroupList()
 })
 </script>
 

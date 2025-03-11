@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ProjectFileDirectoryEnums } from '@/api/oss.d'
+import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import AvatarBg from '@/assets/images/avatar-bg.png'
 
@@ -31,7 +31,7 @@ const emits = defineEmits<{
   (e: 'uploaded', value: string): void
 }>()
 
-const { httpUploadFile } = useUploadFile(ProjectFileDirectoryEnums.AgencyMerchantCAvatar)
+const { httpUploadFile } = useUploadFile(ProjectFileDirectoryEnums.MpCustomerAvatar)
 
 const handleChooseAvatarUpload = async (e) => {
   const rawFile = e.detail.avatarUrl

@@ -1,4 +1,4 @@
-import { apiHomeCityPoint } from '@/api/activity'
+import { getCityInfoByPointAPI } from '@/https/component'
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 interface LocationState {
@@ -24,16 +24,15 @@ export const useLocationStore = defineStore(
         uni.getLocation({
           type: 'wgs84',
           success: async ({ longitude: lng, latitude: lat }) => {
-            // console.log(lng, lat, 'getLocation')
-            const { data } = await apiHomeCityPoint({
+            const { cityId: id, cityName: name } = await getCityInfoByPointAPI({
               lng,
               lat,
             })
             const result: LocationState = {
               longitude: lng,
               latitude: lat,
-              cityName: data.cityName,
-              cityId: data.cityId,
+              cityName: name,
+              cityId: id,
             }
             resolve(result)
           },

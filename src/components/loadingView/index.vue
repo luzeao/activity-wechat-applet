@@ -42,9 +42,7 @@ const hideLoading = () => {
   // uni.hideLoading()
 }
 
-onMounted(() => {
-  console.log('loading-view-props', props)
-})
+onMounted(() => {})
 
 defineExpose({
   showLoading,

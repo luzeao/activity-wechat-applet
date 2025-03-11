@@ -1,5 +1,4 @@
 import { useUserStore } from '@/stores'
-import { wxLogin } from '@/core/sign/index'
 import { isNotEmpty } from '@/utils/common'
 
 // const baseURL = process.env.NODE_ENV === 'development' ? '' : import.meta.env.VITE_HTTP

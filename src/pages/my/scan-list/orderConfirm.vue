@@ -82,22 +82,29 @@
       </view>
       <button class="confirm-btn" @click.stop="confirmPurchase">确认购买</button>
     </view>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-logged="handleOnLogged"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { getScanCodeRegisterAgencyData, CoursePackage } from '@/api/group'
+import { getScanCodeRegisterInfoAPI, submitPurchaseCoursePackageAPI } from '@/https/scan.code.register/indext'
+import { useAccountStore } from '@/stores'
 import { payment } from '@/utils/common'
-import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
-const loginPopupFlag = ref(false)
-
+const { checkLoginState } = useAccountStore()
+const customAuthorizeRef = ref()
 const storeId = ref<any>(0)
 const navTitle = ref('订单确认')
-
 const agencyData = ref<any>({})
 const cardList = ref<any>([])
 const goBack = () => {
@@ -105,40 +112,52 @@ const goBack = () => {
 }
 
 const getScanCodeRegisterAgency = async () => {
-  const res = await getScanCodeRegisterAgencyData(storeId.value)
-  console.log(res)
-  if (res.code === 2000) {
-    agencyData.value = res.data
-  }
+  const result = await getScanCodeRegisterInfoAPI(storeId.value)
+
+  agencyData.value = result
 }
-const confirmPurchase = async () => {
-  const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return (loginPopupFlag.value = true)
-  const res = await CoursePackage({
+/**
+ * 处理授权弹窗关闭
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+
+const handleOnLogged = async () => {
+  const data = await submitPurchaseCoursePackageAPI({
     storeId: storeId.value,
     coursePackageId: cardList.value.coursePackageId,
   })
-  if (res.code === 2000) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 支付成功后的业务逻辑
-        uni.navigateTo({
-          url: `/pages/my/scan-list/payStatus?status=1`,
-        })
-      } else {
-        // 支付失败后的业务逻辑
-        uni.showToast({
-          title: '支付未完成',
-        })
-        uni.reLaunch({
-          url: '/pages/my/scan-list/payStatus?status=2',
-        })
-      }
-    })
-  } else {
+  const { successful, message } = data
+  if (!successful) {
     uni.showToast({
-      title: res.msg,
+      title: message,
+      icon: 'none',
     })
+    return
+  }
+  payment(data, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 支付成功后的业务逻辑
+      uni.navigateTo({
+        url: `/pages/my/scan-list/payStatus?status=1`,
+      })
+    } else {
+      // 支付失败后的业务逻辑
+      uni.showToast({
+        title: '支付未完成',
+      })
+      uni.reLaunch({
+        url: '/pages/my/scan-list/payStatus?status=2',
+      })
+    }
+  })
+}
+const confirmPurchase = async () => {
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
   }
 }
 

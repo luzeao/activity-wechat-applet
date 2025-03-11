@@ -19,7 +19,6 @@ import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 const text = ref('继续投票')
 onLoad((options: any) => {
-  console.log(options, 'options')
   text.value = options.text || '继续投票'
 })
 const viewRecord = () => {

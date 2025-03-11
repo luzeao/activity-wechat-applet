@@ -1,5 +1,5 @@
 import { useCommonStore } from '@/stores'
-import { apiHomeCityPoint } from '@/api/activity'
+import { getCityInfoByPointAPI } from '@/https/component'
 export function uniGetLocation() {
   return new Promise<{
     lng: number
@@ -12,12 +12,11 @@ export function uniGetLocation() {
         const params = { lng: res.longitude, lat: res.latitude }
         commonStore.setCommonData(params, ['lng', 'lat'])
         // 调用后端接口根据得到的经纬度获取地址
-        // console.log(res, '根据经纬度获取地址')
+
         resolve(params)
       },
       // 若用户点击拒绝获取位置则弹出提示
       fail: (err) => {
-        console.log(err)
         uni.showModal({
           content: '检测到您没打开获取位置功能权限，是否去设置打开？',
           confirmText: '确认',
@@ -31,9 +30,7 @@ export function uniGetLocation() {
                     icon: 'none',
                   })
                 },
-                fail: (err) => {
-                  console.log(err)
-                },
+                fail: (err) => {},
               })
             } else {
               uni.showToast({
@@ -75,26 +72,24 @@ export const useCustomLocation = () => {
     const { lat, lng } = await getLocation()
 
     try {
-      const res = await apiHomeCityPoint<Record<string, any>>({
+      const data = await getCityInfoByPointAPI({
         lat,
         lng,
       })
-      const { data, code } = res
-      if (code == 2000) {
-        commonStore.setCommonData(data, [
-          'cityId',
-          'cityName',
-          'districtId',
-          'districtName',
-          'provinceId',
-          'provinceName',
-          'streetName',
-        ])
-        return {
-          ...data,
-          lat,
-          lng,
-        }
+
+      commonStore.setCommonData(data, [
+        'cityId',
+        'cityName',
+        'districtId',
+        'districtName',
+        'provinceId',
+        'provinceName',
+        'streetName',
+      ])
+      return {
+        ...data,
+        lat,
+        lng,
       }
     } catch (e) {
       console.log(e)

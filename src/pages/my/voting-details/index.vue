@@ -29,7 +29,7 @@
         <view
           v-for="(item, index) in groupList"
           :key="index"
-          :class="['record-item', item.status]"
+          :class="['record-item', item.activityStateCode]"
           @click="goToActivityDetails(item.activityId)"
         >
           <text :class="['status', `type_${item.activityStateCode}`]">
@@ -64,16 +64,6 @@
 
           <view class="footer">
             <view class="price"> 实付：{{ item.orderAmount }} </view>
-            <!-- <view class="activity-time">
-              <view> 活动时间： </view>
-              <view>
-                {{ item.activityDateTime }}
-              </view>
-            </view>
-            <view class="more-btns" @click.stop="goHome()">
-              查看更多活动
-              <uni-icons type="right" size="12"></uni-icons>
-            </view> -->
           </view>
 
           <view class="other">
@@ -91,36 +81,25 @@
   </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { getCustomerRegistrationRecords } from '@/api/group'
-import dizhi from '@/assets/images/pos.svg'
+
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import emptyImg from '../static/images/enroll-empty.png'
+import { getCustomerActivityRegistrationRecordAPI } from '@/https/activity/registration'
+import { CustomerActivityRegistrationRecordResponse } from '@/https/activity/registration/index.d'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未开始', '进行中', '已结束']
-const groupList = ref([
-  // {
-  //   agencyName: '江汉篮球馆',
-  //   status: '拼单成功',
-  //   image: dizhi,
-  //   title: '标题名称标题名称标题名称标题名称标题名称标',
-  //   location: '安徽淮北市濉溪县恒大名都西门江汉篮球馆',
-  //   participant: '张三',
-  //   totalPrice: '29.90',
-  //   actualPrice: '9.90',
-  // },
-  // 可以添加更多数据
-])
 
+const groupList = ref<CustomerActivityRegistrationRecordResponse[]>([])
 const isRefreshing = ref(false)
 const isLoading = ref(false)
 const hasMore = ref(true)
 
 // 添加loading状态
 const loading = ref(false)
-const switchTab = (index) => {
+const switchTab = (index: number) => {
   formModel.pageIndex = 1
   formModel.pageSize = 10
   currentTab.value = index
@@ -129,10 +108,9 @@ const switchTab = (index) => {
   } else {
     formModel.activityState = index + 1
   }
-  loadGroupList(index)
+  loadGroupList()
 }
-const goToActivityDetails = (activityId) => {
-  console.log(activityId, '活动id')
+const goToActivityDetails = (activityId: number) => {
   uni.navigateTo({
     url: `/pages/activity/enroll/index?activityId=${activityId}`,
   })
@@ -154,7 +132,7 @@ const formModel = reactive({
 const onRefresh = async () => {
   isRefreshing.value = true
   formModel.pageIndex = 1
-  await loadGroupList(currentTab.value)
+  await loadGroupList()
   isRefreshing.value = false
 }
 
@@ -163,23 +141,22 @@ const loadMore = async () => {
   if (isLoading.value || !hasMore.value) return
   isLoading.value = true
   formModel.pageIndex++
-  await loadGroupList(currentTab.value, true)
+  await loadGroupList(true)
   isLoading.value = false
 }
 
 // 修改加载列表方法
-const loadGroupList = async (tabIndex, isLoadMore = false) => {
+const loadGroupList = async (isLoadMore = false) => {
   try {
     loading.value = true
-    const res = await getCustomerRegistrationRecords(formModel)
-    if (res.data) {
-      if (!isLoadMore) {
-        groupList.value = res.data.items || []
-      } else {
-        groupList.value = [...groupList.value, ...(res.data.items || [])]
-      }
-      hasMore.value = res.data.total
+    const { items, finished } = await getCustomerActivityRegistrationRecordAPI(formModel)
+
+    if (!isLoadMore) {
+      groupList.value = items || []
+    } else {
+      groupList.value = groupList.value.concat(items || [])
     }
+    hasMore.value = !finished
   } catch (error) {
     uni.showToast({
       title: '加载失败',
@@ -192,7 +169,7 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
 
 // 生命周期
 onMounted(() => {
-  loadGroupList(currentTab.value)
+  loadGroupList()
 })
 </script>
 
@@ -254,13 +231,13 @@ onMounted(() => {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
 
   .record-item {
     background: #fff;
     border-radius: 16rpx;
     overflow: hidden;
     position: relative;
+    margin-bottom: 20rpx;
 
     .status {
       top: 0;

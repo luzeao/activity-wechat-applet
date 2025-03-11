@@ -25,7 +25,7 @@
 
     <view class="trueTable">
       <image class="tBg" src="@/assets/images/tureTable.svg" mode="widthFix" />
-      <view class="tableContainer">
+      <view class="tableContainer" v-if="activityInfo">
         <view :class="['item', { active: currentIndex === index }]" v-for="(item, index) in prizeList" :key="index">
           <template v-if="index === 4">
             <template v-if="activityInfo.activityStateCode === 4 || activityInfo.activityStateCode === 1">
@@ -93,7 +93,7 @@
           </view>
           <view class="title">恭喜获得{{ winningval.prizeName }}奖品</view>
           <view class="notice"> 可在个人中心——中奖记录中查看 </view>
-          <view class="describe" v-if="activityInfo.exchangeRemarks">
+          <view class="describe" v-if="activityInfo && activityInfo.exchangeRemarks">
             兑奖说明：{{ activityInfo.exchangeRemarks }}
           </view>
           <view class="button" @click="openclose"> 我知道了 </view>
@@ -104,7 +104,7 @@
     <view
       class="beMember"
       @click="nextPage('/pages/expert/register/index?channel=' + activityInfo.recommendExpertChannel)"
-      v-if="activityInfo.enableRecommendExpert"
+      v-if="activityInfo && activityInfo.enableRecommendExpert"
     >
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
@@ -268,6 +268,8 @@ const toWinningPrize = async () => {
 }
 const handelActivePrizeDetail = async (activityId: number) => {
   activityInfo.value = await getRaffleActivityInfoAPI(activityId)
+  console.log(activityInfo.value, 'handelActivePrizeDetail=>>>handelActivePrizeDetail')
+
   const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
   if (isNotEmpty(backgroundMusic)) {
     initAudio(backgroundMusic)
@@ -327,7 +329,6 @@ function frame() {
     clearTimeout(timer)
     // 随机选择一个位置停止
     const randomIndex = getRandomNumber(0, order.length - 1)
-    console.log('随机数', randomIndex)
 
     currentIndex.value = order[randomIndex]
     nextTick(() => {

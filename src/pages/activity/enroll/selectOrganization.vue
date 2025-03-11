@@ -280,7 +280,6 @@ const toPay = async () => {
         uni.navigateTo({
           url: '/pages/activity/enroll/successful',
         })
-        console.log('用户完成支付')
       } else {
         // 支付失败后的业务逻辑
         uni.showToast({
@@ -296,7 +295,6 @@ const toPay = async () => {
 }
 
 onLoad((options: any) => {
-  // console.log(options.cityId);
   activityCityId.value = options.cityId
 
   activityId.value = options.activityId

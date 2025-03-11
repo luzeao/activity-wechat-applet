@@ -90,13 +90,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { getCoursePackageRecords, getScanCodeRegisterAgencyData } from '@/api/group'
+import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useActivityStore } from '@/stores/activity'
 import { storeToRefs } from 'pinia'
-import { checkAndGetUserInfo, checkUserState } from '@/utils/user'
 import { useAccountStore } from '@/stores'
+import {
+  getAgencyPurchasableCoursePackageRecordAPI,
+  getScanCodeRegisterInfoAPI,
+} from '@/https/scan.code.register/indext'
 const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
 
@@ -109,14 +111,14 @@ onLoad((options: any) => {
   }
   getstoreinfo(storeId.value)
 })
-const agencyId = ref('')
-const storeId = ref('')
+const agencyId = ref<number>()
+const storeId = ref<number>()
 const storeInfo = ref()
 const getstoreinfo = async (storeId: any) => {
-  const res: any = await getScanCodeRegisterAgencyData(storeId)
-  console.log(res, '获取商家信息')
-  agencyId.value = res.data.agencyId
-  storeInfo.value = res.data
+  const result = await getScanCodeRegisterInfoAPI(storeId)
+  const { agencyId: id } = result
+  agencyId.value = id
+  storeInfo.value = result
   uni.setNavigationBarTitle({
     title: storeInfo.value.storeName,
   })
@@ -135,9 +137,8 @@ const getCoursePackage = async () => {
     agencyId: agencyId.value,
     coursePackageType: coursePackageType.value,
   }
-  const res: any = await getCoursePackageRecords(params)
-  cardList.value = res.data.items
-  console.log(res, '获取课程包')
+  const { items } = await getAgencyPurchasableCoursePackageRecordAPI(params)
+  cardList.value = items
 }
 // 状态定义
 const tabs = ref([

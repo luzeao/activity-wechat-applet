@@ -30,8 +30,8 @@ export const getSelectorOptionsAPI = (data: SearchSelectorOptionRequest): SetsRe
  */
 export const getCityInfoByPointAPI = (data: PointInfoRequest): CityInfoResponse => {
   return httpData<CityInfoResponse>({
-    url: '/api/component/city/info',
-    method: 'GET',
+    url: '/api/component/city/point',
+    method: 'POST',
     data,
   })
 }

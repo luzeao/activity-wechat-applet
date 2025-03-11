@@ -93,12 +93,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, nextTick } from 'vue'
-import { getCustomerWinningRecords, getCustomerWinningRecordDetail } from '@/api/group'
-import dizhi from '@/assets/images/pos.svg'
+import { ref, onMounted, reactive } from 'vue'
 import UQRCode from 'uqrcodejs'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import emptyImg from '../static/images/prize-empty.png'
+import {
+  getCustomerActivityRaffleWinningRecordAPI,
+  getCustomerActivityRaffleWinningRecordInfoAPI,
+} from '@/https/activity/raffle'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未领取', '已领取']
@@ -127,7 +129,7 @@ const goHome = () => {
   })
 }
 const popup = ref(null)
-const recordDetail = reactive({
+const recordDetail = ref({
   verificationCode: '',
   exchangeRemarks: '',
 })
@@ -140,21 +142,17 @@ const orderItemClick = (item) => {
     const ctx = uni.createCanvasContext('qrcode', this)
     qr.canvasContext = ctx
     qr.drawCanvas()
-    console.log(qr, '二维码')
   } catch (error) {
     console.error('生成二维码失败:', error)
   }
-  console.log(item, '二维码')
 
   popup.value.open()
   // state.selectInfo = item;
   // poolPopup.value?.open('center');
 }
 const showPopup = async (item) => {
-  const res = await getCustomerWinningRecordDetail(item.recordId)
-  Object.assign(recordDetail, res.data)
-  orderItemClick(recordDetail.verificationCode)
-  nextTick(() => {})
+  recordDetail.value = await getCustomerActivityRaffleWinningRecordInfoAPI(item.recordId)
+  orderItemClick(recordDetail.value.verificationCode)
 }
 const isRefreshing = ref(false)
 const isLoading = ref(false)
@@ -173,7 +171,7 @@ const switchTab = (index) => {
   } else {
     formModel.received = true
   }
-  loadGroupList(index)
+  loadGroupList()
 }
 
 // 修改表单模型
@@ -186,7 +184,7 @@ const formModel = reactive({
 const onRefresh = async () => {
   isRefreshing.value = true
   formModel.pageIndex = 1
-  await loadGroupList(currentTab.value)
+  await loadGroupList()
   isRefreshing.value = false
 }
 
@@ -195,25 +193,21 @@ const loadMore = async () => {
   if (isLoading.value || !hasMore.value) return
   isLoading.value = true
   formModel.pageIndex++
-  await loadGroupList(currentTab.value, true)
+  await loadGroupList(true)
   isLoading.value = false
 }
 
 // 修改加载列表方法
-const loadGroupList = async (tabIndex, isLoadMore = false) => {
+const loadGroupList = async (isLoadMore = false) => {
   try {
     loading.value = true
-    console.log(formModel, '000')
-
-    const res = await getCustomerWinningRecords(formModel)
-    if (res.data) {
-      if (!isLoadMore) {
-        groupList.value = res.data.items || []
-      } else {
-        groupList.value = [...groupList.value, ...(res.data.items || [])]
-      }
-      hasMore.value = res.data.total
+    const { items, finished } = await getCustomerActivityRaffleWinningRecordAPI(formModel)
+    if (!isLoadMore) {
+      groupList.value = items || []
+    } else {
+      groupList.value = groupList.value.concat(items || [])
     }
+    hasMore.value = !finished
   } catch (error) {
     uni.showToast({
       title: '加载失败',
@@ -226,7 +220,7 @@ const loadGroupList = async (tabIndex, isLoadMore = false) => {
 
 // 生命周期
 onMounted(() => {
-  loadGroupList(currentTab.value)
+  loadGroupList()
 })
 </script>
 

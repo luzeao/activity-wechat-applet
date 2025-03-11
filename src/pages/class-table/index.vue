@@ -128,8 +128,6 @@ const selectDay = (day: any) => {
 }
 
 const dateChange = (days: Date | string) => {
-  console.log(days)
-
   if (!studentId.value) return
   getCalendarRecords(days)
 }

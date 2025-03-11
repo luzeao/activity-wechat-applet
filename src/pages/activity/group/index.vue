@@ -270,7 +270,6 @@ const handleGetActivity = async (activityId: any) => {
   await handleGetBannerPictures(activityId)
   shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
   Object.assign(details, data)
-  console.log(details, '拼团活动详情')
   if (details.backgroundMusic) {
     initAudio(details.backgroundMusic)
     hasBackgroundMusic.value = true
@@ -281,13 +280,13 @@ const handleGetActivity = async (activityId: any) => {
     let endTime = new Date(formattedEndTime).getTime()
     let nowTime = new Date().getTime()
     let time = endTime - nowTime
-    console.log(time, 'time')
+
     //转成时分秒
     let day = Math.floor(time / (1000 * 60 * 60 * 24))
     let hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
     let minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
     let seconds = Math.floor((time % (1000 * 60)) / 1000)
-    console.log(day, hours, minutes, seconds, '时分秒')
+
     newTime.value = { day, hours, minutes, seconds, time }
     // 每秒更新一次
     interval = setInterval(() => {

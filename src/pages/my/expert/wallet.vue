@@ -66,7 +66,7 @@
           <view :class="['btn', activeDay === 30 && 'active']" @click="checkDay(30)">30天</view>
         </view>
       </view>
-      <view style="width: 650rpx; height: 500rpx"><l-echart ref="chartRef" :is-disable-scroll="true"></l-echart></view>
+      <view style="width: 650rpx; height: 500rpx"><l-echart ref="chartRef"></l-echart></view>
     </view>
 
     <view class="footer">
@@ -180,14 +180,17 @@ const toBlankCard = () => {
  */
 const getExpertWalletData = async () => {
   const info = wx.getDeviceInfo()
-  console.log(info)
+  if (info.system.includes('iOS')) {
+    option.grid.height = '45%'
+  } else {
+    option.grid.height = '90%'
+  }
 
   const { items } = await getMpExpertDailyRewardRecordAPI(activeDay.value)
   option.xAxis.data = Array(activeDay.value)
     .fill('')
     .map((item, index) => (index + 1).toString())
   option.series[0].data = items.map((item: any) => item.rewardAmount)
-
   chartRef.value.setOption(option)
 }
 
@@ -201,12 +204,12 @@ const getExpertWalletInfoData = async () => {
   usableAmount.value = usable
   yestDayAmount.value = yesterday
   extractedAmount.value = expert
-  getExpertWalletData() //获取初始化图标数据
 }
 const init = async () => {
-  await getExpertWalletInfoData() //获取基本数据
+  getExpertWalletInfoData() //获取基本数据
   await nextTick()
   await chartRef.value.init(echarts)
+  getExpertWalletData() //获取初始化图标数据
 }
 onLoad(() => {
   init()

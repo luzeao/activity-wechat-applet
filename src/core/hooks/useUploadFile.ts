@@ -1,7 +1,7 @@
-import type { ProjectFileDirectoryEnums } from '@/api/oss.d'
-import { apiOssGenerateSignature } from '@/api/oss'
+import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { ref } from 'vue'
 import { getFileSuffix } from '@/utils/common'
+import { generatePolicySignatureAPI } from '@/https/component'
 export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
   /**
    * 验证文件
@@ -24,12 +24,17 @@ export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
   const isUploading = ref<boolean>(false)
   const httpUploadFile = async (tempFilePaths: any): Promise<string> => {
     isUploading.value = true
-    const fileSuffix = getFileSuffix(tempFilePaths)
-    const { data } = await apiOssGenerateSignature({
+    const fileSuffix: any = getFileSuffix(tempFilePaths)
+    const {
+      accessId,
+      signature,
+      policy,
+      fileKey: key,
+      host,
+    } = await generatePolicySignatureAPI({
       fileDirectory,
       fileSuffix,
     })
-    const { accessId: OSSAccessKeyId, signature, policy, fileKey: key, host } = data
 
     return new Promise((resolve, reject) => {
       uni.uploadFile({
@@ -39,7 +44,7 @@ export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
         formData: {
           key,
           policy,
-          OSSAccessKeyId,
+          accessId,
           signature,
         },
         success: (res) => {

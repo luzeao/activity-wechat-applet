@@ -57,7 +57,6 @@
 </template>
 
 <script setup lang="ts">
-import { getWithdrawalRecordsHandle, getCancelReceiveHandle, getConfirmReceiveHandle } from '@/api/activity'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import emptyImg from '../static/images/drawal-empty.png'

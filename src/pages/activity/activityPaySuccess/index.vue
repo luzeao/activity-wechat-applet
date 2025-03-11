@@ -39,7 +39,6 @@ const toDetail = () => {
 }
 onLoad((options: any) => {
   activityType.value = options.activityType
-  console.log(options)
 
   status.value = options.status
   if (options.followingActivityId) {

@@ -36,29 +36,33 @@
         <view class="payNow" @click="toPay"> 立即支付 </view>
       </view>
     </view>
-    <EChackLogin v-model:loginPopupFlag="loginPopupFlag"></EChackLogin>
+    <CustomAuth
+      ref="customAuthorizeRef"
+      @on-logged="handleOnLogged"
+      @on-cancel-login="hanldeOnClosed"
+      @on-cancel-authorize="hanldeOnClosed"
+      @on-login-failed="hanldeOnClosed"
+      @on-authorize-failed="hanldeOnClosed"
+      @onClosed="hanldeOnClosed"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import {
-  getGroupBuyActivityRegistration,
-  getGroupBuyActivityRegistrationinvolved,
-  getGroupBuyActivityRegistrationoriginal,
-  getOrderPayment,
-} from '@/api/group'
-import {
   initiateGroupBuyingRecordAPI,
   involvedGroupBuyingRecordAPI,
   originalPriceGroupBuyingRecordAPI,
 } from '@/https/activity/group.buying'
+import { involvedActivityRegistrationAPI } from '@/https/activity/registration'
+import { useAccountStore } from '@/stores'
 import { payment } from '@/utils/common'
-import { checkAndGetUserInfo } from '@/utils/user'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { computed } from 'vue'
 import { reactive } from 'vue'
-
+const { checkLoginState } = useAccountStore()
+const customAuthorizeRef = ref()
 const options = reactive<any>({})
 const price = computed(() => {
   if (options.originalPrice) {
@@ -71,7 +75,6 @@ const price = computed(() => {
     return ''
   }
 })
-const loginPopupFlag = ref(false)
 const activityPay = async () => {
   uni.showLoading()
   const params: any = {
@@ -136,52 +139,56 @@ const activityPay = async () => {
     }
   })
 }
+/**
+ * 处理授权弹窗关闭
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
 
-const enrollPay = async () => {
-  const userInfo = await checkAndGetUserInfo()
-  if (!userInfo) return (loginPopupFlag.value = true)
+const handleOnLogged = async () => {
+  hanldeOnClosed()
   const params: any = {
     activityId: options.activityId,
   }
   if (options.shareRecordId) {
     params.shareRecordId = options.shareRecordId
   }
-  const res: any = await getOrderPayment(params)
-  if (res.code === 2000) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 支付成功后的业务逻辑
-        let url
-        if (res.data.followingActivityId) {
-          url =
-            '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' +
-            res.data.followingActivityId
-        } else {
-          url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
-        }
-        uni.navigateTo({
-          url,
-        })
+  const result = await involvedActivityRegistrationAPI(params)
+  const { followingActivityId, message } = result
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 支付成功后的业务逻辑
+      let url
+      if (followingActivityId) {
+        url =
+          '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' + followingActivityId
       } else {
-        uni.showToast({
-          icon: 'error',
-          title: res.data.message,
-          duration: 2000, // 显示2秒
-        })
-        setTimeout(() => {
-          // uni.reLaunch({
-          //   url: '/pages/my/order-details/index',
-          // })
-          uni.navigateTo({
-            url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
-          })
-        }, 2000)
+        url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
       }
-    })
-  } else {
-    uni.showToast({
-      title: res.msg,
-    })
+      uni.navigateTo({
+        url,
+      })
+    } else {
+      uni.showToast({
+        icon: 'error',
+        title: message,
+        duration: 2000, // 显示2秒
+      })
+      setTimeout(() => {
+        uni.navigateTo({
+          url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
+        })
+      }, 2000)
+    }
+  })
+}
+
+const enrollPay = async () => {
+  const { isLogin } = await checkLoginState()
+  if (!isLogin) {
+    customAuthorizeRef.value.showLoginPopup()
+    return Promise.resolve()
   }
 }
 

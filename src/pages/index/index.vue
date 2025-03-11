@@ -206,7 +206,6 @@ const changIndex = (e: any) => {
 watch(
   listMode,
   (value) => {
-    console.log(value, 'listMode')
     if (value === 'masonry') {
       masonryRecordList.value = handleArr(recordItems.value)
       masonryRecommendList.value = handleArr(recommendList.value)
@@ -220,8 +219,6 @@ const onClickCity = () => {
   })
 }
 const onClick = (type: number, activityId: string) => {
-  console.log(type, activityId, 'activityId')
-
   switch (type) {
     case 1:
       // 拼团
@@ -260,7 +257,6 @@ const Fixedparameters = reactive({
 })
 
 const getRecordItems = async (flag = false) => {
-  console.log('调接口了')
   uni.showLoading()
   if (flag) {
     pageIndex.value = 1
@@ -344,14 +340,11 @@ const handleArr = (arr: any) => {
       newArr.push(item)
     }
   })
-  console.log(newArr, 123)
 
   return newArr
 }
 
 onReachBottom(() => {
-  console.log('滚动到底部了')
-
   if (isRecommend.value) {
     if (!isLoad.value) {
       pageIndex.value++
@@ -386,7 +379,6 @@ onShareTimeline(() => {
   }
 })
 onPullDownRefresh(() => {
-  console.log('下拉刷新了')
   if (isRecommend.value) {
     getRecommendList(true)
   } else {
@@ -398,7 +390,7 @@ onPullDownRefresh(() => {
 })
 onShow(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
-  console.log('首页=>>>>>>onShow执行')
+
   currentName.value = cityName
   Fixedparameters.lng = longitude
   Fixedparameters.lat = latitude

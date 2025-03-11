@@ -25,10 +25,6 @@
           <view class="goods-info">
             <view class="goods-title">{{ orderData.orderSubjectName }}</view>
             <view class="price"> ¥ {{ orderData.orderAmount }} </view>
-            <!-- <view class="location" v-if="[1, 4].includes(orderData.orderStateCode)">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
-                <view class="text"> {{ orderData.activityAddress }}</view>
-              </view> -->
             <view class="time"> 订单时间：{{ orderData.orderTime }} </view>
           </view>
         </view>
@@ -52,27 +48,19 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import { cancelOrderpending, payOrderpending } from '@/api/group'
-import { getTransactionOrder, getSelectedMerchantRecords } from '@/api/order'
 import { payment } from '@/utils/common'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
-interface orderData {
-  orderId: string
-  orderStateCode: number
-  orderStateDesc: string
-  orderSubjectName: string
-  orderAmount: number
-  orderTime: string
-  transactionTime: string
-  paymentExpireTime: string
-  coverPictureUrl: string
-  activityAddress: string
-  agencyLogo: string
-  agencyName: string
-}
+import {
+  cancelCustomerPendingOrderAPI,
+  getCustomerPrePayOrderAPI,
+  getCustomerTransactionOrderActivityMerchantRecordAPI,
+  getCustomerTransactionOrderInfoAPI,
+} from '@/https/customer'
+import { CustomerTransactionOrderRecordResponse } from '@/https/customer/index.d'
+
 const orderId = ref<string>('')
-const orderData = ref<orderData>()
+const orderData = ref<CustomerTransactionOrderRecordResponse>()
 
 const storeList = ref<MerchantItem[]>([])
 const merchantDetail = (item: MerchantItem) => {
@@ -83,14 +71,9 @@ const merchantDetail = (item: MerchantItem) => {
   }
 }
 const payOrder = async () => {
-  const res: any = await payOrderpending(orderData.value.orderId)
-  console.log(res, 'res')
-  payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+  const result = await getCustomerPrePayOrderAPI(orderData.value.orderId)
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
-      // 支付成功，跳转到成功页面
-      // uni.navigateTo({
-      //   url: '/pages/activity/enroll/successful?text=查看更多活动',
-      // })
       getOrderDetail()
     } else {
       // 支付失败只提示，不刷新页面
@@ -108,12 +91,15 @@ const cancelOrder = () => {
     success: async (res) => {
       if (res.confirm) {
         uni.showLoading({ title: '取消中...' })
-        const res = await cancelOrderpending(orderData.value.orderId)
-        if (res.code === 2000) {
+        const {
+          data: { state },
+          msg,
+        } = await cancelCustomerPendingOrderAPI(orderData.value.orderId)
+        if (state) {
           uni.showToast({ title: '取消成功' })
           getOrderDetail()
         } else {
-          uni.showToast({ title: res.msg })
+          uni.showToast({ title: msg })
         }
       }
     },
@@ -138,16 +124,12 @@ const getCountdownTime = (expireTime: string) => {
 }
 
 const getOrderDetail = async () => {
-  const res: any = await getTransactionOrder(orderId.value)
-  if (res.code === 2000) {
-    orderData.value = res.data
-  }
+  const data = await getCustomerTransactionOrderInfoAPI(orderId.value)
+  orderData.value = data
 }
 const getStoreList = async () => {
-  const res: any = await getSelectedMerchantRecords(orderId.value)
-  if (res.code === 2000) {
-    storeList.value = res.data.items
-  }
+  const { items } = await getCustomerTransactionOrderActivityMerchantRecordAPI(orderId.value)
+  storeList.value = items
 }
 
 onLoad((options: any) => {

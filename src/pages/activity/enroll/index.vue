@@ -238,7 +238,7 @@ const hanldeOnClosed = () => {
 const handleOnAuthorized = async () => {
   hanldeOnClosed()
   const { allowDuplicate } = activityData.value
-  console.log(allowDuplicate, 'allowDuplicate')
+
   if (!allowDuplicate) {
     const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
     if (data) {
@@ -407,8 +407,6 @@ const getActivityInfo = async (activityId: string) => {
       },
     ]
   }
-
-  console.log('报名活动详情', details)
 }
 
 const details = ref<any>({
@@ -524,8 +522,6 @@ const init = async (scene: string, options: any) => {
 }
 
 onLoad((options: any) => {
-  console.log(options, 'options')
-
   const scene = decodeURIComponent(options.scene)
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId

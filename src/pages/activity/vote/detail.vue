@@ -234,7 +234,6 @@ const handleGetMoreVotes = () => {
 }
 const activeSelIndex = ref(0)
 const selectVoteOption = (option: any, index: number) => {
-  console.log('选择的投票信息:', option)
   activeSelIndex.value = index
   selectedVote.value = option
 }
@@ -289,16 +288,13 @@ const confirmVote = async () => {
   handleOnAuthorized()
 }
 
-const popupChange = (e: any) => {
-  console.log('popup change', e)
-}
+const popupChange = (e: any) => {}
 
 const isVoteExpired = computed(() => {
   return new Date(playerInfo.value.deadlineTime).getTime() < new Date().getTime()
 })
 
 onLoad((options: any) => {
-  console.log('options', options)
   getVotePlayerDetail(options.playerId)
   activityId.value = options.activityId
   playerId.value = options.playerId

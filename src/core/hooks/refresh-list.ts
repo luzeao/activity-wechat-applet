@@ -35,7 +35,6 @@ const refreshListHooks = (fetchItems: Function, params: any, Fixedparameters: an
         lasPagesize.value = newItems.length
       }
     } catch (e) {
-      console.log(e)
     } finally {
       isLoading.value = false
     }
@@ -86,14 +85,12 @@ export const refreshPageHooks = (fetchItems: Function, params: any, Fixedparamet
   } = refreshListHooks(fetchItems, params, Fixedparameters)
 
   onPullDownRefresh(() => {
-    console.log('onPullDownRefresh')
     resetFilter(() => {
       uni.stopPullDownRefresh()
     })
   })
 
   onReachBottom(() => {
-    console.log('onReachBottom')
     requestList()
   })
 
