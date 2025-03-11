@@ -181,6 +181,7 @@
 
     <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
+  <Loading :loading="isLoading" />
 </template>
 
 <script setup lang="ts">
@@ -214,6 +215,7 @@ watch(
   },
   { deep: true, immediate: true },
 )
+const isLoading = ref<boolean>(false)
 const onClickCity = () => {
   uni.navigateTo({
     url: '/pages/index/city-select',
@@ -261,7 +263,7 @@ const Fixedparameters = reactive({
 
 const getRecordItems = async (flag = false) => {
   console.log('调接口了')
-  uni.showLoading()
+  isLoading.value = true
   if (flag) {
     pageIndex.value = 1
     isLoad.value = false
@@ -278,8 +280,7 @@ const getRecordItems = async (flag = false) => {
     cityId: currentCityId.value,
   })
 
-  uni.hideLoading()
-
+  isLoading.value = false
   if (total <= 0) {
     isRecommend.value = true
     isLoad.value = false
@@ -303,8 +304,10 @@ const onKeyInput = (e: any) => {
 }
 
 const getBanner = async () => {
+  isLoading.value = true
   const { items } = await getHomeBannerRecordAPI()
   bannerList.value = items
+  isLoading.value = false
 }
 const nextPage = (item: any) => {
   if (item.isJump) {
@@ -350,8 +353,6 @@ const handleArr = (arr: any) => {
 }
 
 onReachBottom(() => {
-  console.log('滚动到底部了')
-
   if (isRecommend.value) {
     if (!isLoad.value) {
       pageIndex.value++
