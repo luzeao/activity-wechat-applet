@@ -58,16 +58,19 @@
 
 <script setup lang="ts">
 import { getWithdrawalRecordsHandle, getCancelReceiveHandle, getConfirmReceiveHandle } from '@/api/activity'
-import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import emptyImg from '../static/images/drawal-empty.png'
+import {
+  cancelRewardSettlementReceiveAPI,
+  confirmRewardSettlementReceiveAPI,
+  getExpertRewardSettlementRecordAPI,
+} from '@/https/expert'
 
 const dataList = ref<any>([])
 const pageIndex = ref(1)
 const pageSize = ref(10)
 const finished = ref(false)
-
-const loadMoreIndex = ref(0)
 const isRefreshing = ref(false)
 const loadMoreStatus = computed(() => {
   return finished.value ? '已加载全部数据' : '加载中~'
@@ -79,46 +82,41 @@ const getList = async (flag: boolean = false) => {
     dataList.value = []
     finished.value = false
   }
-  const res: any = await getWithdrawalRecordsHandle({
+  const { items, finished: isFinish } = await getExpertRewardSettlementRecordAPI({
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
   })
 
-  dataList.value.push(...res.data.items.reverse())
-  finished.value = res.data.finished
+  dataList.value.push(...items)
+  finished.value = isFinish
 }
 
 const cancelReceive = async (recordId: any) => {
-  const res: any = await getCancelReceiveHandle(recordId)
-  if (res.data.state) {
+  const {
+    data: { state },
+    msg,
+  } = await cancelRewardSettlementReceiveAPI(recordId)
+  if (state) {
     uni.showToast({
       title: '取消收款成功',
       icon: 'none',
     })
-    dataList.value = []
-    pageIndex.value = 1
-    finished.value = false
-    getList()
+    getList(true)
   } else {
     uni.showToast({
-      title: res.msg,
+      title: msg,
       icon: 'none',
     })
   }
 }
 const toDeposit = async (recordId: any) => {
-  const res: any = await getConfirmReceiveHandle(recordId)
-  console.log(res)
-  let data: any = {}
+  const { successful, message, mchId, appId, packageInfo } = await confirmRewardSettlementReceiveAPI(recordId)
   let canMerChant = false
-  if (res.code === 2000 && res.data.successful) {
-    data = {
-      ...res.data,
-    }
+  if (successful) {
     canMerChant = true
   } else {
     uni.showToast({
-      title: res.data.message,
+      title: message,
       icon: 'none',
     })
     return
@@ -127,9 +125,9 @@ const toDeposit = async (recordId: any) => {
   if (wx.canIUse('requestMerchantTransfer') && canMerChant) {
     const WX: any = wx
     WX.requestMerchantTransfer({
-      mchId: data.mchId,
-      appId: data.appId,
-      package: data.packageInfo,
+      mchId: mchId,
+      appId: appId,
+      package: packageInfo,
       success: (res: any) => {
         // res.err_msg将在页面展示成功后返回应用时返回ok，并不代表付款成功
         console.log('success:', res)
@@ -137,11 +135,8 @@ const toDeposit = async (recordId: any) => {
       fail: (res: any) => {
         console.log('fail:', res)
       },
-      complate: (res: any) => {
-        dataList.value = []
-        pageIndex.value = 1
-        finished.value = false
-        getList()
+      complate: () => {
+        getList(true)
       },
     })
   } else {
@@ -150,10 +145,6 @@ const toDeposit = async (recordId: any) => {
       showCancel: false,
     })
   }
-
-  // uni.navigateTo({
-  //   url: '/pages/my/expert/bankCard',
-  // })
 }
 
 const onRefresherPulling = () => {

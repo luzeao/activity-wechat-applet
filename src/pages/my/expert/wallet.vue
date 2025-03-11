@@ -66,26 +66,20 @@
           <view :class="['btn', activeDay === 30 && 'active']" @click="checkDay(30)">30天</view>
         </view>
       </view>
-      <view style="width: 650rpx; height: 650rpx"><l-echart ref="chartRef"></l-echart></view>
+      <view style="width: 650rpx; height: 500rpx"><l-echart ref="chartRef" :is-disable-scroll="true"></l-echart></view>
     </view>
 
     <view class="footer">
-      <!-- <view class="btn" @click="onClick">立即提现</view> -->
       <view class="btn" @click="toBlankCard">立即提现</view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import {
-  ref,
-  reactive,
-  // onMounted,
-  nextTick,
-} from 'vue'
+import { ref, reactive, nextTick } from 'vue'
 import { useUserStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
-import { expertWalletHandle, expertWalletInfoHandle } from '@/api/activity'
+import { getMpExpertDailyRewardRecordAPI, getMpExpertWalletInfoAPI } from '@/https/expert'
 
 const nextPage = (url: string) => {
   uni.navigateTo({
@@ -101,10 +95,9 @@ const usableAmount = ref(0)
 const yestDayAmount = ref(0)
 const extractedAmount = ref(0)
 
-const activeDay = ref(7)
+const activeDay = ref<number>(7)
 
 const chartRef = ref<any>(null)
-
 const viewFlag = ref(false)
 const goBack = () => {
   uni.navigateBack()
@@ -115,6 +108,7 @@ const option = reactive({
     left: '3%',
     right: '4%',
     bottom: '3%',
+    height: '45%',
     containLabel: true,
   },
   xAxis: {
@@ -172,76 +166,8 @@ const option = reactive({
 
 const checkDay = async (day: number) => {
   activeDay.value = day
-  const array = Array(day).fill('')
-  // chartRef.value?.setOption({
-  //   xAxis: {
-  //     type: 'category',
-  //     data: array.map((item, index) => (index + 1).toString()),
-  //   },
-  //   yAxis: {
-  //     type: 'value',
-
-  //   },
-  //   series: [
-  //     {
-  //       lineStyle: 'dashed',
-  //       data: array.map((item, index) => index + 158),
-  //       type: 'line',
-  //       smooth: true,
-  //     },
-  //   ],
-  // })
-  // option.xAxis.data = array.map((item, index) => (index + 1).toString())
-  // chartRef.value?.setOption(option)
-
   getExpertWalletData()
 }
-
-// onMounted(() => {
-//   // 组件能被调用必须是组件的节点已经被渲染到页面上
-//   setTimeout(async () => {
-//     console.log('onMounted', chartRef.value)
-//     if (!chartRef.value) return
-//     const myChart = await chartRef.value.init(echarts)
-//     myChart.setOption(option)
-//   }, 300)
-
-// })
-
-// const onClick = async () => {
-//   // const res = await getTransferBills({
-//   //   appId: wx.getAccountInfoSync().miniProgram.appId,
-//   //   transfer_scene_id: 1001,
-//   //   out_bill_no: 1696064530,
-//   //   openid: 'oeU6f7c_b0_dsLZKCWUXIUH5Tti0',
-//   // })
-//   // console.log('res', userStore)
-
-//   if (wx.canIUse('requestMerchantTransfer')) {
-//     wx.requestMerchantTransfer({
-//       mchId: '1696064530',
-//       appId: wx.getAccountInfoSync().miniProgram.appId,
-//       package:
-//         'ABBQO+oYAAABAAAAAACsduL07ICsG8E7lA2zZxAAAADnGpepZahT9IkJjn90+1qgsrlbkoD2CgADPt/DLDDigt4snh7CuUNmAe3I2WiYWxTrjwGlaQhZxEwbMLmszmBywZ67WQSYkENuRSw3wASSK/oOfDk=',
-//       success: (res) => {
-//         // res.err_msg将在页面展示成功后返回应用时返回ok，并不代表付款成功
-//         console.log('success:', res)
-//       },
-//       fail: (res) => {
-//         console.log('fail:', res)
-//       },
-//     })
-//   } else {
-//     wx.showModal({
-//       content: '你的微信版本过低，请更新至最新版本。',
-//       showCancel: false,
-//     })
-//   }
-
-//   // uni.navigateTo({
-//   //   url: '/pages/my/expert/bankCard',
-//   // })
-// }
 
 const toBlankCard = () => {
   uni.navigateTo({
@@ -253,37 +179,34 @@ const toBlankCard = () => {
  * 获取达人钱包流水
  */
 const getExpertWalletData = async () => {
-  const res: any = await expertWalletHandle({
-    days: activeDay.value,
-  })
-  if (res.code === 2000) {
-    option.xAxis.data = Array(activeDay.value)
-      .fill('')
-      .map((item, index) => (index + 1).toString())
-    option.series[0].data = res.data.items.map((item: any) => item.rewardAmount)
-    chartRef.value.setOption(option)
-  }
+  const info = wx.getDeviceInfo()
+  console.log(info)
+
+  const { items } = await getMpExpertDailyRewardRecordAPI(activeDay.value)
+  option.xAxis.data = Array(activeDay.value)
+    .fill('')
+    .map((item, index) => (index + 1).toString())
+  option.series[0].data = items.map((item: any) => item.rewardAmount)
+
+  chartRef.value.setOption(option)
 }
 
 /**
  * 钱包余额和收益
  */
 const getExpertWalletInfoData = async () => {
-  const res: any = await expertWalletInfoHandle()
-  if (res.code === 2000) {
-    const data = res.data
-    userStore.updateUsableAmount(data.usableAmount)
-    usableAmount.value = data.usableAmount
-    yestDayAmount.value = data.yesterdayAmount
-    extractedAmount.value = data.extractedAmount
-  }
+  const result = await getMpExpertWalletInfoAPI()
+  const { usableAmount: usable, yesterdayAmount: yesterday, extractedAmount: expert } = result
+  userStore.updateUsableAmount(usable)
+  usableAmount.value = usable
+  yestDayAmount.value = yesterday
+  extractedAmount.value = expert
+  getExpertWalletData() //获取初始化图标数据
 }
 const init = async () => {
-  getExpertWalletInfoData() //获取基本数据
-
+  await getExpertWalletInfoData() //获取基本数据
   await nextTick()
   await chartRef.value.init(echarts)
-  getExpertWalletData() //获取初始化图标数据
 }
 onLoad(() => {
   init()
