@@ -234,6 +234,11 @@ export interface MpExpertCommissionRecordResponse {
    * 到账时间
    */
   arrivalTime: string
+
+  /**
+   * 是否选中
+   */
+  checked?: boolean
 }
 
 /**
@@ -334,39 +339,4 @@ export interface ExpertRewardSettlementRecordResponse {
    * 能否确认收款
    */
   confirmReceive: boolean
-}
-
-/**
- * 商家转账提现结果
- */
-export interface MerchantTransferResultResponse {
-  /**
-   * 是否成功
-   */
-  successful: boolean
-
-  /**
-   * 说明消息
-   */
-  message: string
-
-  /**
-   * 是否已实名
-   */
-  realName: boolean
-
-  /**
-   * 商户应用编号
-   */
-  appId: string
-
-  /**
-   * 商户号
-   */
-  mchId: string
-
-  /**
-   * 交易收款页面信息
-   */
-  packageInfo: string
 }

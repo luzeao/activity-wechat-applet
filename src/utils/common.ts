@@ -286,4 +286,33 @@ export const navigateToPage = (path: string, params?: Object) => {
   }
 }
 
+/**
+ * 格式化金额
+ * @param amount 金额
+ * @returns
+ */
+export const formatterAmount = (amount: number): string => {
+  if (/[^0-9\\.]/.test(amount)) {
+    return '0.00'
+  }
+  if (amount === null || amount === 'null' || amount === '') {
+    return '0.00'
+  }
+  const fixedValue = amount.toFixed(2)
+  const parts = fixedValue.split('.')
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return parts.join('.')
+}
+
+/**
+ * 处理第一个字符
+ * @param str
+ */
+export const handleFirstCharacter = (str: string): string => {
+  if (isEmpty(str)) {
+    return ''
+  }
+  return str.slice(0, 1)
+}
+
 export const common = () => {}
