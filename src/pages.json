@@ -68,8 +68,27 @@
         {
           "path": "wallet/index",
           "style": {
-            "navigationBarTitleText": "钱包提现",
-            "enablePullDownRefresh": true
+            "navigationBarTitleText": "钱包",
+            "enablePullDownRefresh": true,
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "withdraw/index",
+          "style": {
+            "navigationBarTitleText": "可提现记录"
+          }
+        },
+        {
+          "path": "withdraw/record/index",
+          "style": {
+            "navigationBarTitleText": "提现记录"
+          }
+        },
+        {
+          "path": "commission/index",
+          "style": {
+            "navigationBarTitleText": "分佣记录"
           }
         }
       ]
@@ -127,13 +146,6 @@
           }
         },
         {
-          "path": "expert/wallet",
-          "style": {
-            "navigationBarTitleText": "钱包",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "scan-list/index",
           "style": {
             "navigationBarTitleText": ""
@@ -153,23 +165,16 @@
           }
         },
         {
-          "path": "expert/bankCardWeChat",
+          "path": "expert/bandProcess",
           "style": {
-            "navigationBarTitleText": "可提现记录"
-            
+            "navigationBarTitleText": "验证"
           }
         },
+        
         {
-          "path": "expert/withdrawalRecord",
+          "path": "group-word/index",
           "style": {
-            "navigationBarTitleText": "提现记录"
-            
-          }
-        },
-        {
-          "path": "expert/subcommissionRecord",
-          "style": {
-            "navigationBarTitleText": "分佣记录"
+            "navigationBarTitleText": "帮助文档"
           }
         }
       ]
@@ -250,13 +255,13 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "uni-app",
-    "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F8F8F8"
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF"
   },
   "tabBar": {
     "color": "#333",
     "selectedColor": "#000000",
-    "backgroundColor": "#fff",
+    "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
       {
