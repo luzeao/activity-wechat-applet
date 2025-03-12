@@ -7,6 +7,7 @@
       <EtalyaMerchantCard
         :filterList="merchantList"
         :gap="20"
+        :showCheckBox="true"
         :selectMerchantList="selectMerchantListIndex"
         @selectMerchant="selectMerchant"
         @merchantDetail="merchantDetail"
@@ -24,8 +25,6 @@
         <view class="text">首页</view>
       </view>
       <view class="actionAndDescribe">
-        <view class="describe" v-if="endActivityDate"> 截止{{ endActivityDate }}前可报名 </view>
-        <view class="describe" v-else> 不可报名</view>
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
             <view class="icon">
@@ -34,10 +33,10 @@
             <view class="text">已选 {{ selectMerchantListIndex.length }} / {{ courseNum }}</view>
           </view>
           <view
-            :class="['toPay', 'btn', { active: selectMerchantListIndex.length === Number(courseNum) }]"
+            :class="['toPay', 'btn', { active: selectMerchantListIndex.length === Number(courseNum) && !canPay }]"
             @click="toPay"
           >
-            去支付
+            {{ canPay ? '已报名' : '去支付' }}
           </view>
         </view>
       </view>
@@ -58,7 +57,10 @@ import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCa
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
 import { payment } from '@/utils/common'
 import { getActivityMerchantRecordAPI } from '@/https/activity'
-import { optionalMerchantActivityRegistrationAPI } from '@/https/activity/registration'
+import {
+  getCustomerActivityRegistrationStateAPI,
+  optionalMerchantActivityRegistrationAPI,
+} from '@/https/activity/registration'
 import { getSelectorOptionsAPI } from '@/https/component'
 
 const activityId = ref(0) //活动id
@@ -69,7 +71,8 @@ const activityCityId = ref(0) //活动城市id
 const pageIndex = ref(1) //页码
 const pageSize = ref(10) //每页显示
 const finished = ref(false) //是否结束
-
+const allowDuplicate = ref(false) //是否允许重复报名
+const canPay = ref<boolean>(false) //是否可以支付
 enum LoadMoreState {
   LOADING_MORE = 0, // 下拉加载更多
   LOADING = 1, // 加载中
@@ -246,7 +249,10 @@ const init = async () => {
       selectorType: 4,
     })
     tabsList_course.value.push(...courseItems)
-
+    if (!allowDuplicate.value) {
+      const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
+      canPay.value = data
+    }
     getMerchantList()
   } catch (error) {
     console.log(error)
@@ -255,6 +261,7 @@ const init = async () => {
 
 const toPay = async () => {
   if (selectMerchantListIndex.value.length === Number(courseNum.value)) {
+    if (canPay.value) return
     uni.showLoading()
     const data = await optionalMerchantActivityRegistrationAPI({
       activityId: activityId.value,
@@ -266,15 +273,16 @@ const toPay = async () => {
         }
       }),
     })
+    const { message, successful } = data
+    if (!successful) {
+      uni.showToast({
+        title: message,
+        icon: 'none',
+      })
+      return
+    }
 
     payment(data, '支付成功', '支付已取消', (isPaid) => {
-      if (!data.successful) {
-        uni.showToast({
-          title: data.message,
-          icon: 'none',
-        })
-        return
-      }
       if (isPaid) {
         // 支付成功后的业务逻辑
         uni.navigateTo({
@@ -285,8 +293,9 @@ const toPay = async () => {
         uni.showToast({
           title: '支付未完成',
         })
-        uni.reLaunch({
-          url: '/pages/my/order-details/index',
+        // TODO:跳到订单列表页之后传值，让订单列表页得返回是返回到个人中心
+        uni.navigateTo({
+          url: '/pages/my/order-details/index?isPay=1',
         })
       }
       uni.hideLoading()
@@ -296,11 +305,12 @@ const toPay = async () => {
 
 onLoad((options: any) => {
   activityCityId.value = options.cityId
-
   activityId.value = options.activityId
   shareRecordId.value = options.shareRecordId
   courseNum.value = options.courseNum
   endActivityDate.value = options.endActivityDate
+  allowDuplicate.value = options.allowDuplicate == 'true' ? true : false
+
   init()
 })
 </script>
@@ -364,28 +374,11 @@ onLoad((options: any) => {
     }
 
     .actionAndDescribe {
-      display: flex;
-      gap: 20rpx;
-      align-items: center;
       flex: 1;
-      justify-content: flex-end;
-
-      .describe {
-        width: 196rpx;
-        font-size: 20rpx;
-        color: #5c5869;
-        line-height: 32rpx;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
       .actions {
+        width: 100%;
         display: flex;
-        flex: 1;
-        max-width: 416rpx;
+
         transition: all 0.6s ease;
 
         .btn {

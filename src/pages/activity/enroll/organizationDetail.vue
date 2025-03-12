@@ -1,38 +1,33 @@
 <template>
   <div>
     <view class="banner" v-if="organizationDetailInfo.publicityCoverPictureUrl">
-      <image class="img" mode="aspectFit" :src="organizationDetailInfo.publicityCoverPictureUrl || ''" />
+      <image class="img" :src="organizationDetailInfo.publicityCoverPictureUrl" />
     </view>
-    <view class="agencyList">
-      <!-- <swiper class="swiper" circular :indicator-dots="false" :autoplay="false" :duration="1500"> -->
-      <!-- <swiper-item class="swiperItem" v-for="item in storeList" :key="item.storeId"> -->
-      <view class="agencyItem" v-for="item in storeList" :key="item.storeId">
-        <view class="logo">
-          <image
-            class="img"
-            :src="organizationDetailInfo.agencyLogo"
-            mode="aspectFit"
-            v-if="organizationDetailInfo.agencyLogo"
-          />
-          <view class="empty" v-else>{{ organizationDetailInfo.agencyName[0] }}</view>
+    <view class="store-box">
+      <view class="title">
+        <view class="agencyName">{{ organizationDetailInfo.agencyName }}</view>
+        <view class="callBtn" @click="callMerchant">
+          <image src="@/assets/icons/call-icon-fff.png" class="img" />
+          联系商家
         </view>
-        <view class="describe">
+      </view>
+      <view class="agencyList">
+        <view class="agencyItem" v-for="item in storeList" :key="item.storeId">
           <view class="name">{{ item.storeName }}</view>
           <view class="address">
             <view class="icon">
-              <image class="img" mode="widthFix" src="@/assets/images/address_icon.svg" />
+              <image class="img" src="@/assets/images/address_icon.svg" />
             </view>
-            <view class="text">
-              <view class="distance" v-if="item.distance">距您{{ item.distance }}m</view>
-              <view class="area">{{ item.storeAddress }}</view>
+
+            <view class="area">
+              {{ item.storeAddress }}
+              <span class="distance" v-if="item.distance">距您{{ item.distance }}m</span>
             </view>
           </view>
         </view>
       </view>
-      <!-- </swiper-item> -->
-
-      <!-- </swiper> -->
     </view>
+
     <view class="storeDetail">
       <image
         class="img"
@@ -47,13 +42,20 @@
 
 <script setup lang="ts">
 import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
+import { isNotEmpty } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 const agencyId = ref()
 const organizationDetailInfo = ref<any>({})
 const storeList = ref<any>()
-
+const callMerchant = () => {
+  console.log(organizationDetailInfo.value, 'callMerchant=>>>organizationDetailInfo.value')
+  // TODO:接口未提供电话号码，需要接口提供后在调用
+  uni.makePhoneCall({
+    phoneNumber: organizationDetailInfo.value.phoneNumber,
+  })
+}
 const init = async () => {
   const infoData = await getActivityMerchantInfoAPI(agencyId.value)
   organizationDetailInfo.value = infoData
@@ -75,10 +77,8 @@ onLoad((options: any) => {
 
 <style scoped lang="scss">
 .banner {
-  aspect-ratio: 430 / 235;
   width: 100%;
-  height: auto;
-  background-color: #eee;
+  height: 562rpx;
 
   .img {
     width: 100%;
@@ -86,91 +86,73 @@ onLoad((options: any) => {
     display: block;
   }
 }
+.store-box {
+  padding: 20rpx;
 
-.agencyList {
-  margin: 20rpx;
-  overflow-x: scroll;
-  display: flex;
-  gap: 20rpx;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  .swiper {
-    .swiperItem {
-      height: fit-content !important;
-    }
-  }
-
-  .agencyItem {
-    flex-shrink: 0;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 30rpx;
-    display: flex;
-    gap: 24rpx;
-    overflow: hidden;
+  .title {
+    height: 96rpx;
     background-color: #fff;
-    border-radius: 16rpx;
-
-    .logo {
-      width: 72rpx;
-      height: 72rpx;
-      border-radius: 8rpx;
-
+    border-radius: 16rpx 16rpx 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20rpx 0 30rpx;
+    .agencyName {
+      color: rgb(19, 17, 26);
+      font-weight: 500;
+      font-size: 28rpx;
+    }
+    .callBtn {
+      width: 196rpx;
+      height: 64rpx;
+      border-radius: 40rpx;
+      color: #fff;
+      background-color: rgb(64, 158, 255);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       .img {
-        width: 100%;
-        height: 100%;
-      }
-
-      .empty {
-        width: 100%;
-        height: 100%;
-        background-color: #8b6ef9;
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24rpx;
+        width: 24rpx;
+        height: 24rpx;
+        display: block;
+        margin-right: 12rpx;
       }
     }
-
-    .describe {
-      display: flex;
-      flex-direction: column;
-      gap: 20rpx;
-
+  }
+  .agencyList {
+    background-color: #fff;
+    width: 100%;
+    max-height: 341rpx;
+    overflow-y: auto;
+    border-radius: 0 0 16rpx 16rpx;
+    padding: 10rpx 30rpx 30rpx 30rpx;
+    .agencyItem {
+      width: 100%;
+      margin-bottom: 20rpx;
       .name {
-        color: #13111a;
-        font-size: 28rpx;
-        line-height: 1;
+        font-size: 24rpx;
+        color: rgb(77, 75, 83);
+        line-height: 36rpx;
       }
-
       .address {
         display: flex;
-        gap: 10rpx;
-
+        line-height: 36rpx;
         .icon {
-          width: 20rpx;
-
-          .img {
+          width: 36rpx;
+          height: 36rpx;
+          flex-shrink: 0;
+          image {
             width: 100%;
+            height: 100%;
           }
         }
-
-        .text {
-          display: flex;
-          gap: 16rpx;
-
+        .area {
+          font-size: 24rpx;
+          color: rgb(77, 75, 83);
           .distance {
-            font-size: 24rpx;
-            color: rgb(76, 171, 254);
-          }
-
-          .area {
-            color: rgb(77, 75, 83);
-            font-size: 24rpx;
+            margin-left: 48rpx;
+            font-size: 20rpx;
+            color: rgb(153, 153, 153);
           }
         }
       }

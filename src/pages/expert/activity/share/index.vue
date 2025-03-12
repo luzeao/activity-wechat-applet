@@ -513,7 +513,6 @@ const closeShareRecordPopup = () => {
     display: flex;
     flex-direction: column;
     padding-bottom: calc(62rpx + env(safe-area-inset-bottom));
-
     .item {
       padding: 24rpx 0;
       display: flex;

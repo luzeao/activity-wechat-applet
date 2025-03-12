@@ -8,10 +8,10 @@
         </text>
 
         <view class="venue-tag">
-          <image :src="orderData.agencyLogo" mode="aspectFit" class="logo" v-if="orderData.agencyLogo" />
+          <!-- <image :src="orderData.agencyLogo" mode="aspectFit" class="logo" v-if="orderData.agencyLogo" />
           <view class="empty" v-else-if="orderData.agencyName">
             {{ orderData.agencyName[0] }}
-          </view>
+          </view> -->
           <text class="text">{{ orderData.agencyName }}</text>
         </view>
         <view class="body">

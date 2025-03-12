@@ -1,4 +1,12 @@
 <template>
+  <navigationBar background="#fff">
+    <template>
+      <view class="back">
+        <image class="left_icon_back" src="@/assets/images/back-icon-black.png" @click="goBack"> </image>
+        <view class="title"> 订单记录 </view>
+      </view>
+    </template>
+  </navigationBar>
   <view class="voting-details">
     <!-- 状态标签页 -->
     <view class="tab-container">
@@ -40,10 +48,10 @@
             </text>
 
             <view class="venue-tag">
-              <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+              <!-- <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
               <view class="empty" v-else-if="item.agencyName">
                 {{ item.agencyName[0] }}
-              </view>
+              </view> -->
               <text class="text">{{ item.agencyName }}</text>
             </view>
             <view class="body">
@@ -59,8 +67,8 @@
             <view class="other" v-if="item.orderStateCode === 1">
               <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
               <view class="actions">
-                <view class="cancel" @click="cancelOrder(item)"> 取消支付 </view>
-                <view class="pay" @click="payOrder(item)"> 立即支付 </view>
+                <view class="cancel" @click.stop="cancelOrder(item)"> 取消支付 </view>
+                <view class="pay" @click.stop="payOrder(item)"> 立即支付 </view>
               </view>
             </view>
             <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
@@ -72,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, onUnmounted } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { payment } from '@/utils/common'
 import emptyImg from '@/assets/my/order-empty.png'
@@ -82,6 +90,7 @@ import {
   getCustomerTransactionOrderRecordAPI,
 } from '@/https/customer'
 import { CustomerTransactionOrderRecordResponse } from '@/https/customer/index.d'
+import { onBackPress, onLoad, onShow } from '@dcloudio/uni-app'
 const toDetail = (item: CustomerTransactionOrderRecordResponse) => {
   if (!item.existedDetails) return
   uni.navigateTo({
@@ -92,10 +101,8 @@ const payOrder = async (item: any) => {
   const result = await getCustomerPrePayOrderAPI(item.orderId)
   payment(result, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
-      // 支付成功，跳转到成功页面
-      uni.navigateTo({
-        url: '/pages/activity/enroll/successful?text=查看更多活动',
-      })
+      // 订单记录页支付成功不需要跳转页面
+      loadGroupList()
     } else {
       // 支付失败只提示，不刷新页面
       uni.showToast({
@@ -222,7 +229,7 @@ const getCountdownTime = (expireTime: string) => {
 }
 
 // 生命周期
-onMounted(() => {
+onShow(() => {
   loadGroupList()
 
   // 每秒更新倒计时
@@ -231,6 +238,22 @@ onMounted(() => {
     groupList.value = [...groupList.value]
   }, 1000)
 })
+const backFlag = ref<boolean>(false)
+onLoad((option) => {
+  if (option.isPay == 1) {
+    backFlag.value = true
+  }
+})
+
+const goBack = () => {
+  if (backFlag.value) {
+    uni.reLaunch({
+      url: '/pages/index/my',
+    })
+  } else {
+    uni.navigateBack()
+  }
+}
 
 // 在 onUnmounted 中清除定时器
 onUnmounted(() => {
@@ -261,8 +284,8 @@ onUnmounted(() => {
 }
 
 .voting-details {
-  min-height: 100vh;
   background: #f5f5f5;
+  overflow: hidden;
 }
 
 .nav-header {
@@ -281,7 +304,7 @@ onUnmounted(() => {
   }
 }
 .order-list {
-  height: 93vh;
+  height: 83vh;
 }
 
 .tab-container {
@@ -568,6 +591,33 @@ onUnmounted(() => {
   .empty-text {
     font-size: 28rpx;
     color: #0d0919;
+  }
+}
+.back {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  position: relative; // 确保 back 元素在 backGround 上方
+  z-index: 2; // 确保 back 元素在 backGround 上方
+  padding: 0 30rpx;
+  box-sizing: border-box;
+
+  .left_icon_back {
+    width: 36rpx;
+    height: 36rpx;
+    display: block;
+  }
+
+  .title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100%;
+    font-size: 34rpx;
+    color: #0d0919;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 </style>

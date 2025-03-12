@@ -29,13 +29,6 @@
       }
     },
     {
-      "path": "pages/price/price-detail",
-      "style": {
-        "navigationBarTitleText": "",
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/class-table/index",
       "style": {
         "navigationBarTitleText": "课程表"
@@ -85,13 +78,6 @@
       "root": "pages/my",
       "pages": [
         {
-          "path": "prize/index",
-          "style": {
-            "navigationBarTitleText": "我的中奖记录",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "group-details/index",
           "style": {
             "navigationBarTitleText": "拼团记录"
@@ -112,7 +98,8 @@
         {
           "path": "order-details/index",
           "style": {
-            "navigationBarTitleText": "订单记录"
+            "navigationBarTitleText": "订单记录",
+            "navigationStyle": "custom"
           }
         },
         {
@@ -166,12 +153,6 @@
           }
         },
         {
-          "path": "expert/bankCard",
-          "style": {
-            "navigationBarTitleText": "钱包提现"
-          }
-        },
-        {
           "path": "expert/bankCardWeChat",
           "style": {
             "navigationBarTitleText": "可提现记录"
@@ -190,21 +171,7 @@
           "style": {
             "navigationBarTitleText": "分佣记录"
           }
-        },
-        {
-          "path": "expert/bandProcess",
-          "style": {
-            "navigationBarTitleText": "验证"
-          }
-        },
-        
-        {
-          "path": "group-word/index",
-          "style": {
-            "navigationBarTitleText": "帮助文档"
-          }
         }
-        
       ]
     },
     {

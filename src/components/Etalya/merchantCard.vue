@@ -6,25 +6,9 @@
       :key="index"
       @click="$emit('selectMerchant', item)"
     >
-      <view class="header">
-        <view class="selected" v-if="isActive(item.agencyId, item.storeId)">已选当前商家</view>
-      </view>
       <view class="body">
-        <view class="imgBox" v-if="item.allowContact" @click="handleCall(item.phoneNumber)">
-          <view class="logo">
-            <image class="image" :src="item.agencyLogoUrl" v-if="item.agencyLogoUrl" />
-            <image class="image" :src="hotquesheng" v-else />
-          </view>
-          <view class="callBtn">
-            <image :src="callIcon" class="icon" />
-            <view class="text">联系商家</view>
-          </view>
-        </view>
-        <view class="imgBox" v-else>
-          <view class="logo">
-            <image class="image" :src="item.agencyLogoUrl" v-if="item.agencyLogoUrl" />
-            <image class="image" :src="hotquesheng" v-else />
-          </view>
+        <view v-if="showCheckBox" class="checkbox">
+          <image :src="isActive(item.agencyId, item.storeId) ? checkboxActive : checkbox" class="image" />
         </view>
 
         <view class="describeAndActions">
@@ -51,10 +35,15 @@
               </view>
             </view>
             <view class="address">
-              <view class="icon">
+              <view class="address-icon">
                 <image class="img" src="@/assets/images/address_icon.svg"></image>
+                <view class="text">{{ item.storeAddress }}</view>
               </view>
-              <view class="text">{{ item.storeAddress }}</view>
+
+              <view class="callBtn" @click="handleCall(item.phoneNumber)" v-if="item.allowContact">
+                <view class="text">联系商家</view>
+                <image :src="callIcon" class="icon" />
+              </view>
             </view>
           </view>
         </view>
@@ -65,7 +54,8 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-import hotquesheng from '@/assets/images/hotquesheng.svg'
+import checkbox from '@/assets/merchant/checkbox.png'
+import checkboxActive from '@/assets/merchant/checkbox-active.png'
 import callIcon from '@/assets/icons/call-icon.png'
 /**
  *  agencyId	            商家机构编号
@@ -131,7 +121,7 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
-  canCall: {
+  showCheckBox: {
     type: Boolean,
     default: false,
   },
@@ -169,37 +159,16 @@ const isActive = (agencyId: number, storeId: number) =>
 
   .body {
     display: flex;
+    align-items: center;
     padding: 30rpx;
     gap: 28rpx;
-
-    .imgBox {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      .logo {
-        width: 128rpx;
-        height: 128rpx;
-        .image {
-          width: 100%;
-          height: 100%;
-          display: block;
-        }
-      }
-      .callBtn {
-        display: flex;
-        align-items: center;
-        margin-top: 24rpx;
-        .icon {
-          width: 16rpx;
-          height: 16rpx;
-          display: block;
-          margin-right: 8rpx;
-        }
-        .text {
-          color: #409eff;
-          font-size: 16rpx;
-        }
+    .checkbox {
+      width: 48rpx;
+      height: 48rpx;
+      flex-shrink: 0;
+      image {
+        width: 100%;
+        height: 100%;
       }
     }
 
@@ -290,23 +259,43 @@ const isActive = (agencyId: number, storeId: number) =>
 
       .address {
         display: flex;
-        align-items: flex-start;
-        gap: 8rpx;
+        align-items: center;
+        justify-content: space-between;
 
-        .icon {
-          width: 28rpx;
-          height: 28rpx;
-          flex-shrink: 0;
-          margin-top: 4rpx;
+        .address-icon {
+          display: flex;
+          align-items: center;
+          flex: 1;
           .img {
-            width: 100%;
-            height: 100%;
+            width: 28rpx;
+            height: 28rpx;
+            flex-shrink: 0;
+          }
+          .text {
+            flex: 1;
+            color: #707070;
+            font-size: 24rpx;
+            max-width: 400rpx;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
           }
         }
+        .callBtn {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
 
-        .text {
-          color: #707070;
-          font-size: 24rpx;
+          .icon {
+            width: 24rpx;
+            height: 24rpx;
+            display: block;
+            margin-left: 8rpx;
+          }
+          .text {
+            color: #409eff;
+            font-size: 24rpx;
+          }
         }
       }
     }
@@ -314,6 +303,7 @@ const isActive = (agencyId: number, storeId: number) =>
 
   &.active {
     border-color: #8b6ef9;
+    background-color: #f2ecfc;
   }
 }
 </style>

@@ -37,10 +37,10 @@
           </text>
 
           <view class="venue-tag">
-            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
+            <!-- <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
             <view class="empty" v-else-if="item.agencyName">
               {{ item.agencyName[0] }}
-            </view>
+            </view> -->
             <text class="text">{{ item.agencyName }}</text>
           </view>
 

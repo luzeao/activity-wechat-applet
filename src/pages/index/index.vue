@@ -23,7 +23,7 @@
 
   <view class="home-view">
     <view class="banner">
-      <swiper class="swiper" @change="changIndex">
+      <swiper class="swiper" @change="changIndex" :interval="3000" :autoplay="true" :circular="true">
         <swiper-item v-for="item in bannerList" :key="item.activityId">
           <image
             v-if="item.bannerPictureUrl"
@@ -259,7 +259,6 @@ const Fixedparameters = reactive({
 })
 
 const getRecordItems = async (flag = false) => {
-  console.log('调接口了')
   isLoading.value = true
   if (flag) {
     pageIndex.value = 1

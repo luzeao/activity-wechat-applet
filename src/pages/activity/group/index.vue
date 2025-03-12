@@ -14,7 +14,7 @@
         </view>
         <view class="end" v-else>活动已{{ details.activityStateCode === 1 ? '下架' : '结束' }}</view>
 
-        <swiper class="swiperbox" :indicator-dots="true" circular :autoplay="true" :interval="3000" :duration="3000">
+        <swiper class="swiperbox" :indicator-dots="true" :interval="3000" :autoplay="true" :circular="true">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
             <image :src="item.pictureUrl" alt="" style="width: 100%; height: 488rpx" mode="aspectFit"></image>
           </swiper-item>
@@ -130,10 +130,6 @@
 
     <view class="footer">
       <view class="actions">
-        <view class="item" @click="goHome">
-          <image src="@/assets/activity/shouyeicon.png" alt="" class="img" mode="widthFix" />
-          <view class="text">首页</view>
-        </view>
         <view class="item" @click="sharePopup.open()">
           <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
@@ -609,19 +605,16 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 30rpx;
 
   .actions {
+    height: 72rpx;
     display: flex;
     align-items: center;
-    gap: 30rpx;
-
+    margin-right: 36rpx;
     .item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4rpx;
-
       .img {
         width: 44rpx;
         display: block;
@@ -721,10 +714,11 @@ onUnmounted(() => {
     .address {
       display: flex;
       gap: 8rpx;
-      align-items: center;
+      align-items: start;
 
       .icon {
         width: 24rpx;
+        flex-shrink: 0;
       }
 
       .text {
@@ -748,6 +742,7 @@ onUnmounted(() => {
         justify-content: center;
         font-size: 24rpx;
         color: #8041e6;
+        border-radius: 40rpx;
       }
     }
   }

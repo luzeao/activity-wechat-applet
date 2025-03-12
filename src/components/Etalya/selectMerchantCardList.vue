@@ -2,9 +2,9 @@
   <div>
     <view class="selectMerchantList">
       <view class="selectMerchantCard" v-for="item in selectMerchantList" :key="item.agencyId">
-        <view class="imgBox">
+        <!-- <view class="imgBox">
           <image :src="item.agencyLogoUrl" mode="aspectFit" class="img" />
-        </view>
+        </view> -->
         <view class="describeAndActions">
           <view class="describe">
             <view class="nameAndTags">
@@ -25,14 +25,14 @@
             </view>
             <view class="address">
               <view class="icon">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="img" />
+                <image src="@/assets/images/address_icon.svg" class="img" />
+                <view class="text">{{ item.storeAddress }}</view>
               </view>
-              <view class="text">{{ item.storeAddress }}</view>
-            </view>
-          </view>
-          <view class="actions">
-            <view class="delete" @click="$emit('deleteMerchant', item)">
-              <image src="@/assets/images/delete.svg" mode="widthFix" class="icon" />
+              <view class="actions">
+                <view class="delete" @click="$emit('deleteMerchant', item)">
+                  <image src="@/assets/images/delete.svg" mode="widthFix" class="icon" />
+                </view>
+              </view>
             </view>
           </view>
         </view>
@@ -161,37 +161,42 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
         }
 
         .address {
+          width: 100%;
           display: flex;
           align-items: center;
+          justify-content: space-between;
           gap: 12rpx;
-          max-width: 450rpx;
 
           .icon {
-            width: 22rpx;
+            display: flex;
+            align-items: center;
+            flex: 1;
 
             .img {
-              width: 100%;
+              width: 22rpx;
+              height: 22rpx;
+              margin-right: 10rpx;
+              flex-shrink: 0;
+            }
+            .text {
+              flex: 1;
+              color: #707070;
+              width: auto;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              font-size: 24rpx;
             }
           }
 
-          .text {
-            flex: 1;
-            color: #707070;
-            width: auto;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 24rpx;
-          }
-        }
-      }
-
-      .actions {
-        .delete {
-          width: 25rpx;
-
-          .icon {
-            width: 100%;
+          .actions {
+            flex-shrink: 0;
+            .delete {
+              width: 25rpx;
+              .icon {
+                width: 100%;
+              }
+            }
           }
         }
       }

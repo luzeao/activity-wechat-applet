@@ -24,10 +24,9 @@
           v-if="bannerPictures && bannerPictures.length > 0"
           class="swiperbox"
           :indicator-dots="true"
-          circular
-          :autoplay="true"
           :interval="3000"
-          :duration="3000"
+          :autoplay="true"
+          :circular="true"
         >
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
             <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 488rpx; display: block" mode="aspectFill">
@@ -54,7 +53,7 @@
               <view class="name" style="font-size: 24rpx; color: #332f3f">{{ item.name }}</view>
             </view>
           </view>
-          <view class="tagList">
+          <view class="tagList" v-if="isNotEmpty(details.activityTags)">
             <view class="tagItem" v-for="(item, key) in details.activityTags" :key="key">
               {{ item }}
             </view>
@@ -70,15 +69,10 @@
     </view>
     <view class="footer">
       <view class="actions">
-        <view class="item" @click="handleToHome">
-          <image src="@/assets/activity/shouyeicon.png" alt="" class="img" mode="widthFix" />
-          <view class="text">首页</view>
-        </view>
         <view class="item" @click="sharePopup.open()">
           <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
-        <view class="text"> 截止至{{ details.deadlineTime }}前可以报名 </view>
       </view>
       <view class="btns">
         <view
@@ -170,6 +164,7 @@ import {
   getActivityPictureRecordAPI,
   getActivityQRCodeSceneInfoAPI,
 } from '@/https/activity'
+import { isEmpty, isNotEmpty, navigateToPage } from '@/utils/common'
 
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const sharePopup = ref<any>(null)
@@ -206,22 +201,22 @@ const handleToHome = () => {
   })
 }
 const getStatus = computed(() => {
-  if (!activityData.value) return
+  if (isEmpty(activityData.value)) return
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
   if (quoteFull) return true
   if (closedRegistration) return true
-  if (!allowDuplicate && !canRegistration) return true
+  if (!allowDuplicate && !canRegistration && !details.value.isOptionalMerchant) return true
   if (activityStateCode === 1) return true
   if (activityStateCode === 4) return true
   return false
 })
 
 const getText = computed(() => {
-  if (!activityData.value) return
+  if (isEmpty(activityData.value)) return
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
   if (quoteFull) return '名额已满'
   if (closedRegistration) return '报名已截止'
-  if (!allowDuplicate && !canRegistration) return '已报名'
+  if (!allowDuplicate && !canRegistration && !details.value.isOptionalMerchant) return '已报名'
   if (activityStateCode === 1) return '活动已下架'
   if (activityStateCode === 4) return '活动已结束'
   return details.value.isOptionalMerchant ? '立即查看' : '立即报名'
@@ -238,8 +233,8 @@ const handleOnClosed = () => {
 const handleOnAuthorized = async () => {
   handleOnClosed()
   const { allowDuplicate } = activityData.value
-
-  if (!allowDuplicate) {
+  // TODO:重复报名如果是多选商家，判断放到下面，如果不是多选继续在这里判断
+  if (!allowDuplicate && !details.value.isOptionalMerchant) {
     const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
     if (data) {
       uni.showToast({
@@ -251,17 +246,16 @@ const handleOnAuthorized = async () => {
     }
   }
   if (details.value.isOptionalMerchant) {
-    const url =
-      '/pages/activity/enroll/selectOrganization?activityId=' +
-      activityId.value +
-      (shareRecordId.value ? `&shareRecordId=${shareRecordId.value}` : '') +
-      `&endActivityDate=${details.value.endActivityDate}&courseNum=${courseNum.value}` +
-      '&cityId=' +
-      activityData.value.cityId
-    uni.navigateTo({
-      url,
-    })
+    const params = {
+      activityId: activityId.value,
+      shareRecordId: shareRecordId.value || '',
+      endActivityDate: details.value.endActivityDate,
+      courseNum: courseNum.value,
+      cityId: activityData.value.cityId,
+      allowDuplicate,
+    }
 
+    navigateToPage('/pages/activity/enroll/selectOrganization', params)
     return
   } else {
     const params = {
@@ -287,9 +281,9 @@ const handleOnAuthorized = async () => {
   }
 }
 const canEnroll = computed(() => {
-  if (!activityData.value) return false
+  if (isEmpty(activityData.value)) return false
   const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  return !quoteFull && !closedRegistration && (allowDuplicate || canRegistration) && ![1, 4].includes(activityStateCode)
+  return details.value.isOptionalMerchant && !quoteFull && !closedRegistration && ![1, 4].includes(activityStateCode)
 })
 /**
  * 处理点击按钮的逻辑
@@ -573,15 +567,14 @@ onHide(() => {
   background-color: #fff;
 
   .actions {
+    height: 72rpx;
     display: flex;
     align-items: center;
-
+    margin-right: 36rpx;
     .item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4rpx;
-
       .img {
         width: 44rpx;
         display: block;
@@ -600,7 +593,7 @@ onHide(() => {
     align-items: center;
 
     .btn {
-      width: 264rpx;
+      width: 100%;
       height: 72rpx;
       display: flex;
       align-items: center;
@@ -671,7 +664,8 @@ onHide(() => {
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 24rpx;
+        border-radius: 40rpx;
+        font-size: 24rpx;
       }
     }
   }

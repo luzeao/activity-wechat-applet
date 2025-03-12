@@ -7,6 +7,13 @@
       <view class="operate-btn" @click="handleExpertRegister">立即入驻</view>
     </view>
   </view>
+
+  <uni-popup ref="successPopup" type="dialog" :safe-area="false">
+    <view class="popuo-content">
+      <view class="btn" @click="handleConfirm">知道了</view>
+    </view>
+  </uni-popup>
+
   <CustomAuth
     ref="customAuthorizeRef"
     @on-authorized="handleOnAuthorized"
@@ -26,7 +33,7 @@ import { ExpertJoinChannelEnums } from '@/types/enums.d'
 import { getExpertApplyJoinBackgroundAPI, applyJoinMpExpertAPI } from '@/https/expert'
 import { useAccountStore } from '@/stores'
 const { checkLoginState } = useAccountStore()
-
+const successPopup = ref()
 const pageBackgroudImage = ref<string>('')
 
 /**
@@ -96,7 +103,12 @@ const handleOnAuthorized = async () => {
   } = await applyJoinMpExpertAPI({ channel: registerChannel.value })
   isShowRegisterBtn.value = !state
   // TODO 需将此处的弹窗换成新的入驻成功弹窗
-  uni.showToast({ title: msg, icon: 'none' })
+  successPopup.value?.open()
+}
+
+const handleConfirm = () => {
+  successPopup.value?.close()
+  uni.navigateTo({ url: '/pages/index/index' })
 }
 
 /**
@@ -152,6 +164,30 @@ const hanldeOnClosed = () => {
     font-size: 18 * 2rpx;
     font-weight: 500;
     letter-spacing: 0px;
+  }
+}
+.popuo-content {
+  width: 640rpx;
+  height: 442rpx;
+  border-radius: 40rpx;
+  background-image: url('https://oss.qieziyk.com/customer-applet/static/expert/successful-entry-prompt.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 64rpx;
+  box-sizing: border-box;
+  .btn {
+    width: 320rpx;
+    height: 80rpx;
+    border-radius: 80rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 34rpx;
+    background-color: #8041e6;
   }
 }
 </style>
