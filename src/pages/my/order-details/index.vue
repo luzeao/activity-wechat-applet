@@ -8,7 +8,6 @@
     </template>
   </navigationBar>
   <view class="voting-details">
-    <!-- 状态标签页 -->
     <view class="tab-container">
       <view
         v-for="(tab, index) in tabs"
@@ -20,7 +19,6 @@
       </view>
     </view>
 
-    <!-- 报名记录列表 -->
     <scroll-view
       scroll-y
       class="order-list"
@@ -48,10 +46,6 @@
             </text>
 
             <view class="venue-tag">
-              <!-- <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
-              <view class="empty" v-else-if="item.agencyName">
-                {{ item.agencyName[0] }}
-              </view> -->
               <text class="text">{{ item.agencyName }}</text>
             </view>
             <view class="body">
@@ -134,8 +128,8 @@ const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
     title: '提示',
     content: '确定要删除订单吗？',
     success: async (res) => {
-      uni.showLoading({ title: '删除中...' })
       if (res.confirm) {
+        uni.showLoading({ title: '删除中...' })
         const {
           data: { state },
           msg,
@@ -147,6 +141,8 @@ const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
         } else {
           uni.showToast({ title: msg, icon: 'none' })
         }
+      } else if (res.cancel) {
+        uni.showToast({ title: '取消删除', icon: 'none' })
       }
     },
   })

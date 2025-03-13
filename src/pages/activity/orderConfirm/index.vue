@@ -38,7 +38,7 @@
     </view>
     <CustomAuth
       ref="customAuthorizeRef"
-      @on-logged="handleOnLogged"
+      @on-authorized="handleOnAuthorized"
       @on-cancel-login="hanldeOnClosed"
       @on-cancel-authorize="hanldeOnClosed"
       @on-login-failed="hanldeOnClosed"
@@ -75,6 +75,114 @@ const price = computed(() => {
     return ''
   }
 })
+
+/**
+ * 处理拼团活动支付
+ */
+const handleGroupBuyingActivityPay = async () => {
+  uni.showLoading()
+  const params: any = {
+    activityId: options.activityId,
+    recordId: options.recordId,
+  }
+  if (options.shareRecordId) {
+    params.shareRecordId = options.shareRecordId
+  }
+
+  let res: any
+  switch (options.payMent) {
+    case '1': //发起拼团报名
+      res = await initiateGroupBuyingRecordAPI(params)
+      break //参与拼团报名
+    case '2':
+      res = await involvedGroupBuyingRecordAPI({ ...params, groupRecordId: params.recordId })
+      break
+    case '3': //原价报名
+      res = await originalPriceGroupBuyingRecordAPI(params)
+      break
+    default:
+      break
+  }
+  uni.hideLoading()
+
+  payment(res, '支付成功', '支付已取消', (isPaid) => {
+    if (!res.successful) {
+      uni.showToast({
+        title: res.message,
+        icon: 'none',
+      })
+    }
+    if (isPaid) {
+      // 支付成功后的业务逻辑
+      let url
+      if (res.followingActivityId) {
+        url =
+          '/pages/activity/activityPaySuccess/index?activityType=1&status=1&followingActivityId=' +
+          res.followingActivityId
+      } else {
+        url = '/pages/activity/activityPaySuccess/index?activityType=1&status=1'
+      }
+      uni.navigateTo({
+        url,
+      })
+    } else {
+      // 支付失败后的业务逻辑
+      uni.showToast({
+        icon: 'error',
+        title: res.message,
+        duration: 2000, // 显示2秒
+      })
+      setTimeout(() => {
+        uni.navigateTo({
+          url: '/pages/activity/activityPaySuccess/index?activityType=1&status=2',
+        })
+      }, 2000)
+    }
+  })
+}
+
+/**
+ * 处理报名活动支付
+ */
+const handleRegistrationActivityPay = async () => {
+  uni.showLoading()
+  const params: any = {
+    activityId: options.activityId,
+  }
+  if (options.shareRecordId) {
+    params.shareRecordId = options.shareRecordId
+  }
+  const result = await involvedActivityRegistrationAPI(params)
+  uni.hideLoading()
+  const { followingActivityId, message } = result
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 支付成功后的业务逻辑
+      let url
+      if (followingActivityId) {
+        url =
+          '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' + followingActivityId
+      } else {
+        url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
+      }
+      uni.navigateTo({
+        url,
+      })
+    } else {
+      uni.showToast({
+        icon: 'error',
+        title: message,
+        duration: 2000, // 显示2秒
+      })
+      setTimeout(() => {
+        uni.navigateTo({
+          url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
+        })
+      }, 2000)
+    }
+  })
+}
+
 const activityPay = async () => {
   uni.showLoading()
   const params: any = {
@@ -139,6 +247,7 @@ const activityPay = async () => {
     }
   })
 }
+
 /**
  * 处理授权弹窗关闭
  */
@@ -146,58 +255,29 @@ const hanldeOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
 
-const handleOnLogged = async () => {
+/**
+ * 授权成功回调
+ */
+const handleOnAuthorized = async () => {
   hanldeOnClosed()
-  const params: any = {
-    activityId: options.activityId,
+  if (options.activityType === 1) {
+    handleGroupBuyingActivityPay()
+  } else {
+    handleRegistrationActivityPay()
   }
-  if (options.shareRecordId) {
-    params.shareRecordId = options.shareRecordId
-  }
-  const result = await involvedActivityRegistrationAPI(params)
-  const { followingActivityId, message } = result
-  payment(result, '支付成功', '支付已取消', (isPaid) => {
-    if (isPaid) {
-      // 支付成功后的业务逻辑
-      let url
-      if (followingActivityId) {
-        url =
-          '/pages/activity/activityPaySuccess/index?activityType=2&status=1&followingActivityId=' + followingActivityId
-      } else {
-        url = '/pages/activity/activityPaySuccess/index?activityType=2&status=1'
-      }
-      uni.navigateTo({
-        url,
-      })
-    } else {
-      uni.showToast({
-        icon: 'error',
-        title: message,
-        duration: 2000, // 显示2秒
-      })
-      setTimeout(() => {
-        uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
-        })
-      }, 2000)
-    }
-  })
 }
 
-const enrollPay = async () => {
-  const { isLogin } = await checkLoginState()
+const toPay = async () => {
+  const { isLogin, isMobile } = await checkLoginState()
   if (!isLogin) {
-    customAuthorizeRef.value.showLoginPopup()
+    customAuthorizeRef.value.showLoginPopup(true)
     return Promise.resolve()
   }
-}
-
-const toPay = () => {
-  if (options.activityType === 1) {
-    activityPay()
-  } else {
-    enrollPay()
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
   }
+  handleOnAuthorized()
 }
 
 onLoad(() => {

@@ -8,10 +8,6 @@
         </text>
 
         <view class="venue-tag">
-          <!-- <image :src="orderData.agencyLogo" mode="aspectFit" class="logo" v-if="orderData.agencyLogo" />
-          <view class="empty" v-else-if="orderData.agencyName">
-            {{ orderData.agencyName[0] }}
-          </view> -->
           <text class="text">{{ orderData.agencyName }}</text>
         </view>
         <view class="body">
@@ -62,7 +58,7 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import { isEmpty, isNotEmpty, payment } from '@/utils/common'
+import { isEmpty, isNotEmpty, payment, navigateToPage } from '@/utils/common'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
@@ -81,9 +77,8 @@ const orderData = ref<CustomerTransactionOrderRecordResponse>()
 const storeList = ref<MerchantItem[]>([])
 const merchantDetail = (item: MerchantItem) => {
   if (item.existedDetails) {
-    uni.navigateTo({
-      url: `/pages/activity/enroll/organizationDetail?agencyId=${item.agencyId}&isOrder=1`,
-    })
+    const { agencyId, allowContact } = item
+    navigateToPage('/pages/activity/enroll/organizationDetail', { agencyId, allowContact })
   }
 }
 const payOrder = async () => {
@@ -153,8 +148,8 @@ const deleteOrder = async () => {
     title: '提示',
     content: '确定要删除订单吗？',
     success: async (res) => {
-      uni.showLoading({ title: '删除中...' })
       if (res.confirm) {
+        uni.showLoading({ title: '删除中...' })
         const {
           data: { state },
           msg,
@@ -166,6 +161,8 @@ const deleteOrder = async () => {
         } else {
           uni.showToast({ title: msg, icon: 'none' })
         }
+      } else if (res.cancel) {
+        uni.showToast({ title: '取消删除', icon: 'none' })
       }
     },
   })

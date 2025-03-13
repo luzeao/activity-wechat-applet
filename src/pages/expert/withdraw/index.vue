@@ -2,7 +2,7 @@
   <view class="page-container">
     <view class="notice">
       <image class="notice-icon" src="@/assets/images/error.svg" mode="widthFix" />
-      <view class="notice-text"> 单日提现额度为200.00,单日额度2000.00 </view>
+      <view class="notice-text"> 单次提现额度为¥200.00,单日提现额度为¥2000.00 </view>
     </view>
     <view class="record-wrapper">
       <scroll-view
@@ -262,10 +262,8 @@ const handleApplyWithDraw = async () => {
         mchId: mchId,
         appId: appId,
         package: packageInfo,
-        success: (res) => {
-        },
-        fail: (res) => {
-        },
+        success: (res) => {},
+        fail: (res) => {},
         complete: (res: any) => {
           loadExpertCommissionRecord(true)
         },

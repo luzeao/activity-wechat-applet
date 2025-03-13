@@ -32,14 +32,10 @@
           :class="['record-item', item.status]"
           @click="showPopup(item)"
         >
-          <text :class="['status', { received }]">
+          <text :class="['status', { received: item.received }]">
             {{ item.received !== true ? '未领取' : '已领取' }}
           </text>
           <view class="venue-tag">
-            <!-- <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
-            <view class="empty" v-else-if="item.agencyName">
-              {{ item.agencyName[0] }}
-            </view> -->
             <text>{{ item.agencyName }}</text>
           </view>
           <view class="body">

@@ -1,8 +1,7 @@
 <template>
   <view class="page">
-    <!-- <EtalyaTabs :type="1" :tabsList="tabsList_course" v-model:currentTab="currentTab_course" :bottom-line="true" />
-    <EtalyaTabs :type="2" :tabsList="tabsList_area" v-model:currentTab="currentTab_area" /> -->
     <DaDropdown
+      v-if="isRefreshDropDownMenu"
       :dropdownMenu="dropdownMenuList"
       themeColor="#000"
       textColor="#333333"
@@ -65,7 +64,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { payment } from '@/utils/common'
+import { payment, parseBoolean } from '@/utils/common'
 import { getActivityMerchantRecordAPI } from '@/https/activity'
 import {
   getCustomerActivityRegistrationStateAPI,
@@ -81,7 +80,7 @@ const courseNum = ref(0) //可选课程数量
 const endActivityDate = ref('')
 const activityCityId = ref(0) //活动城市id
 const pageIndex = ref(1) //页码
-const pageSize = ref(10) //每页显示
+const pageSize = ref(20) //每页显示
 const finished = ref(false) //是否结束
 const allowDuplicate = ref(false) //是否允许重复报名
 const canPay = ref<boolean>(false) //是否可以支付
@@ -216,21 +215,14 @@ const toHome = () => {
 
 const init = async () => {
   try {
-    // const { items: areaItems } = await getSelectorOptionsAPI({
-    //   cityIds: [activityCityId.value],
-    //   selectorType: 3,
-    // })
-    // tabsList_area.value.push(...areaItems)
-    // const { items: courseItems } = await getSelectorOptionsAPI({
-    //   selectorType: 4,
-    // })
-    // tabsList_course.value.push(...courseItems)
     if (!allowDuplicate.value) {
       const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
       canPay.value = data
     }
+    loadDropDownMenuRecord()
     getMerchantList(true)
   } catch (error) {
+    console.error('init>>>', error)
   }
 }
 
@@ -284,54 +276,58 @@ onLoad((options: any) => {
   shareRecordId.value = options.shareRecordId
   courseNum.value = options.courseNum
   endActivityDate.value = options.endActivityDate
-  allowDuplicate.value = options.allowDuplicate == 'true' ? true : false
-
+  allowDuplicate.value = parseBoolean(options.allowDuplicate)
   init()
 })
 const districtTitle = ref<string>('选择商圈')
 const categoryTitle = ref<string>('选择分类')
 const openIndex = ref<number | null>(null)
-const dropdownMenuList = ref([
-  {
-    title: districtTitle.value,
-    type: 'picker',
-    prop: 'area',
-    showAll: false,
-    showIcon: true,
-    field: {
-      label: 'label',
-      value: 'value',
-      children: 'children',
+const isRefreshDropDownMenu = ref<boolean>(false)
+const dropdownMenuList = ref()
+const loadDropDownMenuRecord = () => {
+  dropdownMenuList.value = [
+    {
+      title: districtTitle.value,
+      type: 'picker',
+      prop: 'area',
+      showAll: false,
+      showIcon: true,
+      field: {
+        label: 'label',
+        value: 'value',
+        children: 'children',
+      },
+      value: null,
+      syncDataFn: async function () {
+        const { items } = await getSelectorOptionsAPI({
+          cityIds: [activityCityId.value],
+          selectorType: SelectorTypeEnums.CityBusinessDistrict,
+        })
+        return formatClassifications(items)
+      },
     },
-    value: null,
-    syncDataFn: async function () {
-      const { items } = await getSelectorOptionsAPI({
-        cityIds: [activityCityId.value],
-        selectorType: SelectorTypeEnums.CityBusinessDistrict,
-      })
-      return formatClassifications(items)
+    {
+      title: categoryTitle.value,
+      type: 'picker',
+      prop: 'category',
+      showAll: false,
+      showIcon: true,
+      field: {
+        label: 'label',
+        value: 'value',
+        children: 'children',
+      },
+      value: null,
+      syncDataFn: async function () {
+        const { items } = await getSelectorOptionsAPI({
+          selectorType: SelectorTypeEnums.MultilevelIndustryCategory,
+        })
+        return formatClassifications(items)
+      },
     },
-  },
-  {
-    title: categoryTitle.value,
-    type: 'picker',
-    prop: 'category',
-    showAll: false,
-    showIcon: true,
-    field: {
-      label: 'label',
-      value: 'value',
-      children: 'children',
-    },
-    value: null,
-    syncDataFn: async function () {
-      const { items } = await getSelectorOptionsAPI({
-        selectorType: SelectorTypeEnums.MultilevelIndustryCategory,
-      })
-      return formatClassifications(items)
-    },
-  },
-])
+  ]
+  isRefreshDropDownMenu.value = true
+}
 const handleConfirm = (v: any) => {
   dropdownMenuList.value[v.index].title = v.data.label
   dropdownMenuList.value[v.index].value = v.pickerItem

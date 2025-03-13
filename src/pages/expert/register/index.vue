@@ -8,7 +8,7 @@
     </view>
   </view>
 
-  <uni-popup ref="successPopup" type="dialog" :safe-area="false">
+  <uni-popup ref="successPopupRef" type="dialog" :safe-area="false">
     <view class="popuo-content">
       <view class="btn" @click="handleConfirm">知道了</view>
     </view>
@@ -28,12 +28,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { isNotEmpty } from '@/utils/common'
+import { useAccountStore } from '@/stores'
+import { isNotEmpty, navigateToPage } from '@/utils/common'
 import { ExpertJoinChannelEnums } from '@/types/enums.d'
 import { getExpertApplyJoinBackgroundAPI, applyJoinMpExpertAPI } from '@/https/expert'
-import { useAccountStore } from '@/stores'
+
 const { checkLoginState } = useAccountStore()
-const successPopup = ref()
+const successPopupRef = ref(null)
 const pageBackgroudImage = ref<string>('')
 
 /**
@@ -97,18 +98,29 @@ const customAuthorizeRef = ref<InstanceType<typeof CustomAuth>>()
  */
 const handleOnAuthorized = async () => {
   hanldeOnClosed()
-  const {
-    msg,
-    data: { state },
-  } = await applyJoinMpExpertAPI({ channel: registerChannel.value })
-  isShowRegisterBtn.value = !state
-  // TODO 需将此处的弹窗换成新的入驻成功弹窗
-  successPopup.value?.open()
+  try {
+    uni.showLoading({ title: '入驻信息提交中....' })
+    const {
+      msg,
+      data: { state },
+    } = await applyJoinMpExpertAPI({ channel: registerChannel.value })
+    uni.hideLoading()
+    isShowRegisterBtn.value = !state
+    if (state) {
+      successPopupRef.value?.open()
+    } else {
+      uni.showToast({ title: msg, icon: 'none' })
+    }
+  } catch (e) {
+    uni.hideLoading()
+  }
 }
 
 const handleConfirm = () => {
-  successPopup.value?.close()
-  uni.navigateTo({ url: '/pages/index/index' })
+  successPopupRef.value?.close()
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
 }
 
 /**

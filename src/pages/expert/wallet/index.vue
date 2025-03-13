@@ -1,5 +1,5 @@
 <template>
-  <navigationBar background="transparent">
+  <navigationBar :background="'transparent'">
     <template>
       <view class="custom-navigation-bar">
         <image class="left_icon_back" mode="widthFix" src="@/assets/images/back.svg" @click="prevPage"></image>

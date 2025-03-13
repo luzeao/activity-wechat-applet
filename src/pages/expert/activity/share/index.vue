@@ -453,6 +453,7 @@ const closeShareRecordPopup = () => {
         }
 
         .share {
+          font-size: 14 * 2rpx;
           .icon {
             width: 28rpx;
 

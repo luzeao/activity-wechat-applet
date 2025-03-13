@@ -117,8 +117,8 @@
         </view>
         <view class="activityDetail">
           <view class="title" style="padding: 0 30rpx">活动详情</view>
-          <view class="imgList" v-for="(item, index) in pictures" :key="index">
-            <image :src="item.pictureUrl" alt="" mode="widthFix" class="img" />
+          <view class="imgList">
+            <image :src="item.pictureUrl" v-for="(item, index) in pictures" :key="index" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
@@ -887,7 +887,7 @@ onUnmounted(() => {
       flex-direction: column;
       align-items: center;
       .img {
-        width: 98%;
+        width: 100vw;
         display: block;
       }
     }

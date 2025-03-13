@@ -303,10 +303,7 @@ const handleScanQRCode = () => {
     },
     fail() {
       // 调用相机失败
-      uni.showToast({
-        title: '调用相机失败',
-        icon: 'none',
-      })
+      // uni.showToast({ title: '调用相机失败', icon: 'none' })
     },
   })
 }

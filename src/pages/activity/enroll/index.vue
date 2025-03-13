@@ -57,8 +57,8 @@
         </view>
         <view class="activityDetail">
           <view class="title" style="padding: 0 30rpx">活动详情</view>
-          <view class="imgList" v-for="(item, index) in imageList" :key="index">
-            <image :src="item.pictureUrl" mode="widthFix" class="img" />
+          <view class="imgList">
+            <image :src="item.pictureUrl" v-for="(item, index) in imageList" :key="index" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
@@ -76,13 +76,13 @@
             'btn',
             { active: activityData && activityData.activityStateCode !== 4 },
             {
-              disabled: getStatus,
+              disabled: getRegistrationBtnState.disabled,
             },
           ]"
           @click="handleToEnroll"
         >
           <text class="text">
-            {{ getText }}
+            {{ getRegistrationBtnState.btnText }}
           </text>
         </view>
       </view>
@@ -154,6 +154,7 @@ import course from '@/assets/images/course.svg'
 import { computed, onUnmounted } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ref, reactive } from 'vue'
+import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
 import {
   getActivityBannerPictureRecordAPI,
@@ -161,8 +162,10 @@ import {
   getActivityQRCodeSceneInfoAPI,
 } from '@/https/activity'
 import { isEmpty, isNotEmpty, navigateToPage } from '@/utils/common'
-
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
+
+const activityInfo = ref<RegistrationActivityInfoResponse>({})
+
 const sharePopup = ref<any>(null)
 const customAuthorizeRef = ref()
 const activityId = ref<number | string>()
@@ -198,13 +201,44 @@ const handleToHome = () => {
 }
 const getStatus = computed(() => {
   if (isEmpty(activityData.value)) return
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
+  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate, isOptionalMerchant } =
+    activityData.value
   if (quoteFull) return true
   if (closedRegistration) return true
-  if (!allowDuplicate && !canRegistration && !details.value.isOptionalMerchant) return true
+  if (!allowDuplicate && !canRegistration && isOptionalMerchant) return true
   if (activityStateCode === 1) return true
   if (activityStateCode === 4) return true
   return false
+})
+
+const getRegistrationBtnState = computed(() => {
+  // 详情数据还未加载
+  if (isEmpty(activityInfo.value)) {
+    return { disabled: false, btnText: '立即报名' }
+  }
+  const { activityStateCode, quoteFull, allowDuplicate, isOptionalMerchant, closedRegistration, canRegistration } =
+    activityInfo.value
+  // 判断名额是否已满
+  if (quoteFull) {
+    return { disabled: true, btnText: '名额已满' }
+  }
+  // 判断报名时间是否已截止
+  if (closedRegistration) {
+    return { disabled: true, btnText: '报名已截止' }
+  }
+  // 判断活动状态(已结束)
+  if (activityStateCode === ActivityStateEnums.Ended) {
+    return { disabled: true, btnText: '活动已结束' }
+  }
+  // 判断活动状态(已下架)
+  if (activityStateCode === ActivityStateEnums.Unpublished) {
+    return { disabled: true, btnText: '活动已下架' }
+  }
+  // 不可重复报名
+  if (!allowDuplicate && !canRegistration && !isOptionalMerchant) {
+    return { disabled: true, btnText: '已报名' }
+  }
+  return { disabled: false, btnText: isOptionalMerchant ? '立即查看' : '立即报名' }
 })
 
 const getText = computed(() => {
@@ -228,9 +262,9 @@ const handleOnClosed = () => {
  */
 const handleOnAuthorized = async () => {
   handleOnClosed()
-  const { allowDuplicate } = activityData.value
+  const { allowDuplicate, isOptionalMerchant } = activityData.value
   // TODO:重复报名如果是多选商家，判断放到下面，如果不是多选继续在这里判断
-  if (!allowDuplicate && !details.value.isOptionalMerchant) {
+  if (!allowDuplicate && !isOptionalMerchant) {
     const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
     if (data) {
       uni.showToast({
@@ -241,7 +275,7 @@ const handleOnAuthorized = async () => {
       return
     }
   }
-  if (details.value.isOptionalMerchant) {
+  if (isOptionalMerchant) {
     const params = {
       activityId: activityId.value,
       shareRecordId: shareRecordId.value || '',
@@ -285,7 +319,8 @@ const canEnroll = computed(() => {
  * 处理点击按钮的逻辑
  */
 const handleToEnroll = async () => {
-  if (!canEnroll.value) return
+  const { disabled } = getRegistrationBtnState.value
+  if (disabled) return
 
   const { isLogin, isMobile } = await checkLoginState()
 
@@ -308,8 +343,13 @@ const shareData = reactive({
   imageUrl: '分享图片地址',
 })
 
+/**
+ * 获取活动详情
+ * @param activityId
+ */
 const getActivityInfo = async (activityId: string) => {
   const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId.value)
+  activityInfo.value = data
   activityData.value = data
   if (data.backgroundMusic) {
     initAudio(data.backgroundMusic)
@@ -697,13 +737,12 @@ onHide(() => {
       font-size: 32rpx;
       color: #13111a;
     }
-
     .imgList {
       display: flex;
       flex-direction: column;
       align-items: center;
       .img {
-        width: 98%;
+        width: 100vw;
         display: block;
       }
     }

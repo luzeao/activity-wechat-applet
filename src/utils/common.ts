@@ -242,6 +242,13 @@ export const isEquals = (v1: any, v2: any): boolean => {
   return v1 === v2 || (v1 !== null && v1 !== undefined && v1 === v2)
 }
 
+export const parseBoolean = (value: string): boolean => {
+  if (isEmpty(value)) {
+    return false
+  }
+  return value.toLowerCase() === 'true'
+}
+
 /**
  * Object类型转换成Query字符串
  * 仅限于单层对象转换

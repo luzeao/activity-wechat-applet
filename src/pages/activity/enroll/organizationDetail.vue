@@ -6,7 +6,7 @@
     <view class="store-box">
       <view class="title">
         <view class="agencyName">{{ organizationDetailInfo.agencyName }}</view>
-        <view class="callBtn" @click="callMerchant" v-if="!isOrder">
+        <view class="callBtn" v-if="isAllowContact" @click="callMerchant">
           <image src="@/assets/icons/call-icon-fff.png" class="img" />
           联系商家
         </view>
@@ -42,36 +42,36 @@
 
 <script setup lang="ts">
 import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
-import { isNotEmpty } from '@/utils/common'
+import { isNotEmpty, parseBoolean } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
-const agencyId = ref()
 const organizationDetailInfo = ref<any>({})
 const storeList = ref<any>()
 const callMerchant = () => {
-  // TODO:接口未提供电话号码，需要接口提供后在调用
   uni.makePhoneCall({
     phoneNumber: organizationDetailInfo.value.phoneNumber,
   })
 }
 const init = async () => {
-  const infoData = await getActivityMerchantInfoAPI(agencyId.value)
+  const infoData = await getActivityMerchantInfoAPI(merchantId.value)
   organizationDetailInfo.value = infoData
   uni.setNavigationBarTitle({
     title: organizationDetailInfo.value.agencyName,
   })
 
   const { items } = await getActivityMerchantStoreRecordAPI({
-    agencyId: agencyId.value,
+    agencyId: merchantId.value,
   })
   storeList.value = items
 }
-const isOrder = ref<boolean>(false)
+const merchantId = ref<string>()
+const isAllowContact = ref<boolean>(false)
 
 onLoad((options: any) => {
-  isOrder.value = options.isOrder == 1
-  agencyId.value = options.agencyId
+  const { agencyId, allowContact } = options
+  isAllowContact.value = parseBoolean(allowContact)
+  merchantId.value = agencyId
   init()
 })
 </script>
@@ -87,6 +87,7 @@ onLoad((options: any) => {
     display: block;
   }
 }
+
 .store-box {
   padding: 20rpx;
 
@@ -98,11 +99,13 @@ onLoad((options: any) => {
     align-items: center;
     justify-content: space-between;
     padding: 0 20rpx 0 30rpx;
+
     .agencyName {
       color: rgb(19, 17, 26);
       font-weight: 500;
       font-size: 28rpx;
     }
+
     .callBtn {
       width: 196rpx;
       height: 64rpx;
@@ -112,6 +115,7 @@ onLoad((options: any) => {
       display: flex;
       align-items: center;
       justify-content: center;
+
       .img {
         width: 24rpx;
         height: 24rpx;
@@ -120,6 +124,7 @@ onLoad((options: any) => {
       }
     }
   }
+
   .agencyList {
     background-color: #fff;
     width: 100%;
@@ -127,33 +132,40 @@ onLoad((options: any) => {
     overflow-y: auto;
     border-radius: 0 0 16rpx 16rpx;
     padding: 10rpx 30rpx 30rpx 30rpx;
+
     .agencyItem {
       width: 100%;
       margin-bottom: 20rpx;
+
       .name {
         font-size: 24rpx;
-        color: rgb(77, 75, 83);
+        color: #4d4b53;
         line-height: 36rpx;
       }
+
       .address {
         display: flex;
         line-height: 36rpx;
+
         .icon {
           width: 36rpx;
           height: 36rpx;
           flex-shrink: 0;
+
           image {
             width: 100%;
             height: 100%;
           }
         }
+
         .area {
           font-size: 24rpx;
-          color: rgb(77, 75, 83);
+          color: #4d4b53;
+
           .distance {
             margin-left: 48rpx;
             font-size: 20rpx;
-            color: rgb(153, 153, 153);
+            color: #999999;
           }
         }
       }
@@ -164,13 +176,11 @@ onLoad((options: any) => {
 .storeDetail {
   display: flex;
   flex-direction: column;
-  padding: 20rpx;
-  gap: 20rpx;
+  align-items: center;
 
   .img {
-    width: 100%;
-    border-radius: 16rpx;
-    overflow: hidden;
+    width: 100vw;
+    display: block;
   }
 }
 </style>

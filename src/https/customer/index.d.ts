@@ -251,6 +251,11 @@ export interface CustomerSelectedActivityMerchantRecordResponse {
   storeName: string
 
   /**
+   * 所属商圈名称
+   */
+  businessDistrictName: string
+
+  /**
    * 门店地址
    */
   storeAddress: string

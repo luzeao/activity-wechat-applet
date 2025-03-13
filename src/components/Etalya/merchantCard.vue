@@ -16,7 +16,6 @@
             <view class="nameAndTags">
               <view class="name">{{ item.agencyName }}</view>
               <view class="tags">
-                <!-- item.childMinAge + '-' + item.childMaxAge + '岁' -->
                 <view class="item age" v-if="item.childMinAge">{{
                   getAgeRange(item.childMinAge, item.childMaxAge)
                 }}</view>
@@ -29,6 +28,7 @@
             </view>
             <view class="storeInfo">
               <view class="storeName">{{ item.storeName }}</view>
+              <view class="businessDistrictName">{{ item.businessDistrictName }}</view>
               <view class="storeTime">
                 <view class="singleCourseDuration text">单节课：{{ item.singleCourseDuration }}分钟</view>
                 <view class="courseQuantity text">共{{ item.courseQuantity }}节课</view>
@@ -78,6 +78,7 @@ export interface MerchantItem {
   agencyLogoUrl?: string
   agencyName?: string
   storeName?: string
+  businessDistrictName?: string
   industryCategoryNames?: string[]
   storeAddress?: string
   childMinAge?: number
@@ -247,6 +248,11 @@ const isActive = (agencyId: number, storeId: number) =>
           color: #13111a;
         }
 
+        .businessDistrictName {
+          font-size: 24rpx;
+          color: #666666;
+        }
+
         .storeTime {
           display: flex;
           margin-top: 4rpx;
@@ -275,7 +281,7 @@ const isActive = (agencyId: number, storeId: number) =>
             flex: 1;
             color: #707070;
             font-size: 24rpx;
-            max-width: 400rpx;
+            max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
