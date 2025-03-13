@@ -293,6 +293,10 @@ export interface ActivityMerchantInfoResponse {
    * 宣传图册
    */
   publicityPictureUrls: string[]
+  /**
+   * 商家联系电话
+   */
+  phoneNumber: string
 }
 
 /**
