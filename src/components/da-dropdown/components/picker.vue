@@ -143,7 +143,7 @@ export default defineComponent({
   line-height: 1;
 
   &-inner:nth-child(1) {
-    width: 100 * 2rpx;
+    min-width: 100 * 2rpx;
     background-color: #f8f7fa;
   }
   &-inner:nth-child(2) {
