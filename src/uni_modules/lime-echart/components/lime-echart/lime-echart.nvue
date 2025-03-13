@@ -71,7 +71,6 @@
 			}
 		},
 		mounted() {
-			console.log('lime echarts nvue')
 		},
 		methods: {
 			init() {
@@ -147,7 +146,6 @@
 			save() {
 				// this.$refs.chart.canvasToTempFilePath({
 				// 	success(res) {
-				// 		console.log('res::::', res)
 				// 	}
 				// })
 			}

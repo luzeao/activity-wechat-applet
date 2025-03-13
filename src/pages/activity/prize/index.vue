@@ -268,7 +268,6 @@ const toWinningPrize = async () => {
 }
 const handelActivePrizeDetail = async (activityId: number) => {
   activityInfo.value = await getRaffleActivityInfoAPI(activityId)
-  console.log(activityInfo.value, 'handelActivePrizeDetail=>>>handelActivePrizeDetail')
 
   const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
   if (isNotEmpty(backgroundMusic)) {

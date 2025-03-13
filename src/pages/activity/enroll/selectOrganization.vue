@@ -255,7 +255,6 @@ const init = async () => {
     }
     getMerchantList()
   } catch (error) {
-    console.log(error)
   }
 }
 

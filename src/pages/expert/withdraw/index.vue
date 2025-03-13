@@ -156,7 +156,6 @@ const loadExpertCommissionRecord = async (refreshed: boolean = false) => {
     uni.showLoading({ title: '数据加载中...' })
     const { items, finished } = await getMpExpertCommissionRecordAPI(recordQuery)
     recordItems.value = recordItems.value.concat(items.map((item) => ({ ...item, checked: false })))
-    console.log('loadExpertCommissionRecord>>>recordItems.value>>>>', recordItems.value)
     isRefreshing.value = false
     isFinished.value = finished
     uni.hideLoading()
@@ -264,10 +263,8 @@ const handleApplyWithDraw = async () => {
         appId: appId,
         package: packageInfo,
         success: (res) => {
-          console.log('requestMerchantTransfer>>>success>>>', res)
         },
         fail: (res) => {
-          console.log('requestMerchantTransfer>>>fail>>>', res)
         },
         complete: (res: any) => {
           loadExpertCommissionRecord(true)

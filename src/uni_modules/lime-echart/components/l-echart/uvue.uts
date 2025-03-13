@@ -26,7 +26,6 @@ export class Echarts {
 			const options = typeof data == 'object' ? (data as UTSJSONObject).getJSON('options'): null
 			const event = typeof data == 'object' ? (data as UTSJSONObject).getString('event'): null
 			if (key == 'log' && data != null) {
-				console.log(data)
 			}
 			if (event != null && options != null) {
 				this.dispatchAction(event.replace(/"/g,''), options)

@@ -92,7 +92,6 @@ export const useCustomLocation = () => {
         lng,
       }
     } catch (e) {
-      console.log(e)
     }
   }
 

@@ -266,7 +266,6 @@
 		setCanvasCreator(echarts, config)
 		chart = echarts.init(config.canvas, theme, Object.assign({}, config, opts))
 		// #endif
-		console.log('chart', chart)
 		if(callback!=null && typeof callback == 'function'){
 			callbackMap.push(callback)
 		}

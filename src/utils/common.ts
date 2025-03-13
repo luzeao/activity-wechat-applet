@@ -105,7 +105,6 @@ export const payment = (
         callback?.(true)
       },
       fail(error: any) {
-        console.log(error, 'error')
         if (error.errMsg === 'requestPayment:fail cancel') {
           uni.showToast({
             title: errorMsg || '支付已取消',

@@ -171,7 +171,6 @@
 - feat: 增加 `canvasToTempFilePath` 方法，用于生成图片
 ```js
 this.$refs.chart.canvasToTempFilePath({success: (res) => {
-	console.log('tempFilePath:', res.tempFilePath)
 }})
 ```
 ## 0.2.2（2021-05-10）

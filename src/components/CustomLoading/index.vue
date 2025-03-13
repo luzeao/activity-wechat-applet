@@ -44,7 +44,6 @@ watch(
   },
 )
 const handlerPerventBubbling = (e) => {
-  console.log('handlerPerventBubbling>>>', e)
   // 阻止事件冒泡
 }
 </script>

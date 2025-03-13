@@ -20,7 +20,6 @@
 			renderMode: 'richText',
 		},
 		// formatter: async (params: any) => {
-		// 	console.log('params', params)
 		// 	return 1
 		// },
 		legend: {
@@ -84,7 +83,6 @@
 		// #endif
 		chart.setOption(option)
 		chart.on('mouseover', function (params) {
-		    console.log('params', params);
 		});
 		
 		

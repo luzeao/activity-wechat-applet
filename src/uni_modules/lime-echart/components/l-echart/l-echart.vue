@@ -203,7 +203,6 @@ export default {
 			const event = data?.event
 			const file = detail?.file
 			if (key == 'log' && data) {
-				console.log(data)
 			}
 			if(event) {
 				this.chart.dispatchAction(event.replace(/"/g,''), options)

@@ -159,7 +159,6 @@ export class Canvas {
 		return this.children
 	}
 	appendChild(child) {
-		console.log('child', child)
 	}
 	dispatchEvent(type, e) {
 		if(typeof type == 'object') {

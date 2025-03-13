@@ -64,7 +64,6 @@ export default {
 			this.$refs.calendar.open();
 		},
 		confirm(e) {
-			console.log(e);
 		}
 	}
 };

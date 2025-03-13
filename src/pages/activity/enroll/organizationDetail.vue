@@ -50,7 +50,6 @@ const agencyId = ref()
 const organizationDetailInfo = ref<any>({})
 const storeList = ref<any>()
 const callMerchant = () => {
-  console.log(organizationDetailInfo.value, 'callMerchant=>>>organizationDetailInfo.value')
   // TODO:接口未提供电话号码，需要接口提供后在调用
   uni.makePhoneCall({
     phoneNumber: organizationDetailInfo.value.phoneNumber,

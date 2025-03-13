@@ -136,7 +136,6 @@ export default {
         // 监听tooltip显示事件
         chart.on('showTip', (params) => {
           this.showTip = true
-          console.log('showTip::')
         })
         chart.on('hideTip', (params) => {
           setTimeout(() => {
@@ -211,7 +210,6 @@ export default {
     save() {
       this.$refs.chart.canvasToTempFilePath({
         success(res) {
-          console.log('res::::', res)
         },
       })
     },

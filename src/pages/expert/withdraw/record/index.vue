@@ -188,10 +188,8 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
         appId: appId,
         package: packageInfo,
         success: (res) => {
-          console.log('requestMerchantTransfer>>>success>>>', res)
         },
         fail: (res) => {
-          console.log('requestMerchantTransfer>>>fail>>>', res)
         },
         complete: (res: any) => {
           loadExpertRewardSettlementRecord(true)
