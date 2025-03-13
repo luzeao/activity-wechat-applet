@@ -163,19 +163,6 @@
           "style": {
             "navigationBarTitleText": ""
           }
-        },
-        {
-          "path": "expert/bandProcess",
-          "style": {
-            "navigationBarTitleText": "验证"
-          }
-        },
-        
-        {
-          "path": "group-word/index",
-          "style": {
-            "navigationBarTitleText": "帮助文档"
-          }
         }
       ]
     },

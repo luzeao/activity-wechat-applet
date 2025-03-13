@@ -110,7 +110,7 @@ import {
 import { isNotEmpty } from '@/utils/common'
 import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
 import { VotingActivityPlayerRankingRecordResponse } from '@/https/activity/voting/index.d'
-const { checkLoginState } = useAccountStore()
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const customAuthorizeRef = ref()
 const activityId = ref<number>()
 const successPopup = ref<any>(null)
@@ -267,6 +267,7 @@ onLoad((options: any) => {
   }
   if (options.activityId) {
     activityId.value = options.activityId
+    accountAuthorizeLogin()
     getVoteList(activityId.value)
     getVoteChance(activityId.value)
     getActivityDetail(activityId.value)

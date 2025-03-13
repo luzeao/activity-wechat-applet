@@ -362,7 +362,7 @@ onShareAppMessage(async (res) => {
 
         .poster {
           .icon {
-            width: 24rpx;
+            width: 28rpx;
 
             .img {
               width: 100%;

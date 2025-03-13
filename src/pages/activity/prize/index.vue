@@ -168,7 +168,7 @@ import {
 import { RaffleActivityInfoResponse } from '@/https/activity/raffle/index.d'
 import { isNotEmpty } from '@/utils/common'
 import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
-const { checkLoginState } = useAccountStore()
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const activityId = ref<number>()
 const popup = ref()
 const recordList = ref<any>([])
@@ -474,6 +474,7 @@ onLoad((options: any) => {
   }
   if (options.activityId) {
     activityId.value = options.activityId
+    accountAuthorizeLogin()
     handelChance(activityId.value)
     handelPrizePoll(activityId.value)
     handelPrizeRecord(activityId.value)

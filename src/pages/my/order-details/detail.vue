@@ -1,7 +1,7 @@
 <template>
   <view class="voting-details">
     <!-- 订单卡片 -->
-    <template v-if="orderData">
+    <template v-if="isNotEmpty(orderData)">
       <view :class="['record-item', orderData.orderStateCode]">
         <text :class="['status', `type_${orderData.orderStateCode}`]">
           {{ orderData.orderStateDesc }}
@@ -31,16 +31,30 @@
         <view class="other" v-if="orderData.orderStateCode === 1">
           <view class="time">剩余支付时间：{{ getCountdownTime(orderData.paymentExpireTime) }}</view>
           <view class="actions">
-            <view class="cancel" @click="cancelOrder()"> 取消支付 </view>
-            <view class="pay" @click="payOrder()"> 立即支付 </view>
+            <view class="delete" @click.stop="deleteOrder()">
+              <image :src="delIcon" />
+              删除
+            </view>
+            <view class="cancel" @click.stop="cancelOrder()"> 取消支付 </view>
+            <view class="pay" @click.stop="payOrder()"> 立即支付 </view>
           </view>
         </view>
-        <view class="payed" v-if="orderData.orderStateCode === 4"> 支付时间{{ orderData.transactionTime }} </view>
+        <view
+          class="bottom-action"
+          :style="{ justifyContent: orderData.orderStateCode === 4 ? 'space-between' : 'flex-end' }"
+          v-if="orderData.orderStateCode !== 1"
+        >
+          <view class="payed" v-if="orderData.orderStateCode === 4"> 支付时间{{ orderData.transactionTime }} </view>
+          <view class="cancel" @click.stop="deleteOrder(item)">
+            <image :src="delIcon" class="icon" />
+            删除
+          </view>
+        </view>
       </view>
     </template>
     <view class="title">已选商家列表</view>
     <view class="store-list">
-      <EtalyaMerchantCard :filterList="storeList" :gap="20" @merchantDetail="merchantDetail" />
+      <EtalyaMerchantCard :filterList="storeList" :gap="20" @merchantDetail="merchantDetail" :isOrder="1" />
     </view>
   </view>
 </template>
@@ -48,16 +62,18 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
-import { payment } from '@/utils/common'
+import { isEmpty, isNotEmpty, payment } from '@/utils/common'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
   cancelCustomerPendingOrderAPI,
+  deleteOrderAPI,
   getCustomerPrePayOrderAPI,
   getCustomerTransactionOrderActivityMerchantRecordAPI,
   getCustomerTransactionOrderInfoAPI,
 } from '@/https/customer'
 import { CustomerTransactionOrderRecordResponse } from '@/https/customer/index.d'
+import delIcon from '@/assets/icons/del-icon.png'
 
 const orderId = ref<string>('')
 const orderData = ref<CustomerTransactionOrderRecordResponse>()
@@ -66,7 +82,7 @@ const storeList = ref<MerchantItem[]>([])
 const merchantDetail = (item: MerchantItem) => {
   if (item.existedDetails) {
     uni.navigateTo({
-      url: `/pages/activity/enroll/organizationDetail?agencyId=${item.agencyId}`,
+      url: `/pages/activity/enroll/organizationDetail?agencyId=${item.agencyId}&isOrder=1`,
     })
   }
 }
@@ -131,7 +147,29 @@ const getStoreList = async () => {
   const { items } = await getCustomerTransactionOrderActivityMerchantRecordAPI(orderId.value)
   storeList.value = items
 }
-
+const deleteOrder = async () => {
+  if (isEmpty(orderData.value)) return
+  uni.showModal({
+    title: '提示',
+    content: '确定要删除订单吗？',
+    success: async (res) => {
+      uni.showLoading({ title: '删除中...' })
+      if (res.confirm) {
+        const {
+          data: { state },
+          msg,
+        } = await deleteOrderAPI(orderData.value.orderId)
+        uni.hideLoading()
+        if (state) {
+          uni.showToast({ title: '删除成功', icon: 'none' })
+          uni.navigateBack()
+        } else {
+          uni.showToast({ title: msg, icon: 'none' })
+        }
+      }
+    },
+  })
+}
 onLoad((options: any) => {
   orderId.value = options.orderId
   getOrderDetail()
@@ -146,11 +184,32 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.payed {
-  color: #5c5869;
-  padding: 24rpx 20rpx;
-  font-size: 20rpx;
-  border-top: 2rpx solid #f7f4ff;
+.bottom-action {
+  width: 100%;
+  border-top: 1px solid #f5f5f5;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding-right: 20rpx;
+  .payed {
+    color: #5c5869;
+    padding: 24rpx 20rpx;
+    font-size: 20rpx;
+  }
+  .cancel {
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f7fa;
+    border-radius: 40rpx;
+    padding: 12rpx 32rpx;
+    image {
+      width: 30rpx;
+      height: 30rpx;
+      display: block;
+    }
+  }
 }
 
 .voting-details {
@@ -167,27 +226,46 @@ onUnmounted(() => {
 
   .other {
     padding: 30rpx 20rpx;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
 
     .time {
-      font-size: 20rpx;
+      font-size: 25rpx;
       color: #f34129;
+      margin-bottom: 12rpx;
     }
 
     .actions {
       display: flex;
-      gap: 28rpx;
-
+      justify-content: flex-end;
+      align-items: center;
+      gap: 20rpx;
+      .delete {
+        height: 64rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f7fa;
+        border-radius: 40rpx;
+        padding: 12rpx 32rpx;
+        image {
+          width: 30rpx;
+          height: 30rpx;
+          display: block;
+        }
+      }
       .cancel {
-        font-size: 24rpx;
-        color: rgb(153, 153, 153);
+        font-size: 28rpx;
+        color: #8041e6;
+        background-color: #f2ecfc;
+        border-radius: 40rpx;
+        padding: 12rpx 32rpx;
       }
 
       .pay {
-        font-size: 24rpx;
-        color: #8041e6;
+        font-size: 28rpx;
+        color: #fff;
+        background-color: #8041e6;
+        border-radius: 40rpx;
+        padding: 12rpx 32rpx;
       }
     }
   }
