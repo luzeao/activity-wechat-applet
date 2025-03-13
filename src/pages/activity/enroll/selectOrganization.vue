@@ -1,7 +1,18 @@
 <template>
   <view class="page">
-    <EtalyaTabs :type="1" :tabsList="tabsList_course" v-model:currentTab="currentTab_course" :bottom-line="true" />
-    <EtalyaTabs :type="2" :tabsList="tabsList_area" v-model:currentTab="currentTab_area" />
+    <!-- <EtalyaTabs :type="1" :tabsList="tabsList_course" v-model:currentTab="currentTab_course" :bottom-line="true" />
+    <EtalyaTabs :type="2" :tabsList="tabsList_area" v-model:currentTab="currentTab_area" /> -->
+    <DaDropdown
+      :dropdownMenu="dropdownMenuList"
+      themeColor="#000"
+      textColor="#333333"
+      :duration="300"
+      fixedTop
+      @confirm="handleConfirm"
+      @open="handleOpen"
+      @reset="handlerReast"
+    >
+    </DaDropdown>
 
     <scroll-view class="content" scroll-y :lower-threshold="100" :show-scrollbar="false" @scrolltolower="loadMore">
       <EtalyaMerchantCard
@@ -50,9 +61,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import EtalyaTabs, { TabItem } from '@/components/Etalya/tabs.vue'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
 import { payment } from '@/utils/common'
@@ -62,6 +72,8 @@ import {
   optionalMerchantActivityRegistrationAPI,
 } from '@/https/activity/registration'
 import { getSelectorOptionsAPI } from '@/https/component'
+import { SelectorTypeEnums } from '@/types/enums.d'
+import { formatClassifications } from '@/utils/select'
 
 const activityId = ref(0) //活动id
 const shareRecordId = ref(0) //分享id
@@ -78,6 +90,8 @@ enum LoadMoreState {
   LOADING = 1, // 加载中
   NO_MORE_DATA = 2, // 暂无更多数据
 }
+const businessRecordIds = ref<any>([])
+const industryCategoryIds = ref<any>([])
 const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE)
 const loadMoreStateText = computed(() => {
   //下拉加载更多组合
@@ -98,49 +112,25 @@ const loadMore = () => {
   pageIndex.value++
   getMerchantList()
 }
-const currentTab_course = ref(-1) //课程列表选中值
-const tabsList_course = ref<TabItem[]>([
-  {
-    keyId: -1,
-    value: '全部',
-    disabled: false,
-    children: null,
-  },
-])
-const currentTab_area = ref(-1) //地区列表选中值
-const tabsList_area = ref<TabItem[]>([
-  //地区列表原始值
-  {
-    keyId: -1,
-    value: '全部',
-    disabled: false,
-    children: null,
-  },
-])
 
 const subTabPopupFlag = ref(false) //查看选中商家
 
 const merchantList = ref<MerchantItem[]>([])
 
-const getMerchantList = async (type = 1) => {
+const getMerchantList = async (flag: boolean = false) => {
+  if (flag) {
+    pageIndex.value = 1
+    finished.value = false
+    merchantList.value = []
+  }
   uni.showLoading()
   //获取商家列表
   const params: any = {
     activityId: activityId.value,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
-  }
-  if (currentTab_area.value !== -1) {
-    params.districtIds = tabsList_area.value
-      .filter((item) => item.keyId === currentTab_area.value)
-      .map((item) => item.keyId)
-      .join(',')
-  }
-  if (currentTab_course.value !== -1) {
-    params.industryCategoryIds = tabsList_course.value
-      .filter((item) => item.keyId === currentTab_course.value)
-      .map((item) => item.keyId)
-      .join(',')
+    businessRecordIds: businessRecordIds.value,
+    industryCategoryIds: industryCategoryIds.value,
   }
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
@@ -152,11 +142,7 @@ const getMerchantList = async (type = 1) => {
   const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
   uni.hideLoading()
 
-  if (type === 1) {
-    merchantList.value.push(...items)
-  } else {
-    merchantList.value = items
-  }
+  merchantList.value = merchantList.value.concat(...items)
 
   finished.value = finish
   if (total <= 0) {
@@ -174,16 +160,6 @@ const merchantDetail = (item: MerchantItem) => {
     })
   }
 }
-
-watch(
-  [currentTab_course, currentTab_area],
-  () => {
-    pageIndex.value = 1
-    finished.value = false
-    getMerchantList(2)
-  },
-  { immediate: false },
-)
 
 const selectMerchantListIndex = ref<{ agencyId: number; storeId: number }[]>([]) // 已选商家索引
 const selectMerchant = (item: any) => {
@@ -240,20 +216,20 @@ const toHome = () => {
 
 const init = async () => {
   try {
-    const { items: areaItems } = await getSelectorOptionsAPI({
-      cityIds: [activityCityId.value],
-      selectorType: 3,
-    })
-    tabsList_area.value.push(...areaItems)
-    const { items: courseItems } = await getSelectorOptionsAPI({
-      selectorType: 4,
-    })
-    tabsList_course.value.push(...courseItems)
+    // const { items: areaItems } = await getSelectorOptionsAPI({
+    //   cityIds: [activityCityId.value],
+    //   selectorType: 3,
+    // })
+    // tabsList_area.value.push(...areaItems)
+    // const { items: courseItems } = await getSelectorOptionsAPI({
+    //   selectorType: 4,
+    // })
+    // tabsList_course.value.push(...courseItems)
     if (!allowDuplicate.value) {
       const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
       canPay.value = data
     }
-    getMerchantList()
+    getMerchantList(true)
   } catch (error) {
     console.log(error)
   }
@@ -313,6 +289,78 @@ onLoad((options: any) => {
 
   init()
 })
+const districtTitle = ref<string>('选择商圈')
+const categoryTitle = ref<string>('选择分类')
+const openIndex = ref<number | null>(null)
+const dropdownMenuList = ref([
+  {
+    title: districtTitle.value,
+    type: 'picker',
+    prop: 'area',
+    showAll: false,
+    showIcon: true,
+    field: {
+      label: 'label',
+      value: 'value',
+      children: 'children',
+    },
+    value: null,
+    syncDataFn: async function () {
+      const { items } = await getSelectorOptionsAPI({
+        cityIds: [activityCityId.value],
+        selectorType: SelectorTypeEnums.CityBusinessDistrict,
+      })
+      return formatClassifications(items)
+    },
+  },
+  {
+    title: categoryTitle.value,
+    type: 'picker',
+    prop: 'category',
+    showAll: false,
+    showIcon: true,
+    field: {
+      label: 'label',
+      value: 'value',
+      children: 'children',
+    },
+    value: null,
+    syncDataFn: async function () {
+      const { items } = await getSelectorOptionsAPI({
+        selectorType: SelectorTypeEnums.MultilevelIndustryCategory,
+      })
+      return formatClassifications(items)
+    },
+  },
+])
+const handleConfirm = (v: any) => {
+  dropdownMenuList.value[v.index].title = v.data.label
+  dropdownMenuList.value[v.index].value = v.pickerItem
+  if (v.index === 0) {
+    districtTitle.value = v.data.label
+    businessRecordIds.value = [v.data.value]
+  } else {
+    categoryTitle.value = v.data.label
+    industryCategoryIds.value = [v.data.value]
+  }
+  getMerchantList(true)
+}
+const handlerReast = () => {
+  if (openIndex.value === null) return
+
+  dropdownMenuList.value[openIndex.value].title = openIndex.value == 0 ? '选择商圈' : '选择分类'
+  dropdownMenuList.value[openIndex.value].value = null
+  if (openIndex.value === 0) {
+    businessRecordIds.value = []
+  } else {
+    industryCategoryIds.value = []
+  }
+  getMerchantList(true)
+}
+
+const handleOpen = (v: any) => {
+  openIndex.value = v
+}
 </script>
 
 <style scoped lang="scss">
@@ -321,8 +369,7 @@ onLoad((options: any) => {
   background-color: #f8f6fe;
 
   .content {
-    height: calc(100vh - 176rpx - 98rpx - env(safe-area-inset-bottom));
-    overflow-x: scroll;
+    height: 83vh;
     padding: 20rpx 26rpx 0;
     box-sizing: border-box;
 

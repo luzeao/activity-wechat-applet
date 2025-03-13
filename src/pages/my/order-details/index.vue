@@ -67,11 +67,25 @@
             <view class="other" v-if="item.orderStateCode === 1">
               <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
               <view class="actions">
+                <view class="delete" @click.stop="deleteOrder(item)">
+                  <image :src="delIcon" />
+                  删除
+                </view>
                 <view class="cancel" @click.stop="cancelOrder(item)"> 取消支付 </view>
                 <view class="pay" @click.stop="payOrder(item)"> 立即支付 </view>
               </view>
             </view>
-            <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
+            <view
+              class="bottom-action"
+              :style="{ justifyContent: item.orderStateCode === 4 ? 'space-between' : 'flex-end' }"
+              v-if="item.orderStateCode !== 1"
+            >
+              <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
+              <view class="cancel" @click.stop="deleteOrder(item)">
+                <image :src="delIcon" class="icon" />
+                删除
+              </view>
+            </view>
           </view>
         </template>
       </view>
@@ -84,8 +98,10 @@ import { ref, reactive, onUnmounted } from 'vue'
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { payment } from '@/utils/common'
 import emptyImg from '@/assets/my/order-empty.png'
+import delIcon from '@/assets/icons/del-icon.png'
 import {
   cancelCustomerPendingOrderAPI,
+  deleteOrderAPI,
   getCustomerPrePayOrderAPI,
   getCustomerTransactionOrderRecordAPI,
 } from '@/https/customer'
@@ -97,7 +113,7 @@ const toDetail = (item: CustomerTransactionOrderRecordResponse) => {
     url: '/pages/my/order-details/detail?orderId=' + item.orderId,
   })
 }
-const payOrder = async (item: any) => {
+const payOrder = async (item: CustomerTransactionOrderRecordResponse) => {
   const result = await getCustomerPrePayOrderAPI(item.orderId)
   payment(result, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
@@ -113,7 +129,30 @@ const payOrder = async (item: any) => {
   })
 }
 
-const cancelOrder = (item: any) => {
+const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要删除订单吗？',
+    success: async (res) => {
+      uni.showLoading({ title: '删除中...' })
+      if (res.confirm) {
+        const {
+          data: { state },
+          msg,
+        } = await deleteOrderAPI(item.orderId)
+        uni.hideLoading()
+        if (state) {
+          uni.showToast({ title: '删除成功', icon: 'none' })
+          loadGroupList()
+        } else {
+          uni.showToast({ title: msg, icon: 'none' })
+        }
+      }
+    },
+  })
+}
+
+const cancelOrder = (item: CustomerTransactionOrderRecordResponse) => {
   uni.showModal({
     title: '提示',
     content: '确定要取消订单吗？',
@@ -275,12 +314,32 @@ onUnmounted(() => {
   justify-content: center;
   margin-right: 12rpx;
 }
-
-.payed {
-  color: #5c5869;
-  padding: 24rpx 20rpx;
-  font-size: 20rpx;
-  border-top: 2rpx solid #f7f4ff;
+.bottom-action {
+  width: 100%;
+  border-top: 1px solid #f5f5f5;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding-right: 20rpx;
+  .payed {
+    color: #5c5869;
+    padding: 24rpx 20rpx;
+    font-size: 20rpx;
+  }
+  .cancel {
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f7fa;
+    border-radius: 40rpx;
+    padding: 12rpx 32rpx;
+    image {
+      width: 30rpx;
+      height: 30rpx;
+      display: block;
+    }
+  }
 }
 
 .voting-details {
@@ -354,27 +413,46 @@ onUnmounted(() => {
 
     .other {
       padding: 30rpx 20rpx;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
 
       .time {
-        font-size: 20rpx;
+        font-size: 25rpx;
         color: #f34129;
+        margin-bottom: 12rpx;
       }
 
       .actions {
         display: flex;
-        gap: 28rpx;
-
+        justify-content: flex-end;
+        align-items: center;
+        gap: 20rpx;
+        .delete {
+          height: 64rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: #f8f7fa;
+          border-radius: 40rpx;
+          padding: 12rpx 32rpx;
+          image {
+            width: 30rpx;
+            height: 30rpx;
+            display: block;
+          }
+        }
         .cancel {
-          font-size: 24rpx;
-          color: rgb(153, 153, 153);
+          font-size: 28rpx;
+          color: #8041e6;
+          background-color: #f2ecfc;
+          border-radius: 40rpx;
+          padding: 12rpx 32rpx;
         }
 
         .pay {
-          font-size: 24rpx;
-          color: #8041e6;
+          font-size: 28rpx;
+          color: #fff;
+          background-color: #8041e6;
+          border-radius: 40rpx;
+          padding: 12rpx 32rpx;
         }
       }
     }

@@ -443,7 +443,7 @@ const closeShareRecordPopup = () => {
 
         .poster {
           .icon {
-            width: 24rpx;
+            width: 28rpx;
 
             .img {
               width: 100%;

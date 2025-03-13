@@ -232,7 +232,7 @@ const bannerPictures = ref<any>([])
 const pictures = ref<any>([])
 const joinsList = ref<any>([])
 const activityId = ref<number | string>()
-const { checkLoginState } = useAccountStore()
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
 const shareTimeLine = () => {
   uni.showModal({
@@ -442,6 +442,7 @@ const init = async (scene: string, options: any) => {
   if (options.activityId) {
     activityId.value = options.activityId
   }
+  accountAuthorizeLogin()
   handleGetActivity(activityId.value)
   handleGetPictures(activityId.value)
   handleGetJoinList(activityId.value)

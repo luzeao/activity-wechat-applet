@@ -3,6 +3,7 @@ import pinia from './stores'
 import navigationBar from '@/components/common/navigation-bar.vue'
 import CustomAuth from '@/components/CustomAuthorize/index.vue'
 import CustomLoading from '@/components/CustomLoading/index.vue'
+import DaDropdown from '@/components/da-dropdown/index.vue'
 import '@/assets/scss/main.scss'
 import App from './App.vue'
 export function createApp() {
@@ -11,6 +12,7 @@ export function createApp() {
   app.component('navigationBar', navigationBar)
   app.component('CustomAuth', CustomAuth)
   app.component('Loading', CustomLoading)
+  app.component('DaDropdown', DaDropdown)
   return {
     app,
   }

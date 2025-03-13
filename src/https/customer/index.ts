@@ -148,3 +148,15 @@ export const cancelCustomerPendingOrderAPI = (orderId: string): HttpResult<Opera
     method: 'PUT',
   })
 }
+
+/**
+ * 删除客户订单
+ * @param orderId 订单编号
+ * @returns
+ */
+export const deleteOrderAPI = (orderId: string): HttpResult<OperateResult> => {
+  return http<OperateResult>({
+    url: `/api/customer/transaction/order/${orderId}`,
+    method: 'DELETE',
+  })
+}

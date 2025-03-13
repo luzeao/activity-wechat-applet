@@ -6,7 +6,7 @@
     <view class="store-box">
       <view class="title">
         <view class="agencyName">{{ organizationDetailInfo.agencyName }}</view>
-        <view class="callBtn" @click="callMerchant">
+        <view class="callBtn" @click="callMerchant" v-if="!isOrder">
           <image src="@/assets/icons/call-icon-fff.png" class="img" />
           联系商家
         </view>
@@ -68,8 +68,10 @@ const init = async () => {
   })
   storeList.value = items
 }
+const isOrder = ref<boolean>(false)
 
 onLoad((options: any) => {
+  isOrder.value = options.isOrder == 1
   agencyId.value = options.agencyId
   init()
 })

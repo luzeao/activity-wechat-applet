@@ -47,6 +47,14 @@ export enum SelectorTypeEnums {
    * 账单状态
    */
   BillState = 5,
+  /**
+   * 城市商圈
+   */
+  CityBusinessDistrict = 6,
+  /**
+   * 多级行业类目
+   */
+  MultilevelIndustryCategory = 7,
 }
 
 /**
