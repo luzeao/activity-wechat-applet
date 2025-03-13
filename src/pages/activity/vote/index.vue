@@ -2,14 +2,10 @@
   <view class="vote-page">
     <!-- 活动名称区域 -->
     <view class="audio" v-if="activityInfo.activityStateCode !== 4 && activityInfo.activityStateCode !== 1">
-      <image
-        :class="['img', { active: musicActive }]"
-        src="@/assets/images/music.svg"
-        mode="widthFix"
-        @click="changeStateMusic"
-        v-if="hasBackgroundMusic"
-      >
-      </image>
+      <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
+        <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
+        <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
+      </view>
     </view>
 
     <view class="banner">
@@ -561,12 +557,28 @@ onUnmounted(() => {
   right: 20rpx;
   z-index: 99;
 
-  .img {
-    width: 64rpx;
-    display: block;
+  .video-box {
+    width: 100rpx;
+    height: 136rpx;
+    border: 1px solid #999999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    border-radius: 14rpx;
+    .img {
+      width: 64rpx;
+      height: 64rpx;
 
-    &.active {
-      animation: rotate 5s linear infinite;
+      &.active {
+        animation: rotate 5s linear infinite;
+      }
+    }
+    .text {
+      font-size: 20rpx;
+      color: #13111a;
+      margin-top: 16rpx;
     }
   }
 }
