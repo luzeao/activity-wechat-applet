@@ -6,7 +6,7 @@
           class="da-dropdown-picker-item"
           :class="vr.checked ? 'is-actived' : ''"
           v-for="(vr, vri) in viewRow[vci]"
-          :key="vri"
+          :key="vr.label + vri"
           @click="handleSelect(vr, vci, vri)"
         >
           <text class="da-dropdown-picker-item--name">{{ vr.label }}</text>

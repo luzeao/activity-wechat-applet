@@ -7,7 +7,7 @@ import {
   InitiateGroupBuyingRecordRequest,
   InvolvedGroupBuyingRecordRequest,
   SearchCustomerGroupBuyingActivityRecordRequest,
-} from '.'
+} from './index.d'
 
 /**
  * 获取拼团活动详情

@@ -97,6 +97,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
       align-items: center;
       gap: 28rpx;
       .describe {
+        width: 100%;
         display: flex;
         flex-direction: column;
         gap: 15rpx;
@@ -181,7 +182,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
             .text {
               flex: 1;
               color: #707070;
-              width: 560rpx;
+              width: 600rpx;
               max-width: 560rpx;
               overflow: hidden;
               text-overflow: ellipsis;

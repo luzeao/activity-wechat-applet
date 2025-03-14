@@ -130,6 +130,8 @@ const getMerchantList = async (flag: boolean = false) => {
     pageSize: pageSize.value,
     businessRecordIds: businessRecordIds.value,
     industryCategoryIds: industryCategoryIds.value,
+    districtIds: districtIds.value,
+    primaryIndustryCategoryId: primaryIndustryCategoryId.value,
   }
   if (finished.value) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
@@ -267,7 +269,8 @@ const categoryTitle = ref<string>('选择分类')
 const openIndex = ref<number | null>(null)
 const isRefreshDropDownMenu = ref<boolean>(false)
 const dropdownMenuList = ref()
-const loadDropDownMenuRecord = () => {
+
+const loadDropDownMenuRecord = async () => {
   dropdownMenuList.value = [
     {
       title: districtTitle.value,
@@ -286,7 +289,9 @@ const loadDropDownMenuRecord = () => {
           cityIds: [activityCityId.value],
           selectorType: SelectorTypeEnums.CityBusinessDistrict,
         })
-        return formatClassifications(items)
+
+        const list = formatClassifications(items, 1)
+        return list
       },
     },
     {
@@ -305,24 +310,49 @@ const loadDropDownMenuRecord = () => {
         const { items } = await getSelectorOptionsAPI({
           selectorType: SelectorTypeEnums.MultilevelIndustryCategory,
         })
-        return formatClassifications(items)
+
+        return formatClassifications(items, 2)
       },
     },
   ]
   isRefreshDropDownMenu.value = true
 }
+const districtIds = ref<any>([])
+const primaryIndustryCategoryId = ref<number | null>()
+/**
+ * 筛选组件确认按钮回调
+ * @param v 筛选组件返回值
+ */
 const handleConfirm = (v: any) => {
+  console.log('parantId' + v.pickerItem[1] === v.pickerItem[0])
+  // TODO:需要更换加密方式
+  const isAll = 'parantId' + v.pickerItem[1] === v.pickerItem[0]
   dropdownMenuList.value[v.index].title = v.data.label
   dropdownMenuList.value[v.index].value = v.pickerItem
   if (v.index === 0) {
     districtTitle.value = v.data.label
-    businessRecordIds.value = [v.data.value]
+    if (isAll) {
+      businessRecordIds.value = []
+      districtIds.value = [v.data.value]
+    } else {
+      districtIds.value = []
+      businessRecordIds.value = [v.data.value]
+    }
   } else {
     categoryTitle.value = v.data.label
-    industryCategoryIds.value = [v.data.value]
+    if (isAll) {
+      industryCategoryIds.value = []
+      primaryIndustryCategoryId.value = v.data.value
+    } else {
+      primaryIndustryCategoryId.value = null
+      industryCategoryIds.value = [v.data.value]
+    }
   }
   getMerchantList(true)
 }
+/**
+ * 筛选组件重置按钮回调
+ */
 const handlerReast = () => {
   if (openIndex.value === null) return
 
@@ -330,12 +360,18 @@ const handlerReast = () => {
   dropdownMenuList.value[openIndex.value].value = null
   if (openIndex.value === 0) {
     businessRecordIds.value = []
+    districtIds.value = []
   } else {
     industryCategoryIds.value = []
+    primaryIndustryCategoryId.value = null
   }
   getMerchantList(true)
 }
 
+/**
+ * 筛选组件打开回调
+ * @param v 下标
+ */
 const handleOpen = (v: any) => {
   openIndex.value = v
 }
