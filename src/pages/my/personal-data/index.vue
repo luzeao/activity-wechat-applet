@@ -109,16 +109,23 @@ onLoad(() => {
  * @param avatarKey 头像文件Key
  */
 const avatarUploaded = async (avatarKey) => {
-  const { config } = accountStore
-  const {
-    data: { state },
-    msg,
-  } = await updateCustomerInfoAPI({ avatarKey })
-  if (!state) {
-    accountInfo.avatarUrl = config.avatarUrl
+  try {
+    uni.showLoading({ title: '上传头像中....' })
+    const {
+      data: { state },
+      msg,
+    } = await updateCustomerInfoAPI({ avatarKey })
+    if (!state) {
+      accountInfo.avatarUrl = accountStore.config.avatarUrl
+    } else {
+      const { avatarUrl: avatar } = await accountStore.getAccountConfig()
+      accountInfo.avatarUrl = avatar
+    }
+    uni.hideLoading()
+    uni.showToast({ title: msg, icon: 'none' })
+  } catch (e) {
+    uni.hideLoading()
   }
-  accountStore.getAccountConfig()
-  uni.showToast({ title: msg, icon: 'none' })
 }
 
 /**

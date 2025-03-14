@@ -342,33 +342,29 @@ const primaryIndustryCategoryId = ref<number | null>()
  * 筛选组件确认按钮回调
  * @param v 筛选组件返回值
  */
-const handleConfirm = (v: any) => {
-  console.log('parantId' + v.pickerItem[1] === v.pickerItem[0])
-  // TODO:需要更换加密方式
-  const isAll = 'parantId' + v.pickerItem[1] === v.pickerItem[0]
-  dropdownMenuList.value[v.index].title = v.data.label
-  dropdownMenuList.value[v.index].value = v.pickerItem
-  if (v.index === 0) {
-    districtTitle.value = v.data.label
-    if (isAll) {
-      businessRecordIds.value = []
-      districtIds.value = [v.data.value]
-    } else {
-      districtIds.value = []
-      businessRecordIds.value = [v.data.value]
-    }
-  } else {
-    categoryTitle.value = v.data.label
-    if (isAll) {
-      industryCategoryIds.value = []
-      primaryIndustryCategoryId.value = v.data.value
-    } else {
-      primaryIndustryCategoryId.value = null
-      industryCategoryIds.value = [v.data.value]
-    }
+const handleConfirm = ({ data, index, pickerItem, parentItem }) => {
+  const [parentId, childId] = pickerItem
+  const isAll = 'parantId' + childId === parentId
+
+  const { label, value } = data
+  const { label: parentLabel } = parentItem
+  dropdownMenuList.value[index].value = pickerItem
+  dropdownMenuList.value[index].title = isAll ? parentLabel : label
+
+  switch (index) {
+    case 0:
+      businessRecordIds.value = isAll ? [] : [value]
+      districtIds.value = isAll ? [value] : []
+      break
+    case 1:
+      industryCategoryIds.value = isAll ? [] : [value]
+      primaryIndustryCategoryId.value = isAll ? value : null
+      break
   }
+
   getMerchantList(true)
 }
+
 /**
  * 筛选组件重置按钮回调
  */

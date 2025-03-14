@@ -42,9 +42,9 @@ export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
         filePath: tempFilePaths,
         name: 'file',
         formData: {
+          OSSAccessKeyId: accessId,
           key,
           policy,
-          accessId,
           signature,
         },
         success: (res) => {

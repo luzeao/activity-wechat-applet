@@ -538,7 +538,6 @@ export default defineComponent({
     function handlePickerConfirm(callbackData, pickerItem, _item, index) {
       const dropdownMenu = menuList.value
       const item = dropdownMenu[index]
-
       item.isClick = false
 
       if (!pickerItem || pickerItem[0] === '-9999') {
@@ -548,9 +547,9 @@ export default defineComponent({
         item.isActived = true
         item.value = pickerItem
       }
-      selectData.value = { data: _item, index, pickerItem }
-      // closeMenuPopup()
-      // emit('confirm', callbackData, getMenuValue())
+      const [parentId] = item.value
+      const parentItem = item.options.find((opt) => opt.value === parentId)
+      selectData.value = { data: _item, index, pickerItem, parentItem }
     }
 
     function confirmPicker() {

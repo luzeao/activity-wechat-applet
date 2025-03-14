@@ -35,7 +35,6 @@ const { httpUploadFile } = useUploadFile(ProjectFileDirectoryEnums.MpCustomerAva
 
 const handleChooseAvatarUpload = async (e) => {
   const rawFile = e.detail.avatarUrl
-  emits('update:avatarUrl', rawFile)
   const fileKey = await httpUploadFile(rawFile)
   emits('uploaded', fileKey)
 }
