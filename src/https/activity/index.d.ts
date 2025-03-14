@@ -121,6 +121,41 @@ export interface ActivityPictureRecordResponse {
 }
 
 /**
+ * 查询活动商户记录请求参数
+ */
+export interface SearchActivityMerchantRecordRequest {
+  /**
+   * 活动编号
+   */
+  activityId: number
+
+  /**
+   * 搜索关键字
+   */
+  keyword?: string
+
+  /**
+   * 一级行业类目
+   */
+  primaryIndustryCategoryId?: number
+
+  /**
+   * 行业类目
+   */
+  industryCategoryIds?: number[]
+
+  /**
+   * 行政区县
+   */
+  districtIds?: number[]
+
+  /**
+   * 所属商圈记录编号
+   */
+  businessRecordIds?: number[]
+}
+
+/**
  * 活动商户记录
  */
 export interface ActivityMerchantRecordResponse {

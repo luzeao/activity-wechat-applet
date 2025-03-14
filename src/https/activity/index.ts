@@ -9,6 +9,7 @@ import {
   ActivityQRCodeSceneInfoResponse,
   ActivityShareRecordResultResponse,
   AgencyActivityRecordResponse,
+  SearchActivityMerchantRecordRequest,
   SearchActivityMerchantStoreRecordRequest,
   SearchAgencyActivityRecordRequest,
 } from './index.d'
@@ -73,7 +74,7 @@ export const getActivityPictureRecordAPI = (activityId: number): SetsResult<Acti
  * @returns
  */
 export const getActivityMerchantRecordAPI = (
-  data: SearchActivityMerchantStoreRecordRequest,
+  data: SearchActivityMerchantRecordRequest,
 ): SetsResult<ActivityMerchantRecordResponse> => {
   return httpData<SetsResult<ActivityMerchantRecordResponse>>({
     url: '/api/activity/merchant/records',
