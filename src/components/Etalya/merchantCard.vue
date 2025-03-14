@@ -281,7 +281,7 @@ const isActive = (agencyId: number, storeId: number) =>
             flex: 1;
             color: #707070;
             font-size: 24rpx;
-            max-width: 100%;
+            max-width: 540rpx;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
