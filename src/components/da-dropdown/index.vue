@@ -590,8 +590,6 @@ export default defineComponent({
     watch(
       props.dropdownMenu,
       (val) => {
-        console.log(val, '组件watch进来了')
-
         initData()
         initDomInfo()
       },

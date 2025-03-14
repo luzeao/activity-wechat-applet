@@ -13,7 +13,14 @@
     >
     </DaDropdown>
 
-    <scroll-view class="content" scroll-y :lower-threshold="100" :show-scrollbar="false" @scrolltolower="loadMore">
+    <scroll-view
+      class="content"
+      scroll-y
+      :lower-threshold="100"
+      :show-scrollbar="false"
+      @scrolltolower="loadMore"
+      v-if="isNotEmpty(merchantList)"
+    >
       <EtalyaMerchantCard
         :filterList="merchantList"
         :gap="20"
@@ -26,6 +33,10 @@
         {{ loadMoreStateText }}
       </view>
     </scroll-view>
+    <view v-else class="empty">
+      <image class="empty-image" src="@/assets/my/class-empty.png" />
+      <view class="empty-text">暂无商家</view>
+    </view>
 
     <view :class="['subTab', { openPopup: subTabPopupFlag }]">
       <view class="toHome" @click="toHome">
@@ -54,7 +65,15 @@
     <view class="mask" v-show="subTabPopupFlag" @click="subTabPopupFlag = false"> </view>
     <view :class="['subTabPopup', { active: subTabPopupFlag }]">
       <view class="title"> 已选商家 </view>
-      <selectMerchantCardList :selectMerchantList="selectMerchantList" @deleteMerchant="deleteMerchant" />
+      <selectMerchantCardList
+        :selectMerchantList="selectMerchantList"
+        @deleteMerchant="deleteMerchant"
+        v-if="isNotEmpty(selectMerchantList)"
+      />
+      <view v-else class="select-empty">
+        <image class="empty-image" src="@/assets/images/indexEmpty.png" />
+        <view class="empty-text">暂无已选商家</view>
+      </view>
     </view>
   </view>
 </template>
@@ -399,7 +418,42 @@ const handleOpen = (v: any) => {
       display: none;
     }
   }
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 200rpx 0;
 
+    .empty-image {
+      width: 186rpx;
+      height: 200rpx;
+      margin-bottom: 32rpx;
+    }
+
+    .empty-text {
+      font-size: 28rpx;
+      color: #0d0919;
+    }
+  }
+  .select-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 40rpx;
+
+    .empty-image {
+      width: 106rpx;
+      height: 82rpx;
+      margin-bottom: 8rpx;
+    }
+
+    .empty-text {
+      font-size: 20rpx;
+      color: #0d0919;
+    }
+  }
   .subTab {
     position: fixed;
     bottom: 0;

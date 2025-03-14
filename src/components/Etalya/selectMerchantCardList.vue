@@ -30,7 +30,7 @@
               </view>
               <view class="actions">
                 <view class="delete" @click="$emit('deleteMerchant', item)">
-                  <image src="@/assets/images/delete.svg" mode="widthFix" class="icon" />
+                  <image src="@/assets/images/delete.svg" class="icon" />
                 </view>
               </view>
             </view>
@@ -194,9 +194,14 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
           .actions {
             flex-shrink: 0;
             .delete {
-              width: 25rpx;
+              width: 50rpx;
+              height: 50rpx;
+              display: flex;
+              align-items: center;
+              justify-content: center;
               .icon {
-                width: 100%;
+                width: 24rpx;
+                height: 24rpx;
               }
             }
           }
