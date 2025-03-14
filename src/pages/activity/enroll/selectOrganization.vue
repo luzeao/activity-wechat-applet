@@ -18,7 +18,7 @@
         :filterList="merchantList"
         :gap="20"
         :showCheckBox="true"
-        :selectMerchantList="selectMerchantListIndex"
+        :selectMerchantList="selectMerchantList"
         @selectMerchant="selectMerchant"
         @merchantDetail="merchantDetail"
       />
@@ -40,10 +40,10 @@
             <view class="icon">
               <image class="img" src="@/assets/images/selectedOrganization.svg" mode="widthFix" />
             </view>
-            <view class="text">已选 {{ selectMerchantListIndex.length }} / {{ courseNum }}</view>
+            <view class="text">已选 {{ selectMerchantList.length }} / {{ courseNum }}</view>
           </view>
           <view
-            :class="['toPay', 'btn', { active: selectMerchantListIndex.length === Number(courseNum) && !canPay }]"
+            :class="['toPay', 'btn', { active: selectMerchantList.length === Number(courseNum) && !canPay }]"
             @click="toPay"
           >
             {{ canPay ? '已报名' : '去支付' }}
@@ -64,7 +64,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { payment, parseBoolean } from '@/utils/common'
+import { payment, parseBoolean, isNotEmpty, isEmpty } from '@/utils/common'
 import { getActivityMerchantRecordAPI } from '@/https/activity'
 import {
   getCustomerActivityRegistrationStateAPI,
@@ -160,37 +160,20 @@ const merchantDetail = (item: MerchantItem) => {
   }
 }
 
-const selectMerchantListIndex = ref<{ agencyId: number; storeId: number }[]>([]) // 已选商家索引
-const selectMerchant = (item: any) => {
-  const existingIndex = selectMerchantListIndex.value.findIndex(
-    (selected) => selected.agencyId === item.agencyId && selected.storeId === item.storeId,
-  )
+const selectMerchantList = ref<MerchantItem[]>([])
+const selectMerchant = (item: MerchantItem) => {
+  const existingIndex = selectMerchantList.value?.findIndex((selected) => {
+    return selected.agencyId === item.agencyId && selected.storeId === item.storeId
+  })
   if (existingIndex !== -1) {
-    selectMerchantListIndex.value.splice(existingIndex, 1)
+    selectMerchantList.value.splice(existingIndex, 1)
   } else {
-    selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
-      (selected) => selected.agencyId !== item.agencyId,
-    )
-    if (selectMerchantListIndex.value.length < courseNum.value) {
-      selectMerchantListIndex.value.push({ agencyId: item.agencyId, storeId: item.storeId })
+    selectMerchantList.value = selectMerchantList.value.filter((selected) => selected.agencyId !== item.agencyId)
+    if (selectMerchantList.value.length < courseNum.value) {
+      selectMerchantList.value.push(item)
     }
   }
 }
-
-const selectMerchantList = computed(() => {
-  //已选商家列表
-  let data: any = []
-
-  if (selectMerchantListIndex.value.length > 0) {
-    data = merchantList.value.filter((item: any) =>
-      selectMerchantListIndex.value.some(
-        (selected) => selected.agencyId === item.agencyId && selected.storeId === item.storeId,
-      ),
-    )
-  }
-
-  return data
-})
 
 const deleteMerchant = (item: any) => {
   //删除已选商家
@@ -199,7 +182,7 @@ const deleteMerchant = (item: any) => {
     content: '确定要删除吗？',
     success: (res) => {
       if (res.confirm) {
-        selectMerchantListIndex.value = selectMerchantListIndex.value.filter(
+        selectMerchantList.value = selectMerchantList.value.filter(
           (e: any) => e.agencyId !== item.agencyId && e.storeId !== item.storeId,
         )
       }
@@ -227,13 +210,13 @@ const init = async () => {
 }
 
 const toPay = async () => {
-  if (selectMerchantListIndex.value.length === Number(courseNum.value)) {
+  if (selectMerchantList.value.length === Number(courseNum.value)) {
     if (canPay.value) return
     uni.showLoading()
     const data = await optionalMerchantActivityRegistrationAPI({
       activityId: activityId.value,
       shareRecordId: shareRecordId.value,
-      businessItems: selectMerchantListIndex.value.map((item: any) => {
+      businessItems: selectMerchantList.value.map((item: any) => {
         return {
           agencyId: item.agencyId,
           storeId: item.storeId,

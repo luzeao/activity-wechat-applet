@@ -112,7 +112,7 @@ const props = defineProps({
     default: () => [],
   },
   selectMerchantList: {
-    type: Array<{ agencyId: number; storeId: number }>,
+    type: Array<MerchantItem>,
     default: () => [],
   },
   /**

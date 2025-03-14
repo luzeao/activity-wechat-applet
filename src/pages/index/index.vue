@@ -181,7 +181,7 @@
 
     <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
-  <Loading :loading="isLoading" />
+  <!-- <Loading :loading="isLoading" /> -->
 </template>
 
 <script setup lang="ts">
@@ -259,7 +259,9 @@ const Fixedparameters = reactive({
 })
 
 const getRecordItems = async (flag = false) => {
-  isLoading.value = true
+  // isLoading.value = true
+  // TODO:后期更换为自定义loading
+  uni.showLoading()
   if (flag) {
     pageIndex.value = 1
     isLoad.value = false
@@ -276,7 +278,8 @@ const getRecordItems = async (flag = false) => {
     cityId: currentCityId.value,
   })
 
-  isLoading.value = false
+  // isLoading.value = false
+  uni.hideLoading()
   if (total <= 0) {
     isRecommend.value = true
     isLoad.value = false
