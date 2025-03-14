@@ -92,39 +92,47 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { useActivityStore } from '@/stores/activity'
-import { storeToRefs } from 'pinia'
 import { useAccountStore } from '@/stores'
+import { navigateToPage, isNotEmpty } from '@/utils/common'
 import {
   getAgencyPurchasableCoursePackageRecordAPI,
   getScanCodeRegisterInfoAPI,
 } from '@/https/scan.code.register/indext'
+import { ScanCodeRegisterInfoResponse } from '@/https/scan.code.register/index.d'
+
 const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
-
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
-  if (scene !== 'undefined') {
+  if (isNotEmpty(scene)) {
     storeId.value = scene
   } else {
     storeId.value = options.storeId
   }
-  getstoreinfo(storeId.value)
+  loadStoreInfo(storeId.value)
 })
+
 const agencyId = ref<number>()
 const storeId = ref<number>()
-const storeInfo = ref()
-const getstoreinfo = async (storeId: any) => {
-  const result = await getScanCodeRegisterInfoAPI(storeId)
-  const { agencyId: id } = result
-  agencyId.value = id
-  storeInfo.value = result
-  uni.setNavigationBarTitle({
-    title: storeInfo.value.storeName,
-  })
-  getCoursePackage()
+const storeInfo = ref<ScanCodeRegisterInfoResponse>({})
+
+const loadStoreInfo = async (storeId: any) => {
+  try {
+    uni.showLoading({ title: '数据加载中...' })
+    storeInfo.value = await getScanCodeRegisterInfoAPI(storeId)
+    uni.hideLoading()
+    agencyId.value = storeInfo.value.agencyId
+    uni.setNavigationBarTitle({
+      title: storeInfo.value.storeName,
+    })
+    getCoursePackage()
+  } catch (error) {
+    uni.hideLoading()
+  }
 }
+
 const coursePackageType = ref(0)
+
 const switchTab = (index: any) => {
   currentTab.value = index
   coursePackageType.value = index
@@ -140,6 +148,7 @@ const getCoursePackage = async () => {
   const { items } = await getAgencyPurchasableCoursePackageRecordAPI(params)
   cardList.value = items
 }
+
 // 状态定义
 const tabs = ref([
   { name: '全部', type: '' },
@@ -151,14 +160,13 @@ const currentTab = ref(0)
 const cardList = ref<any>([])
 const agreed = ref(false)
 const selectedCard = ref(0)
-const activityStore = useActivityStore()
-const { selectedMembers } = storeToRefs(activityStore)
 /**
  * 弹窗关闭回调
  */
 const hanldeOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
+
 /**
  * 全部授权后执行
  */
@@ -171,16 +179,12 @@ const handleOnAuthorized = () => {
     })
     return
   }
-
   // 所有验证通过后，再存储信息并跳转
   uni.setStorageSync('selectedCoursePackage', storeInfo.value)
   uni.setStorageSync('selectedCoursePackageId', cardList.value[selectedCard.value])
-  selectedMembers.value = []
-
-  uni.navigateTo({
-    url: `/pages/my/scan-list/orderConfirm?storeId=${storeId.value}`,
-  })
+  navigateToPage('/pages/my/scan-list/orderConfirm', { storeId: storeId.value })
 }
+
 // 确认购买
 const confirmPurchase = async () => {
   const { isLogin, isMobile } = await checkLoginState()
@@ -199,7 +203,7 @@ const confirmPurchase = async () => {
 const toggleAgreed = () => {
   agreed.value = !agreed.value
 }
-// const selecteditem
+
 const selectCard = (index: number) => {
   selectedCard.value = index
 }

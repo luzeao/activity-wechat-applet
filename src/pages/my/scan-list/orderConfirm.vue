@@ -13,9 +13,6 @@
     <view class="backGround"></view>
     <view class="list">
       <view class="agencyCard">
-        <view class="logo">
-          <image class="img" mode="aspectFit" :scr="agencyData.agencyLogo" />
-        </view>
         <view class="describe">
           <view class="name">{{ agencyData.agencyName }}</view>
           <view class="address">
@@ -84,7 +81,7 @@
     </view>
     <CustomAuth
       ref="customAuthorizeRef"
-      @on-logged="handleOnLogged"
+      @on-authorized="handleOnAuthorized"
       @on-cancel-login="hanldeOnClosed"
       @on-cancel-authorize="hanldeOnClosed"
       @on-login-failed="hanldeOnClosed"
@@ -97,7 +94,7 @@
 <script setup lang="ts">
 import { getScanCodeRegisterInfoAPI, submitPurchaseCoursePackageAPI } from '@/https/scan.code.register/indext'
 import { useAccountStore } from '@/stores'
-import { payment } from '@/utils/common'
+import { payment, navigateToPage } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
@@ -113,9 +110,9 @@ const goBack = () => {
 
 const getScanCodeRegisterAgency = async () => {
   const result = await getScanCodeRegisterInfoAPI(storeId.value)
-
   agencyData.value = result
 }
+
 /**
  * 处理授权弹窗关闭
  */
@@ -123,25 +120,24 @@ const hanldeOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
 
-const handleOnLogged = async () => {
+/**
+ * 授权成功回调
+ */
+const handleOnAuthorized = async () => {
+  hanldeOnClosed()
+
   const data = await submitPurchaseCoursePackageAPI({
     storeId: storeId.value,
     coursePackageId: cardList.value.coursePackageId,
   })
   const { successful, message } = data
   if (!successful) {
-    uni.showToast({
-      title: message,
-      icon: 'none',
-    })
-    return
+    return uni.showToast({ title: message, icon: 'none' })
   }
   payment(data, '支付成功', '支付已取消', (isPaid) => {
     if (isPaid) {
       // 支付成功后的业务逻辑
-      uni.navigateTo({
-        url: `/pages/my/scan-list/payStatus?status=1`,
-      })
+      navigateToPage('/pages/my/scan-list/payStatus', { status: 1 })
     } else {
       // 支付失败后的业务逻辑
       uni.showToast({
@@ -153,12 +149,18 @@ const handleOnLogged = async () => {
     }
   })
 }
+
 const confirmPurchase = async () => {
-  const { isLogin } = await checkLoginState()
+  const { isLogin, isMobile } = await checkLoginState()
   if (!isLogin) {
-    customAuthorizeRef.value.showLoginPopup()
+    customAuthorizeRef.value.showLoginPopup(true)
     return Promise.resolve()
   }
+  if (!isMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
 }
 
 onLoad((options: any) => {

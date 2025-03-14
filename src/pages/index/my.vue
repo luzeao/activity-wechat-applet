@@ -96,7 +96,7 @@
 import { ref, computed } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import { navigateToPage } from '@/utils/common'
+import { isNotEmpty, navigateToPage } from '@/utils/common'
 
 import img_pt from '@/assets/index/pt.svg'
 import img_bm from '@/assets/index/bm.svg'
@@ -285,25 +285,31 @@ const handleWxScanCode = () => {
  * 处理扫描二维码
  */
 const handleScanQRCode = () => {
-  // TODO 此处需要测试
   uni.scanCode({
+    onlyFromCamera: true,
     success(res) {
-      if (res.result) {
-        uni.navigateTo({
-          url: '/pages/my/scan-list/index?storeId=' + res.result,
-        })
-        // 这里可以进行后续操作，如跳转页面、显示信息等
-      } else {
-        // 扫描失败
-        uni.showToast({
-          title: '扫描失败',
-          icon: 'none',
+      const { path, result } = res
+      if (isNotEmpty(path)) {
+        const pagePath = path.startsWith('/') ? path : `/${path}`
+        navigateToPage(pagePath)
+      }
+      if (result) {
+        uni.showModal({
+          title: '扫描结果',
+          content: result,
+          showCancel: false,
+          success: ({ confirm, cancel }) => {
+            if (confirm) {
+              uni.setClipboardData({
+                data: 'result',
+                success: () => {
+                  uni.showToast({ title: '复制成功', icon: 'none' })
+                },
+              })
+            }
+          },
         })
       }
-    },
-    fail() {
-      // 调用相机失败
-      // uni.showToast({ title: '调用相机失败', icon: 'none' })
     },
   })
 }

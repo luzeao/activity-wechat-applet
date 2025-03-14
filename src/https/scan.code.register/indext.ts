@@ -42,7 +42,7 @@ export const getAgencyPurchasableCoursePackageRecordAPI = (
 export const submitPurchaseCoursePackageAPI = (data: PurchaseCoursePackageRequest): PrePayOrderResult => {
   return httpData<PrePayOrderResult>({
     url: '/api/scan/code/register/purchase/agency/course/package',
-    method: 'GET',
+    method: 'POST',
     data,
   })
 }
