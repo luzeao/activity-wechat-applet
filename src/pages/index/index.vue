@@ -181,12 +181,12 @@
 
     <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
-  <!-- <Loading :loading="isLoading" /> -->
+  <Loading :loading="isLoading" />
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
+import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow, onLoad } from '@dcloudio/uni-app'
 import { useLocationStore } from '@/stores'
 import activequesheng from '@/assets/images/activequesheng.png'
 import SelectIcon from '@/assets/images/select.svg'

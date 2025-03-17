@@ -6,6 +6,7 @@ import CustomLoading from '@/components/CustomLoading/index.vue'
 import DaDropdown from '@/components/da-dropdown/index.vue'
 import '@/assets/scss/main.scss'
 import App from './App.vue'
+
 export function createApp() {
   const app = createSSRApp(App)
   app.use(pinia)

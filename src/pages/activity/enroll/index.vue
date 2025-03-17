@@ -199,17 +199,6 @@ const handleToHome = () => {
     url: '/pages/index/index',
   })
 }
-const getStatus = computed(() => {
-  if (isEmpty(activityData.value)) return
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate, isOptionalMerchant } =
-    activityData.value
-  if (quoteFull) return true
-  if (closedRegistration) return true
-  if (!allowDuplicate && !canRegistration && isOptionalMerchant) return true
-  if (activityStateCode === 1) return true
-  if (activityStateCode === 4) return true
-  return false
-})
 
 const getRegistrationBtnState = computed(() => {
   // 详情数据还未加载
@@ -218,14 +207,6 @@ const getRegistrationBtnState = computed(() => {
   }
   const { activityStateCode, quoteFull, allowDuplicate, isOptionalMerchant, closedRegistration, canRegistration } =
     activityInfo.value
-  // 判断名额是否已满
-  if (quoteFull) {
-    return { disabled: true, btnText: '名额已满' }
-  }
-  // 判断报名时间是否已截止
-  if (closedRegistration) {
-    return { disabled: true, btnText: '报名已截止' }
-  }
   // 判断活动状态(已结束)
   if (activityStateCode === ActivityStateEnums.Ended) {
     return { disabled: true, btnText: '活动已结束' }
@@ -234,6 +215,14 @@ const getRegistrationBtnState = computed(() => {
   if (activityStateCode === ActivityStateEnums.Unpublished) {
     return { disabled: true, btnText: '活动已下架' }
   }
+  // 判断名额是否已满
+  if (quoteFull) {
+    return { disabled: true, btnText: '名额已满' }
+  }
+  // 判断报名时间是否已截止
+  if (closedRegistration) {
+    return { disabled: true, btnText: '报名已截止' }
+  }
   // 不可重复报名
   if (!allowDuplicate && !canRegistration && !isOptionalMerchant) {
     return { disabled: true, btnText: '已报名' }
@@ -241,16 +230,6 @@ const getRegistrationBtnState = computed(() => {
   return { disabled: false, btnText: isOptionalMerchant ? '立即查看' : '立即报名' }
 })
 
-const getText = computed(() => {
-  if (isEmpty(activityData.value)) return
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  if (quoteFull) return '名额已满'
-  if (closedRegistration) return '报名已截止'
-  if (!allowDuplicate && !canRegistration && !details.value.isOptionalMerchant) return '已报名'
-  if (activityStateCode === 1) return '活动已下架'
-  if (activityStateCode === 4) return '活动已结束'
-  return details.value.isOptionalMerchant ? '立即查看' : '立即报名'
-})
 /**
  * 处理授权弹窗关闭
  */

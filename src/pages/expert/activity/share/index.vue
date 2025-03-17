@@ -21,8 +21,8 @@
       </view>
     </view>
     <view class="activity-list" v-if="recordItems && recordItems.length > 0">
-      <view class="activity-item" v-for="item in recordItems" :key="item.activityId" @click="toDetail(item)">
-        <view class="body">
+      <view class="activity-item" v-for="item in recordItems" :key="item.activityId">
+        <view class="body" @click="toDetail(item)">
           <view class="imgBox">
             <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
           </view>
@@ -48,7 +48,13 @@
             </view>
             活动海报
           </view>
-          <button class="share btn" open-type="share" :id="item.activityId">
+          <button class="share btn" open-type="share" :id="item.activityId" v-if="item.canShared">
+            <view class="icon">
+              <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
+            </view>
+            分享
+          </button>
+          <button class="share btn" v-else @click.stop="handleSharePoster(item)">
             <view class="icon">
               <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
             </view>

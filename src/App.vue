@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { onShow, onHide } from '@dcloudio/uni-app'
-onShow(() => {})
+import { checkVersion } from './utils/checkVersion'
+onShow(() => {
+  // 检测版本更新
+  checkVersion()
+})
 onHide(() => {})
 </script>
 <style lang="scss">

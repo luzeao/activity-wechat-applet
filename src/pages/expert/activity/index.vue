@@ -21,8 +21,8 @@
       </view>
     </view>
     <view class="activity-list" v-if="recordItems && recordItems.length > 0">
-      <view class="activity-item" v-for="item in recordItems" :key="item.activityId" @click="toDetail(item)">
-        <view class="body">
+      <view class="activity-item" v-for="item in recordItems" :key="item.activityId">
+        <view class="body" @click="toDetail(item)">
           <view class="imgBox">
             <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
           </view>
