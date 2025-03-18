@@ -58,16 +58,7 @@
         <view class="activityDetail">
           <view class="title" style="padding: 0 30rpx">活动详情</view>
           <view class="imgList">
-            <!-- <image :src="item.pictureUrl" v-for="(item, index) in imageList" :key="index" mode="widthFix" class="img" /> -->
-            <uvImage
-              :showLoading="true"
-              :lazyLoad="true"
-              v-for="(item, index) in imageList"
-              :key="index"
-              :src="item.pictureUrl"
-              mode="widthFix"
-              :width="'100vw'"
-            ></uvImage>
+            <image :src="item.pictureUrl" v-for="(item, index) in imageList" :key="index" mode="widthFix" class="img" />
           </view>
         </view>
       </view>
@@ -170,7 +161,6 @@ import {
   getActivityPictureRecordAPI,
   getActivityQRCodeSceneInfoAPI,
 } from '@/https/activity'
-import uvImage from '@/uni_modules/uv-image/components/uv-image/uv-image.vue'
 import { isEmpty, isNotEmpty, navigateToPage } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
