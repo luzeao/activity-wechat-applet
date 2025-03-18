@@ -70,7 +70,7 @@ export const httpData = <T>(options: UniApp.RequestOptions): T => {
         const outCode = [3003, 3004, 3005, 4004]
         if (outCode.includes(code)) {
           accountStore.clearConfig()
-          return reject(res.data)
+          return reject(res)
         }
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []

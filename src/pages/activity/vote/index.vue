@@ -142,12 +142,24 @@ const getVoteList = async (activityId: number) => {
   shareData.imageUrl = rankList.value[0].playerAvatarUrl
 }
 const getActivityDetail = async (activityId: number) => {
-  activityInfo.value = await getVotingActivityInfoAPI(activityId)
-  const { activityTitle, backgroundMusic } = activityInfo.value
-  shareData.title = activityTitle
-  if (isNotEmpty(backgroundMusic)) {
-    initAudio(backgroundMusic)
-    hasBackgroundMusic.value = true
+  uni.showLoading({
+    title: '加载中...',
+  })
+  try {
+    activityInfo.value = await getVotingActivityInfoAPI(activityId)
+    const { activityTitle, backgroundMusic } = activityInfo.value
+    shareData.title = activityTitle
+    if (isNotEmpty(backgroundMusic)) {
+      initAudio(backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
   }
 }
 const handlegodetail = (item: VotingActivityPlayerRankingRecordResponse) => {

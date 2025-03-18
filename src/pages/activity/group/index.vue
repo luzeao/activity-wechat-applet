@@ -285,39 +285,51 @@ const shareData = reactive({
   imageUrl: '',
 })
 const handleGetActivity = async (activityId: any) => {
-  const data = await getGroupBuyingActivityInfoAPI(activityId, shareRecordId.value)
-  shareData.title = data.activityTitle
-  shareData.path = '/pages/activity/group/index?activityId=' + activityId
-  await handleGetBannerPictures(activityId)
-  shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
-  Object.assign(details, data)
-  if (details.backgroundMusic) {
-    initAudio(details.backgroundMusic)
-    hasBackgroundMusic.value = true
-  }
-  // 计算剩余时间
-  if (details.enabledActivityCountdown) {
-    const formattedEndTime = details.endActivityDateTime.replace(/-/g, '/')
-    let endTime = new Date(formattedEndTime).getTime()
-    let nowTime = new Date().getTime()
-    let time = endTime - nowTime
+  uni.showLoading({
+    title: '加载中...',
+  })
+  try {
+    const data = await getGroupBuyingActivityInfoAPI(activityId, shareRecordId.value)
+    shareData.title = data.activityTitle
+    shareData.path = '/pages/activity/group/index?activityId=' + activityId
+    await handleGetBannerPictures(activityId)
+    shareData.imageUrl = bannerPictures.value[0]?.pictureUrl || ''
+    Object.assign(details, data)
+    if (details.backgroundMusic) {
+      initAudio(details.backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
+    // 计算剩余时间
+    if (details.enabledActivityCountdown) {
+      const formattedEndTime = details.endActivityDateTime.replace(/-/g, '/')
+      let endTime = new Date(formattedEndTime).getTime()
+      let nowTime = new Date().getTime()
+      let time = endTime - nowTime
 
-    //转成时分秒
-    let day = Math.floor(time / (1000 * 60 * 60 * 24))
-    let hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-    let minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
-    let seconds = Math.floor((time % (1000 * 60)) / 1000)
+      //转成时分秒
+      let day = Math.floor(time / (1000 * 60 * 60 * 24))
+      let hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+      let minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
+      let seconds = Math.floor((time % (1000 * 60)) / 1000)
 
-    newTime.value = { day, hours, minutes, seconds, time }
-    // 每秒更新一次
-    interval = setInterval(() => {
-      time -= 1000
-      day = Math.floor(time / (1000 * 60 * 60 * 24))
-      hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-      minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
-      seconds = Math.floor((time % (1000 * 60)) / 1000)
       newTime.value = { day, hours, minutes, seconds, time }
-    }, 1000)
+      // 每秒更新一次
+      interval = setInterval(() => {
+        time -= 1000
+        day = Math.floor(time / (1000 * 60 * 60 * 24))
+        hours = Math.floor((time % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+        minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60))
+        seconds = Math.floor((time % (1000 * 60)) / 1000)
+        newTime.value = { day, hours, minutes, seconds, time }
+      }, 1000)
+    }
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
   }
 }
 onUnload(() => {

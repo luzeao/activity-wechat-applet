@@ -271,17 +271,29 @@ const toWinningPrize = async () => {
   handleLogged(2)
 }
 const handelActivePrizeDetail = async (activityId: number) => {
-  activityInfo.value = await getRaffleActivityInfoAPI(activityId)
+  uni.showLoading({
+    title: '加载中...',
+  })
+  try {
+    activityInfo.value = await getRaffleActivityInfoAPI(activityId)
 
-  const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
-  if (isNotEmpty(backgroundMusic)) {
-    initAudio(backgroundMusic)
-    hasBackgroundMusic.value = true
+    const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
+    if (isNotEmpty(backgroundMusic)) {
+      initAudio(backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
+
+    shareData.title = activityTitle
+    shareData.path = '/pages/activity/prize/index?activityId=' + activityId
+    shareData.imageUrl = activityBackgroundPictureUrl
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
   }
-
-  shareData.title = activityTitle
-  shareData.path = '/pages/activity/prize/index?activityId=' + activityId
-  shareData.imageUrl = activityBackgroundPictureUrl
 }
 // API 调用函数
 const handelChance = async (activityId: number) => {

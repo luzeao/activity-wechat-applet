@@ -33,7 +33,6 @@
           <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
-        <view class="describe"> 截止至{{ formatDate(playerInfo.deadlineTime) }}前可以报名 </view>
       </view>
       <view class="btns">
         <view

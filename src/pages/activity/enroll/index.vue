@@ -4,7 +4,11 @@
       <view class="banner">
         <view
           class="video"
-          v-if="activityData && activityData.activityStateCode !== 4 && activityData.activityStateCode !== 1"
+          v-if="
+            activityData &&
+            activityData.activityStateCode !== ActivityStateEnums.Ended &&
+            activityData.activityStateCode !== ActivityStateEnums.Unpublished
+          "
         >
           <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
             <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
@@ -13,7 +17,9 @@
         </view>
 
         <view class="end" v-else
-          >活动已{{ activityData && activityData.activityStateCode === 1 ? '下架' : '结束' }}</view
+          >活动已{{
+            activityData && activityData.activityStateCode === ActivityStateEnums.Unpublished ? '下架' : '结束'
+          }}</view
         >
 
         <swiper
@@ -74,7 +80,7 @@
         <view
           :class="[
             'btn',
-            { active: activityData && activityData.activityStateCode !== 4 },
+            { active: activityData && activityData.activityStateCode !== ActivityStateEnums.Ended },
             {
               disabled: getRegistrationBtnState.disabled,
             },
@@ -330,94 +336,106 @@ const shareData = reactive({
  * @param activityId
  */
 const getActivityInfo = async (activityId: string) => {
-  const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId.value)
-  activityInfo.value = data
-  activityData.value = data
-  if (data.backgroundMusic) {
-    initAudio(data.backgroundMusic)
-    hasBackgroundMusic.value = true
-  }
-  shareData.title = data.activityTitle
-  shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
-  shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl || ''
+  uni.showLoading({
+    title: '加载中...',
+  })
+  try {
+    const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId.value)
+    activityInfo.value = data
+    activityData.value = data
+    if (data.backgroundMusic) {
+      initAudio(data.backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
+    shareData.title = data.activityTitle
+    shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
+    shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl || ''
 
-  const baseInfo = [
-    {
-      ...details.value.info?.[0],
-      icon: shijian,
-      name: data.activityDate,
-    },
-    {
-      ...details.value.info?.[1],
-      icon: time,
-      name: data.deadlineTime,
-    },
-    {
-      ...details.value.info?.[2],
-      icon: money,
-      name: '￥' + data.activityPrice + '元/人',
-    },
-    {
-      ...details.value.info?.[3],
-      icon: people,
-      name: data.platformed ? '不限' : !data.limitedQuota ? '不限' : data.activityQuota + '人',
-    },
-    {
-      ...details.value.info?.[4],
-      icon: leader,
-      name: data.activityDirector,
-    },
-    {
-      ...details.value.info?.[5],
-      icon: phone,
-      name: data.directorPhoneNumber,
-    },
-    {
-      ...details.value.info?.[6],
-      icon: address,
-      name: data.activityAddress,
-    },
-  ].filter((item) => (data.platformed ? item.label != '活动负责人电话' : item))
-
-  details.value = {
-    ...details.value,
-    activityTitle: data.activityTitle,
-    activityTags: data.activityTags,
-    deadlineTime: data.deadlineTime,
-    registrationFee: data.activityPrice,
-    endActivityDate: data.endActivityDate,
-    activityQuota: data.activityQuota,
-    isOptionalMerchant: data.isOptionalMerchant,
-    enableRecommendExpert: data.enableRecommendExpert,
-    recommendExpertChannel: data.recommendExpertChannel,
-    limitedQuota: data.limitedQuota,
-    quoteFull: data.quoteFull,
-    platformed: data.platformed,
-    info: baseInfo,
-    originalPrice: data.originalPrice,
-    activityPrice: data.activityPrice,
-    agencyName: data.agencyName,
-    agencyLogo: data.agencyLogo,
-    storeName: data.storeName,
-    activityAddress: data.activityAddress,
-    onlyNew: data.onlyNew,
-  }
-
-  if (details.value.isOptionalMerchant) {
-    courseNum.value = data.optionalMerchantQuantity
-    details.value.info = [
-      ...baseInfo.slice(0, 3),
+    const baseInfo = [
       {
-        label: '',
-        icon: organization,
-        name: '任选' + data.optionalMerchantQuantity + '家机构',
+        ...details.value.info?.[0],
+        icon: shijian,
+        name: data.activityDate,
       },
       {
-        label: '',
-        icon: course,
-        name: '每家机构提供' + data.merchantCourseQuantity + '节课程',
+        ...details.value.info?.[1],
+        icon: time,
+        name: data.deadlineTime,
       },
-    ]
+      {
+        ...details.value.info?.[2],
+        icon: money,
+        name: '￥' + data.activityPrice + '元/人',
+      },
+      {
+        ...details.value.info?.[3],
+        icon: people,
+        name: data.platformed ? '不限' : !data.limitedQuota ? '不限' : data.activityQuota + '人',
+      },
+      {
+        ...details.value.info?.[4],
+        icon: leader,
+        name: data.activityDirector,
+      },
+      {
+        ...details.value.info?.[5],
+        icon: phone,
+        name: data.directorPhoneNumber,
+      },
+      {
+        ...details.value.info?.[6],
+        icon: address,
+        name: data.activityAddress,
+      },
+    ].filter((item) => (data.platformed ? item.label != '活动负责人电话' : item))
+
+    details.value = {
+      ...details.value,
+      activityTitle: data.activityTitle,
+      activityTags: data.activityTags,
+      deadlineTime: data.deadlineTime,
+      registrationFee: data.activityPrice,
+      endActivityDate: data.endActivityDate,
+      activityQuota: data.activityQuota,
+      isOptionalMerchant: data.isOptionalMerchant,
+      enableRecommendExpert: data.enableRecommendExpert,
+      recommendExpertChannel: data.recommendExpertChannel,
+      limitedQuota: data.limitedQuota,
+      quoteFull: data.quoteFull,
+      platformed: data.platformed,
+      info: baseInfo,
+      originalPrice: data.originalPrice,
+      activityPrice: data.activityPrice,
+      agencyName: data.agencyName,
+      agencyLogo: data.agencyLogo,
+      storeName: data.storeName,
+      activityAddress: data.activityAddress,
+      onlyNew: data.onlyNew,
+    }
+
+    if (details.value.isOptionalMerchant) {
+      courseNum.value = data.optionalMerchantQuantity
+      details.value.info = [
+        ...baseInfo.slice(0, 3),
+        {
+          label: '',
+          icon: organization,
+          name: '任选' + data.optionalMerchantQuantity + '家机构',
+        },
+        {
+          label: '',
+          icon: course,
+          name: '每家机构提供' + data.merchantCourseQuantity + '节课程',
+        },
+      ]
+    }
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
   }
 }
 
