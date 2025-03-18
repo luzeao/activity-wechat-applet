@@ -2,13 +2,21 @@
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <view style="position: relative">
-        <view class="video" v-if="details.activityStateCode !== 4 && details.activityStateCode !== 1">
+        <view
+          class="video"
+          v-if="
+            details.activityStateCode !== ActivityStateEnums.Ended &&
+            details.activityStateCode !== ActivityStateEnums.Unpublished
+          "
+        >
           <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
             <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
             <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
           </view>
         </view>
-        <view class="end" v-else>活动已{{ details.activityStateCode === 1 ? '下架' : '结束' }}</view>
+        <view class="end" v-else
+          >活动已{{ details.activityStateCode === ActivityStateEnums.Unpublished ? '下架' : '结束' }}</view
+        >
 
         <swiper class="swiperbox" :indicator-dots="true" :interval="3000" :autoplay="true" :circular="true">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
@@ -105,7 +113,14 @@
                   <view class="time">{{ calculateTimeLeft(item.endTime) }}</view>
                 </view>
                 <view
-                  :class="['payBtn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
+                  :class="[
+                    'payBtn',
+                    {
+                      disable:
+                        details.activityStateCode === ActivityStateEnums.Ended ||
+                        details.activityStateCode === ActivityStateEnums.Unpublished,
+                    },
+                  ]"
                   @click="handleClick('2', item.recordId)"
                   v-if="calculateTimeLeft(item.endTime) != '已结束'"
                 >
@@ -133,7 +148,14 @@
       </view>
       <view class="btns">
         <view
-          :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
+          :class="[
+            'btn',
+            {
+              disable:
+                details.activityStateCode === ActivityStateEnums.Ended ||
+                details.activityStateCode === ActivityStateEnums.Unpublished,
+            },
+          ]"
           @click="handleClick('3', '')"
           style="border-radius: 36rpx 0 0 36rpx"
         >
@@ -142,7 +164,14 @@
           <text class="price"> {{ details.originalPrice }}</text>
         </view>
         <view
-          :class="['btn', { disable: details.activityStateCode === 4 || details.activityStateCode === 1 }]"
+          :class="[
+            'btn',
+            {
+              disable:
+                details.activityStateCode === ActivityStateEnums.Ended ||
+                details.activityStateCode === ActivityStateEnums.Unpublished,
+            },
+          ]"
           @click="handleClick('1', '')"
           style="border-radius: 0 36rpx 34rpx 0"
         >
@@ -208,7 +237,6 @@
 import header from '@/assets/activity/header.png'
 import { ref, reactive, onUnmounted } from 'vue'
 import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { useActivityStore } from '@/stores/activity'
 import { useAccountStore } from '@/stores'
 import { getGroupBuyingActivityGroupRecordAPI, getGroupBuyingActivityInfoAPI } from '@/https/activity/group.buying'
 import {
@@ -216,6 +244,7 @@ import {
   getActivityPictureRecordAPI,
   getActivityQRCodeSceneInfoAPI,
 } from '@/https/activity'
+import { ActivityStateEnums } from '@/types/enums.d'
 
 const sharePopup = ref<any>(null)
 const shareRecordId = ref<number>()
@@ -324,7 +353,7 @@ const hanldeOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
 
-const handleOnAuthorized = (type, recordId) => {
+const handleOnAuthorized = (type: string, recordId: number) => {
   hanldeOnClosed()
   const params = {
     activityId: activityId.value,
@@ -348,9 +377,12 @@ const handleOnAuthorized = (type, recordId) => {
     url: `/pages/activity/orderConfirm/index`,
   })
 }
-const handleClick = async (type: string, recordId: string) => {
-  if (details.activityStateCode === 4) return
-  if (details.activityStateCode === 1) return
+const handleClick = async (type: string, recordId: number) => {
+  if (
+    details.activityStateCode === ActivityStateEnums.Ended ||
+    details.activityStateCode === ActivityStateEnums.Unpublished
+  )
+    return
   const { isLogin, isMobile } = await checkLoginState()
   if (!isLogin) {
     customAuthorizeRef.value.showLoginPopup(true)
@@ -445,15 +477,6 @@ const init = async (scene: string, options: any) => {
 }
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
-
-  const activityStore = useActivityStore()
-  activityStore.setActivityInfo({
-    activityId: '',
-    registrationFee: 0,
-    activityType: '',
-    groupRecordId: '',
-    remainingQuantity: 0,
-  })
   if (options.shareRecordId) {
     shareRecordId.value = options.shareRecordId
   }
@@ -711,7 +734,7 @@ onUnmounted(() => {
     .address {
       display: flex;
       gap: 8rpx;
-      align-items: start;
+      align-items: flex-start;
 
       .icon {
         width: 24rpx;

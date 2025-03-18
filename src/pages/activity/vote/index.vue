@@ -1,7 +1,13 @@
 <template>
   <view class="vote-page">
     <!-- 活动名称区域 -->
-    <view class="audio" v-if="activityInfo.activityStateCode !== 4 && activityInfo.activityStateCode !== 1">
+    <view
+      class="audio"
+      v-if="
+        activityInfo.activityStateCode !== ActivityStateEnums.Ended &&
+        activityInfo.activityStateCode !== ActivityStateEnums.Unpublished
+      "
+    >
       <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
         <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
         <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
@@ -10,8 +16,10 @@
 
     <view class="banner">
       <image class="img" src="@/assets/activity/voteBanner.svg" mode="widthFix" />
-      <view class="noActive" v-if="activityInfo.activityStateCode === 1"> 活动已下架 </view>
-      <view class="noActive" v-if="activityInfo.activityStateCode === 4"> 活动已结束 </view>
+      <view class="noActive" v-if="activityInfo.activityStateCode === ActivityStateEnums.Unpublished">
+        活动已下架
+      </view>
+      <view class="noActive" v-if="activityInfo.activityStateCode === ActivityStateEnums.Ended"> 活动已结束 </view>
     </view>
     <!-- 投票排名区域 -->
     <view class="vote-list">
@@ -46,7 +54,14 @@
             <view class="sum">{{ item.pollQuantity }}</view>
           </view>
           <view
-            :class="['btn', { active: activityInfo.activityStateCode !== 4 && activityInfo.activityStateCode !== 1 }]"
+            :class="[
+              'btn',
+              {
+                active:
+                  activityInfo.activityStateCode !== ActivityStateEnums.Ended &&
+                  activityInfo.activityStateCode !== ActivityStateEnums.Unpublished,
+              },
+            ]"
             @click.stop="handleVote(item)"
           >
             投票
@@ -106,6 +121,7 @@ import {
 import { isNotEmpty } from '@/utils/common'
 import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
 import { VotingActivityPlayerRankingRecordResponse } from '@/https/activity/voting/index.d'
+import { ActivityStateEnums } from '@/types/enums.d'
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const customAuthorizeRef = ref()
 const activityId = ref<number>()
@@ -188,7 +204,11 @@ const handleLogged = async (playerId: number) => {
 }
 // 投票方法
 const handleVote = async (item: VotingActivityPlayerRankingRecordResponse) => {
-  if (activityInfo.value.activityStateCode == 1 || activityInfo.value.activityStateCode == 4) return
+  if (
+    activityInfo.value.activityStateCode == ActivityStateEnums.Ended ||
+    activityInfo.value.activityStateCode == ActivityStateEnums.Unpublished
+  )
+    return
 
   const { isLogin } = await checkLoginState()
   if (!isLogin) {

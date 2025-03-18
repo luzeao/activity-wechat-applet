@@ -36,8 +36,13 @@
         <view class="describe"> 截止至{{ formatDate(playerInfo.deadlineTime) }}前可以报名 </view>
       </view>
       <view class="btns">
-        <view v-if="activityStateCode == 1 || activityStateCode == 4" class="btn disabled">
-          <text class="text"> 投票活动已{{ activityStateCode == 1 ? '下架' : '结束' }} </text>
+        <view
+          v-if="activityStateCode == ActivityStateEnums.Unpublished || activityStateCode == ActivityStateEnums.Ended"
+          class="btn disabled"
+        >
+          <text class="text">
+            投票活动已{{ activityStateCode == ActivityStateEnums.Unpublished ? '下架' : '结束' }}
+          </text>
         </view>
         <view :class="['btn', { active: isVoteExpired }]" @click="handleVote" v-else-if="remainVotes > 0">
           <text class="text"> 立即投票（剩余{{ remainVotes }}票） </text>
@@ -131,6 +136,7 @@ import {
   involvedActivityVotingAPI,
   purchaseVotingActivityChancePackageAPI,
 } from '@/https/activity/voting'
+import { ActivityStateEnums } from '@/types/enums.d'
 const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
 const sharePopup = ref<any>(null)
@@ -217,7 +223,8 @@ const handleLogged = async () => {
 
 // 投票方法
 const handleVote = async () => {
-  if (activityStateCode.value == 1 || activityStateCode.value == 4) return
+  if (activityStateCode.value == ActivityStateEnums.Unpublished || activityStateCode.value == ActivityStateEnums.Ended)
+    return
   const { isLogin } = await checkLoginState()
   if (!isLogin) {
     customAuthorizeRef.value.showLoginPopup()
