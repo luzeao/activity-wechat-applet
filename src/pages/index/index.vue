@@ -185,12 +185,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow, onLoad } from '@dcloudio/uni-app'
+import { ref, watch, reactive } from 'vue'
+import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useLocationStore } from '@/stores'
 import activequesheng from '@/assets/images/activequesheng.png'
 import SelectIcon from '@/assets/images/select.svg'
-import { reactive } from 'vue'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
 import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
 const navBarHeight = ref(0)
@@ -303,10 +302,8 @@ const onKeyInput = (e: any) => {
 }
 
 const getBanner = async () => {
-  isLoading.value = true
   const { items } = await getHomeBannerRecordAPI()
   bannerList.value = items
-  isLoading.value = false
 }
 const nextPage = (item: any) => {
   if (item.isJump) {

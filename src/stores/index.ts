@@ -11,7 +11,6 @@ export default pinia
 
 // 模块统一导出
 export * from './modules/user'
-export * from './modules/tabber'
 export * from './modules/common'
 export * from './modules/location'
 export * from './modules/account'

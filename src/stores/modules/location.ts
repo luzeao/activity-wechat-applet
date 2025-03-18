@@ -65,7 +65,7 @@ export const useLocationStore = defineStore(
       userLocation,
     }
   },
-  // TODO: 持久化
+
   {
     persist: {
       // 调整为兼容多端的API
