@@ -258,7 +258,7 @@ const handleOnAuthorized = async () => {
     const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
     if (data) {
       uni.showToast({
-        title: '您已报名该活动',
+        title: '该活动限购一次,您已购买过该活动,不可重复购买!',
         icon: 'none',
       })
       activityData.value.canRegistration = false
@@ -300,16 +300,18 @@ const handleOnAuthorized = async () => {
     })
   }
 }
-const canEnroll = computed(() => {
-  if (isEmpty(activityData.value)) return false
-  const { quoteFull, closedRegistration, activityStateCode, canRegistration, allowDuplicate } = activityData.value
-  return details.value.isOptionalMerchant && !quoteFull && !closedRegistration && ![1, 4].includes(activityStateCode)
-})
 /**
  * 处理点击按钮的逻辑
  */
 const handleToEnroll = async () => {
-  const { disabled } = getRegistrationBtnState.value
+  const { disabled, btnText } = getRegistrationBtnState.value
+  if (disabled && btnText === '已报名') {
+    uni.showToast({
+      title: '该活动限购一次,您已购买过该活动,不可重复购买!',
+      icon: 'none',
+    })
+    return
+  }
   if (disabled) return
 
   const { isLogin, isMobile } = await checkLoginState()

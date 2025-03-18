@@ -1,4 +1,12 @@
 <template>
+  <navigationBar background="#fff">
+    <template>
+      <view class="back">
+        <image class="left_icon_back" src="@/assets/images/back-icon-black.png" @click="back"> </image>
+        <view class="title"> 支付结果 </view>
+      </view>
+    </template>
+  </navigationBar>
   <div class="page">
     <view class="successIcon">
       <image class="img" src="@/assets/images/paySuccess.png" v-if="Number(status) === 1" />
@@ -32,7 +40,7 @@ const toDetail = () => {
       ? '/pages/my/group-details/index'
       : Number(activityType.value) === 2
         ? '/pages/my/voting-details/index'
-        : 'pages/my/order-details/index'
+        : '/pages/my/order-details/index'
   uni.navigateTo({
     url,
   })
@@ -113,6 +121,33 @@ onLoad((options: any) => {
   .findDetail {
     background-color: #8749f5;
     color: #fff;
+  }
+}
+.back {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  position: relative; // 确保 back 元素在 backGround 上方
+  z-index: 2; // 确保 back 元素在 backGround 上方
+  padding: 0 30rpx;
+  box-sizing: border-box;
+
+  .left_icon_back {
+    width: 36rpx;
+    height: 36rpx;
+    display: block;
+  }
+
+  .title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100%;
+    font-size: 34rpx;
+    color: #0d0919;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 </style>

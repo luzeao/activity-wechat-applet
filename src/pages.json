@@ -233,7 +233,8 @@
         {
           "path": "activityPaySuccess/index",
           "style": {
-            "navigationBarTitleText": "支付结果"
+            "navigationBarTitleText": "支付结果",
+            "navigationStyle": "custom"
           }
         }
       ]

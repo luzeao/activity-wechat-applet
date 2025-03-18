@@ -267,12 +267,11 @@ const handleOnAuthorized = async () => {
       uni.navigateTo({
         url: '/pages/activity/activityPaySuccess/index?activityType=3&status=1',
       })
-
-      c
     } else {
       // 支付失败后的业务逻辑
       uni.showToast({
         title: '支付未完成',
+        icon: 'none',
       })
       uni.navigateTo({
         url: '/pages/activity/activityPaySuccess/index?activityType=3&status=2',

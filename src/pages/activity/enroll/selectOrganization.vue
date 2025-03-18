@@ -232,7 +232,13 @@ const init = async () => {
 
 const toPay = async () => {
   if (selectMerchantList.value.length === Number(courseNum.value)) {
-    if (canPay.value) return
+    if (canPay.value) {
+      uni.showToast({
+        title: '该活动限购一次,您已购买过该活动,不可重复购买!',
+        icon: 'none',
+      })
+      return;
+    }
     uni.showLoading()
     const data = await optionalMerchantActivityRegistrationAPI({
       activityId: activityId.value,
@@ -266,7 +272,7 @@ const toPay = async () => {
         })
         // TODO:跳到订单列表页之后传值，让订单列表页得返回是返回到个人中心
         uni.navigateTo({
-          url: '/pages/my/order-details/index?isPay=1',
+          url: '/pages/my/order-details/index',
         })
       }
       uni.hideLoading()

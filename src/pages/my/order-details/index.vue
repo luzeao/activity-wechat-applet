@@ -273,21 +273,11 @@ onShow(() => {
     groupList.value = [...groupList.value]
   }, 1000)
 })
-const backFlag = ref<boolean>(false)
-onLoad((option) => {
-  if (option.isPay == 1) {
-    backFlag.value = true
-  }
-})
 
 const goBack = () => {
-  if (backFlag.value) {
-    uni.reLaunch({
-      url: '/pages/index/my',
-    })
-  } else {
-    uni.navigateBack()
-  }
+  uni.switchTab({
+    url: '/pages/index/my',
+  })
 }
 
 // 在 onUnmounted 中清除定时器

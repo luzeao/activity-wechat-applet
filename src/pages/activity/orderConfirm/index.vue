@@ -128,13 +128,13 @@ const handleGroupBuyingActivityPay = async () => {
     } else {
       // 支付失败后的业务逻辑
       uni.showToast({
-        icon: 'error',
+        icon: 'none',
         title: res.message,
         duration: 2000, // 显示2秒
       })
       setTimeout(() => {
         uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=1&status=2',
+          url: '/pages/my/order-details/index',
         })
       }, 2000)
     }
@@ -177,71 +177,6 @@ const handleRegistrationActivityPay = async () => {
       setTimeout(() => {
         uni.navigateTo({
           url: '/pages/activity/activityPaySuccess/index?activityType=2&status=2',
-        })
-      }, 2000)
-    }
-  })
-}
-
-const activityPay = async () => {
-  uni.showLoading()
-  const params: any = {
-    activityId: options.activityId,
-    recordId: options.recordId,
-  }
-  if (options.shareRecordId) {
-    params.shareRecordId = options.shareRecordId
-  }
-
-  let res: any
-  switch (options.payMent) {
-    case '1': //发起拼团报名
-      res = await initiateGroupBuyingRecordAPI(params)
-      break //参与拼团报名
-    case '2':
-      res = await involvedGroupBuyingRecordAPI({ ...params, groupRecordId: params.recordId })
-      break
-    case '3': //原价报名
-      res = await originalPriceGroupBuyingRecordAPI(params)
-      break
-    default:
-      break
-  }
-  uni.hideLoading()
-
-  payment(res, '支付成功', '支付已取消', (isPaid) => {
-    if (!res.successful) {
-      uni.showToast({
-        title: res.message,
-        icon: 'none',
-      })
-    }
-    if (isPaid) {
-      // 支付成功后的业务逻辑
-      let url
-      if (res.followingActivityId) {
-        url =
-          '/pages/activity/activityPaySuccess/index?activityType=1&status=1&followingActivityId=' +
-          res.followingActivityId
-      } else {
-        url = '/pages/activity/activityPaySuccess/index?activityType=1&status=1'
-      }
-      uni.navigateTo({
-        url,
-      })
-    } else {
-      // 支付失败后的业务逻辑
-      uni.showToast({
-        icon: 'error',
-        title: res.message,
-        duration: 2000, // 显示2秒
-      })
-      setTimeout(() => {
-        // uni.reLaunch({
-        //   url: '/pages/my/order-details/index',
-        // })
-        uni.navigateTo({
-          url: '/pages/activity/activityPaySuccess/index?activityType=1&status=2',
         })
       }, 2000)
     }
