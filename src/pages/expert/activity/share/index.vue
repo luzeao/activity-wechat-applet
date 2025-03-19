@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { navigateToPage, showToastEvent } from '@/utils/common'
+import { navigateToPage, showToastEvent, toActivityInfo } from '@/utils/common'
 import { useLocationStore } from '@/stores'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'

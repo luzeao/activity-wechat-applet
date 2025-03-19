@@ -1,26 +1,14 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view class="banner">
-        <view
-          class="video"
-          v-if="
-            activityData &&
-            activityData.activityStateCode !== ActivityStateEnums.Ended &&
-            activityData.activityStateCode !== ActivityStateEnums.Unpublished
-          "
-        >
-          <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
-            <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
-            <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
-          </view>
+      <view class="video">
+        <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
+          <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
+          <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
         </view>
-
-        <view class="end" v-else
-          >活动已{{
-            activityData && activityData.activityStateCode === ActivityStateEnums.Unpublished ? '下架' : '结束'
-          }}</view
-        >
+      </view>
+      <view class="banner">
+        <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
 
         <swiper
           v-if="bannerPictures && bannerPictures.length > 0"
@@ -43,20 +31,25 @@
 
       <view class="content">
         <view class="details">
-          <view class="title">{{ details.activityTitle }}</view>
+          <view class="title">{{ activityInfo.activityTitle }}</view>
           <view class="enableJoin">
-            <view class="text type_1" v-if="details.onlyNew === true">老学员不可参加</view>
+            <view class="text type_1" v-if="activityInfo.onlyNew">老学员不可参加</view>
             <view class="text type_2" v-else>本活动老学员可参加</view>
           </view>
           <view class="info-list">
-            <view class="info-li flex gap-8" v-for="(item, key) in details.info" :key="key" style="align-items: center">
+            <view
+              class="info-li flex gap-8"
+              v-for="(item, key) in activityInfoList"
+              :key="key"
+              style="align-items: center"
+            >
               <image :src="item.icon" style="width: 25rpx; height: 25rpx" />
               <view class="label" v-show="item.label">{{ item.label }}:</view>
               <view class="name" style="font-size: 24rpx; color: #332f3f">{{ item.name }}</view>
             </view>
           </view>
-          <view class="tagList" v-if="isNotEmpty(details.activityTags)">
-            <view class="tagItem" v-for="(item, key) in details.activityTags" :key="key">
+          <view class="tagList" v-if="isNotEmpty(activityInfo.activityTags)">
+            <view class="tagItem" v-for="(item, key) in activityInfo.activityTags" :key="key">
               {{ item }}
             </view>
           </view>
@@ -80,7 +73,7 @@
         <view
           :class="[
             'btn',
-            { active: activityData && activityData.activityStateCode !== ActivityStateEnums.Ended },
+            { active: activityInfo && activityInfo.activityStateCode !== ActivityStateEnums.Ended },
             {
               disabled: getRegistrationBtnState.disabled,
             },
@@ -96,15 +89,15 @@
 
     <view
       class="beMember"
-      @click="nextPage('/pages/expert/register/index?channel=' + details.recommendExpertChannel)"
-      v-if="details.enableRecommendExpert"
+      @click="nextPage('/pages/expert/register/index?channel=' + activityInfo.recommendExpertChannel)"
+      v-if="activityInfo.enableRecommendExpert"
     >
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
         src="@/assets/images/closeBag.svg"
         mode="widthFix"
-        @click.stop="details.enableRecommendExpert = false"
+        @click.stop="activityInfo.enableRecommendExpert = false"
       />
     </view>
 
@@ -162,27 +155,21 @@ import { useAccountStore } from '@/stores'
 import { ref, reactive } from 'vue'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
-import {
-  getActivityBannerPictureRecordAPI,
-  getActivityPictureRecordAPI,
-  getActivityQRCodeSceneInfoAPI,
-} from '@/https/activity'
+import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
 import { isEmpty, isNotEmpty, navigateToPage } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
+import { activityIdHandler } from '@/pages/activity/common'
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
-const activityInfo = ref<RegistrationActivityInfoResponse>({})
-
-const sharePopup = ref<any>(null)
-const customAuthorizeRef = ref()
-const activityId = ref<number | string>()
-const shareRecordId = ref<number>()
-const courseNum = ref(0)
-const musicActive = ref(false)
-const hasBackgroundMusic = ref(false)
-const bannerPictures = ref<any>([])
-const imageList = ref<any>([])
-const activityData = ref<any>()
+const activityInfo = ref<RegistrationActivityInfoResponse>({}) // 活动详情
+const sharePopup = ref<any>(null) // 分享弹窗显隐状态
+const customAuthorizeRef = ref() // 授权弹窗
+const shareRecordId = ref<number>() // 分享记录id
+const musicActive = ref(false) // 背景音乐播放状态
+const hasBackgroundMusic = ref(false) // 是否有背景音乐
+const bannerPictures = ref<any>([]) // 轮播图
+const imageList = ref<any>([]) // 详情图片
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -191,22 +178,26 @@ const shareTimeLine = () => {
   })
   sharePopup.value.close()
 }
-
-const handleGetBannerPictures = async (activityId: any) => {
+/**
+ * 获取轮播图
+ * @param activityId 活动ID
+ */
+const handleGetBannerPictures = async (activityId: number) => {
   const { items } = await getActivityBannerPictureRecordAPI(activityId)
   bannerPictures.value = items
 }
-
-const handleGetPictures = async (activityId: any) => {
+/**
+ * 获取详情图片
+ * @param activityId 活动ID
+ */
+const handleGetPictures = async (activityId: number) => {
   const { items } = await getActivityPictureRecordAPI(activityId)
   imageList.value = items
 }
-const handleToHome = () => {
-  uni.switchTab({
-    url: '/pages/index/index',
-  })
-}
 
+/**
+ * 获取按钮状态以及文案
+ */
 const getRegistrationBtnState = computed(() => {
   // 详情数据还未加载
   if (isEmpty(activityInfo.value)) {
@@ -248,48 +239,34 @@ const handleOnClosed = () => {
  */
 const handleOnAuthorized = async () => {
   handleOnClosed()
-  const { allowDuplicate, isOptionalMerchant } = activityData.value
+  const { allowDuplicate, isOptionalMerchant, activityId } = activityInfo.value
   // TODO:重复报名如果是多选商家，判断放到下面，如果不是多选继续在这里判断
   if (!allowDuplicate && !isOptionalMerchant) {
-    const { data } = await getCustomerActivityRegistrationStateAPI(activityId.value)
+    const { data } = await getCustomerActivityRegistrationStateAPI(activityId)
     if (data) {
       uni.showToast({
         title: '该活动限购一次,您已购买过该活动,不可重复购买!',
         icon: 'none',
       })
-      activityData.value.canRegistration = false
+      activityInfo.value.canRegistration = false
       return
     }
   }
   if (isOptionalMerchant) {
+    const { activityId: id, endActivityDate, optionalMerchantQuantity, cityId } = activityInfo.value
     const params = {
-      activityId: activityId.value,
-      shareRecordId: shareRecordId.value || '',
-      endActivityDate: details.value.endActivityDate,
-      courseNum: courseNum.value,
-      cityId: activityData.value.cityId,
+      activityId: id,
+      shareRecordId: shareRecordId.value,
+      endActivityDate: endActivityDate,
+      courseNum: optionalMerchantQuantity,
+      cityId,
       allowDuplicate,
     }
 
     navigateToPage('/pages/activity/enroll/selectOrganization', params)
     return
   } else {
-    const params = {
-      activityId: activityId.value,
-      shareRecordId: shareRecordId.value,
-      originalPrice: details.value.originalPrice,
-      activityPrice: details.value.activityPrice,
-      activityType: 2,
-      platformed: details.value.platformed,
-      activityTitle: details.value.activityTitle,
-      agencyName: details.value.agencyName,
-      agencyLogo: details.value.agencyLogo,
-      storeName: details.value.storeName,
-      activityAddress: details.value.activityAddress,
-      onlyNew: details.value.onlyNew,
-    }
-
-    uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
+    uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify({ ...activityInfo.value, activityType: 2 }))
     const url = '/pages/activity/orderConfirm/index'
     uni.navigateTo({
       url,
@@ -325,186 +302,38 @@ const handleToEnroll = async () => {
   handleOnAuthorized()
 }
 
-const shareData = reactive({
-  title: '分享标题',
-  path: '/pages/index/index',
-  imageUrl: '分享图片地址',
-})
+const { generateShareAppMessage, generateShareTimeLine } = useActivityShare()
 
 /**
- * 获取活动详情
- * @param activityId
+ * 分享到好友
  */
-const getActivityInfo = async (activityId: string) => {
-  uni.showLoading({
-    title: '加载中...',
-  })
-  try {
-    const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId.value)
-    activityInfo.value = data
-    activityData.value = data
-    if (data.backgroundMusic) {
-      initAudio(data.backgroundMusic)
-      hasBackgroundMusic.value = true
-    }
-    shareData.title = data.activityTitle
-    shareData.path = '/pages/activity/enroll/index?activityId=' + activityId
-    shareData.imageUrl = bannerPictures?.value[0]?.pictureUrl || ''
-
-    const baseInfo = [
-      {
-        ...details.value.info?.[0],
-        icon: shijian,
-        name: data.activityDate,
-      },
-      {
-        ...details.value.info?.[1],
-        icon: time,
-        name: data.deadlineTime,
-      },
-      {
-        ...details.value.info?.[2],
-        icon: money,
-        name: '￥' + data.activityPrice + '元/人',
-      },
-      {
-        ...details.value.info?.[3],
-        icon: people,
-        name: data.platformed ? '不限' : !data.limitedQuota ? '不限' : data.activityQuota + '人',
-      },
-      {
-        ...details.value.info?.[4],
-        icon: leader,
-        name: data.activityDirector,
-      },
-      {
-        ...details.value.info?.[5],
-        icon: phone,
-        name: data.directorPhoneNumber,
-      },
-      {
-        ...details.value.info?.[6],
-        icon: address,
-        name: data.activityAddress,
-      },
-    ].filter((item) => (data.platformed ? item.label != '活动负责人电话' : item))
-
-    details.value = {
-      ...details.value,
-      activityTitle: data.activityTitle,
-      activityTags: data.activityTags,
-      deadlineTime: data.deadlineTime,
-      registrationFee: data.activityPrice,
-      endActivityDate: data.endActivityDate,
-      activityQuota: data.activityQuota,
-      isOptionalMerchant: data.isOptionalMerchant,
-      enableRecommendExpert: data.enableRecommendExpert,
-      recommendExpertChannel: data.recommendExpertChannel,
-      limitedQuota: data.limitedQuota,
-      quoteFull: data.quoteFull,
-      platformed: data.platformed,
-      info: baseInfo,
-      originalPrice: data.originalPrice,
-      activityPrice: data.activityPrice,
-      agencyName: data.agencyName,
-      agencyLogo: data.agencyLogo,
-      storeName: data.storeName,
-      activityAddress: data.activityAddress,
-      onlyNew: data.onlyNew,
-    }
-
-    if (details.value.isOptionalMerchant) {
-      courseNum.value = data.optionalMerchantQuantity
-      details.value.info = [
-        ...baseInfo.slice(0, 3),
-        {
-          label: '',
-          icon: organization,
-          name: '任选' + data.optionalMerchantQuantity + '家机构',
-        },
-        {
-          label: '',
-          icon: course,
-          name: '每家机构提供' + data.merchantCourseQuantity + '节课程',
-        },
-      ]
-    }
-  } catch (err) {
-    uni.showToast({
-      title: err?.msg || '网络错误，换个网络试试',
-      icon: 'none',
-    })
-  } finally {
-    uni.hideLoading()
-  }
-}
-
-const details = ref<any>({
-  activityTitle: '',
-  info: [
-    {
-      icon: '',
-      label: '活动时间',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '活动报名截至时间',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '活动费用',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '活动人数',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '活动负责人',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '活动负责人电话',
-      name: '',
-    },
-    {
-      icon: '',
-      label: '',
-      name: '',
-    },
-  ],
-  activityTags: [],
-  deadlineTime: '',
-  registrationFee: '',
-  endActivityDate: '',
-})
-
-const getActivityId = async (sceneRecordId: any) => {
-  const { activityId: id, shareRecordId: shareId } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
-  activityId.value = id
-  shareRecordId.value = shareId
-}
-onShareAppMessage((res: any) => {
+onShareAppMessage(async () => {
+  const { activityId } = activityInfo.value
+  const { title, path, imageUrl } = await generateShareAppMessage(activityId)
   return {
-    title: shareData.title,
-    path: shareData.path,
-    imageUrl: shareData.imageUrl,
+    title,
+    path,
+    imageUrl,
   }
 })
-onShareTimeline(() => {
+/**
+ * 分享到朋友圈
+ */
+onShareTimeline(async () => {
+  const { activityId } = activityInfo.value
+  const { title, query, imageUrl } = await generateShareTimeLine(activityId)
   return {
-    title: shareData.title,
-    query: `activityId=${activityId.value}`,
-    imageUrl: shareData.imageUrl || '',
+    title,
+    query,
+    imageUrl,
   }
 })
 
 let audio: any = {}
+/**
+ * 初始化音乐播放器
+ * @param src 音乐地址
+ */
 const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
@@ -513,6 +342,9 @@ const initAudio = (src: string) => {
   audio.onError((res: any) => {})
   musicActive.value = true
 }
+/**
+ * 切换音乐播放状态
+ */
 const changeStateMusic = () => {
   if (audio) {
     if (musicActive.value) {
@@ -524,6 +356,9 @@ const changeStateMusic = () => {
     }
   }
 }
+/**
+ * 释放音乐播放器资源
+ */
 const disposeAudio = () => {
   if (audio && hasBackgroundMusic.value) {
     audio.stop()
@@ -532,32 +367,151 @@ const disposeAudio = () => {
     musicActive.value = false
   }
 }
-
+/**
+ * 跳转页面
+ * @param url 路由地址
+ */
 const nextPage = (url: string) => {
   uni.navigateTo({
     url,
   })
 }
 
-const init = async (scene: string, options: any) => {
-  if (scene !== 'undefined') {
-    await getActivityId(scene)
+/**
+ * 获取活动详情
+ * @param activityId 活动编号ID
+ * @param shareRecordId 分享记录id
+ */
+const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
+  try {
+    uni.showLoading({
+      title: '加载中...',
+    })
+    const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId)
+    activityInfo.value = data
+    handleGetBannerPictures(activityId)
+    handleGetPictures(activityId)
+    if (data.backgroundMusic) {
+      initAudio(data.backgroundMusic)
+      hasBackgroundMusic.value = true
+    }
+    uni.hideLoading()
+  } catch (err) {
+    uni.hideLoading()
   }
-  if (options.activityId) {
-    activityId.value = options.activityId
-  }
-  accountAuthorizeLogin()
-  getActivityInfo(activityId.value)
-  handleGetBannerPictures(activityId.value)
-  handleGetPictures(activityId.value)
 }
 
-onLoad((options: any) => {
-  const scene = decodeURIComponent(options.scene)
-  if (options.shareRecordId) {
-    shareRecordId.value = options.shareRecordId
+/**
+ * 获取活动banner遮罩展示及文案
+ */
+const activityBannerState = computed(() => {
+  if (isEmpty(activityInfo.value)) {
+    return { showMask: false, text: '' }
   }
-  init(scene, options)
+  const { activityStateCode } = activityInfo.value
+  if (activityStateCode === ActivityStateEnums.Ended) {
+    return { showMask: true, text: '活动已结束' }
+  }
+  if (activityStateCode === ActivityStateEnums.Unpublished) {
+    return { showMask: true, text: '活动已下架' }
+  }
+  return { showMask: false, text: '' }
+})
+/**
+ * 活动说明列表
+ */
+const activityInfoList = computed((): [{ icon: string; label: string; name: string }] => {
+  const {
+    activityDate,
+    deadlineTime,
+    activityPrice,
+    platformed,
+    limitedQuota,
+    activityQuota,
+    activityDirector,
+    directorPhoneNumber,
+    activityAddress,
+    isOptionalMerchant,
+    optionalMerchantQuantity,
+    merchantCourseQuantity,
+  } = activityInfo.value
+  const list = [
+    {
+      icon: shijian,
+      label: '活动时间',
+      name: activityDate,
+    },
+    {
+      icon: time,
+      label: '活动报名截至时间',
+      name: deadlineTime,
+    },
+    {
+      icon: money,
+      label: '活动费用',
+      name: '￥' + activityPrice + '元/人',
+    },
+    {
+      icon: people,
+      label: '活动人数',
+      name: platformed ? '不限' : !limitedQuota ? '不限' : activityQuota + '人',
+    },
+    {
+      icon: leader,
+      label: '活动负责人',
+      name: activityDirector,
+    },
+    {
+      icon: phone,
+      label: '活动负责人电话',
+      name: directorPhoneNumber,
+    },
+    {
+      icon: address,
+      label: '活动地址',
+      name: activityAddress,
+    },
+  ].filter((item) => (platformed ? item.label != '活动负责人电话' : item))
+  if (isOptionalMerchant) {
+    return [
+      ...list.splice(0, 3),
+      {
+        label: '',
+        icon: organization,
+        name: '任选' + optionalMerchantQuantity + '家机构',
+      },
+      {
+        label: '',
+        icon: course,
+        name: '每家机构提供' + merchantCourseQuantity + '节课程',
+      },
+    ]
+  }
+  return list
+})
+
+onLoad(async (options: any) => {
+  const scene = decodeURIComponent(options.scene)
+  const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
+
+  if (isEmpty(activityId)) {
+    uni.showModal({
+      title: '提示',
+      showCancel: false,
+      content: '当前活动不存在',
+      success: ({ confirm }) => {
+        if (confirm) {
+          uni.switchTab({
+            url: '/pages/index/index',
+          })
+        }
+      },
+    })
+    return
+  }
+  shareRecordId.value = options.shareRecordId || shareId
+  accountAuthorizeLogin()
+  loadActivityInfo(activityId as number, shareRecordId.value as number)
 })
 
 onUnmounted(() => {
@@ -790,37 +744,33 @@ onHide(() => {
   opacity: 0.7;
 }
 
-.banner {
-  position: relative;
+.video {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  z-index: 99;
+  .video-box {
+    width: 100rpx;
+    height: 136rpx;
+    border: 1px solid #999999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    border-radius: 14rpx;
+    .img {
+      width: 64rpx;
+      height: 64rpx;
 
-  .video {
-    position: absolute;
-    top: 20rpx;
-    right: 20rpx;
-    z-index: 99;
-    .video-box {
-      width: 100rpx;
-      height: 136rpx;
-      border: 1px solid #999999;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background-color: rgba(255, 255, 255, 0.7);
-      border-radius: 14rpx;
-      .img {
-        width: 64rpx;
-        height: 64rpx;
-
-        &.active {
-          animation: rotate 5s linear infinite;
-        }
+      &.active {
+        animation: rotate 5s linear infinite;
       }
-      .text {
-        font-size: 20rpx;
-        color: #13111a;
-        margin-top: 16rpx;
-      }
+    }
+    .text {
+      font-size: 20rpx;
+      color: #13111a;
+      margin-top: 16rpx;
     }
   }
 }
