@@ -54,7 +54,7 @@
             </view>
             分享
           </button>
-          <button class="share btn" v-else @click.stop="showToastEvent('当前活动不可分享')">
+          <button class="share btn" hover-class="none" v-else @click.stop="showToastEvent('当前活动不可分享')">
             <view class="icon">
               <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
             </view>
