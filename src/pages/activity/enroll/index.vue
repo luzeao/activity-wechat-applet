@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onHide, onShow, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import shijian from '@/assets/activity/shijian.png'
 import time from '@/assets/activity/time.png'
 import money from '@/assets/activity/money.png'
@@ -158,7 +158,8 @@ import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '
 import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
-import { activityIdHandler } from '@/pages/activity/common'
+import { activityIdHandler, activityNotExistHandler } from '@/pages/activity/common'
+const { generateShareAppMessage } = useActivityShare()
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
 const activityInfo = ref<RegistrationActivityInfoResponse>({}) // 活动详情
@@ -169,6 +170,7 @@ const musicActive = ref(false) // 背景音乐播放状态
 const hasBackgroundMusic = ref(false) // 是否有背景音乐
 const bannerPictures = ref<any>([]) // 轮播图
 const imageList = ref<any>([]) // 详情图片
+
 const shareTimeLine = () => {
   uni.showModal({
     title: '提示',
@@ -177,6 +179,7 @@ const shareTimeLine = () => {
   })
   sharePopup.value.close()
 }
+
 /**
  * 获取轮播图
  * @param activityId 活动ID
@@ -185,6 +188,7 @@ const handleGetBannerPictures = async (activityId: number) => {
   const { items } = await getActivityBannerPictureRecordAPI(activityId)
   bannerPictures.value = items
 }
+
 /**
  * 获取详情图片
  * @param activityId 活动ID
@@ -233,13 +237,14 @@ const getRegistrationBtnState = computed(() => {
 const handleOnClosed = () => {
   customAuthorizeRef.value.closePopup()
 }
+
 /**
  * 处理授权流程走完逻辑
  */
 const handleOnAuthorized = async () => {
   handleOnClosed()
   const { allowDuplicate, isOptionalMerchant, activityId } = activityInfo.value
-  // TODO:重复报名如果是多选商家，判断放到下面，如果不是多选继续在这里判断
+  // 重复报名如果是多选商家，判断放到下面，如果不是多选继续在这里判断
   if (!allowDuplicate && !isOptionalMerchant) {
     const { data } = await getCustomerActivityRegistrationStateAPI(activityId)
     if (data) {
@@ -272,6 +277,7 @@ const handleOnAuthorized = async () => {
     })
   }
 }
+
 /**
  * 处理点击按钮的逻辑
  */
@@ -301,8 +307,6 @@ const handleToEnroll = async () => {
   handleOnAuthorized()
 }
 
-const { generateShareAppMessage, generateShareTimeLine } = useActivityShare()
-
 /**
  * 分享到好友
  */
@@ -315,6 +319,7 @@ onShareAppMessage(async () => {
     imageUrl,
   }
 })
+
 /**
  * 分享到朋友圈
  */
@@ -329,6 +334,7 @@ onShareTimeline(() => {
 })
 
 let audio: any = {}
+
 /**
  * 初始化音乐播放器
  * @param src 音乐地址
@@ -341,6 +347,7 @@ const initAudio = (src: string) => {
   audio.onError((res: any) => {})
   musicActive.value = true
 }
+
 /**
  * 切换音乐播放状态
  */
@@ -355,6 +362,7 @@ const changeStateMusic = () => {
     }
   }
 }
+
 /**
  * 释放音乐播放器资源
  */
@@ -366,6 +374,7 @@ const disposeAudio = () => {
     musicActive.value = false
   }
 }
+
 /**
  * 跳转页面
  * @param url 路由地址
@@ -387,6 +396,9 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
       title: '加载中...',
     })
     const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId)
+    if (isEmpty(data)) {
+      return activityNotExistHandler()
+    }
     activityInfo.value = data
     wx.setNavigationBarTitle({
       title: data.activityTitle,
@@ -419,6 +431,7 @@ const activityBannerState = computed(() => {
   }
   return { showMask: false, text: '' }
 })
+
 /**
  * 活动说明列表
  */
@@ -427,6 +440,7 @@ interface IDescItem {
   label: string
   name: string
 }
+
 const activityInfoList = computed((): IDescItem[] => {
   const {
     activityDate,
@@ -500,30 +514,23 @@ const activityInfoList = computed((): IDescItem[] => {
 onLoad(async (options: any) => {
   const scene = decodeURIComponent(options.scene)
   const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
-
   if (isEmpty(activityId)) {
-    uni.showModal({
-      title: '提示',
-      showCancel: false,
-      content: '当前活动不存在',
-      success: ({ confirm }) => {
-        if (confirm) {
-          uni.switchTab({
-            url: '/pages/index/index',
-          })
-        }
-      },
-    })
-    return
+    return activityNotExistHandler()
   }
   shareRecordId.value = options.shareRecordId || shareId
   accountAuthorizeLogin()
   loadActivityInfo(activityId as number, shareRecordId.value as number)
 })
 
+onShow(() => {
+  // 关闭分享弹窗
+  sharePopup.value?.close()
+})
+
 onUnmounted(() => {
   disposeAudio()
 })
+
 onHide(() => {
   disposeAudio()
 })
