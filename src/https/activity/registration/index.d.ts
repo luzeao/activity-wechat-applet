@@ -174,6 +174,10 @@ export interface RegistrationActivityInfoResponse {
    * 是否可以报名
    */
   canRegistration: boolean
+  /**
+   * 活动分享图片
+   */
+  activitySharePicture: string
 }
 
 /**

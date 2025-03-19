@@ -155,7 +155,7 @@ import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
 import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
-import { isEmpty, isNotEmpty, navigateToPage } from '@/utils/common'
+import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { activityIdHandler } from '@/pages/activity/common'
@@ -318,13 +318,13 @@ onShareAppMessage(async () => {
 /**
  * 分享到朋友圈
  */
-onShareTimeline(async () => {
-  const { activityId } = activityInfo.value
-  const { title, query, imageUrl } = await generateShareTimeLine(activityId)
+onShareTimeline(() => {
+  const { activityId, activityTitle, activitySharePicture } = activityInfo.value
+  const query = objectToQueryString({ activityId, shareRecordId: shareRecordId.value })
   return {
-    title,
+    title: activityTitle,
     query,
-    imageUrl,
+    imageUrl: activitySharePicture,
   }
 })
 

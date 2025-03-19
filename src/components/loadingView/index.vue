@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import LockImg from '@/assets/images/lack.png'
+import LockImg from '@/assets/my/enroll-empty.png'
 
 const props = defineProps({
   emptyText: {

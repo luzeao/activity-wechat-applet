@@ -83,7 +83,7 @@ import { useLocationStore } from '@/stores'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { onShareAppMessage } from '@dcloudio/uni-app'
-import emptyImg from '@/assets/images/share-empty.png'
+import emptyImg from '@/assets/my/share-empty.png'
 import {
   SearchMpActivityRecordRequest,
   MpActivityRecordResponse,

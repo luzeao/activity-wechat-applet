@@ -57,7 +57,7 @@ import { getExpertShareViewRecordAPI } from '@/https/expert'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { ExpertShareViewRecordRequest, ExpertShareViewRecordResponse } from '@/https/expert/index.d'
-import emptyImg from '@/assets/images/share-empty.png'
+import emptyImg from '@/assets/my/share-empty.png'
 import { isEmpty } from '@/utils/common'
 
 interface IShareSummaryItem {

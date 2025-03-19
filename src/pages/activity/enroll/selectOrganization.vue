@@ -71,7 +71,7 @@
         v-if="isNotEmpty(selectMerchantList)"
       />
       <view v-else class="select-empty">
-        <image class="empty-image" src="@/assets/images/indexEmpty.png" />
+        <image class="empty-image" src="@/assets/my/group-active-empty.png" />
         <view class="empty-text">暂无已选商家</view>
       </view>
     </view>
@@ -237,7 +237,7 @@ const toPay = async () => {
         title: '该活动限购一次,您已购买过该活动,不可重复购买!',
         icon: 'none',
       })
-      return;
+      return
     }
     uni.showLoading()
     const data = await optionalMerchantActivityRegistrationAPI({

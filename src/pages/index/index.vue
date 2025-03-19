@@ -108,7 +108,7 @@
     </view>
     <!-- <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else /> -->
     <view class="cityEmpty" v-else>
-      <image src="@/assets/images/indexEmpty.png" style="width: 106rpx; height: 82rpx" />
+      <image src="@/assets/my/group-active-empty.png" style="width: 106rpx; height: 82rpx" />
       <view style="margin-top: 8rpx">您的城市暂时无活动，敬请期待</view>
     </view>
 
