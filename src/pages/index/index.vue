@@ -264,7 +264,6 @@ const getRecordItems = async (flag = false) => {
   if (flag) {
     pageIndex.value = 1
     isLoad.value = false
-    isRecommend.value = false
     recordItems.value = []
   }
   isRecommend.value = false

@@ -29,6 +29,9 @@ button {
   &::after {
     border: 0;
   }
+  &:active{
+    background-color: transparent !important;
+  }
 }
 view {
   box-sizing: border-box;

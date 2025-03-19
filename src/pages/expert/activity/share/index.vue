@@ -73,33 +73,6 @@
       <image :src="emptyImg" />
       <view>还没有分享任何东西</view>
     </view>
-    <!--分享记录弹窗-->
-    <uni-popup ref="shareRecordPopupRef" type="bottom" :safe-area="false">
-      <view class="shareRecord">
-        <view class="title">分享记录</view>
-        <view class="close" @click="closeShareRecordPopup">
-          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
-        </view>
-        <view class="describe">
-          <view class="item"> 分享{{ shareSummaryItem.shareQuantity }}次 </view>
-          <view class="item"> 成交{{ shareSummaryItem.dealQuantity }}次 </view>
-          <view class="item"> 分享佣金￥{{ shareSummaryItem.shareRebateAmount }} </view>
-        </view>
-        <view class="list">
-          <view class="item" v-for="item in shareRecordItems" :key="item.customerId">
-            <view class="info">
-              <view class="avatar">
-                <image class="img" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
-                <view class="avatarEmpty" v-else>{{ item.customerName[0] }}</view>
-              </view>
-              <view class="name">{{ item.customerName }}</view>
-            </view>
-            <view class="time">{{ item.latestViewTime }}</view>
-            <view :class="['status', { buy: item.transacted }]">{{ item.transacted ? '已购买' : '未购买' }}</view>
-          </view>
-        </view>
-      </view>
-    </uni-popup>
   </view>
 </template>
 
@@ -116,7 +89,7 @@ import {
   MpActivityRecordResponse,
   MpActivityShareRecordResponse,
 } from '@/https/expert/index.d'
-import { getShareMpActivityRecordAPI, getMpActivityShareRecordAPI } from '@/https/expert'
+import { getShareMpActivityRecordAPI } from '@/https/expert'
 
 const currentCityName = ref<string>('请选择城市')
 const { getLocation } = useLocationStore()
@@ -216,35 +189,10 @@ onShareAppMessage(async (res) => {
 const shareRecordPopupRef = ref(null)
 
 /**
- * 分享记录
- */
-const shareRecordItems = ref<MpActivityShareRecordResponse[]>([])
-
-/**
- * 分享记录统计信息
- */
-const shareSummaryItem = reactive<{
-  shareQuantity: number
-  dealQuantity: number
-  shareRebateAmount: number
-}>({
-  shareQuantity: 0,
-  dealQuantity: 0,
-  shareRebateAmount: 0,
-})
-
-/**
  * 显示分享记录弹窗
  */
 const showShareRecordPopup = async (item: MpActivityRecordResponse) => {
   navigateToPage('/pages/expert/activity/share/view/index', { ...item })
-}
-
-/**
- * 关闭分享记录弹窗
- */
-const closeShareRecordPopup = () => {
-  shareRecordPopupRef.value?.close()
 }
 </script>
 
