@@ -1,3 +1,5 @@
+import { ActivityTypeEnums } from '@/types/enums.d'
+
 /**
  * 获取文件后缀名称
  * @param fileName 文件名称
@@ -128,7 +130,9 @@ export const objectToQueryString = (data: object): string => {
   return Object.keys(data)
     .map((key) => {
       const value = data[key]
-      return `${key}=${value}`
+      if (isNotEmpty(value)) {
+        return `${key}=${value}`
+      }
     })
     .join('&')
 }
@@ -185,6 +189,38 @@ export const handleFirstCharacter = (str: string): string => {
     return ''
   }
   return str.slice(0, 1)
+}
+
+/**
+ * 显示轻提示弹窗
+ * @param title 显示标题
+ * @param icon 显示icon
+ */
+export const showToastEvent = (title: string, icon?: string = 'none') => {
+  uni.showToast({ title, icon })
+}
+
+/**
+ * 跳转到活动详情
+ * @param activityId 活动编号
+ * @param activityTypeCode 活动类型Code
+ * @param shareRecordId 分享记录编号
+ */
+export const toActivityInfo = (activityId: number, activityTypeCode: number, shareRecordId?: number) => {
+  switch (activityTypeCode) {
+    case ActivityTypeEnums.GroupBuying:
+      navigateToPage('/pages/activity/group/index', { activityId, shareRecordId })
+      break
+    case ActivityTypeEnums.Registration:
+      navigateToPage('/pages/activity/enroll/index', { activityId, shareRecordId })
+      break
+    case ActivityTypeEnums.Raffle:
+      navigateToPage('/pages/activity/prize/index', { activityId, shareRecordId })
+      break
+    case ActivityTypeEnums.Vote:
+      navigateToPage('/pages/activity/vote/index', { activityId, shareRecordId })
+      break
+  }
 }
 
 export const common = () => {}

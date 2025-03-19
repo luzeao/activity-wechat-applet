@@ -22,7 +22,7 @@
     </view>
     <view class="activity-list" v-if="recordItems && recordItems.length > 0">
       <view class="activity-item" v-for="item in recordItems" :key="item.activityId">
-        <view class="body" @click="toDetail(item)">
+        <view class="body" @click="toActivityInfo(item.activityId, item.activityTypeCode)">
           <view class="imgBox">
             <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
           </view>
@@ -42,7 +42,7 @@
           </view>
         </view>
         <view class="footer">
-          <view class="poster btn" @click.stop="handleSharePoster(item)">
+          <view class="poster btn" @click.stop="generateActivityPoster(item.activityId, item.canShared)">
             <view class="icon">
               <image class="img" src="@/assets/images/pic.svg" mode="widthFix" />
             </view>
@@ -66,9 +66,9 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { navigateToPage, generatePathQuery } from '@/utils/common'
+import { navigateToPage, toActivityInfo } from '@/utils/common'
 import { useLocationStore } from '@/stores'
-import { toDetail, handleSharePoster } from './common'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { getMpActivityRecordAPI } from '@/https/expert'
 import { getActivityShareRecordResultAPI } from '@/https/activity'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage } from '@dcloudio/uni-app'
@@ -151,21 +151,18 @@ onReachBottom(() => {
   }
 })
 
+const { generateShareAppMessage, generateActivityPoster } = useActivityShare()
+
 /**
  * 处理分享给朋友
  */
 onShareAppMessage(async (res) => {
   const { id } = res.target
-  const { activityId, activityTitle, activityCoverPictureUrl, shareRecordId, sharePagePath } =
-    await getActivityShareRecordResultAPI(id)
-  const path = generatePathQuery(sharePagePath, { activityId, shareRecordId })
-  const params = {
-    title: activityTitle,
-    path,
-    imageUrl: activityCoverPictureUrl,
-  }
+  const { title, path, imageUrl } = await generateShareAppMessage(id)
   return {
-    ...params,
+    title,
+    path,
+    imageUrl,
   }
 })
 </script>
