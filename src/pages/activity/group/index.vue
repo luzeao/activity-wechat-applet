@@ -142,7 +142,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouye_icon.png" class="img" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -649,7 +649,7 @@ onUnmounted(() => {
       align-items: center;
       .img {
         width: 44rpx;
-        display: block;
+        height: 44rpx;
       }
 
       .text {

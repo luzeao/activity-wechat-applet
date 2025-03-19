@@ -48,7 +48,7 @@
             </view>
             活动海报
           </view>
-          <button class="share btn" open-type="share" :id="item.activityId">
+          <button class="share btn" open-type="share" hover-class="none" :id="item.activityId">
             <view class="icon">
               <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
             </view>

@@ -48,7 +48,7 @@
             </view>
             活动海报
           </view>
-          <button class="share btn" open-type="share" :id="item.activityId" v-if="item.canShared">
+          <button class="share btn" open-type="share" hover-class="none" :id="item.activityId" v-if="item.canShared">
             <view class="icon">
               <image class="img" src="@/assets/images/share_2.svg" mode="widthFix" />
             </view>
@@ -192,7 +192,14 @@ const shareRecordPopupRef = ref(null)
  * 显示分享记录弹窗
  */
 const showShareRecordPopup = async (item: MpActivityRecordResponse) => {
-  navigateToPage('/pages/expert/activity/share/view/index', { ...item })
+  const { activityId, shareQuantity, dealQuantity, shareRebateAmount } = item
+
+  navigateToPage('/pages/expert/activity/share/view/index', {
+    activityId,
+    shareQuantity,
+    dealQuantity,
+    shareRebateAmount,
+  })
 }
 </script>
 

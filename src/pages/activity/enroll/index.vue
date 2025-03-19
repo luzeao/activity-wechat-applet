@@ -65,7 +65,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="@/assets/activity/shouye_icon.png" alt="" class="img" mode="widthFix" />
+          <image src="@/assets/activity/shouye_icon.png" class="img" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -571,7 +571,7 @@ onHide(() => {
       align-items: center;
       .img {
         width: 44rpx;
-        display: block;
+        height: 44rpx;
       }
 
       .text {
@@ -731,21 +731,23 @@ onHide(() => {
   height: 488rpx;
   width: 100%;
 }
-
-.end {
-  width: 100%;
-  height: 488rpx;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  background-color: #3e3b41;
-  font-size: 72rpx;
-  color: #e2e2e2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.7;
+.banner {
+  position: relative;
+  .end {
+    width: 100%;
+    height: 488rpx;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    background-color: #3e3b41;
+    font-size: 72rpx;
+    color: #e2e2e2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+  }
 }
 
 .video {
