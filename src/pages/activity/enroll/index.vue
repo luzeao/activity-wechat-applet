@@ -388,6 +388,9 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     })
     const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId)
     activityInfo.value = data
+    wx.setNavigationBarTitle({
+      title: data.activityTitle,
+    })
     handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
     if (data.backgroundMusic) {
