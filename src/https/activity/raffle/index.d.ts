@@ -68,6 +68,11 @@ export interface RaffleActivityInfoResponse {
    * 推荐达人渠道
    */
   recommendExpertChannel: number
+
+  /**
+   * 活动分享图片
+   */
+  activitySharePicture: string
 }
 
 /**
