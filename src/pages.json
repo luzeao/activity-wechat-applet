@@ -66,6 +66,12 @@
           }
         },
         {
+          "path": "activity/share/view/index",
+          "style": {
+            "navigationBarTitleText": "分享记录"
+          }
+        },
+        {
           "path": "wallet/index",
           "style": {
             "navigationBarTitleText": "钱包",

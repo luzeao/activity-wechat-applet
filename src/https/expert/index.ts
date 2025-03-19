@@ -5,6 +5,8 @@ import {
   ApplyWalletWithdrawRewardRequest,
   ExpertFullNameRequest,
   ExpertRewardSettlementRecordResponse,
+  ExpertShareViewRecordRequest,
+  ExpertShareViewRecordResponse,
   MerchantTransferResultResponse,
   MpActivityRecordResponse,
   MpActivityShareRecordResponse,
@@ -180,5 +182,20 @@ export const cancelRewardSettlementReceiveAPI = (recordId: number): HttpResult<O
   return http<HttpResult<OperateResult>>({
     url: `/api/expert/cancel/receive/${recordId}`,
     method: 'POST',
+  })
+}
+
+/**
+ * 获取达人分享记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getExpertShareViewRecordAPI = (
+  data: ExpertShareViewRecordRequest,
+): SetsResult<ExpertShareViewRecordResponse> => {
+  return httpData<SetsResult<ExpertShareViewRecordResponse>>({
+    url: '/api/expert/rebate/activity/share/records',
+    method: 'GET',
+    data,
   })
 }

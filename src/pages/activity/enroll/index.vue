@@ -150,9 +150,8 @@ import phone from '@/assets/activity/phone.png'
 import address from '@/assets/activity/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
-import { computed, onUnmounted } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useAccountStore } from '@/stores'
-import { ref, reactive } from 'vue'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
 import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
@@ -420,7 +419,12 @@ const activityBannerState = computed(() => {
 /**
  * 活动说明列表
  */
-const activityInfoList = computed((): [{ icon: string; label: string; name: string }] => {
+interface IDescItem {
+  icon: string
+  label: string
+  name: string
+}
+const activityInfoList = computed((): IDescItem[] => {
   const {
     activityDate,
     deadlineTime,

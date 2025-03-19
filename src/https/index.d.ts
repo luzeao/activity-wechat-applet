@@ -91,6 +91,10 @@ export interface Paging {
    * 是否升序
    */
   asc?: boolean
+  /**
+   * 搜索关键字
+   */
+  keyword?: string
 }
 
 /**

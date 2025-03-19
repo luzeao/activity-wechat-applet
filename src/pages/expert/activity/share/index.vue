@@ -117,7 +117,6 @@ import {
   MpActivityShareRecordResponse,
 } from '@/https/expert/index.d'
 import { getShareMpActivityRecordAPI, getMpActivityShareRecordAPI } from '@/https/expert'
-import { getActivityShareRecordResultAPI } from '@/https/activity'
 
 const currentCityName = ref<string>('请选择城市')
 const { getLocation } = useLocationStore()
@@ -238,15 +237,7 @@ const shareSummaryItem = reactive<{
  * 显示分享记录弹窗
  */
 const showShareRecordPopup = async (item: MpActivityRecordResponse) => {
-  shareRecordPopupRef.value?.open()
-  const { activityId, shareQuantity, dealQuantity, shareRebateAmount } = item
-  uni.showLoading()
-  const { items } = await getMpActivityShareRecordAPI(activityId)
-  shareRecordItems.value = items
-  shareSummaryItem.shareQuantity = shareQuantity
-  shareSummaryItem.dealQuantity = dealQuantity
-  shareSummaryItem.shareRebateAmount = shareRebateAmount
-  uni.hideLoading()
+  navigateToPage('/pages/expert/activity/share/view/index', { ...item })
 }
 
 /**

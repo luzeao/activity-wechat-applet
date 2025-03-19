@@ -340,3 +340,48 @@ export interface ExpertRewardSettlementRecordResponse {
    */
   confirmReceive: boolean
 }
+
+/**
+ * 达人提现结算记录
+ */
+export interface ExpertShareViewRecordResponse {
+  /**
+   * 客户头像URL
+   */
+  customerAvatarUrl: string
+  /**
+   * 客户Id
+   */
+  customerId: number
+  /**
+   * 客户名称
+   */
+  customerName: string
+  /**
+   * 客户最新查看时间
+   */
+  latestViewTime: string
+  /**
+   * 是否交易
+   */
+  transacted: boolean
+}
+
+export interface ExpertShareViewRecordRequest {
+  /**
+   * 活动编号
+   */
+  activityId: number
+  /**
+   * 搜索关键字
+   */
+  keyword?: string
+  /**
+   * 页码
+   */
+  pageIndex: number
+  /**
+   * 每页条数
+   */
+  pageSize: number
+}
