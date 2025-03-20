@@ -245,15 +245,15 @@ const onClick = (type: number, activityId: string) => {
 
 const keyword = ref('')
 const recordItems = ref<any[]>([]) // 活动列表
-const currentCityId = ref(userLocation.cityId)
+const currentCityId = ref<number>(userLocation.cityId as number)
 const pageIndex = ref(1)
 const pageSize = ref(15)
 const isLoad = ref(false)
 const currentName = ref<any>('')
 const isRecommend = ref(false)
-const Fixedparameters = reactive({
-  lng: userLocation.longitude,
-  lat: userLocation.latitude,
+const Fixedparameters = reactive<{ lng: number; lat: number }>({
+  lng: userLocation.longitude as number,
+  lat: userLocation.latitude as number,
 })
 
 const getRecordItems = async (flag = false) => {
@@ -332,12 +332,12 @@ const nextPage = (item: any) => {
 
 const handleArr = (arr: any) => {
   const newArr: any = []
-  arr.forEach((item, index) => {
+  arr.forEach((item: any, index: number) => {
     if ((index + 1) % 2 !== 0) {
       newArr.push(item)
     }
   })
-  arr.forEach((item, index) => {
+  arr.forEach((item: any, index: number) => {
     if ((index + 1) % 2 === 0) {
       newArr.push(item)
     }
@@ -394,9 +394,9 @@ onShow(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
 
   currentName.value = cityName
-  Fixedparameters.lng = longitude
-  Fixedparameters.lat = latitude
-  currentCityId.value = cityId
+  Fixedparameters.lng = longitude as number
+  Fixedparameters.lat = latitude as number
+  currentCityId.value = cityId as number
   getRecordItems(true)
   getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')

@@ -226,7 +226,7 @@
 <script setup lang="ts">
 import header from '@/assets/activity/header.png'
 import { ref, computed } from 'vue'
-import { onUnload, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onUnload, onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import { getGroupBuyingActivityGroupRecordAPI, getGroupBuyingActivityInfoAPI } from '@/https/activity/group.buying'
 import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
@@ -238,7 +238,6 @@ import { useActivityShare } from '@/core/hooks/useActivityShare'
 
 let interval: any // 倒计时定时器
 const sharePopup = ref<any>(null) // 点击分享弹窗
-const shareRecordId = ref<number>() // 分享记录编号
 const customAuthorizeRef = ref() // 授权弹窗
 const newTime = ref({ day: 0, hours: 0, minutes: 0, seconds: 0, time: 0 }) // 倒计时
 const bannerPictures = ref<any>([]) // banner图片
@@ -296,7 +295,7 @@ const handleOnAuthorized = (type: string, recordId: number) => {
   hanldeOnClosed()
   const params = {
     ...activityInfo.value,
-    shareRecordId: shareRecordId.value,
+    shareRecordId: pageShareRecordId.value,
     recordId: recordId,
     payMent: type,
   }
@@ -420,6 +419,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     if (isEmpty(data)) {
       return activityNotExistHandler()
     }
+    isFirstLoading.value = false
     activityInfo.value = data
     wx.setNavigationBarTitle({
       title: data.activityTitle,
@@ -440,15 +440,50 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     uni.hideLoading()
   }
 }
-onLoad(async (options: any) => {
-  const scene = decodeURIComponent(options.scene)
-  const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
-  if (isEmpty(activityId)) {
-    return activityNotExistHandler()
+
+const pageActivityId = ref<number>()
+const pageShareRecordId = ref<number>()
+const isFirstLoading = ref<boolean>(false)
+type IdType = number | null | undefined
+
+/**
+ * 刷新活动详情
+ * @param queryActivityId 请求活动编号
+ * @param queryShareRecordId 请求活动分享标识
+ * @param scene 场景值
+ */
+const refreshActivityInfo = async (
+  queryActivityId?: IdType,
+  queryShareRecordId?: IdType,
+  scene?: string | undefined | null,
+) => {
+  // 当前活动编号不存在 获取编号信息
+  if (isEmpty(pageActivityId.value)) {
+    // 当前query不存在活动编号和场景值 则活动不存在
+    if (isEmpty(queryActivityId) && isEmpty(scene)) {
+      return activityNotExistHandler()
+    }
+    const { activityId, shareRecordId } = await activityIdHandler(queryActivityId, scene!)
+    if (isEmpty(activityId)) {
+      return activityNotExistHandler()
+    }
+    pageActivityId.value = activityId as number
+    pageShareRecordId.value = queryShareRecordId || shareRecordId || undefined
   }
-  shareRecordId.value = options.shareRecordId || shareId
   accountAuthorizeLogin()
-  loadActivityInfo(activityId as number, shareRecordId.value as number)
+  loadActivityInfo(pageActivityId.value as number, pageShareRecordId.value as number)
+}
+onLoad(async (options: any) => {
+  const { activityId, shareRecordId, scene } = options
+  isFirstLoading.value = true
+  refreshActivityInfo(activityId, shareRecordId, scene)
+})
+onShow(() => {
+  // 因第一次页面加载时会同步触发onLoad和onShow事件回调
+  // isFirstLoading 判断是否是页面进入时加载数据
+  if (!isFirstLoading.value) {
+    refreshActivityInfo()
+  }
 })
 const { generateShareAppMessage } = useActivityShare()
 /**
@@ -469,7 +504,7 @@ onShareAppMessage(async () => {
  */
 onShareTimeline(() => {
   const { activityId, activityTitle, activitySharePicture } = activityInfo.value
-  const query = objectToQueryString({ activityId, shareRecordId: shareRecordId.value })
+  const query = objectToQueryString({ activityId, shareRecordId: pageShareRecordId.value })
   return {
     title: activityTitle,
     query,

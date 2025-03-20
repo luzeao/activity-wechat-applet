@@ -95,7 +95,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import {
   getVotingActivityCustomerChanceAPI,
@@ -243,6 +243,10 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
   getVoteChance(activityId)
   try {
     const data = await getVotingActivityInfoAPI(activityId)
+    if (isEmpty(data)) {
+      return activityNotExistHandler()
+    }
+    isFirstLoading.value = false
     activityInfo.value = data
     wx.setNavigationBarTitle({
       title: data.activityTitle,
@@ -283,15 +287,51 @@ onShareTimeline(() => {
   }
 })
 
-onLoad(async (options: any) => {
-  const scene = decodeURIComponent(options.scene)
-  const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
-  if (isEmpty(activityId)) {
-    return activityNotExistHandler()
+const pageActivityId = ref<number>()
+const pageShareRecordId = ref<number>()
+const isFirstLoading = ref<boolean>(false)
+type IdType = number | null | undefined
+
+/**
+ * 刷新活动详情
+ * @param queryActivityId 请求活动编号
+ * @param queryShareRecordId 请求活动分享标识
+ * @param scene 场景值
+ */
+const refreshActivityInfo = async (
+  queryActivityId?: IdType,
+  queryShareRecordId?: IdType,
+  scene?: string | undefined | null,
+) => {
+  // 当前活动编号不存在 获取编号信息
+  if (isEmpty(pageActivityId.value)) {
+    // 当前query不存在活动编号和场景值 则活动不存在
+    if (isEmpty(queryActivityId) && isEmpty(scene)) {
+      return activityNotExistHandler()
+    }
+    const { activityId, shareRecordId } = await activityIdHandler(queryActivityId, scene!)
+    if (isEmpty(activityId)) {
+      return activityNotExistHandler()
+    }
+    pageActivityId.value = activityId as number
+    pageShareRecordId.value = queryShareRecordId || shareRecordId || undefined
   }
-  shareRecordId.value = options.shareRecordId || shareId
   accountAuthorizeLogin()
-  loadActivityInfo(activityId as number, shareRecordId.value as number)
+  loadActivityInfo(pageActivityId.value as number, pageShareRecordId.value as number)
+}
+
+onLoad((options: any) => {
+  const { activityId, shareRecordId, scene } = options
+  isFirstLoading.value = true
+  refreshActivityInfo(activityId, shareRecordId, scene)
+})
+
+onShow(() => {
+  // 因第一次页面加载时会同步触发onLoad和onShow事件回调
+  // isFirstLoading 判断是否是页面进入时加载数据
+  if (!isFirstLoading.value) {
+    refreshActivityInfo()
+  }
 })
 </script>
 
