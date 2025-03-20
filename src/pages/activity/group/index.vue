@@ -551,9 +551,11 @@ onShow(() => {
   }
 })
 onHide(() => {
+  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
   exitActivityViewAPI(activityInfo.value.viewRecordId)
 })
 onUnmounted(() => {
+  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
   exitActivityViewAPI(activityInfo.value.viewRecordId)
 })
 const { generateShareAppMessage } = useActivityShare()

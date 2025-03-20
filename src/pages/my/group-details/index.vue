@@ -55,13 +55,15 @@
           </view>
           <view class="footer">
             <view class="avatarList">
-              <image
+              <view
                 class="avatarItem"
-                v-for="(e, index) in item.groupMemberAvatarUrls"
+                v-for="(src, index) in item.groupMemberAvatarUrls"
                 :style="{ transform: `translateX(${-17 * index}rpx)` }"
-                :key="index"
-                :src="e"
-              />
+                :key="src"
+              >
+                <image :src="src" v-if="src.includes('http')" />
+                <view v-else class="empty-avatar">{{ src[0] }}</view>
+              </view>
             </view>
             <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
           </view>
@@ -401,10 +403,23 @@ onMounted(() => {
           .avatarItem {
             width: 44rpx;
             height: 44rpx;
-            border: 2rpx solid #fff;
-            box-sizing: border-box;
-            display: block;
             border-radius: 50%;
+            overflow: hidden;
+            image {
+              width: 100%;
+              height: 100%;
+              display: block;
+            }
+            .empty-avatar {
+              width: 100%;
+              height: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #fff;
+              background-color: #8b6ef9;
+              font-size: 24rpx;
+            }
           }
 
           .footerPrice {
