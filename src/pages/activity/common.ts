@@ -14,7 +14,7 @@ export const activityIdHandler = async (
   scene: string,
 ): { activityId: IdType; shareRecordId: IdType } => {
   if (isNotEmpty(scene)) {
-    const { activityId, shareRecordId } = await getActivityQRCodeSceneInfoAPI(scene)
+    const { activityId, shareRecordId } = await getActivityQRCodeSceneInfoAPI(decodeURIComponent(scene))
     return { activityId, shareRecordId }
   }
   return { activityId: queryActivityId, shareRecordId: null }
