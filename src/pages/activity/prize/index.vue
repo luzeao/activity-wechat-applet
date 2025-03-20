@@ -1,4 +1,5 @@
 <template>
+  <CostomSharePopup ref="costomeSharePopup" />
   <view class="container">
     <navigationBar :background="'transparent'">
       <template>
@@ -174,6 +175,7 @@ const activityInfo = ref<RaffleActivityInfoResponse>({} as RaffleActivityInfoRes
 const sharePopup = ref<any>(null) // 分享弹窗
 const customAuthorizeRef = ref() // 授权弹窗
 const shareRecordId = ref<number>() // 分享记录编号
+const costomeSharePopup = ref()
 const goBack = () => {
   uni.navigateBack()
 }
@@ -196,12 +198,8 @@ const activityBannerState = computed(() => {
 })
 
 const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
   sharePopup.value.close()
+  costomeSharePopup.value.showPopup()
 }
 
 /**
@@ -443,6 +441,7 @@ onShareAppMessage(async () => {
  * 分享到朋友圈
  */
 onShareTimeline(() => {
+  costomeSharePopup.value.closePopup()
   const { activityId, activityTitle, activitySharePicture } = activityInfo.value
   const query = objectToQueryString({ activityId, shareRecordId: shareRecordId.value })
   return {

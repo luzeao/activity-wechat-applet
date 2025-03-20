@@ -226,6 +226,23 @@ export interface SearchCustomerGroupBuyingActivityRecordRequest extends Paging {
   groupRecordState?: AgencyGroupRecordStateEnums
 }
 
+export interface GroupBuyingActivityShareInfoRequest {
+  /**
+   * 活动id
+   */
+  activityId: number
+
+  /**
+   * 参团编号
+   */
+  groupRecordId: number
+
+  /**
+   * 分享记录编号
+   */
+  shareRecordId: number
+}
+
 /**
  * 客户拼团活动拼团记录
  */
@@ -304,4 +321,49 @@ export interface CustomerGroupBuyingActivityRecordResponse {
    * 参团团成员头像URL
    */
   groupMemberAvatarUrls: string[]
+}
+
+/**
+ * 客户拼团活动拼团记录
+ */
+export interface GroupBuyingActivityShareInfoResponse {
+  /**
+   * 活动分享图片
+   */
+  activityCoverPictureUrl: string
+
+  /**
+   * 活动编号
+   */
+  activityId: number
+
+  /**
+   * 活动价格
+   */
+  activityPrice: number
+
+  /**
+   * 活动标题
+   */
+  activityTitle: string
+
+  /**
+   * 分享者头像
+   */
+  avatarUrl: string
+
+  /**
+   * 分享者昵称
+   */
+  customerName: string
+
+  /**
+   * 分享团编号
+   */
+  groupRecordId: number
+
+  /**
+   * 原始价格
+   */
+  originalPrice: number
 }

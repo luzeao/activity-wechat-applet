@@ -1,4 +1,5 @@
 <template>
+  <CostomSharePopup ref="costomeSharePopup" />
   <view class="vote-detail">
     <!-- 选手信息 -->
     <view class="player-info">
@@ -124,9 +125,9 @@
 </template>
 
 <script setup lang="ts">
-import { payment } from '@/utils/common'
+import { generatePathQuery, objectToQueryString, payment } from '@/utils/common'
 import { ref, reactive, nextTick, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import {
   getVotingActivityChancePackageRecordAPI,
@@ -140,13 +141,10 @@ const { checkLoginState } = useAccountStore()
 const customAuthorizeRef = ref()
 const sharePopup = ref<any>(null)
 const activityStateCode = ref(0)
+const costomeSharePopup = ref()
 const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
   sharePopup.value.close()
+  costomeSharePopup.value.showPopup()
 }
 
 const shareData = reactive({
@@ -154,13 +152,13 @@ const shareData = reactive({
   path: '',
   imageUrl: '',
 })
-const playerId = ref<number>()
-const getVotePlayerDetail = async (playerId: any) => {
-  playerInfo.value = await getVotingActivityPlayerInfoAPI(playerId)
-  const { playerName, playerAvatarUrl } = playerInfo.value
-  shareData.title = playerName
-  shareData.path = '/pages/activity/vote/detail?playerId=' + playerId
-  shareData.imageUrl = playerAvatarUrl
+const playerId = ref<number>(null as number)
+const getVotePlayerDetail = async () => {
+  playerInfo.value = await getVotingActivityPlayerInfoAPI(playerId.value)
+  const { playerName } = playerInfo.value
+  wx.setNavigationBarTitle({
+    title: playerName,
+  })
 }
 const activityId = ref<number>()
 const remainVotes = ref(0)
@@ -178,11 +176,6 @@ const getChancePackageRecords = async () => {
       activeSelIndex.value = 0
     }
   })
-}
-const formatDate = (dateString: string) => {
-  if (!dateString) return ''
-  const date = new Date(dateString)
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 }
 
 // 可以添加需要的数据和方法
@@ -212,6 +205,7 @@ const handleLogged = async () => {
       icon: 'none',
     })
     getVoteChance(activityId.value)
+    getVotePlayerDetail()
   } else {
     uni.showToast({
       title: msg || '投票失败',
@@ -299,11 +293,45 @@ const isVoteExpired = computed(() => {
   return new Date(playerInfo.value.deadlineTime).getTime() < new Date().getTime()
 })
 
+/**
+ * 分享到好友
+ */
+onShareAppMessage(async () => {
+  const { playerName, activityId, playerId, playerAvatarUrl } = playerInfo.value
+  return {
+    title: playerName,
+    path: generatePathQuery('/pages/activity/vote/detail', {
+      playerId,
+      activityId,
+      activityStateCode: activityStateCode.value,
+    }),
+    imageUrl: playerAvatarUrl,
+  }
+})
+
+/**
+ * 分享到朋友圈
+ */
+onShareTimeline(() => {
+  costomeSharePopup.value.closePopup()
+  const { playerName, activityId, playerId, playerAvatarUrl } = playerInfo.value
+  const query = objectToQueryString({
+    playerId,
+    activityId,
+    activityStateCode: activityStateCode.value,
+  })
+  return {
+    title: playerName,
+    query,
+    imageUrl: playerAvatarUrl,
+  }
+})
+
 onLoad((options: any) => {
-  getVotePlayerDetail(options.playerId)
   activityId.value = options.activityId
   playerId.value = options.playerId
   activityStateCode.value = options.activityStateCode
+  getVotePlayerDetail()
   getVoteChance(activityId.value)
 })
 </script>

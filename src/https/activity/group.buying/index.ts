@@ -4,6 +4,8 @@ import {
   CustomerGroupBuyingActivityRecordResponse,
   GroupBuyingActivityGroupRecordResponse,
   GroupBuyingActivityInfoResponse,
+  GroupBuyingActivityShareInfoRequest,
+  GroupBuyingActivityShareInfoResponse,
   InitiateGroupBuyingRecordRequest,
   InvolvedGroupBuyingRecordRequest,
   SearchCustomerGroupBuyingActivityRecordRequest,
@@ -89,6 +91,21 @@ export const getCustomerGroupBuyingActivityRecordAPI = (
 ): SetsResult<CustomerGroupBuyingActivityRecordResponse> => {
   return httpData<SetsResult<CustomerGroupBuyingActivityRecordResponse>>({
     url: '/api/group/buying/activity/customer/group/records',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取拼团活动分享信息
+ * @param data 请求参数
+ * @returns
+ */
+export const getGroupBuyingActivityShareInfoAPI = (
+  data: GroupBuyingActivityShareInfoRequest,
+): GroupBuyingActivityShareInfoResponse => {
+  return httpData<GroupBuyingActivityShareInfoResponse>({
+    url: '/api/group/buying/activity/share/info',
     method: 'GET',
     data,
   })

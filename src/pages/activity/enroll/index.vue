@@ -1,4 +1,5 @@
 <template>
+  <CostomSharePopup ref="costomeSharePopup" />
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <CostomVideo :src="activityInfo.backgroundMusic" />
@@ -160,17 +161,13 @@ const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 const activityInfo = ref<RegistrationActivityInfoResponse>({} as RegistrationActivityInfoResponse) // 活动详情
 const sharePopup = ref<any>(null) // 分享弹窗显隐状态
 const customAuthorizeRef = ref() // 授权弹窗
-const shareRecordId = ref<number>() // 分享记录id
 const bannerPictures = ref<any>([]) // 轮播图
 const imageList = ref<any>([]) // 详情图片
+const costomeSharePopup = ref()
 
 const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
   sharePopup.value.close()
+  costomeSharePopup.value.showPopup()
 }
 
 /**
@@ -317,6 +314,7 @@ onShareAppMessage(async () => {
  * 分享到朋友圈
  */
 onShareTimeline(() => {
+  costomeSharePopup.value.closePopup()
   const { activityId, activityTitle, activitySharePicture } = activityInfo.value
   const query = objectToQueryString({ activityId, shareRecordId: pageShareRecordId.value })
   return {

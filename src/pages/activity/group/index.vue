@@ -1,13 +1,10 @@
 <template>
+  <CostomSharePopup ref="costomeSharePopup" />
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
       <CostomVideo :src="activityInfo.backgroundMusic" />
       <view style="position: relative">
-        <!-- <view class="end"
-          >活动已{{ activityInfo.activityStateCode === ActivityStateEnums.Unpublished ? '下架' : '结束' }}</view
-        > -->
         <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
-
         <swiper class="swiperbox" :indicator-dots="true" :interval="3000" :autoplay="true" :circular="true">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
             <image :src="item.pictureUrl" alt="" style="width: 100%; height: 488rpx" mode="aspectFit"></image>
@@ -211,6 +208,36 @@
         </view>
       </view>
     </uni-popup>
+    <uni-popup ref="shareGroupPopup" type="center" :is-mask-click="false" v-if="isShowGroupShareData">
+      <!-- groupShareData -->
+      <view class="GroupPopup">
+        <view class="title">
+          <view class="avatar">
+            <image v-if="groupShareData.avatarUrl" :src="groupShareData.avatarUrl" class="image" />
+            <view v-else class="image">
+              {{ groupShareData.customerName[0] }}
+            </view>
+          </view>
+          <view class="customerName">{{ groupShareData.customerName }}</view>
+          <view class="text">给你分享了活动</view>
+        </view>
+        <view class="image">
+          <!-- <image :src="groupShareData.activityCoverPictureUrl" mode="widthFix" /> -->
+          <image src="https://oss.qieziyk.com/customer-applet/static/share/cursour-icon.png" mode="widthFix" />
+        </view>
+        <view class="name-price">
+          <view class="name">{{ groupShareData.activityTitle }}</view>
+          <view class="price">
+            <view class="old"><span style="font-size: 24rpx">￥</span>{{ groupShareData.originalPrice }}</view>
+            <view class="new"><span style="font-size: 24rpx">￥</span>{{ groupShareData.activityPrice }}</view>
+          </view>
+        </view>
+        <view class="button" @click="handleOnAuthorized('2', groupShareData.groupRecordId)">直接拼团</view>
+        <view class="close" @click="shareGroupPopup.close()">
+          <view class="icon">×</view>
+        </view>
+      </view>
+    </uni-popup>
     <CustomAuth
       ref="customAuthorizeRef"
       @on-authorized="handleOnAuthorized"
@@ -226,12 +253,19 @@
 <script setup lang="ts">
 import header from '@/assets/activity/header.png'
 import { ref, computed } from 'vue'
-import { onUnload, onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
+import { onUnload, onLoad, onShareAppMessage, onShareTimeline, onShow, onHide } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import { getGroupBuyingActivityGroupRecordAPI, getGroupBuyingActivityInfoAPI } from '@/https/activity/group.buying'
+import {
+  getGroupBuyingActivityGroupRecordAPI,
+  getGroupBuyingActivityInfoAPI,
+  getGroupBuyingActivityShareInfoAPI,
+} from '@/https/activity/group.buying'
 import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
 import { ActivityStateEnums } from '@/types/enums.d'
-import { GroupBuyingActivityInfoResponse } from '@/https/activity/group.buying/index.d'
+import {
+  GroupBuyingActivityInfoResponse,
+  GroupBuyingActivityShareInfoResponse,
+} from '@/https/activity/group.buying/index.d'
 import { activityIdHandler, activityNotExistHandler } from '../common'
 import { isEmpty, objectToQueryString } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
@@ -244,15 +278,13 @@ const bannerPictures = ref<any>([]) // banner图片
 const pictures = ref<any>([]) // 详情图片
 const joinsList = ref<any>([]) // 参与列表
 const activityInfo = ref<GroupBuyingActivityInfoResponse>({} as GroupBuyingActivityInfoResponse) // 活动信息
+const costomeSharePopup = ref()
+const shareGroupPopup = ref()
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
 const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
   sharePopup.value.close()
+  costomeSharePopup.value.showPopup()
 }
 /**
  * 获取详情图片
@@ -298,9 +330,9 @@ const handleOnAuthorized = (type: string, recordId: number) => {
     shareRecordId: pageShareRecordId.value,
     recordId: recordId,
     payMent: type,
+    activityType: 1,
   }
   uni.setStorageSync('activityOrderConfirmInfo', JSON.stringify(params))
-
   uni.navigateTo({
     url: `/pages/activity/orderConfirm/index`,
   })
@@ -444,6 +476,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
 const pageActivityId = ref<number>()
 const pageShareRecordId = ref<number>()
 const isFirstLoading = ref<boolean>(false)
+const pageGroupRecordId = ref<number | undefined>()
 type IdType = number | null | undefined
 
 /**
@@ -467,16 +500,44 @@ const refreshActivityInfo = async (
     if (isEmpty(activityId)) {
       return activityNotExistHandler()
     }
+
     pageActivityId.value = activityId as number
     pageShareRecordId.value = queryShareRecordId || shareRecordId || undefined
   }
   accountAuthorizeLogin()
   loadActivityInfo(pageActivityId.value as number, pageShareRecordId.value as number)
 }
+
+const groupShareData = ref<GroupBuyingActivityShareInfoResponse>({} as GroupBuyingActivityShareInfoResponse)
+const isShowGroupShareData = computed(() => {
+  console.log(!isEmpty(groupShareData.value))
+
+  return !isEmpty(groupShareData.value)
+})
+/**
+ * 获取分享信息
+ */
+const getShareData = async (activityId: number, shareRecordId: number) => {
+  if (isEmpty(activityId) || isEmpty(shareRecordId) || isEmpty(pageGroupRecordId.value)) return
+  const data = await getGroupBuyingActivityShareInfoAPI({
+    activityId,
+    shareRecordId,
+    groupRecordId: pageGroupRecordId.value as number,
+  })
+  if (isEmpty(data)) return
+  groupShareData.value = data
+  console.log('groupShareData', groupShareData.value)
+
+  setTimeout(() => {
+    shareGroupPopup.value?.open()
+  }, 500)
+}
 onLoad(async (options: any) => {
-  const { activityId, shareRecordId, scene } = options
+  const { activityId, shareRecordId, scene, shareGroupRecordId } = options
   isFirstLoading.value = true
+  pageGroupRecordId.value = shareGroupRecordId || undefined
   refreshActivityInfo(activityId, shareRecordId, scene)
+  getShareData(activityId, shareRecordId)
 })
 onShow(() => {
   // 因第一次页面加载时会同步触发onLoad和onShow事件回调
@@ -503,6 +564,7 @@ onShareAppMessage(async () => {
  * 分享到朋友圈
  */
 onShareTimeline(() => {
+  costomeSharePopup.value.closePopup()
   const { activityId, activityTitle, activitySharePicture } = activityInfo.value
   const query = objectToQueryString({ activityId, shareRecordId: pageShareRecordId.value })
   return {
@@ -827,11 +889,13 @@ onUnload(() => {
         justify-content: space-between;
 
         .info {
+          flex: 1;
           display: flex;
           align-items: center;
           gap: 18rpx;
 
           .avatar {
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             gap: -22rpx;
@@ -841,6 +905,7 @@ onUnload(() => {
                 width: 52rpx;
                 height: 52rpx;
                 display: block;
+                border-radius: 50%;
               }
 
               .empty {
@@ -853,25 +918,32 @@ onUnload(() => {
                 justify-content: center;
                 border-radius: 50%;
                 font-size: 28rpx;
+                line-height: 52rpx;
               }
             }
           }
 
           .name {
+            flex: 1;
             display: flex;
             align-items: center;
             gap: 4rpx;
 
             .nItem {
               .text {
+                max-width: 95rpx;
                 font-size: 28rpx;
                 color: #13111a;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
               }
             }
           }
         }
 
         .toPay {
+          flex-shrink: 0;
           display: flex;
           align-items: center;
           gap: 16rpx;
@@ -1063,6 +1135,115 @@ onUnload(() => {
     justify-content: center;
     font-size: 34rpx;
     color: #4d4b53;
+  }
+}
+.GroupPopup {
+  width: 640rpx;
+  background-color: #fff;
+  padding: 30rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 24rpx;
+  position: relative;
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    .avatar {
+      flex-shrink: 0;
+      width: 48rpx;
+      height: 48rpx;
+      display: block;
+      border-radius: 50%;
+      background-color: rgba(128, 65, 230, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-right: 20rpx;
+      image {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    }
+    .customerName {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .text {
+      flex-shrink: 0;
+      color: rgba(77, 73, 83, 1);
+    }
+  }
+  .image {
+    width: 100%;
+    height: 435rpx;
+    overflow: auto;
+    border-radius: 16rpx;
+    margin-top: 10rpx;
+    image {
+      width: 100%;
+      display: block;
+    }
+  }
+  .name-price {
+    margin: 10rpx 0 26rpx 0;
+    .name {
+      font-size: 32rpx;
+      color: #13111a;
+      font-weight: bold;
+    }
+    .price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10rpx;
+      .old {
+        color: #ff5858;
+        text-decoration-line: line-through;
+      }
+      .new {
+        color: #8041e6;
+      }
+    }
+  }
+  .button {
+    width: 100%;
+    height: 96rpx;
+    background-color: #8041e6;
+    color: #fff;
+    font-size: 36rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 48rpx;
+  }
+  .close {
+    width: 60rpx;
+    height: 60rpx;
+    position: absolute;
+    bottom: -120rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    .icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5rpx solid #fff;
+      font-size: 50rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding-bottom: 10rpx;
+      box-sizing: border-box;
+    }
   }
 }
 </style>

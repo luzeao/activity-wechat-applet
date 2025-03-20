@@ -28,17 +28,15 @@
 
       <!-- 拼团列表 -->
       <view v-else class="group-list">
-        <view class="group-item" v-for="(item, index) in groupList" :key="index" @click="goDetail(item)">
+        <view class="group-item" v-for="(item, index) in groupList" :key="index">
           <text :class="['status', `type_${item.groupRecordStateCode}`]">
             {{ item.groupRecordStateDesc }}
           </text>
           <view class="store-info">
-            <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
-            <view class="empty" v-else-if="item.agencyName">{{ item.agencyName[0] }}</view>
             <text class="storeName">{{ item.agencyName }}</text>
           </view>
 
-          <view class="group-content body">
+          <view class="group-content body" @click="goDetail(item)">
             <view class="storeImg">
               <image
                 class="img"
@@ -70,12 +68,18 @@
             </view>
             <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
           </view>
-          <view class="share other" v-if="item.groupRecordStateCode === 1" @click.stop="openShare(item)">
+          <button
+            class="share other"
+            open-type="share"
+            :data-recordid="item.recordId"
+            :data-activityid="item.activityId"
+            v-if="item.groupRecordStateCode === 1"
+          >
             <view class="icon">
               <image class="img" src="@/assets/images/share.svg" mode="widthFix" />
             </view>
             <view class="text">立刻分享好友,一起成团</view>
-          </view>
+          </button>
           <view class="findMore other" v-if="item.groupRecordStateCode === 3">
             <view class="icon">
               <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
@@ -85,33 +89,6 @@
         </view>
       </view>
     </scroll-view>
-
-    <uni-popup ref="sharePopup" type="center">
-      <view class="sharePopup">
-        <view class="close" @click="sharePopup.close()">
-          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
-        </view>
-        <view class="title"> 分享至 </view>
-        <view class="list">
-          <button open-type="share" class="item">
-            <view class="icon">
-              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
-            </view>
-            <view class="text">微信</view>
-          </button>
-          <view class="item" @click="shareTimeLine">
-            <view class="icon">
-              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
-            </view>
-            <view class="text">朋友圈</view>
-          </view>
-        </view>
-
-        <view class="action">
-          <view class="cancel" @click="sharePopup.close()"> 取消 </view>
-        </view>
-      </view>
-    </uni-popup>
   </view>
 </template>
 
@@ -119,18 +96,11 @@
 import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
 import arans from '@/assets/icons/avatar.svg'
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import emptyImg from '@/assets/my/group-empty.png'
 import { getCustomerGroupBuyingActivityRecordAPI } from '@/https/activity/group.buying'
 import { CustomerGroupBuyingActivityRecordResponse } from '@/https/activity/group.buying/index.d'
-const sharePopup = ref<any>(null)
-const shareData = ref({
-  title: '',
-  path: '',
-  imageUrl: '',
-  shareRecordId: '',
-  activityId: '',
-})
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 
 // 状态定义
 const currentTab = ref(0)
@@ -206,38 +176,39 @@ const loadGroupList = async (isLoadMore = false) => {
   }
 }
 
-const openShare = (item: any) => {
-  shareData.value = {
-    title: item.activityTitle,
-    path: '/pages/activity/group/index?activityId=' + item.activityId + '&shareRecordId=' + item.recordId,
-    imageUrl: item.activityCoverPictureUrl,
-    shareRecordId: item.recordId,
-    activityId: item.activityId,
-  }
-  sharePopup.value.open()
-}
-const shareTimeLine = () => {
-  uni.showModal({
-    title: '提示',
-    content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-    showCancel: false,
-  })
-  sharePopup.value.close()
-}
-onShareAppMessage(() => {
+// const openShare = (item: any) => {
+//   shareData.value = {
+//     title: item.activityTitle,
+//     path: '/pages/activity/group/index?activityId=' + item.activityId + '&shareRecordId=' + item.recordId,
+//     imageUrl: item.activityCoverPictureUrl,
+//     shareRecordId: item.recordId,
+//     activityId: item.activityId,
+//   }
+//   sharePopup.value.open()
+// }
+// const shareTimeLine = () => {
+//   uni.showModal({
+//     title: '提示',
+//     content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
+//     showCancel: false,
+//   })
+//   sharePopup.value.close()
+// }
+const { generateGroupShareAppMessage } = useActivityShare()
+
+/**
+ * 处理分享给朋友
+ */
+onShareAppMessage(async (res) => {
+  const { activityid, recordid } = res.target.dataset
+  const { title, path, imageUrl } = await generateGroupShareAppMessage(activityid, recordid)
   return {
-    title: shareData.value.title,
-    path: shareData.value.path,
-    imageUrl: shareData.value.imageUrl,
+    title,
+    path,
+    imageUrl,
   }
 })
-onShareTimeline(() => {
-  return {
-    title: shareData.value.title,
-    query: `shareRecordId=${shareData.value.shareRecordId}&activityId=${shareData.value.activityId}`,
-    imageUrl: shareData.value.imageUrl,
-  }
-})
+
 onLoad((options: any) => {
   if (options.activityId) {
     uni.navigateTo({

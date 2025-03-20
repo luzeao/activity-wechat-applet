@@ -74,9 +74,29 @@ export const useActivityShare = () => {
     })
   }
 
+  /**
+   * 分享拼团活动到好友
+   * @param shareActivityId 活动编号
+   * @param shareGroupRecordId 团编号
+   */
+  const generateGroupShareAppMessage = async (
+    shareActivityId: number,
+    shareGroupRecordId: number,
+  ): { title: string; path: string; imageUrl: string } => {
+    const { activityId, activityTitle, activityCoverPictureUrl, shareRecordId, sharePagePath } =
+      await getActivityShareRecordResultAPI(shareActivityId)
+    const path = generatePathQuery(sharePagePath, { activityId, shareRecordId, shareGroupRecordId })
+    return {
+      title: activityTitle,
+      path,
+      imageUrl: activityCoverPictureUrl,
+    }
+  }
+
   return {
     generateShareAppMessage,
     generateShareTimeLine,
     generateActivityPoster,
+    generateGroupShareAppMessage,
   }
 }
