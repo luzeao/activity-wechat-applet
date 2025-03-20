@@ -1,12 +1,7 @@
 <template>
   <view class="activity-view flex flex-col h-full">
     <view class="top flex-1 overflow-auto">
-      <view class="video">
-        <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
-          <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
-          <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
-        </view>
-      </view>
+      <CostomVideo :src="activityInfo.backgroundMusic" />
       <view class="banner">
         <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
 
@@ -140,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { onHide, onShow, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onShow, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import shijian from '@/assets/activity/shijian.png'
 import time from '@/assets/activity/time.png'
 import money from '@/assets/activity/money.png'
@@ -150,7 +145,7 @@ import phone from '@/assets/activity/phone.png'
 import address from '@/assets/activity/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
@@ -166,8 +161,6 @@ const activityInfo = ref<RegistrationActivityInfoResponse>({}) // 活动详情
 const sharePopup = ref<any>(null) // 分享弹窗显隐状态
 const customAuthorizeRef = ref() // 授权弹窗
 const shareRecordId = ref<number>() // 分享记录id
-const musicActive = ref(false) // 背景音乐播放状态
-const hasBackgroundMusic = ref(false) // 是否有背景音乐
 const bannerPictures = ref<any>([]) // 轮播图
 const imageList = ref<any>([]) // 详情图片
 
@@ -333,48 +326,6 @@ onShareTimeline(() => {
   }
 })
 
-let audio: any = {}
-
-/**
- * 初始化音乐播放器
- * @param src 音乐地址
- */
-const initAudio = (src: string) => {
-  audio = uni.createInnerAudioContext()
-  audio.autoplay = true
-  audio.src = src
-  audio.onPlay(() => {})
-  audio.onError((res: any) => {})
-  musicActive.value = true
-}
-
-/**
- * 切换音乐播放状态
- */
-const changeStateMusic = () => {
-  if (audio) {
-    if (musicActive.value) {
-      musicActive.value = false
-      audio.pause()
-    } else {
-      musicActive.value = true
-      audio.play()
-    }
-  }
-}
-
-/**
- * 释放音乐播放器资源
- */
-const disposeAudio = () => {
-  if (audio && hasBackgroundMusic.value) {
-    audio.stop()
-    audio.destroy()
-    audio = null
-    musicActive.value = false
-  }
-}
-
 /**
  * 跳转页面
  * @param url 路由地址
@@ -405,10 +356,6 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     })
     handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
-    if (data.backgroundMusic) {
-      initAudio(data.backgroundMusic)
-      hasBackgroundMusic.value = true
-    }
     uni.hideLoading()
   } catch (err) {
     uni.hideLoading()
@@ -525,14 +472,6 @@ onLoad(async (options: any) => {
 onShow(() => {
   // 关闭分享弹窗
   sharePopup.value?.close()
-})
-
-onUnmounted(() => {
-  disposeAudio()
-})
-
-onHide(() => {
-  disposeAudio()
 })
 </script>
 
@@ -760,37 +699,6 @@ onHide(() => {
   }
 }
 
-.video {
-  position: absolute;
-  top: 20rpx;
-  right: 20rpx;
-  z-index: 99;
-  .video-box {
-    width: 100rpx;
-    height: 136rpx;
-    border: 1px solid #999999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.7);
-    border-radius: 14rpx;
-    .img {
-      width: 64rpx;
-      height: 64rpx;
-
-      &.active {
-        animation: rotate 5s linear infinite;
-      }
-    }
-    .text {
-      font-size: 20rpx;
-      color: #13111a;
-      margin-top: 16rpx;
-    }
-  }
-}
-
 .sharePopup {
   background-color: #fff;
   margin: auto;
@@ -865,16 +773,6 @@ onHide(() => {
     justify-content: center;
     font-size: 34rpx;
     color: #4d4b53;
-  }
-}
-
-@keyframes rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
   }
 }
 </style>
