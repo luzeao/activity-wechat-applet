@@ -222,8 +222,7 @@
           <view class="text">给你分享了活动</view>
         </view>
         <view class="image">
-          <!-- <image :src="groupShareData.activityCoverPictureUrl" mode="widthFix" /> -->
-          <image src="https://oss.qieziyk.com/customer-applet/static/share/cursour-icon.png" mode="widthFix" />
+          <image :src="groupShareData.activityCoverPictureUrl" mode="widthFix" />
         </view>
         <view class="name-price">
           <view class="name">{{ groupShareData.activityTitle }}</view>

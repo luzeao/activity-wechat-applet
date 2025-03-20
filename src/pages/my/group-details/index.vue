@@ -74,6 +74,7 @@
             :data-recordid="item.recordId"
             :data-activityid="item.activityId"
             v-if="item.groupRecordStateCode === 1"
+            hover-class="none"
           >
             <view class="icon">
               <image class="img" src="@/assets/images/share.svg" mode="widthFix" />
@@ -176,24 +177,6 @@ const loadGroupList = async (isLoadMore = false) => {
   }
 }
 
-// const openShare = (item: any) => {
-//   shareData.value = {
-//     title: item.activityTitle,
-//     path: '/pages/activity/group/index?activityId=' + item.activityId + '&shareRecordId=' + item.recordId,
-//     imageUrl: item.activityCoverPictureUrl,
-//     shareRecordId: item.recordId,
-//     activityId: item.activityId,
-//   }
-//   sharePopup.value.open()
-// }
-// const shareTimeLine = () => {
-//   uni.showModal({
-//     title: '提示',
-//     content: '请点击右上角菜单按钮，选择"分享到朋友圈"',
-//     showCancel: false,
-//   })
-//   sharePopup.value.close()
-// }
 const { generateGroupShareAppMessage } = useActivityShare()
 
 /**
