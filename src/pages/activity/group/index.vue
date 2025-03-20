@@ -227,7 +227,7 @@
           <view class="text">给你分享了活动</view>
         </view>
         <view class="image">
-          <image :src="groupShareData.activityCoverPictureUrl" mode="widthFix" />
+          <image :src="groupShareData.activityCoverPictureUrl" />
         </view>
         <view class="name-price">
           <view class="name">{{ groupShareData.activityTitle }}</view>
@@ -1196,11 +1196,12 @@ onUnload(() => {
   .image {
     width: 100%;
     height: 435rpx;
-    overflow: auto;
     border-radius: 16rpx;
     margin-top: 10rpx;
+    overflow: hidden;
     image {
       width: 100%;
+      height: 100%;
       display: block;
     }
   }

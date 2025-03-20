@@ -12,7 +12,7 @@ const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
     // 非 http 开头需拼接地址
     if (!options.url.startsWith('http')) {
-      options.url = baseURL + options.url
+      options.url = import.meta.env.VITE_HTTP_PROD + options.url
     }
     options.timeout = 10000
     // 添加请求头标识
