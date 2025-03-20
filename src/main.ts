@@ -4,6 +4,7 @@ import navigationBar from '@/components/common/navigation-bar.vue'
 import CustomAuth from '@/components/CustomAuthorize/index.vue'
 import CustomLoading from '@/components/CustomLoading/index.vue'
 import DaDropdown from '@/components/da-dropdown/index.vue'
+import CostomVideo from '@/components/CostomeVideo/index.vue'
 import '@/assets/scss/main.scss'
 import App from './App.vue'
 
@@ -14,6 +15,7 @@ export function createApp() {
   app.component('CustomAuth', CustomAuth)
   app.component('Loading', CustomLoading)
   app.component('DaDropdown', DaDropdown)
+  app.component('CostomVideo', CostomVideo)
   return {
     app,
   }

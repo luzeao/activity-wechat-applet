@@ -1,25 +1,10 @@
 <template>
   <view class="vote-page">
-    <!-- 活动名称区域 -->
-    <view
-      class="audio"
-      v-if="
-        activityInfo.activityStateCode !== ActivityStateEnums.Ended &&
-        activityInfo.activityStateCode !== ActivityStateEnums.Unpublished
-      "
-    >
-      <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
-        <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
-        <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
-      </view>
-    </view>
+    <CostomVideo :src="activityInfo.backgroundMusic" />
 
     <view class="banner">
       <image class="img" src="@/assets/activity/voteBanner.svg" mode="widthFix" />
-      <view class="noActive" v-if="activityInfo.activityStateCode === ActivityStateEnums.Unpublished">
-        活动已下架
-      </view>
-      <view class="noActive" v-if="activityInfo.activityStateCode === ActivityStateEnums.Ended"> 活动已结束 </view>
+      <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
     </view>
     <!-- 投票排名区域 -->
     <view class="vote-list">
@@ -109,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onUnmounted } from 'vue'
+import { computed, ref } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import {
@@ -118,50 +103,42 @@ import {
   getVotingActivityPlayerRankingRecordAPI,
   involvedActivityVotingAPI,
 } from '@/https/activity/voting'
-import { isNotEmpty } from '@/utils/common'
-import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
-import { VotingActivityPlayerRankingRecordResponse } from '@/https/activity/voting/index.d'
+import { isEmpty, objectToQueryString } from '@/utils/common'
+import { VotingActivityInfoResponse, VotingActivityPlayerRankingRecordResponse } from '@/https/activity/voting/index.d'
 import { ActivityStateEnums } from '@/types/enums.d'
-const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
-const customAuthorizeRef = ref()
-const activityId = ref<number>()
-const successPopup = ref<any>(null)
-const shareData = reactive({
-  title: '',
-  path: '',
-  imageUrl: '',
-})
+import { activityIdHandler, activityNotExistHandler } from '../common'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
+const { generateShareAppMessage } = useActivityShare()
+
+const customAuthorizeRef = ref() // 授权弹窗
+const successPopup = ref<any>(null) // 成功弹窗
+const shareRecordId = ref<number>() // 分享记录编号
+const activityInfo = ref<VotingActivityInfoResponse>({} as VotingActivityInfoResponse) // 活动详情
+const rankList = ref<VotingActivityPlayerRankingRecordResponse[]>([]) // 排名列表数据
+const remainVotes = ref(0) // 剩余票数
+
+/**
+ * 获取当前客户投票活动投票机会数据
+ * @param activityId 活动编号
+ */
 const getVoteChance = async (activityId: number) => {
   const { chanceQuantity } = await getVotingActivityCustomerChanceAPI(activityId)
   remainVotes.value = chanceQuantity || 0
 }
+/**
+ * 获取投票活动选手排名记录
+ * @param activityId 活动编号
+ */
 const getVoteList = async (activityId: number) => {
   const { items } = await getVotingActivityPlayerRankingRecordAPI(activityId)
   rankList.value = items
-  shareData.imageUrl = rankList.value[0].playerAvatarUrl
 }
-const getActivityDetail = async (activityId: number) => {
-  uni.showLoading({
-    title: '加载中...',
-  })
-  try {
-    activityInfo.value = await getVotingActivityInfoAPI(activityId)
-    const { activityTitle, backgroundMusic } = activityInfo.value
-    shareData.title = activityTitle
-    if (isNotEmpty(backgroundMusic)) {
-      initAudio(backgroundMusic)
-      hasBackgroundMusic.value = true
-    }
-  } catch (err) {
-    uni.showToast({
-      title: err?.msg || '网络错误，换个网络试试',
-      icon: 'none',
-    })
-  } finally {
-    uni.hideLoading()
-  }
-}
+/**
+ * 跳转选手详情
+ * @param item 选手信息
+ */
 const handlegodetail = (item: VotingActivityPlayerRankingRecordResponse) => {
   const { playerId, activityId } = item
   const { activityStateCode } = activityInfo.value
@@ -170,12 +147,6 @@ const handlegodetail = (item: VotingActivityPlayerRankingRecordResponse) => {
   })
 }
 
-// 活动详情
-const activityInfo = ref<any>({})
-// 排名列表数据
-const rankList = ref<VotingActivityPlayerRankingRecordResponse[]>([])
-// 剩余票数
-const remainVotes = ref(0)
 /**
  * 取消授权处理
  */
@@ -198,15 +169,15 @@ const handleLogged = async (playerId: number) => {
   const {
     data: { state },
     msg,
-  } = await involvedActivityVotingAPI({ activityId: activityId.value, playerId: playerId })
+  } = await involvedActivityVotingAPI({ activityId: activityInfo.value.activityId, playerId: playerId })
   if (state) {
     uni.showToast({
       title: '投票成功',
       icon: 'none',
     })
     successPopup.value.open()
-    getVoteList(activityId.value)
-    getVoteChance(activityId.value)
+    getVoteList(activityInfo.value.activityId)
+    getVoteChance(activityInfo.value.activityId)
   } else {
     uni.showToast({
       title: msg || '投票失败',
@@ -214,14 +185,16 @@ const handleLogged = async (playerId: number) => {
     })
   }
 }
-// 投票方法
+/**
+ * 点击投票
+ * @params item 选手信息
+ */
 const handleVote = async (item: VotingActivityPlayerRankingRecordResponse) => {
   if (
     activityInfo.value.activityStateCode == ActivityStateEnums.Ended ||
     activityInfo.value.activityStateCode == ActivityStateEnums.Unpublished
   )
     return
-
   const { isLogin } = await checkLoginState()
   if (!isLogin) {
     customAuthorizeRef.value.showLoginPopup()
@@ -229,81 +202,96 @@ const handleVote = async (item: VotingActivityPlayerRankingRecordResponse) => {
   }
   handleLogged(item.playerId)
 }
-const getActivityId = async (sceneRecordId: string) => {
-  const { activityId: id } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
-  activityId.value = id
-}
 
-const musicActive = ref(true)
-const hasBackgroundMusic = ref()
-
-let audio: any = {}
-const initAudio = (src: string) => {
-  audio = uni.createInnerAudioContext()
-  audio.autoplay = true
-  audio.src = src
-  audio.onPlay(() => {})
-  audio.onError((res: any) => {})
-  musicActive.value = true
-}
-const changeStateMusic = () => {
-  if (audio) {
-    if (musicActive.value) {
-      musicActive.value = false
-      audio.pause()
-    } else {
-      musicActive.value = true
-      audio.play()
-    }
-  }
-}
-const disposeAudio = () => {
-  if (audio && hasBackgroundMusic.value) {
-    audio.stop()
-    audio.destroy()
-    audio = null
-    musicActive.value = false
-  }
-}
-
+/**
+ * 跳转页面
+ * @param url 跳转页面路径
+ */
 const nextPage = (url: string) => {
   uni.navigateTo({
     url,
   })
 }
 
-onShareAppMessage(() => {
+/**
+ * 获取活动banner遮罩展示及文案
+ */
+const activityBannerState = computed(() => {
+  if (isEmpty(activityInfo.value)) {
+    return { showMask: false, text: '' }
+  }
+  const { activityStateCode } = activityInfo.value
+  if (activityStateCode === ActivityStateEnums.Ended) {
+    return { showMask: true, text: '活动已结束' }
+  }
+  if (activityStateCode === ActivityStateEnums.Unpublished) {
+    return { showMask: true, text: '活动已下架' }
+  }
+  return { showMask: false, text: '' }
+})
+
+/**
+ * 获取活动详情
+ * @params activityId 活动编号
+ * @params shareRecordId 分享记录编号
+ */
+const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
+  uni.showLoading({
+    title: '加载中...',
+  })
+  getVoteList(activityId)
+  getVoteChance(activityId)
+  try {
+    const data = await getVotingActivityInfoAPI(activityId)
+    activityInfo.value = data
+    wx.setNavigationBarTitle({
+      title: data.activityTitle,
+    })
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
+  }
+}
+
+/**
+ * 分享到好友
+ */
+onShareAppMessage(async () => {
+  const { activityId } = activityInfo.value
+  const { title, path, imageUrl } = await generateShareAppMessage(activityId)
   return {
-    title: shareData.title,
-    path: '/pages/activity/vote/index?activityId' + activityId.value,
-    imageUrl: shareData.imageUrl,
+    title,
+    path,
+    imageUrl,
   }
 })
+
+/**
+ * 分享到朋友圈
+ */
 onShareTimeline(() => {
+  const { activityId, activityTitle, activitySharePicture } = activityInfo.value
+  const query = objectToQueryString({ activityId, shareRecordId: shareRecordId.value })
   return {
-    title: shareData.title,
-    query: `activityId=${activityId.value}`,
-    imageUrl: shareData.imageUrl || '',
+    title: activityTitle,
+    query,
+    imageUrl: activitySharePicture,
   }
 })
 
-onLoad((options: any) => {
+onLoad(async (options: any) => {
   const scene = decodeURIComponent(options.scene)
-
-  if (scene !== 'undefined') {
-    getActivityId(scene)
+  const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
+  if (isEmpty(activityId)) {
+    return activityNotExistHandler()
   }
-  if (options.activityId) {
-    activityId.value = options.activityId
-    accountAuthorizeLogin()
-    getVoteList(activityId.value)
-    getVoteChance(activityId.value)
-    getActivityDetail(activityId.value)
-  }
-})
-
-onUnmounted(() => {
-  disposeAudio()
+  shareRecordId.value = options.shareRecordId || shareId
+  accountAuthorizeLogin()
+  loadActivityInfo(activityId as number, shareRecordId.value as number)
 })
 </script>
 
@@ -336,6 +324,21 @@ onUnmounted(() => {
   .img {
     width: 100%;
     display: block;
+  }
+  .end {
+    width: 100%;
+    height: 488rpx;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    background-color: #3e3b41;
+    font-size: 72rpx;
+    color: #e2e2e2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
   }
 
   .noActive {
@@ -580,48 +583,6 @@ onUnmounted(() => {
   .number {
     font-size: 24rpx;
     color: #999;
-  }
-}
-
-.audio {
-  position: fixed;
-  top: 20rpx;
-  right: 20rpx;
-  z-index: 99;
-
-  .video-box {
-    width: 100rpx;
-    height: 136rpx;
-    border: 1px solid #999999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.7);
-    border-radius: 14rpx;
-    .img {
-      width: 64rpx;
-      height: 64rpx;
-
-      &.active {
-        animation: rotate 5s linear infinite;
-      }
-    }
-    .text {
-      font-size: 20rpx;
-      color: #13111a;
-      margin-top: 16rpx;
-    }
-  }
-}
-
-@keyframes rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
   }
 }
 

@@ -8,12 +8,7 @@
         </view>
       </template>
     </navigationBar>
-    <view class="audio">
-      <view class="video-box" v-if="hasBackgroundMusic" @click="changeStateMusic">
-        <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
-        <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
-      </view>
-    </view>
+    <CostomVideo :src="activityInfo.backgroundMusic" top="210" />
 
     <view class="bg">
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/prize_bg.svg" mode="widthFix" />
@@ -24,15 +19,8 @@
       <view class="tableContainer" v-if="activityInfo">
         <view :class="['item', { active: currentIndex === index }]" v-for="(item, index) in prizeList" :key="index">
           <template v-if="index === 4">
-            <template
-              v-if="
-                activityInfo.activityStateCode === ActivityStateEnums.Ended ||
-                activityInfo.activityStateCode === ActivityStateEnums.Unpublished
-              "
-            >
-              <view class="fail">{{
-                activityInfo.activityStateCode === ActivityStateEnums.Unpublished ? '活动以下架' : '活动已结束'
-              }}</view>
+            <template v-if="activityBannerState.showMask">
+              <view class="fail">{{ activityBannerState.text }}</view>
             </template>
             <template v-else>
               <view class="action" @click="handleClick"> 点击抽奖 </view>
@@ -158,8 +146,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, reactive, ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
-import { onHide, onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
+import { nextTick, reactive, ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { onLoad, onShareTimeline, onShareAppMessage } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import {
   getRaffleActivityChanceAPI,
@@ -169,25 +157,43 @@ import {
   involvedPrizeDrawAPI,
 } from '@/https/activity/raffle'
 import { RaffleActivityInfoResponse } from '@/https/activity/raffle/index.d'
-import { isNotEmpty } from '@/utils/common'
-import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
+import { isEmpty, objectToQueryString } from '@/utils/common'
 import { ActivityStateEnums } from '@/types/enums.d'
-const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
-const activityId = ref<number>()
-const popup = ref()
-const recordList = ref<any>([])
-const prizeList = ref<any>([])
-const remainingTimes = ref(0)
-const currentIndex = ref(-1)
-const musicActive = ref(true)
-const hasBackgroundMusic = ref(false)
-const activityInfo = ref<RaffleActivityInfoResponse>()
-const sharePopup = ref<any>(null)
-const customAuthorizeRef = ref()
+import { activityIdHandler, activityNotExistHandler } from '../common'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 
+const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
+const { generateShareAppMessage } = useActivityShare()
+
+const popup = ref() // 中奖弹窗
+const recordList = ref<any>([]) // 中奖记录列表
+const prizeList = ref<any>([]) // 奖品列表
+const remainingTimes = ref(0) // 剩余抽奖次数
+const currentIndex = ref(-1) // 当前选择的奖品索引
+const activityInfo = ref<RaffleActivityInfoResponse>({} as RaffleActivityInfoResponse) // 活动信息
+const sharePopup = ref<any>(null) // 分享弹窗
+const customAuthorizeRef = ref() // 授权弹窗
+const shareRecordId = ref<number>() // 分享记录编号
 const goBack = () => {
   uni.navigateBack()
 }
+
+/**
+ * 获取活动banner遮罩展示及文案
+ */
+const activityBannerState = computed(() => {
+  if (isEmpty(activityInfo.value)) {
+    return { showMask: false, text: '' }
+  }
+  const { activityStateCode } = activityInfo.value
+  if (activityStateCode === ActivityStateEnums.Ended) {
+    return { showMask: true, text: '活动已结束' }
+  }
+  if (activityStateCode === ActivityStateEnums.Unpublished) {
+    return { showMask: true, text: '活动已下架' }
+  }
+  return { showMask: false, text: '' }
+})
 
 const shareTimeLine = () => {
   uni.showModal({
@@ -197,14 +203,16 @@ const shareTimeLine = () => {
   })
   sharePopup.value.close()
 }
-const shareData = reactive({
-  title: '',
-  path: '',
-  imageUrl: '',
-})
+
+/**
+ * 中奖弹窗打开
+ */
 const open = () => {
   popup.value.open()
 }
+/**
+ * 中奖弹窗关闭
+ */
 const openclose = () => {
   popup.value.close()
 }
@@ -222,6 +230,7 @@ let timer: any = null
 let speed = 80
 const order = [0, 1, 2, 5, 8, 7, 6, 3] // 定义奖品显示的顺序
 
+// 奖品信息
 const winningval = reactive({
   winning: false,
   prizeName: '',
@@ -229,16 +238,11 @@ const winningval = reactive({
   prizeId: '',
 })
 
-onMounted(() => {
-  startScrolling()
-})
-
-onBeforeUnmount(() => {
-  if (scrollInterval) {
-    clearInterval(scrollInterval)
-  }
-})
-const handleLogged = (type) => {
+/**
+ * 点击分享或者中奖记录
+ * @param type 1:分享，2：中奖记录
+ */
+const handleLogged = (type: number) => {
   hanldeOnClosed()
   if (type == 1) {
     sharePopup.value.open()
@@ -270,37 +274,20 @@ const toWinningPrize = async () => {
   }
   handleLogged(2)
 }
-const handelActivePrizeDetail = async (activityId: number) => {
-  uni.showLoading({
-    title: '加载中...',
-  })
-  try {
-    activityInfo.value = await getRaffleActivityInfoAPI(activityId)
 
-    const { backgroundMusic, activityTitle, activityBackgroundPictureUrl } = activityInfo.value
-    if (isNotEmpty(backgroundMusic)) {
-      initAudio(backgroundMusic)
-      hasBackgroundMusic.value = true
-    }
-
-    shareData.title = activityTitle
-    shareData.path = '/pages/activity/prize/index?activityId=' + activityId
-    shareData.imageUrl = activityBackgroundPictureUrl
-  } catch (err) {
-    uni.showToast({
-      title: err?.msg || '网络错误，换个网络试试',
-      icon: 'none',
-    })
-  } finally {
-    uni.hideLoading()
-  }
-}
-// API 调用函数
+/**
+ * 获取抽奖机会次数
+ * @param activityId 抽奖活动编号
+ */
 const handelChance = async (activityId: number) => {
   const { chanceQuantity } = await getRaffleActivityChanceAPI(activityId)
   remainingTimes.value = chanceQuantity
 }
 
+/**
+ * 获取奖品池
+ * @param activityId 抽奖活动编号
+ */
 const handelPrizePoll = async (activityId: number) => {
   const { items } = await getRaffleActivityPrizePoolRecordAPI(activityId)
   if (items && items.length) {
@@ -309,6 +296,10 @@ const handelPrizePoll = async (activityId: number) => {
   }
 }
 
+/**
+ * 获取中奖记录
+ * @param activityId 抽奖活动编号
+ */
 const handelPrizeRecord = async (activityId: number) => {
   const { items } = await getRaffleActivityWinningRecordAPI(activityId)
   if (items && items.length) {
@@ -316,12 +307,19 @@ const handelPrizeRecord = async (activityId: number) => {
   }
 }
 
-// 工具函数
+/**
+ * 获取随机数
+ * @param min 最小值
+ * @param max 最大值
+ * @returns 随机数
+ */
 function getRandomNumber(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
-// 滚动控制
+/**
+ * 列表滚动
+ */
 function startScrolling() {
   scrollInterval = setInterval(() => {
     scrollTop.value += 1
@@ -333,7 +331,9 @@ function startScrolling() {
   }, 50) // 每50ms滚动1px
 }
 
-// 抽奖动画
+/**
+ * 抽奖动画
+ */
 function frame() {
   clearTimeout(timer)
   let currentpos = order[startIndex % order.length]
@@ -384,7 +384,7 @@ const handleOnAuthorized = async () => {
     return
   }
 
-  const { data, successful, message } = await involvedPrizeDrawAPI(activityId.value)
+  const { data, successful, message } = await involvedPrizeDrawAPI(activityInfo.value.activityId)
   if (!successful) {
     uni.showToast({
       title: message,
@@ -395,7 +395,7 @@ const handleOnAuthorized = async () => {
   Object.assign(winningval, data)
   let prizeId = 0
   remainingTimes.value--
-  handelChance(activityId.value)
+  handelChance(activityInfo.value.activityId)
 
   prizeList.value.map((item: any, index: number) => {
     if (winningval.prizeId === item.prizeId) {
@@ -411,10 +411,8 @@ const handleOnAuthorized = async () => {
   frame()
 }
 /**
- * 仅授权登录成功回调
+ * 点击抽奖处理
  */
-
-// 点击抽奖
 const handleClick = async () => {
   const { isLogin, isMobile } = await checkLoginState()
   if (!isLogin) {
@@ -428,80 +426,82 @@ const handleClick = async () => {
   handleOnAuthorized()
 }
 
-const getActivityId = async (sceneRecordId: any) => {
-  const { activityId: id } = await getActivityQRCodeSceneInfoAPI(sceneRecordId)
-  activityId.value = id
-}
-onShareAppMessage((res: any) => {
+/**
+ * 分享到好友
+ */
+onShareAppMessage(async () => {
+  const { activityId } = activityInfo.value
+  const { title, path, imageUrl } = await generateShareAppMessage(activityId)
   return {
-    title: shareData.title,
-    path: shareData.path,
-    imageUrl: shareData.imageUrl,
-  }
-})
-onShareTimeline(() => {
-  return {
-    title: shareData.title,
-    query: `activityId=${activityId.value}`,
-    imageUrl: shareData.imageUrl || '',
+    title,
+    path,
+    imageUrl,
   }
 })
 
-let audio: any = {}
-const initAudio = (src: string) => {
-  audio = uni.createInnerAudioContext()
-  audio.autoplay = true
-  audio.src = src
-  audio.onPlay(() => {})
-  audio.onError((res: any) => {})
-  musicActive.value = true
-}
-const changeStateMusic = () => {
-  if (audio) {
-    if (musicActive.value) {
-      musicActive.value = false
-      audio.pause()
-    } else {
-      musicActive.value = true
-      audio.play()
-    }
+/**
+ * 分享到朋友圈
+ */
+onShareTimeline(() => {
+  const { activityId, activityTitle, activitySharePicture } = activityInfo.value
+  const query = objectToQueryString({ activityId, shareRecordId: shareRecordId.value })
+  return {
+    title: activityTitle,
+    query,
+    imageUrl: activitySharePicture,
   }
-}
-const disposeAudio = () => {
-  if (audio && hasBackgroundMusic.value) {
-    audio.stop()
-    audio.destroy()
-    audio = null
-    musicActive.value = false
-  }
-}
+})
 
 const nextPage = (url: string) => {
   uni.navigateTo({
     url,
   })
 }
-
+const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
+  uni.showLoading({
+    title: '加载中...',
+  })
+  handelChance(activityId)
+  handelPrizePoll(activityId)
+  handelPrizeRecord(activityId)
+  try {
+    const data = await getRaffleActivityInfoAPI(activityId)
+    if (isEmpty(data)) {
+      return activityNotExistHandler()
+    }
+    activityInfo.value = data
+    wx.setNavigationBarTitle({
+      title: data.activityTitle,
+    })
+  } catch (err) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
+  } finally {
+    uni.hideLoading()
+  }
+}
 // 生命周期钩子
-onLoad((options: any) => {
+onLoad(async (options: any) => {
   const scene = decodeURIComponent(options.scene)
-  if (scene !== undefined && scene !== '' && scene !== null && scene !== 'undefined') {
-    getActivityId(scene)
+  const { activityId, shareRecordId: shareId } = await activityIdHandler(options.activityId, scene)
+  if (isEmpty(activityId)) {
+    return activityNotExistHandler()
   }
-  if (options.activityId) {
-    activityId.value = options.activityId
-    accountAuthorizeLogin()
-    handelChance(activityId.value)
-    handelPrizePoll(activityId.value)
-    handelPrizeRecord(activityId.value)
-    handelActivePrizeDetail(activityId.value)
+  shareRecordId.value = options.shareRecordId || shareId
+  accountAuthorizeLogin()
+  loadActivityInfo(activityId as number, shareRecordId.value as number)
+})
+
+onMounted(() => {
+  startScrolling()
+})
+
+onBeforeUnmount(() => {
+  if (scrollInterval) {
+    clearInterval(scrollInterval)
   }
-})
-onHide(() => {
-  disposeAudio()
-})
-onUnmounted(() => {
-  disposeAudio()
 })
 </script>
 
@@ -898,38 +898,6 @@ onUnmounted(() => {
   line-height: 96rpx;
 }
 
-.audio {
-  position: fixed;
-  top: 210rpx;
-  right: 20rpx;
-  z-index: 99;
-
-  .video-box {
-    width: 100rpx;
-    height: 136rpx;
-    border: 1px solid #999999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.7);
-    border-radius: 14rpx;
-    .img {
-      width: 64rpx;
-      height: 64rpx;
-
-      &.active {
-        animation: rotate 5s linear infinite;
-      }
-    }
-    .text {
-      font-size: 20rpx;
-      color: #13111a;
-      margin-top: 16rpx;
-    }
-  }
-}
-
 .sharePopup {
   background-color: #fff;
   margin: auto;
@@ -1004,16 +972,6 @@ onUnmounted(() => {
     justify-content: center;
     font-size: 34rpx;
     color: #4d4b53;
-  }
-}
-
-@keyframes rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
   }
 }
 

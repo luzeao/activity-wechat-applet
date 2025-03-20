@@ -157,7 +157,7 @@ import { activityIdHandler, activityNotExistHandler } from '@/pages/activity/com
 const { generateShareAppMessage } = useActivityShare()
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
-const activityInfo = ref<RegistrationActivityInfoResponse>({}) // 活动详情
+const activityInfo = ref<RegistrationActivityInfoResponse>({} as RegistrationActivityInfoResponse) // 活动详情
 const sharePopup = ref<any>(null) // 分享弹窗显隐状态
 const customAuthorizeRef = ref() // 授权弹窗
 const shareRecordId = ref<number>() // 分享记录id
