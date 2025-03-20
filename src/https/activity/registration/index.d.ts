@@ -178,6 +178,11 @@ export interface RegistrationActivityInfoResponse {
    * 活动分享图片
    */
   activitySharePicture: string
+
+  /**
+   * 查看记录编号
+   */
+  viewRecordId: number
 }
 
 /**

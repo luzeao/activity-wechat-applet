@@ -57,13 +57,10 @@
             <view class="avatarList">
               <image
                 class="avatarItem"
-                v-for="(e, index) in item.groupMemberAvatarUrls.length < 5
-                  ? [...item.groupMemberAvatarUrls, ...Array(5 - item.groupMemberAvatarUrls.length).fill(arans)]
-                  : item.groupMemberAvatarUrls.slice(0, 5)"
-                :key="index"
+                v-for="(e, index) in item.groupMemberAvatarUrls"
                 :style="{ transform: `translateX(${-17 * index}rpx)` }"
-                :src="e || arans"
-                mode="aspectFit"
+                :key="index"
+                :src="e"
               />
             </view>
             <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
@@ -400,7 +397,6 @@ onMounted(() => {
 
         .avatarList {
           display: flex;
-          gap: -8rpx;
 
           .avatarItem {
             width: 44rpx;

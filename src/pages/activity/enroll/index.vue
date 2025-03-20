@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { onShow, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onShow, onLoad, onShareAppMessage, onShareTimeline, onHide, onUnload, onBackPress } from '@dcloudio/uni-app'
 import shijian from '@/assets/activity/shijian.png'
 import time from '@/assets/activity/time.png'
 import money from '@/assets/activity/money.png'
@@ -146,11 +146,11 @@ import phone from '@/assets/activity/phone.png'
 import address from '@/assets/activity/address.png'
 import organization from '@/assets/images/organization.svg'
 import course from '@/assets/images/course.svg'
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
-import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
+import { exitActivityViewAPI, getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
 import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
@@ -499,7 +499,12 @@ onLoad((options: any) => {
   isFirstLoading.value = true
   refreshActivityInfo(activityId, shareRecordId, scene)
 })
-
+onHide(() => {
+  exitActivityViewAPI(activityInfo.value.viewRecordId)
+})
+onUnmounted(() => {
+  exitActivityViewAPI(activityInfo.value.viewRecordId)
+})
 onShow(() => {
   // 关闭分享弹窗
   sharePopup.value?.close()

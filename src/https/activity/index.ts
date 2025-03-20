@@ -1,5 +1,5 @@
-import { httpData } from '@/https'
-import { SetsResult, HttpResult, ExecuteResult } from '@/https/index.d'
+import { http, httpData } from '@/https'
+import { SetsResult, HttpResult, ExecuteResult, OperateResult } from '@/https/index.d'
 
 import {
   ActivityMerchantInfoResponse,
@@ -155,5 +155,16 @@ export const getActivityQRCodeSceneInfoAPI = (sceneRecordId: string): ActivityQR
   return httpData<ActivityQRCodeSceneInfoResponse>({
     url: `/api/activity/qrcode/scene/${sceneRecordId}`,
     method: 'GET',
+  })
+}
+/**
+ * 退出活动查看
+ * @param recordId 查看记录编号
+ * @returns
+ */
+export const exitActivityViewAPI = (recordId: number): HttpResult<OperateResult> => {
+  return http<OperateResult>({
+    url: `/api/activity/exit/view/${recordId}`,
+    method: 'PUT',
   })
 }

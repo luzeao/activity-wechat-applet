@@ -71,7 +71,12 @@
               <view class="info">
                 <template v-if="item.involvedCustomerItems && item.involvedCustomerItems.length > 0">
                   <view class="avatar">
-                    <div class="aItem" v-for="(e, i) in item.involvedCustomerItems" :key="i">
+                    <div
+                      class="aItem"
+                      v-for="(e, i) in item.involvedCustomerItems"
+                      :key="i"
+                      :style="{ transform: `translateX(${-17 * i}rpx)` }"
+                    >
                       <image class="img" mode="aspectFill" :src="e.customerAvatar || header" v-if="e.customerAvatar" />
                       <view class="empty" v-else-if="e.customerName">{{ e.customerName[0] }}</view>
                     </div>
@@ -251,15 +256,15 @@
 
 <script setup lang="ts">
 import header from '@/assets/activity/header.png'
-import { ref, computed } from 'vue'
-import { onUnload, onLoad, onShareAppMessage, onShareTimeline, onShow, onHide } from '@dcloudio/uni-app'
+import { ref, computed, onUnmounted } from 'vue'
+import { onUnload, onLoad, onShareAppMessage, onShareTimeline, onShow, onHide, onBackPress } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import {
   getGroupBuyingActivityGroupRecordAPI,
   getGroupBuyingActivityInfoAPI,
   getGroupBuyingActivityShareInfoAPI,
 } from '@/https/activity/group.buying'
-import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
+import { exitActivityViewAPI, getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
 import { ActivityStateEnums } from '@/types/enums.d'
 import {
   GroupBuyingActivityInfoResponse,
@@ -544,6 +549,12 @@ onShow(() => {
   if (!isFirstLoading.value) {
     refreshActivityInfo()
   }
+})
+onHide(() => {
+  exitActivityViewAPI(activityInfo.value.viewRecordId)
+})
+onUnmounted(() => {
+  exitActivityViewAPI(activityInfo.value.viewRecordId)
 })
 const { generateShareAppMessage } = useActivityShare()
 /**

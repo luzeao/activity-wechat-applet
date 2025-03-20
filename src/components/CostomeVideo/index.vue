@@ -75,7 +75,7 @@ watch(props, (val) => {
   position: absolute;
 
   right: 20rpx;
-  z-index: 99;
+  z-index: 9;
   .video-box {
     width: 100rpx;
     height: 136rpx;
