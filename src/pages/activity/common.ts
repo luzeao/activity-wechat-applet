@@ -1,7 +1,7 @@
 import { isNotEmpty } from '@/utils/common'
 import { getActivityQRCodeSceneInfoAPI } from '@/https/activity'
 
-type IdType = number | string | undefined | null
+type IdType = number | undefined | null
 
 /**
  * 活动编号处理
@@ -12,7 +12,7 @@ type IdType = number | string | undefined | null
 export const activityIdHandler = async (
   queryActivityId: IdType,
   scene: string,
-): { activityId: IdType; shareRecordId: IdType } => {
+): Promise<{ activityId: IdType; shareRecordId: IdType }> => {
   if (isNotEmpty(scene)) {
     const { activityId, shareRecordId } = await getActivityQRCodeSceneInfoAPI(decodeURIComponent(scene))
     return { activityId, shareRecordId }

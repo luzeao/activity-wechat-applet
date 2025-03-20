@@ -195,7 +195,7 @@ import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/htt
 const navBarHeight = ref(0)
 const swiperCurrentIndex = ref(0)
 const recommendList = ref<any>([]) //推荐活动列表
-const listMode = ref('list')
+const listMode = ref('masonry')
 const bannerList = ref<any[]>([])
 const masonryRecordList = ref<any[]>([]) // 城市活动瀑布流列表
 const masonryRecommendList = ref<any[]>([]) // 推荐活动瀑布流列表
@@ -203,17 +203,16 @@ const { getLocation, userLocation } = useLocationStore()
 const changIndex = (e: any) => {
   swiperCurrentIndex.value = e.detail.current
 }
-watch(
-  listMode,
-  (value) => {
-    if (value === 'masonry') {
-      masonryRecordList.value = handleArr(recordItems.value)
-      masonryRecommendList.value = handleArr(recommendList.value)
-    }
-  },
-  { deep: true, immediate: true },
-)
-const isLoading = ref<boolean>(false)
+// watch(
+//   listMode,
+//   (value) => {
+//     if (value === 'masonry') {
+//       masonryRecordList.value = handleArr(recordItems.value)
+//       masonryRecommendList.value = handleArr(recommendList.value)
+//     }
+//   },
+//   { deep: true, immediate: true },
+// )
 const onClickCity = () => {
   uni.navigateTo({
     url: '/pages/index/city-select',
@@ -291,6 +290,25 @@ const getRecordItems = async (flag = false) => {
   }
 }
 
+const getRecommendList = async (flag = false) => {
+  uni.showLoading()
+  if (flag) {
+    pageIndex.value = 1
+    recommendList.value = []
+    isLoad.value = false
+  }
+  const { items, finished } = await getRecommendActivityRecordAPI({
+    pageIndex: pageIndex.value,
+    pageSize: pageSize.value,
+  })
+  uni.hideLoading()
+  recommendList.value.push(...items)
+  if (listMode.value === 'masonry') {
+    masonryRecommendList.value = handleArr(recommendList.value)
+  }
+  isLoad.value = finished
+}
+
 const onKeyInput = (e: any) => {
   keyword.value = e.detail.value
   if (isRecommend.value) {
@@ -310,24 +328,6 @@ const nextPage = (item: any) => {
       url: '/' + item.jumpPage,
     })
   }
-}
-
-const getRecommendList = async (flag = false) => {
-  if (flag) {
-    pageIndex.value = 1
-    recommendList.value = []
-    isLoad.value = false
-  }
-  const { items, finished } = await getRecommendActivityRecordAPI({
-    pageIndex: pageIndex.value,
-    pageSize: pageSize.value,
-  })
-
-  recommendList.value.push(...items)
-  if (listMode.value === 'masonry') {
-    masonryRecommendList.value = handleArr(recommendList.value)
-  }
-  isLoad.value = finished
 }
 
 const handleArr = (arr: any) => {

@@ -431,7 +431,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     if (data.enabledActivityCountdown) {
       timeCountBackwards(data.endActivityDateTime)
     }
-  } catch (err) {
+  } catch (err: any) {
     uni.showToast({
       title: err?.msg || '网络错误，换个网络试试',
       icon: 'none',

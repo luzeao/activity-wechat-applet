@@ -247,7 +247,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-  } catch (err) {
+  } catch (err: any) {
     uni.showToast({
       title: err?.msg || '网络错误，换个网络试试',
       icon: 'none',

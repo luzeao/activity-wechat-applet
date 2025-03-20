@@ -154,7 +154,6 @@ import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/util
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { activityIdHandler, activityNotExistHandler } from '@/pages/activity/common'
-import { number } from '@/uni_modules/uv-ui-tools/libs/function/test'
 const { generateShareAppMessage } = useActivityShare()
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
@@ -359,7 +358,11 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
     uni.hideLoading()
-  } catch (err) {
+  } catch (err: any) {
+    uni.showToast({
+      title: err?.msg || '网络错误，换个网络试试',
+      icon: 'none',
+    })
     uni.hideLoading()
   }
 }
@@ -463,13 +466,7 @@ const activityInfoList = computed((): IDescItem[] => {
 const pageActivityId = ref<number>()
 const pageShareRecordId = ref<number>()
 const isFirstLoading = ref<boolean>(false)
-const IdType = number | null | undefined
-
-onLoad((options: any) => {
-  const { activityId, shareRecordId, scene } = options
-  isFirstLoading.value = true
-  refreshActivityInfo(activityId, shareRecordId, scene)
-})
+type IdType = number | null | undefined
 
 /**
  * 刷新活动详情
@@ -479,7 +476,7 @@ onLoad((options: any) => {
  */
 const refreshActivityInfo = async (
   queryActivityId?: IdType,
-  queryShareRecordId: IdType,
+  queryShareRecordId?: IdType,
   scene?: string | undefined | null,
 ) => {
   // 当前活动编号不存在 获取编号信息
@@ -488,16 +485,22 @@ const refreshActivityInfo = async (
     if (isEmpty(queryActivityId) && isEmpty(scene)) {
       return activityNotExistHandler()
     }
-    const { activityId, shareRecordId } = await activityIdHandler(queryActivityId, scene)
+    const { activityId, shareRecordId } = await activityIdHandler(queryActivityId, scene!)
     if (isEmpty(activityId)) {
       return activityNotExistHandler()
     }
-    pageActivityId.value = activityId
-    pageShareRecordId.value = queryShareRecordId || shareRecordId
+    pageActivityId.value = activityId as number
+    pageShareRecordId.value = queryShareRecordId || shareRecordId || undefined
   }
   accountAuthorizeLogin()
-  loadActivityInfo(pageActivityId.value, pageShareRecordId.value)
+  loadActivityInfo(pageActivityId.value as number, pageShareRecordId.value as number)
 }
+
+onLoad((options: any) => {
+  const { activityId, shareRecordId, scene } = options
+  isFirstLoading.value = true
+  refreshActivityInfo(activityId, shareRecordId, scene)
+})
 
 onShow(() => {
   // 关闭分享弹窗
