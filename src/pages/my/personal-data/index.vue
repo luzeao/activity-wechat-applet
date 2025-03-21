@@ -70,7 +70,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { isEmpty, isEquals } from '@/utils/common'
 import { useAccountStore } from '@/stores'
 import { updateCustomerInfoAPI } from '@/https/customer/index'
-import CustomAvatar from '@/components/CustomAvatar'
+import CustomAvatar from '@/components/CustomAvatarUpload/index.vue'
 
 const accountStore = useAccountStore()
 

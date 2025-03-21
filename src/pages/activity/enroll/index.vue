@@ -150,11 +150,12 @@ import { computed, onUnmounted, ref } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
-import { exitActivityViewAPI, getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
+import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
 import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { activityIdHandler, activityNotExistHandler } from '@/pages/activity/common'
+import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
 const { generateShareAppMessage } = useActivityShare()
 const { checkLoginState, accountAuthorizeLogin } = useAccountStore()
 
@@ -500,12 +501,10 @@ onLoad((options: any) => {
   refreshActivityInfo(activityId, shareRecordId, scene)
 })
 onHide(() => {
-  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
-  exitActivityViewAPI(activityInfo.value.viewRecordId)
+  timeRangeBuryingPoint(activityInfo.value.viewRecordId)
 })
 onUnmounted(() => {
-  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
-  exitActivityViewAPI(activityInfo.value.viewRecordId)
+  timeRangeBuryingPoint(activityInfo.value.viewRecordId)
 })
 onShow(() => {
   // 关闭分享弹窗

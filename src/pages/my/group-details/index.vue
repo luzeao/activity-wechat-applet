@@ -61,8 +61,7 @@
                 :style="{ transform: `translateX(${-17 * index}rpx)` }"
                 :key="src"
               >
-                <image :src="src" v-if="src.includes('http')" />
-                <view v-else class="empty-avatar">{{ src[0] }}</view>
+                <CostomAvatar :src="src" :showAvatar="src.includes('http')" />
               </view>
             </view>
             <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
@@ -405,21 +404,6 @@ onMounted(() => {
             height: 44rpx;
             border-radius: 50%;
             overflow: hidden;
-            image {
-              width: 100%;
-              height: 100%;
-              display: block;
-            }
-            .empty-avatar {
-              width: 100%;
-              height: 100%;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              color: #fff;
-              background-color: #8b6ef9;
-              font-size: 24rpx;
-            }
           }
 
           .footerPrice {

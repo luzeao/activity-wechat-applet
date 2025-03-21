@@ -77,8 +77,10 @@
                       :key="i"
                       :style="{ transform: `translateX(${-17 * i}rpx)` }"
                     >
-                      <image class="img" mode="aspectFill" :src="e.customerAvatar || header" v-if="e.customerAvatar" />
-                      <view class="empty" v-else-if="e.customerName">{{ e.customerName[0] }}</view>
+                      <CostomAvatar
+                        :src="e.customerAvatar ? e.customerAvatar : e.customerName"
+                        :showAvatar="e.customerAvatar"
+                      />
                     </div>
                   </view>
                 </template>
@@ -273,6 +275,7 @@ import {
 import { activityIdHandler, activityNotExistHandler } from '../common'
 import { isEmpty, objectToQueryString } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
+import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
 
 let interval: any // 倒计时定时器
 const sharePopup = ref<any>(null) // 点击分享弹窗
@@ -551,12 +554,10 @@ onShow(() => {
   }
 })
 onHide(() => {
-  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
-  exitActivityViewAPI(activityInfo.value.viewRecordId)
+  timeRangeBuryingPoint(activityInfo.value.viewRecordId)
 })
 onUnmounted(() => {
-  if (isEmpty(activityInfo.value) || isEmpty(activityInfo.value.viewRecordId)) return
-  exitActivityViewAPI(activityInfo.value.viewRecordId)
+  timeRangeBuryingPoint(activityInfo.value.viewRecordId)
 })
 const { generateShareAppMessage } = useActivityShare()
 /**
@@ -594,7 +595,7 @@ onUnload(() => {
 })
 </script>
 
-<style setup lang="scss">
+<style lang="scss" scoped>
 .beMember {
   width: 120rpx;
   position: relative;
@@ -910,28 +911,31 @@ onUnload(() => {
             flex-shrink: 0;
             display: flex;
             align-items: center;
-            gap: -22rpx;
 
             .aItem {
-              .img {
-                width: 52rpx;
-                height: 52rpx;
-                display: block;
-                border-radius: 50%;
-              }
+              width: 52rpx;
+              height: 52rpx;
+              border-radius: 50%;
+              overflow: hidden;
+              // .img {
+              //   width: 52rpx;
+              //   height: 52rpx;
+              //   display: block;
+              //   border-radius: 50%;
+              // }
 
-              .empty {
-                width: 52rpx;
-                height: 52rpx;
-                background-color: #8041e6;
-                color: #fff;
-                display: flex;
-                align-content: center;
-                justify-content: center;
-                border-radius: 50%;
-                font-size: 28rpx;
-                line-height: 52rpx;
-              }
+              // .empty {
+              //   width: 52rpx;
+              //   height: 52rpx;
+              //   background-color: #8041e6;
+              //   color: #fff;
+              //   display: flex;
+              //   align-content: center;
+              //   justify-content: center;
+              //   border-radius: 50%;
+              //   font-size: 28rpx;
+              //   line-height: 52rpx;
+              // }
             }
           }
 
