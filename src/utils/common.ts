@@ -223,4 +223,78 @@ export const toActivityInfo = (activityId: number, activityTypeCode: number, sha
   }
 }
 
+/**
+ * 节流函数
+ * @param func 需要节流的函数
+ * @param wait 间隔时间
+ * @return 返回一个新函数
+ */
+export function throttle<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number,
+): (...args: Parameters<T>) => Promise<ReturnType<T>> {
+  let lastTime = 0 // 上一次执行的时间戳
+  let pendingResolve: ((value: ReturnType<T>) => void) | null = null
+
+  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+    const context = this // 保存 this 上下文
+    const now = Date.now() // 当前时间戳
+
+    return new Promise<ReturnType<T>>((resolve) => {
+      // 如果当前时间与上一次执行的时间差大于等待时间，则执行函数
+      if (now - lastTime >= wait) {
+        lastTime = now // 更新上一次执行的时间
+        resolve(func.apply(context, args)) // 执行传入的函数并返回结果
+      } else {
+        // 如果未达到间隔时间，则将 resolve 保存，等待下一次执行
+        pendingResolve = resolve
+      }
+    })
+  }
+}
+
+/**
+ * 防抖函数
+ * @param func 需要防抖的函数
+ * @param wait 等待时间
+ * @param immediate 是否立即执行
+ * @return 返回一个新函数
+ */
+export function debounce<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number,
+  immediate: boolean = false,
+): (...args: Parameters<T>) => Promise<ReturnType<T>> {
+  let timeout: ReturnType<typeof setTimeout> | null = null
+  let pendingResolve: ((value: ReturnType<T>) => void) | null = null
+
+  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
+    const context = this
+
+    return new Promise<ReturnType<T>>((resolve) => {
+      if (timeout) clearTimeout(timeout)
+
+      if (immediate) {
+        const callNow = !timeout
+        timeout = setTimeout(() => {
+          timeout = null
+          if (pendingResolve) {
+            pendingResolve(func.apply(context, args))
+            pendingResolve = null
+          }
+        }, wait)
+        if (callNow) {
+          resolve(func.apply(context, args))
+        } else {
+          pendingResolve = resolve
+        }
+      } else {
+        timeout = setTimeout(() => {
+          resolve(func.apply(context, args))
+        }, wait)
+      }
+    })
+  }
+}
+
 export const common = () => {}

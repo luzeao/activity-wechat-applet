@@ -58,7 +58,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { ExpertShareViewRecordRequest, ExpertShareViewRecordResponse } from '@/https/expert/index.d'
 import emptyImg from '@/assets/my/share-empty.png'
-import { isEmpty } from '@/utils/common'
+import { debounce, isEmpty } from '@/utils/common'
 
 interface IShareSummaryItem {
   shareQuantity: number
@@ -88,9 +88,12 @@ const getEmptyText = computed(() => {
  * 输入框输入事件
  * @param e 事件对象
  */
-const inputHanlder = (e) => {
+// 使用防抖方法，返回一个新的防抖函数
+const newFunc = debounce(() => getShareRecord(true), 200)
+const inputHanlder = (e: any) => {
+  if (searchParams.value.keyword === e.detail.value) return
   searchParams.value.keyword = e.detail.value
-  getShareRecord(true)
+  newFunc()
 }
 /**
  * 下拉刷新

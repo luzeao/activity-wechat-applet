@@ -192,6 +192,7 @@ import activequesheng from '@/assets/images/activequesheng.png'
 import SelectIcon from '@/assets/images/select.svg'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
 import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
+import { debounce } from '@/utils/common'
 const navBarHeight = ref(0)
 const swiperCurrentIndex = ref(0)
 const recommendList = ref<any>([]) //推荐活动列表
@@ -299,11 +300,12 @@ const getRecommendList = async (flag = false) => {
   }
   isLoad.value = finished
 }
-
+// 使用防抖方法，返回一个新的防抖函数
+const newFunc = debounce(() => getRecordItems(true), 200)
 const onKeyInput = (e: any) => {
+  if (keyword.value === e.detail.value) return
   keyword.value = e.detail.value
-
-  getRecordItems(true)
+  newFunc()
 }
 
 const getBanner = async () => {
