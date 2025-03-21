@@ -164,7 +164,7 @@ export const useAccountStore = defineStore(
      * 用户授权登录
      * @returns
      */
-    const accountAuthorizeLogin = (): { openId: string; isAuthMobile: boolean } => {
+    const accountAuthorizeLogin = (): Promise<{ openId: string; isAuthMobile: boolean }> => {
       return new Promise((resolve, reject) => {
         wx.login({
           async success({ code }) {

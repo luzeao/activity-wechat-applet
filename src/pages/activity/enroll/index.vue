@@ -491,7 +491,7 @@ const refreshActivityInfo = async (
     pageActivityId.value = activityId as number
     pageShareRecordId.value = queryShareRecordId || shareRecordId || undefined
   }
-  accountAuthorizeLogin()
+  await accountAuthorizeLogin()
   loadActivityInfo(pageActivityId.value as number, pageShareRecordId.value as number)
 }
 
