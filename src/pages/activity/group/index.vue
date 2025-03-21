@@ -454,7 +454,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     title: '加载中...',
   })
   try {
-    wx.showNavigationBarLoading()
+    
     const data = await getGroupBuyingActivityInfoAPI(activityId, shareRecordId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -464,7 +464,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-    wx.hideNavigationBarLoading()
+    
     await handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
     handleGetJoinList(activityId)

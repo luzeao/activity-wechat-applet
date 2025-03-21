@@ -345,7 +345,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     uni.showLoading({
       title: '加载中...',
     })
-    wx.showNavigationBarLoading()
+    
     const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -355,7 +355,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-    wx.hideNavigationBarLoading()
+    
     handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
     uni.hideLoading()

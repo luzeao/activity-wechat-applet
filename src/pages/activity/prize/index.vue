@@ -464,7 +464,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
   handelPrizePoll(activityId)
   handelPrizeRecord(activityId)
   try {
-    wx.showNavigationBarLoading()
+    
     const data = await getRaffleActivityInfoAPI(activityId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -474,7 +474,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-    wx.hideNavigationBarLoading()
+    
   } catch (err: any) {
     uni.showToast({
       title: err?.msg || '网络错误，换个网络试试',
