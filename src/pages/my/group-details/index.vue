@@ -22,7 +22,7 @@
     >
       <!-- 添加空状态展示 -->
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <image class="empty-image" :src="emptyImg" />
+        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-empty.png" />
         <text class="empty-text">暂无拼团记录~</text>
       </view>
 
@@ -40,7 +40,11 @@
             <view class="storeImg">
               <image
                 class="img"
-                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                :src="
+                  item.activityCoverPictureUrl
+                    ? item.activityCoverPictureUrl
+                    : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
+                "
                 mode="aspectFill"
               />
             </view>
@@ -48,7 +52,11 @@
               <view class="goods-title">{{ item.activityTitle }}</view>
               <view class="price"> ¥ {{ item.activityPrice }} </view>
               <view class="location">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <image
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                  mode="widthFix"
+                  class="icon"
+                />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
@@ -75,13 +83,21 @@
             hover-class="none"
           >
             <view class="icon">
-              <image class="img" src="@/assets/images/share.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/share.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">立刻分享好友,一起成团</view>
           </button>
           <view class="findMore other" v-if="item.groupRecordStateCode === 3">
             <view class="icon">
-              <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/findMore.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">查看更多活动</view>
           </view>
@@ -92,11 +108,9 @@
 </template>
 
 <script setup lang="ts">
-import hotquesheng from '@/assets/images/hotquesheng.svg'
 import { ref, onMounted, reactive } from 'vue'
-import arans from '@/assets/icons/avatar.svg'
+
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
-import emptyImg from '@/assets/my/group-empty.png'
 import { getCustomerGroupBuyingActivityRecordAPI } from '@/https/activity/group.buying'
 import { CustomerGroupBuyingActivityRecordResponse } from '@/https/activity/group.buying/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'

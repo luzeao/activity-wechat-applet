@@ -5,7 +5,7 @@
     </view>
     <view v-if="loading" class="loading-spinner"></view>
     <view v-if="isEmpty && !loading" class="empty-view">
-      <image class="empty-img" :src="LockImg" />
+      <image class="empty-img" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/enroll-empty.png" />
       <view class="empty-text">{{ props.emptyText }}</view>
     </view>
   </view>
@@ -13,7 +13,6 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import LockImg from '@/assets/my/enroll-empty.png'
 
 const props = defineProps({
   emptyText: {

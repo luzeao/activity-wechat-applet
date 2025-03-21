@@ -4,7 +4,11 @@
     <view class="settings-list">
       <view class="setting-item" @tap="handleClearCache">
         <view class="label">
-          <image class="icon" src="@/assets/images/clear.svg" mode="widthFix" />
+          <image
+            class="icon"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/clear.svg"
+            mode="widthFix"
+          />
           <text class="text">清除缓存</text>
         </view>
         <uni-icons type="right" size="28rpx" color="rgb(199, 194, 202)"></uni-icons>
@@ -12,7 +16,11 @@
 
       <view class="setting-item" @tap="handleLogout">
         <view class="label">
-          <image class="icon" src="@/assets/images/loginOut.svg" mode="widthFix" />
+          <image
+            class="icon"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/loginOut.svg"
+            mode="widthFix"
+          />
           <text class="text">退出登录</text>
         </view>
         <uni-icons type="right" size="28rpx" color="rgb(199, 194, 202)"></uni-icons>

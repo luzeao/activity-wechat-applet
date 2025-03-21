@@ -1,8 +1,12 @@
 <template>
   <div class="page">
     <view class="successIcon">
-      <image class="img" src="@/assets/images/paySuccess.png" v-if="Number(status) === 1" />
-      <image class="img" src="@/assets/images/payfail.png" v-else />
+      <image
+        class="img"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/paySuccess.png"
+        v-if="Number(status) === 1"
+      />
+      <image class="img" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/payfail.png" v-else />
     </view>
     <view :class="['payStatus', `type_${status}`]"> {{ Number(status) === 1 ? '支付成功' : '支付失败' }} </view>
 

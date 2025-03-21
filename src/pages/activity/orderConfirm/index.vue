@@ -11,7 +11,11 @@
           <view class="name">{{ options.agencyName + '-' + options.storeName }}</view>
           <view class="address">
             <view class="icon">
-              <image class="icon" mode="widthFix" src="@/assets/images/address_icon.svg" />
+              <image
+                class="icon"
+                mode="widthFix"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+              />
             </view>
             <view class="text"> {{ options.activityAddress }} </view>
           </view>

@@ -11,7 +11,11 @@
     @scroll.stop.prevent="handlerPerventBubbling"
   >
     <view class="loading-wrapper">
-      <image class="loading-icon" src="@/assets/default/loading.gif" mode="scaleToFill" />
+      <image
+        class="loading-icon"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/default/loading.gif"
+        mode="scaleToFill"
+      />
       <view class="loading-tips">{{ loadingText }}</view>
     </view>
   </view>

@@ -8,7 +8,14 @@
     >
       <view class="body">
         <view v-if="showCheckBox" class="checkbox">
-          <image :src="isActive(item.agencyId, item.storeId) ? checkboxActive : checkbox" class="image" />
+          <image
+            :src="
+              isActive(item.agencyId, item.storeId)
+                ? 'https://oss.qieziyk.com/project/customer-wechat-applet/merchant/checkbox-active.png'
+                : 'https://oss.qieziyk.com/project/customer-wechat-applet/merchant/checkbox.png'
+            "
+            class="image"
+          />
         </view>
 
         <view class="describeAndActions">
@@ -23,7 +30,11 @@
               </view>
               <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
                 简介
-                <image class="icon" mode="widthFix" src="@/assets/images/right.svg" />
+                <image
+                  class="icon"
+                  mode="widthFix"
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/right.svg"
+                />
               </view>
             </view>
             <view class="storeInfo">
@@ -36,13 +47,16 @@
             </view>
             <view class="address">
               <view class="address-icon">
-                <image class="img" src="@/assets/images/address_icon.svg"></image>
+                <image
+                  class="img"
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                ></image>
                 <view class="text">{{ item.storeAddress }}</view>
               </view>
 
               <view class="callBtn" @click="handleCall(item.phoneNumber)" v-if="item.allowContact">
                 <view class="text">联系商家</view>
-                <image :src="callIcon" class="icon" />
+                <image src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/call-icon.png" class="icon" />
               </view>
             </view>
           </view>
@@ -54,9 +68,7 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-import checkbox from '@/assets/merchant/checkbox.png'
-import checkboxActive from '@/assets/merchant/checkbox-active.png'
-import callIcon from '@/assets/icons/call-icon.png'
+
 /**
  *  agencyId	            商家机构编号
     agencyLogoUrl	        商家机构Logo

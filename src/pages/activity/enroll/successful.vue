@@ -2,7 +2,7 @@
   <view class="success-page">
     <view class="top-box">
       <view class="image-box">
-        <image src="@/assets/images/paySuccess.png" mode="scaleToFill" />
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/paySuccess.png" mode="scaleToFill" />
       </view>
       <view class="text">支付成功</view>
     </view>

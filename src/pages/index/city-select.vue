@@ -3,10 +3,18 @@
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view class="labelText">{{ currencyCity.cityName || '请选择城市' }}</view>
-        <image :src="SelectIcon" mode="widthFix" class="selectIcon"></image>
+        <image
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/select.svg"
+          mode="widthFix"
+          class="selectIcon"
+        ></image>
       </view>
       <view class="index-search flex items-center">
-        <image :src="SearchIcon" mode="aspectFit" class="searchIcon"></image>
+        <image
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/search.svg"
+          mode="aspectFit"
+          class="searchIcon"
+        ></image>
         <view class="index-search-input">
           <input
             type="text"
@@ -36,7 +44,11 @@
         </view>
       </template>
       <template v-else>
-        <image src="@/assets/my/search-empty.png" mode="widthFix" class="empty"></image>
+        <image
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/my/search-empty.png"
+          mode="widthFix"
+          class="empty"
+        ></image>
         <view class="emptyText">没找到你说的地方~</view>
       </template>
     </view>
@@ -46,7 +58,11 @@
         <view class="refreshTitle"> 定位 </view>
         <view class="refreshContent flex justify-between">
           <view class="left flex items-center" @click="positionToHome">
-            <image :src="PosIcon" mode="widthFix" class="posIcon" />
+            <image
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pos.svg"
+              mode="widthFix"
+              class="posIcon"
+            />
             <view class="cityName" :class="`type${positonState}`">
               {{
                 positonState === 0
@@ -115,9 +131,6 @@ import { ref } from 'vue'
 import { useLocationStore } from '@/stores'
 import { onLoad } from '@dcloudio/uni-app'
 import { useCustomLocation } from '@/core/hooks/common'
-import SearchIcon from '@/assets/images/search.svg'
-import SelectIcon from '@/assets/images/select.svg'
-import PosIcon from '@/assets/images/pos.svg'
 import { getSelectorOptionsAPI } from '@/https/component'
 const { setCityInfo, getLocation } = useLocationStore()
 const positionFail = ref<any>(null)

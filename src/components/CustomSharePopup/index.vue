@@ -1,20 +1,20 @@
 <template>
   <view class="mask" v-if="showSharePopup" @click="closePopup">
     <view class="wechat-share-popup" @click="closePopup">
-      <image src="https://oss.qieziyk.com/customer-applet/static/share/wechat-share-popup.png" />
+      <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/wechat-share-popup.png" />
     </view>
     <view class="top-mask" @click="closePopup">
       <view class="step-one">
-        <image src="https://oss.qieziyk.com/customer-applet/static/share/step-one.png" />
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/step-one.png" />
       </view>
       <view class="step-two" @click="closePopup">
-        <image src="https://oss.qieziyk.com/customer-applet/static/share/step-two.png" />
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/step-two.png" />
       </view>
       <view class="time-line" @click="closePopup">
-        <image src="https://oss.qieziyk.com/customer-applet/static/share/time-line-icon.png" />
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/time-line-icon.png" />
       </view>
       <view class="cursor" @click="closePopup">
-        <image src="https://oss.qieziyk.com/customer-applet/static/share/cursour-icon.png" />
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/cursour-icon.png" />
       </view>
     </view>
   </view>

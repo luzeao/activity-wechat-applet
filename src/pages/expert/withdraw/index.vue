@@ -1,7 +1,11 @@
 <template>
   <view class="page-container">
     <view class="notice">
-      <image class="notice-icon" src="@/assets/images/error.svg" mode="widthFix" />
+      <image
+        class="notice-icon"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/error.svg"
+        mode="widthFix"
+      />
       <view class="notice-text"> 单次提现额度为¥200.00,单日提现额度为¥2000.00 </view>
     </view>
     <view class="record-wrapper">
@@ -54,7 +58,7 @@
         </view>
         <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
         <view class="empty-state" v-if="isEmptyRecord">
-          <image class="empty-image" :src="emptyImg" />
+          <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/sub-empty.png" />
           <text class="empty-text">暂无可提现记录~</text>
         </view>
       </scroll-view>
@@ -93,7 +97,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import { isEmpty, formatterAmount, handleFirstCharacter } from '@/utils/common'
-import emptyImg from '@/assets/my/sub-empty.png'
+
 import { onLoad, onShow, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { BillStateEnums } from '@/types/enums.d'
 import { SearchMpExpertCommissionRecordRequest, MpExpertCommissionRecordResponse } from '@/https/expert/index.d'

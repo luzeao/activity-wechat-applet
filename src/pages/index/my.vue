@@ -8,14 +8,18 @@
           <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
         </view>
         <view class="avatar" v-else>
-          <image src="@/assets/index/bgc.png" mode="aspectFill"></image>
+          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/index/bgc.png" mode="aspectFill"></image>
           <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
           <template v-if="userInfo?.openId">
             <view class="title">{{ userInfo?.nickName }}</view>
             <view class="descs" v-if="userInfo?.promoter">
-              <image src="@/assets/images/vip.png" mode="aspectFit" style="width: 28rpx; height: 28rpx"></image>
+              <image
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/vip.png"
+                mode="aspectFit"
+                style="width: 28rpx; height: 28rpx"
+              ></image>
               <text>活动达人</text>
             </view>
           </template>
@@ -26,7 +30,11 @@
         </view>
 
         <view class="scan-btn" @click="handleWxScanCode">
-          <image style="width: 40rpx; height: 40rpx" src="@/assets/index/scan.png" mode="aspectFit"></image>
+          <image
+            style="width: 40rpx; height: 40rpx"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/index/scan.png"
+            mode="aspectFit"
+          ></image>
         </view>
       </view>
 
@@ -98,19 +106,6 @@ import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import { isNotEmpty, navigateToPage } from '@/utils/common'
 
-import img_pt from '@/assets/index/pt.svg'
-import img_bm from '@/assets/index/bm.svg'
-import img_zj from '@/assets/index/zj.svg'
-import img_dd from '@/assets/index/dd.svg'
-import img_menu1 from '@/assets/index/gr.png'
-import img_menu2 from '@/assets/index/cy.png'
-import img_menu3 from '@/assets/index/kcb.png'
-import img_menu4 from '@/assets/index/xt.png'
-import pintai from '@/assets/icons/pintai.svg'
-import bangzhu from '@/assets/icons/bangzhu.svg'
-import fenxiang from '@/assets/icons/fenxiang.svg'
-import wendang from '@/assets/icons/wendang.svg'
-
 const accountStore = useAccountStore()
 
 /**
@@ -161,29 +156,74 @@ interface IPageMenu {
  * 达人模块菜单
  */
 const expertMenuItems: IPageMenu[] = [
-  { name: '平台活动', icon: pintai, path: '/pages/expert/activity/index' },
-  { name: '分享记录', icon: fenxiang, path: '/pages/expert/activity/share/index' },
-  { name: '我的钱包', icon: wendang, path: '/pages/expert/wallet/index' },
-  { name: '帮助文档', icon: bangzhu, path: '/pages/expert/register/index' },
+  {
+    name: '平台活动',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/pintai.svg',
+    path: '/pages/expert/activity/index',
+  },
+  {
+    name: '分享记录',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/fenxiang.svg',
+    path: '/pages/expert/activity/share/index',
+  },
+  {
+    name: '我的钱包',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/wendang.svg',
+    path: '/pages/expert/wallet/index',
+  },
+  {
+    name: '帮助文档',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/bangzhu.svg',
+    path: '/pages/expert/register/index',
+  },
 ]
 
 /**
  * 公共菜单
  */
 const commonMenuItems: IPageMenu[] = [
-  { name: '拼团记录', icon: img_pt, path: '/pages/my/group-details/index' },
-  { name: '报名记录', icon: img_bm, path: '/pages/my/voting-details/index' },
-  { name: '中奖记录', icon: img_zj, path: '/pages/my/winning-details/index' },
-  { name: '订单记录', icon: img_dd, path: '/pages/my/order-details/index' },
+  {
+    name: '拼团记录',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    path: '/pages/my/group-details/index',
+  },
+  {
+    name: '报名记录',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/bm.svg',
+    path: '/pages/my/voting-details/index',
+  },
+  {
+    name: '中奖记录',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/zj.svg',
+    path: '/pages/my/winning-details/index',
+  },
+  {
+    name: '订单记录',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/dd.svg',
+    path: '/pages/my/order-details/index',
+  },
 ]
 
 /**
  * 基础菜单
  */
 const basicMenuItems: IPageMenu[] = [
-  { name: '个人资料', icon: img_menu1, path: '/pages/my/personal-data/index' },
-  { name: '课程表', icon: img_menu3, path: '/pages/class-table/index' },
-  { name: '系统设置', icon: img_menu4, path: '/pages/my/systemsetting/index', isAuth: false },
+  {
+    name: '个人资料',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/gr.png',
+    path: '/pages/my/personal-data/index',
+  },
+  {
+    name: '课程表',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/kcb.png',
+    path: '/pages/class-table/index',
+  },
+  {
+    name: '系统设置',
+    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/xt.png',
+    path: '/pages/my/systemsetting/index',
+    isAuth: false,
+  },
 ]
 
 /**

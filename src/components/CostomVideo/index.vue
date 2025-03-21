@@ -1,7 +1,7 @@
 <template>
   <view class="video" :style="{ top: top + 'rpx' }">
     <view class="video-box" v-if="isNotEmpty(src)" @click="changeStateMusic">
-      <image :class="['img', { active: musicActive }]" src="@/assets/icons/music.png"> </image>
+      <image :class="['img', { active: musicActive }]" src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/music.png"> </image>
       <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
     </view>
   </view>

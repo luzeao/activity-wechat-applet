@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <image class="empty-image" :src="emptyImg" />
+        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/voting-empty.png" />
         <text class="empty-text">暂无报名记录~</text>
       </view>
       <view v-else>
@@ -48,7 +48,11 @@
             <view class="storeImg">
               <image
                 class="img"
-                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                :src="
+                  item.activityCoverPictureUrl
+                    ? item.activityCoverPictureUrl
+                    : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
+                "
                 mode="aspectFill"
               />
             </view>
@@ -56,7 +60,11 @@
               <view class="goods-title">{{ item.activityTitle }}</view>
               <view class="price"> ¥ {{ item.registrationFee }} </view>
               <view class="location">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <image
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                  mode="widthFix"
+                  class="icon"
+                />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
@@ -70,7 +78,11 @@
             <view class="time">活动时间：{{ item.activityDateTime }}</view>
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
-                <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
+                <image
+                  class="img"
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/findMore.svg"
+                  mode="widthFix"
+                />
               </view>
               <view class="text">查看更多活动</view>
             </view>
@@ -83,9 +95,6 @@
 
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-
-import hotquesheng from '@/assets/images/hotquesheng.svg'
-import emptyImg from '@/assets/my/voting-empty.png'
 import { getCustomerActivityRegistrationRecordAPI } from '@/https/activity/registration'
 import { CustomerActivityRegistrationRecordResponse } from '@/https/activity/registration/index.d'
 // 状态定义

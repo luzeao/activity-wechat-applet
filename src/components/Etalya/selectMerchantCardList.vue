@@ -25,12 +25,15 @@
             </view>
             <view class="address">
               <view class="icon">
-                <image src="@/assets/images/address_icon.svg" class="img" />
+                <image
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                  class="img"
+                />
                 <view class="text">{{ item.storeAddress }}</view>
               </view>
               <view class="actions">
                 <view class="delete" @click="$emit('deleteMerchant', item)">
-                  <image src="@/assets/images/delete.svg" class="icon" />
+                  <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/delete.svg" class="icon" />
                 </view>
               </view>
             </view>

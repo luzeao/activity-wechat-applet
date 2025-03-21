@@ -3,21 +3,39 @@
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view class="city" @click="onClickCity">{{ currentName }}</view>
-        <image :src="SelectIcon" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+        <image
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/select.svg"
+          mode="aspectFit"
+          style="width: 24rpx; height: 10rpx"
+        ></image>
       </view>
     </view>
   </navigationBar>
   <view class="topTool">
     <view class="indexSearch">
-      <image src="@/assets/images/searchIndex.svg" mode="widthFix" class="icon"></image>
+      <image
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/searchIndex.svg"
+        mode="widthFix"
+        class="icon"
+      ></image>
       <view class="input">
         <input type="text" placeholder="搜索活动" confirm-type="search" @input="onKeyInput" />
       </view>
     </view>
 
     <view class="setMode">
-      <image class="img" src="@/assets/images/row.svg" v-if="listMode === 'list'" @click="listMode = 'masonry'" />
-      <image class="img" src="@/assets/images/col.svg" v-else @click="listMode = 'list'" />
+      <image
+        class="img"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/row.svg"
+        v-if="listMode === 'list'"
+        @click="listMode = 'masonry'"
+      />
+      <image
+        class="img"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/col.svg"
+        v-else
+        @click="listMode = 'list'"
+      />
     </view>
   </view>
 
@@ -32,7 +50,12 @@
             style="width: 100%; height: 100%"
             @click="nextPage(item)"
           />
-          <image v-else src="@/assets/images/lack.svg" mode="aspectFill" style="width: 100%; height: 100%" />
+          <image
+            v-else
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/lack.svg"
+            mode="aspectFill"
+            style="width: 100%; height: 100%"
+          />
         </swiper-item>
       </swiper>
       <view class="dot">
@@ -51,7 +74,10 @@
           <view class="group-left">
             <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
             <view v-else class="quesheng">
-              <image :src="activequesheng" class="activequesheng" />
+              <image
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/activequesheng.png"
+                class="activequesheng"
+              />
               <view class="queshengText">暂无活动图</view>
             </view>
           </view>
@@ -80,7 +106,10 @@
         <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
           <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
           <view v-else class="quesheng">
-            <image :src="activequesheng" class="activequesheng" />
+            <image
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/activequesheng.png"
+              class="activequesheng"
+            />
             <view class="queshengText">暂无活动图</view>
           </view>
           <view class="title">
@@ -106,9 +135,12 @@
         </view>
       </template>
     </view>
-    <!-- <image class="cityEmpty" src="@/assets/images/indexEmpty.svg" mode="widthFix" v-else /> -->
+    <!-- <image class="cityEmpty" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/indexEmpty.svg" mode="widthFix" v-else /> -->
     <view class="cityEmpty" v-else>
-      <image src="@/assets/my/group-active-empty.png" style="width: 106rpx; height: 82rpx" />
+      <image
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-active-empty.png"
+        style="width: 106rpx; height: 82rpx"
+      />
       <view style="margin-top: 8rpx">您的城市暂时无活动，敬请期待</view>
     </view>
 
@@ -122,7 +154,10 @@
           <view class="group-left">
             <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
             <view v-else class="quesheng">
-              <image :src="activequesheng" class="activequesheng" />
+              <image
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/activequesheng.png"
+                class="activequesheng"
+              />
               <view class="queshengText">暂无活动图</view>
             </view>
           </view>
@@ -151,7 +186,10 @@
         <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
           <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
           <view v-else class="quesheng">
-            <image :src="activequesheng" class="activequesheng" />
+            <image
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/activequesheng.png"
+              class="activequesheng"
+            />
             <view class="queshengText">暂无活动图</view>
           </view>
 
@@ -188,8 +226,6 @@
 import { ref, reactive } from 'vue'
 import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useLocationStore } from '@/stores'
-import activequesheng from '@/assets/images/activequesheng.png'
-import SelectIcon from '@/assets/images/select.svg'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
 import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
 import { debounce } from '@/utils/common'

@@ -3,7 +3,13 @@
     <navigationBar :background="'transparent'">
       <template>
         <view class="back">
-          <image class="left_icon_back" mode="widthFix" src="@/assets/images/back.svg" @click="goBack"> </image>
+          <image
+            class="left_icon_back"
+            mode="widthFix"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back.svg"
+            @click="goBack"
+          >
+          </image>
           <view class="title">
             {{ navTitle }}
           </view>
@@ -17,7 +23,11 @@
           <view class="name">{{ agencyData.agencyName }}</view>
           <view class="address">
             <view class="icon">
-              <image class="img" src="@/assets/images/address_icon.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">
               {{ agencyData.storeAddress }}

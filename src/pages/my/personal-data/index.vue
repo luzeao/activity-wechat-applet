@@ -40,16 +40,30 @@
     <view class="popup-wrapper">
       <view class="header-box">
         <view class="title">选择性别</view>
-        <image class="close" src="@/assets/images/close.svg" mode="widthFix" />
+        <image
+          class="close"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
+          mode="widthFix"
+        />
       </view>
       <view class="body-box">
         <view class="item-box bottom-solid" @click="changeGender(true)">
           <view class="label"> 男 </view>
-          <image class="selected" v-if="accountInfo.gender" src="@/assets/images/selected.svg" mode="widthFix" />
+          <image
+            class="selected"
+            v-if="accountInfo.gender"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/selected.svg"
+            mode="widthFix"
+          />
         </view>
         <view class="item-box" @click="changeGender(false)">
           <view class="label"> 女 </view>
-          <image class="selected" v-if="!accountInfo.gender" src="@/assets/images/selected.svg" mode="widthFix" />
+          <image
+            class="selected"
+            v-if="!accountInfo.gender"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/selected.svg"
+            mode="widthFix"
+          />
         </view>
       </view>
     </view>

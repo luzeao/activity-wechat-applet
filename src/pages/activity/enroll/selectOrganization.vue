@@ -34,7 +34,7 @@
       </view>
     </scroll-view>
     <view v-else class="empty">
-      <image class="empty-image" src="@/assets/my/class-empty.png" />
+      <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/class-empty.png" />
       <view class="empty-text">暂无商家</view>
     </view>
 
@@ -49,7 +49,11 @@
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
             <view class="icon">
-              <image class="img" src="@/assets/images/selectedOrganization.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/selectedOrganization.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">已选 {{ selectMerchantList.length }} / {{ courseNum }}</view>
           </view>
@@ -71,7 +75,10 @@
         v-if="isNotEmpty(selectMerchantList)"
       />
       <view v-else class="select-empty">
-        <image class="empty-image" src="@/assets/my/group-active-empty.png" />
+        <image
+          class="empty-image"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-active-empty.png"
+        />
         <view class="empty-text">暂无已选商家</view>
       </view>
     </view>

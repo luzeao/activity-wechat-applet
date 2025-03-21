@@ -3,7 +3,11 @@
     <CostomVideo :src="activityInfo.backgroundMusic" />
 
     <view class="banner">
-      <image class="img" src="@/assets/activity/voteBanner.svg" mode="widthFix" />
+      <image
+        class="img"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/voteBanner.svg"
+        mode="widthFix"
+      />
       <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
     </view>
     <!-- 投票排名区域 -->
@@ -22,9 +26,24 @@
           @click="handlegodetail(item)"
         >
           <view class="cardBg">
-            <image class="img" src="@/assets/activity/first.svg" mode="widthFix" v-if="index === 0" />
-            <image class="img" src="@/assets/activity/second.svg" mode="widthFix" v-else-if="index === 1" />
-            <image class="img" src="@/assets/activity/third.svg" mode="widthFix" v-else-if="index === 2" />
+            <image
+              class="img"
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/first.svg"
+              mode="widthFix"
+              v-if="index === 0"
+            />
+            <image
+              class="img"
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/second.svg"
+              mode="widthFix"
+              v-else-if="index === 1"
+            />
+            <image
+              class="img"
+              src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/third.svg"
+              mode="widthFix"
+              v-else-if="index === 2"
+            />
           </view>
           <view class="noun"> 第{{ index + 1 }}名 </view>
           <view class="avatar">
@@ -58,10 +77,18 @@
     <uni-popup ref="successPopup" type="center">
       <view class="successPopup">
         <view class="close" @click="successPopup.close()">
-          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+          <image
+            class="img"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
+            mode="widthFix"
+          />
         </view>
         <view class="goodsImg">
-          <image class="img" src="@/assets/activity/success.svg" mode="widthFix" />
+          <image
+            class="img"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/success.svg"
+            mode="widthFix"
+          />
         </view>
         <view class="title">投票成功</view>
         <view class="button" @click="successPopup.close()"> 继续投票 </view>
@@ -76,7 +103,7 @@
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
-        src="@/assets/images/closeBag.svg"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/closeBag.svg"
         mode="widthFix"
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
@@ -242,7 +269,6 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
   getVoteList(activityId)
   getVoteChance(activityId)
   try {
-    
     const data = await getVotingActivityInfoAPI(activityId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -252,7 +278,6 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-    
   } catch (err: any) {
     uni.showToast({
       title: err?.msg || '网络错误，换个网络试试',

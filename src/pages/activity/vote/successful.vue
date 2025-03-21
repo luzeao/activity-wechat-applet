@@ -5,7 +5,7 @@
       <text class="title">支付成功</text>
 
       <view class="success-icon">
-        <image src="@/assets/images/success.png" mode="aspectFit"></image>
+        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/success.png" mode="aspectFit"></image>
       </view>
 
       <button class="primary-btn" @tap="viewRecord">继续投票</button>

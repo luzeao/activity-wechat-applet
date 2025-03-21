@@ -61,7 +61,7 @@
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
       <view class="empty-state" v-if="isEmptyRecord">
-        <image class="empty-image" :src="emptyImg" />
+        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/sub-empty.png" />
         <text class="empty-text">{{ emptyText }}</text>
       </view>
     </scroll-view>
@@ -75,7 +75,6 @@ import { SelectorTypeEnums } from '@/types/enums.d'
 import { isEmpty, formatterAmount, handleFirstCharacter } from '@/utils/common'
 import { SelectorOptionItemResponse } from '@/https/component/index.d'
 import { getSelectorOptionsAPI } from '@/https/component'
-import emptyImg from '@/assets/my/sub-empty.png'
 import { getMpExpertCommissionRecordAPI } from '@/https/expert'
 import { SearchMpExpertCommissionRecordRequest, MpExpertCommissionRecordResponse } from '@/https/expert/index.d'
 

@@ -2,11 +2,19 @@
   <view :class="['calendar', { active }]">
     <view class="header">
       <view class="prev icon" @click="prevMonth">
-        <image class="img" src="@/assets/images/prev.svg" mode="widthFix" />
+        <image
+          class="img"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/prev.svg"
+          mode="widthFix"
+        />
       </view>
       <text class="text">{{ currentYear }}年{{ currentMonth + 1 }}月</text>
       <view class="next icon" @click="nextMonth">
-        <image class="img" src="@/assets/images/next.svg" mode="widthFix" />
+        <image
+          class="img"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/next.svg"
+          mode="widthFix"
+        />
       </view>
     </view>
     <view class="weekdays">

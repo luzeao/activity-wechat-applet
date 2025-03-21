@@ -3,7 +3,7 @@
     <image class="image-box" :src="avatarUrl" v-if="avatarUrl" mode="aspectFill" />
     <view class="default-avatar" v-else>
       <view class="text">{{ nameAvatar }}</view>
-      <image class="camera-icon" :src="AvatarBg" />
+      <image class="camera-icon" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/avatar-bg.png" />
     </view>
   </button>
 </template>
@@ -12,7 +12,6 @@
 import { computed } from 'vue'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
-import AvatarBg from '@/assets/images/avatar-bg.png'
 
 const props = defineProps<{
   nickName: string

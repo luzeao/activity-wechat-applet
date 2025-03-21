@@ -2,7 +2,12 @@
   <navigationBar :background="'transparent'">
     <template>
       <view class="custom-navigation-bar">
-        <image class="left_icon_back" mode="widthFix" src="@/assets/images/back.svg" @click="prevPage"></image>
+        <image
+          class="left_icon_back"
+          mode="widthFix"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back.svg"
+          @click="prevPage"
+        ></image>
         <view class="title"> 钱包 </view>
       </view>
     </template>
@@ -13,7 +18,15 @@
         <view class="balance">
           <view class="label" @click="toggleViewAmount">
             提现余额(元)
-            <image class="icon" :src="isViewAmount ? viewImg : hideImg" mode="widthFix" />
+            <image
+              class="icon"
+              :src="
+                isViewAmount
+                  ? 'https://oss.qieziyk.com/project/customer-wechat-applet/images/viewNum.svg'
+                  : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hideNum.svg'
+              "
+              mode="widthFix"
+            />
           </view>
           <view class="value">
             {{ walletInfo.usableAmount }}
@@ -60,8 +73,7 @@
 import { ref, reactive, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import viewImg from '@/assets/images/viewNum.svg'
-import hideImg from '@/assets/images/hideNum.svg'
+
 import { navigateToPage, formatterAmount } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { getMpExpertWalletInfoAPI, getMpExpertDailyRewardRecordAPI } from '@/https/expert'

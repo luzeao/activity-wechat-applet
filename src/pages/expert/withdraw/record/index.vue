@@ -41,7 +41,7 @@
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
       <view class="empty-state" v-if="isEmptyRecord">
-        <image class="empty-image" :src="emptyImg" />
+        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/drawal-empty.png" />
         <text class="empty-text">暂无提现记录</text>
       </view>
     </scroll-view>
@@ -51,7 +51,6 @@
 <script setup lang="ts">
 import { computed, ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import emptyImg from '@/assets/my/drawal-empty.png'
 import { Paging } from '@/https/index.d'
 import { isEmpty, formatterAmount } from '@/utils/common'
 import { ExpertRewardSettlementRecordResponse } from '@/https/expert/index.d'
@@ -187,10 +186,8 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
         mchId: mchId,
         appId: appId,
         package: packageInfo,
-        success: (res) => {
-        },
-        fail: (res) => {
-        },
+        success: (res) => {},
+        fail: (res) => {},
         complete: (res: any) => {
           loadExpertRewardSettlementRecord(true)
         },

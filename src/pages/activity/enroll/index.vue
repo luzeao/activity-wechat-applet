@@ -21,7 +21,11 @@
         </swiper>
 
         <view v-else style="height: 488rpx; width: 100%">
-          <image src="@/assets/images/lack.svg" class="bgcimg" style="width: 100%; height: 100%"></image>
+          <image
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/lack.svg"
+            class="bgcimg"
+            style="width: 100%; height: 100%"
+          ></image>
         </view>
       </view>
 
@@ -61,7 +65,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="@/assets/activity/shouye_icon.png" class="img" />
+          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/shouye_icon.png" class="img" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -91,7 +95,7 @@
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
-        src="@/assets/images/closeBag.svg"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/closeBag.svg"
         mode="widthFix"
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
@@ -100,19 +104,31 @@
     <uni-popup ref="sharePopup" type="center">
       <view class="sharePopup">
         <view class="close" @click="sharePopup.close()">
-          <image class="img" src="@/assets/images/close.svg" mode="widthFix" />
+          <image
+            class="img"
+            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
+            mode="widthFix"
+          />
         </view>
         <view class="title"> 分享至 </view>
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image class="img" src="@/assets/images/pyq.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pyq.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image class="img" src="@/assets/images/timeLine.svg" mode="widthFix" />
+              <image
+                class="img"
+                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg"
+                mode="widthFix"
+              />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -137,15 +153,6 @@
 
 <script setup lang="ts">
 import { onShow, onLoad, onShareAppMessage, onShareTimeline, onHide, onUnload, onBackPress } from '@dcloudio/uni-app'
-import shijian from '@/assets/activity/shijian.png'
-import time from '@/assets/activity/time.png'
-import money from '@/assets/activity/money.png'
-import people from '@/assets/activity/people.png'
-import leader from '@/assets/activity/leader.png'
-import phone from '@/assets/activity/phone.png'
-import address from '@/assets/activity/address.png'
-import organization from '@/assets/images/organization.svg'
-import course from '@/assets/images/course.svg'
 import { computed, onUnmounted, ref } from 'vue'
 import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
@@ -345,7 +352,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     uni.showLoading({
       title: '加载中...',
     })
-    
+
     const data = await getRegistrationActivityInfoAPI(activityId, shareRecordId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -355,7 +362,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
-    
+
     handleGetBannerPictures(activityId)
     handleGetPictures(activityId)
     uni.hideLoading()
@@ -411,37 +418,37 @@ const activityInfoList = computed((): IDescItem[] => {
   } = activityInfo.value
   const list = [
     {
-      icon: shijian,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/shijian.png',
       label: '活动时间',
       name: activityDate,
     },
     {
-      icon: time,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/time.png',
       label: '活动报名截至时间',
       name: deadlineTime,
     },
     {
-      icon: money,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/money.png',
       label: '活动费用',
       name: '￥' + activityPrice + '元/人',
     },
     {
-      icon: people,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/people.png',
       label: '活动人数',
       name: platformed ? '不限' : !limitedQuota ? '不限' : activityQuota + '人',
     },
     {
-      icon: leader,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/leader.png',
       label: '活动负责人',
       name: activityDirector,
     },
     {
-      icon: phone,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/phone.png',
       label: '活动负责人电话',
       name: directorPhoneNumber,
     },
     {
-      icon: address,
+      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/address.png',
       label: '活动地址',
       name: activityAddress,
     },
@@ -451,12 +458,12 @@ const activityInfoList = computed((): IDescItem[] => {
       ...list.splice(0, 3),
       {
         label: '',
-        icon: organization,
+        icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/address.png',
         name: '任选' + optionalMerchantQuantity + '家机构',
       },
       {
         label: '',
-        icon: course,
+        icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/images/course.svg',
         name: '每家机构提供' + merchantCourseQuantity + '节课程',
       },
     ]

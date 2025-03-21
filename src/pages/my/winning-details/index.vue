@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <image class="empty-image" :src="emptyImg" />
+        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/prize-empty.png" />
         <text class="empty-text">暂无中奖记录~</text>
       </view>
       <view v-else>
@@ -42,7 +42,11 @@
             <view class="storeImg">
               <image
                 class="img"
-                :src="item.activityCoverPictureUrl ? item.activityCoverPictureUrl : hotquesheng"
+                :src="
+                  item.activityCoverPictureUrl
+                    ? item.activityCoverPictureUrl
+                    : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
+                "
                 mode="aspectFill"
               />
             </view>
@@ -50,7 +54,11 @@
               <view class="goods-title">{{ item.prizeName }}</view>
               <!-- <view class="price"> ¥ {{ item.activityPrice }} </view> -->
               <view class="location">
-                <image src="@/assets/images/address_icon.svg" mode="widthFix" class="icon" />
+                <image
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
+                  mode="widthFix"
+                  class="icon"
+                />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
               <view class="time">失效时间：{{ item.prizeExpireDate }}</view>
@@ -59,14 +67,18 @@
               <view class="text"> 更多活动 </view>
 
               <view class="icon">
-                <image class="img" src="@/assets/images/right_puple.svg" mode="widthFix"></image>
+                <image
+                  class="img"
+                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/right_puple.svg"
+                  mode="widthFix"
+                ></image>
               </view>
             </view>
           </view>
           <!-- <view class="other">
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
-                <image class="img" src="@/assets/images/findMore.svg" mode="widthFix" />
+                <image class="img" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/findMore.svg" mode="widthFix" />
               </view>
               <view class="text">查看更多活动</view>
             </view>
@@ -91,8 +103,6 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
 import UQRCode from 'uqrcodejs'
-import hotquesheng from '@/assets/images/hotquesheng.svg'
-import emptyImg from '@/assets/my/prize-empty.png'
 import {
   getCustomerActivityRaffleWinningRecordAPI,
   getCustomerActivityRaffleWinningRecordInfoAPI,
