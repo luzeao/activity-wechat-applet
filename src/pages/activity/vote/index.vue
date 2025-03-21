@@ -242,6 +242,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
   getVoteList(activityId)
   getVoteChance(activityId)
   try {
+    wx.showNavigationBarLoading()
     const data = await getVotingActivityInfoAPI(activityId)
     if (isEmpty(data)) {
       return activityNotExistHandler()
@@ -251,6 +252,7 @@ const loadActivityInfo = async (activityId: number, shareRecordId: number) => {
     wx.setNavigationBarTitle({
       title: data.activityTitle,
     })
+    wx.hideNavigationBarLoading()
   } catch (err: any) {
     uni.showToast({
       title: err?.msg || '网络错误，换个网络试试',

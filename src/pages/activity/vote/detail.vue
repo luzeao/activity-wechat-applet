@@ -152,13 +152,15 @@ const shareData = reactive({
   path: '',
   imageUrl: '',
 })
-const playerId = ref<number>(null as number)
+const playerId = ref<number>()
 const getVotePlayerDetail = async () => {
+  wx.showNavigationBarLoading()
   playerInfo.value = await getVotingActivityPlayerInfoAPI(playerId.value)
   const { playerName } = playerInfo.value
   wx.setNavigationBarTitle({
     title: playerName,
   })
+  wx.hideNavigationBarLoading()
 }
 const activityId = ref<number>()
 const remainVotes = ref(0)
