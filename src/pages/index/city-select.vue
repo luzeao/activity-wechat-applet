@@ -439,6 +439,7 @@ defineExpose({
   }
 
   .index-search-input {
+    width: 100%;
     .input {
       font-size: 24rpx;
     }
