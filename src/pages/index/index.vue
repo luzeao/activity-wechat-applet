@@ -185,7 +185,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive } from 'vue'
+import { ref, reactive } from 'vue'
 import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useLocationStore } from '@/stores'
 import activequesheng from '@/assets/images/activequesheng.png'
@@ -203,16 +203,7 @@ const { getLocation, userLocation } = useLocationStore()
 const changIndex = (e: any) => {
   swiperCurrentIndex.value = e.detail.current
 }
-// watch(
-//   listMode,
-//   (value) => {
-//     if (value === 'masonry') {
-//       masonryRecordList.value = handleArr(recordItems.value)
-//       masonryRecommendList.value = handleArr(recommendList.value)
-//     }
-//   },
-//   { deep: true, immediate: true },
-// )
+
 const onClickCity = () => {
   uni.navigateTo({
     url: '/pages/index/city-select',
@@ -264,6 +255,7 @@ const getRecordItems = async (flag = false) => {
     pageIndex.value = 1
     isLoad.value = false
     recordItems.value = []
+    masonryRecordList.value = []
   }
   isRecommend.value = false
   isLoad.value = false
@@ -274,8 +266,6 @@ const getRecordItems = async (flag = false) => {
     keyword: keyword.value,
     cityId: currentCityId.value,
   })
-
-  // isLoading.value = false
   uni.hideLoading()
   if (total <= 0) {
     isRecommend.value = true
@@ -295,6 +285,7 @@ const getRecommendList = async (flag = false) => {
   if (flag) {
     pageIndex.value = 1
     recommendList.value = []
+    masonryRecommendList.value = []
     isLoad.value = false
   }
   const { items, finished } = await getRecommendActivityRecordAPI({
@@ -311,11 +302,8 @@ const getRecommendList = async (flag = false) => {
 
 const onKeyInput = (e: any) => {
   keyword.value = e.detail.value
-  if (isRecommend.value) {
-    getRecommendList(true)
-  } else {
-    getRecordItems(true)
-  }
+
+  getRecordItems(true)
 }
 
 const getBanner = async () => {
@@ -347,6 +335,8 @@ const handleArr = (arr: any) => {
 }
 
 onReachBottom(() => {
+  console.log('onReachBottom', isRecommend.value)
+
   if (isRecommend.value) {
     if (!isLoad.value) {
       pageIndex.value++
@@ -388,7 +378,7 @@ onPullDownRefresh(() => {
   }
   setTimeout(() => {
     uni.stopPullDownRefresh()
-  }, 1000)
+  }, 500)
 })
 onShow(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
