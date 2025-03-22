@@ -430,7 +430,7 @@ const activityInfoList = computed((): IDescItem[] => {
     {
       icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/money.png',
       label: '活动费用',
-      name: '￥' + activityPrice + '元/人',
+      name: activityPrice ? '￥' + activityPrice + '元/人' : '**元/人',
     },
     {
       icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/people.png',

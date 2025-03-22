@@ -17,3 +17,9 @@ export interface HomeBannerRecordResponse {
    */
   jumpPage: string
 }
+interface HomeBannerRecordRequest {
+  /**
+   * 城市id
+   */
+  cityId?: number
+}

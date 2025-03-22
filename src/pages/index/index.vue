@@ -345,7 +345,7 @@ const onKeyInput = (e: any) => {
 }
 
 const getBanner = async () => {
-  const { items } = await getHomeBannerRecordAPI()
+  const { items } = await getHomeBannerRecordAPI({ cityId: currentCityId.value })
   bannerList.value = items
 }
 const nextPage = (item: any) => {
