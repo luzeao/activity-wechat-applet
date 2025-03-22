@@ -137,10 +137,7 @@
     </view>
     <!-- <image class="cityEmpty" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/indexEmpty.svg" mode="widthFix" v-else /> -->
     <view class="cityEmpty" v-else>
-      <image
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-active-empty.png"
-        style="width: 106rpx; height: 82rpx"
-      />
+      <image :src="localImageUrl('my/group-active-empty.png?12354')" style="width: 106rpx; height: 82rpx" />
       <view style="margin-top: 8rpx">您的城市暂时无活动，敬请期待</view>
     </view>
 
@@ -228,7 +225,7 @@ import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, o
 import { useLocationStore } from '@/stores'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
 import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
-import { debounce } from '@/utils/common'
+import { debounce, localImageUrl } from '@/utils/common'
 const navBarHeight = ref(0)
 const swiperCurrentIndex = ref(0)
 const recommendList = ref<any>([]) //推荐活动列表

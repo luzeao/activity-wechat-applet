@@ -110,6 +110,11 @@ export const isEquals = (v1: any, v2: any): boolean => {
   return v1 === v2 || (v1 !== null && v1 !== undefined && v1 === v2)
 }
 
+/**
+ * 判断参数的boolean状态
+ * @param value 参数值
+ * @returns
+ */
 export const parseBoolean = (value: string): boolean => {
   if (isEmpty(value)) {
     return false
@@ -294,6 +299,23 @@ export function debounce<T extends (...args: any[]) => any>(
         }, wait)
       }
     })
+  }
+}
+
+/**
+ * 加载网络图片
+ * @param path 图片路径
+ * @returns
+ */
+export const localImageUrl = (path: string): string | null => {
+  if (isEmpty(path)) {
+    return null
+  }
+  const baseUrl = import.meta.env.VITE_PROJECT_RESOURCES_BASE_URL
+  if (path.startsWith('/')) {
+    return baseUrl + path
+  } else {
+    return `${baseUrl}/${path}`
   }
 }
 
