@@ -6,9 +6,23 @@
       <div class="button-box">
         <div class="tips">
           <span>
-            点击<span class="mark-flag">{{ viewData.btnText }}</span> 即表示您已阅读并同意<span class="mark-flag"
-              >《用户协议》</span
-            >及<span class="mark-flag">《隐私协议》</span>
+            点击<span class="mark-flag">{{ viewData.btnText }}</span>
+            即表示您已阅读并同意
+            <span
+              class="mark-flag"
+              @click="navigateToPath('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
+            >
+              《用户协议》
+            </span>
+            及
+            <span
+              class="mark-flag"
+              @click="
+                navigateToPath('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')
+              "
+            >
+              《隐私协议》
+            </span>
           </span>
         </div>
         <button class="signin-btn" v-if="viewData.isSignIn" @click="handleWxLogin">{{ viewData.btnText }}</button>
@@ -42,7 +56,16 @@ const emits = defineEmits<{
   (e: 'onAuthorizeFailed', value: { errCode: number; errMsg: string }): void
   (e: 'onClosed'): void
 }>()
-
+/**
+ * 跳转页面
+ * @param title 页面标题
+ * @param src 页面地址
+ */
+const navigateToPath = (title: string, src: string) => {
+  uni.navigateTo({
+    url: `/pages/my/systemsetting/outLine?title=${title}&src=${src}`,
+  })
+}
 /**
  * 页面显示数据
  */
