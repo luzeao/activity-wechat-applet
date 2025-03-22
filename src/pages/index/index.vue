@@ -409,6 +409,7 @@ onShareTimeline(() => {
   }
 })
 onPullDownRefresh(() => {
+  getBanner()
   if (isRecommend.value) {
     getRecommendList(true)
   } else {
