@@ -8,7 +8,7 @@
           <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
         </view>
         <view class="avatar" v-else>
-          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/index/bgc.png" mode="aspectFill"></image>
+          <image :src="localImageUrl('index/bgc.png')" mode="aspectFill"></image>
           <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
@@ -16,7 +16,7 @@
             <view class="title">{{ userInfo?.nickName }}</view>
             <view class="descs" v-if="userInfo?.promoter">
               <image
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/vip.png"
+                :src="localImageUrl('images/vip.png')"
                 mode="aspectFit"
                 style="width: 28rpx; height: 28rpx"
               ></image>
@@ -30,11 +30,7 @@
         </view>
 
         <view class="scan-btn" @click="handleWxScanCode">
-          <image
-            style="width: 40rpx; height: 40rpx"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/index/scan.png"
-            mode="aspectFit"
-          ></image>
+          <image style="width: 40rpx; height: 40rpx" :src="localImageUrl('index/scan.png')" mode="aspectFit"></image>
         </view>
       </view>
 
@@ -104,7 +100,7 @@
 import { ref, computed } from 'vue'
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import { isNotEmpty, navigateToPage } from '@/utils/common'
+import { isNotEmpty, navigateToPage, localImageUrl } from '@/utils/common'
 
 const accountStore = useAccountStore()
 
@@ -158,22 +154,22 @@ interface IPageMenu {
 const expertMenuItems: IPageMenu[] = [
   {
     name: '平台活动',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/pintai.svg',
+    icon: localImageUrl('icons/pintai.svg'),
     path: '/pages/expert/activity/index',
   },
   {
     name: '分享记录',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/fenxiang.svg',
+    icon: localImageUrl('icons/fenxiang.svg'),
     path: '/pages/expert/activity/share/index',
   },
   {
     name: '我的钱包',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/wendang.svg',
+    icon: localImageUrl('icons/wendang.svg'),
     path: '/pages/expert/wallet/index',
   },
   {
     name: '帮助文档',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/icons/bangzhu.svg',
+    icon: localImageUrl('icons/bangzhu.svg'),
     path: '/pages/expert/register/index',
   },
 ]
@@ -184,22 +180,22 @@ const expertMenuItems: IPageMenu[] = [
 const commonMenuItems: IPageMenu[] = [
   {
     name: '拼团记录',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    icon: localImageUrl('index/pt.svg'),
     path: '/pages/my/group-details/index',
   },
   {
     name: '报名记录',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/bm.svg',
+    icon: localImageUrl('index/bm.svg'),
     path: '/pages/my/voting-details/index',
   },
   {
     name: '中奖记录',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/zj.svg',
+    icon: localImageUrl('index/zj.svg'),
     path: '/pages/my/winning-details/index',
   },
   {
     name: '订单记录',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/dd.svg',
+    icon: localImageUrl('index/dd.svg'),
     path: '/pages/my/order-details/index',
   },
 ]
@@ -210,17 +206,17 @@ const commonMenuItems: IPageMenu[] = [
 const basicMenuItems: IPageMenu[] = [
   {
     name: '个人资料',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/gr.png',
+    icon: localImageUrl('index/gr.png'),
     path: '/pages/my/personal-data/index',
   },
   {
     name: '课程表',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/kcb.png',
+    icon: localImageUrl('index/kcb.png'),
     path: '/pages/class-table/index',
   },
   {
     name: '系统设置',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/xt.png',
+    icon: localImageUrl('index/xt.png'),
     path: '/pages/my/systemsetting/index',
     isAuth: false,
   },

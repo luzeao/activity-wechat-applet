@@ -5,7 +5,7 @@
       <text class="title">支付成功</text>
 
       <view class="success-icon">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/success.png" mode="aspectFit"></image>
+        <image :src="localImageUrl('images/success.png')" mode="aspectFit"></image>
       </view>
 
       <button class="primary-btn" @tap="viewRecord">继续投票</button>
@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { localImageUrl } from '@/utils/common'
 const text = ref('继续投票')
 onLoad((options: any) => {
   text.value = options.text || '继续投票'

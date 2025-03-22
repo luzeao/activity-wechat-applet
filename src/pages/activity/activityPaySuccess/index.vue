@@ -2,24 +2,15 @@
   <navigationBar background="#fff">
     <template>
       <view class="back">
-        <image
-          class="left_icon_back"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back-icon-black.png"
-          @click="back"
-        >
-        </image>
+        <image class="left_icon_back" :src="localImageUrl('images/back-icon-black.png')" @click="back"> </image>
         <view class="title"> 支付结果 </view>
       </view>
     </template>
   </navigationBar>
   <div class="page">
     <view class="successIcon">
-      <image
-        class="img"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/paySuccess.png"
-        v-if="Number(status) === 1"
-      />
-      <image class="img" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/payfail.png" v-else />
+      <image class="img" :src="localImageUrl('images/paySuccess.png')" v-if="Number(status) === 1" />
+      <image class="img" :src="localImageUrl('images/payfail.png')" v-else />
     </view>
     <view :class="['payStatus', `type_${status}`]"> {{ Number(status) === 1 ? '支付成功' : '支付失败' }} </view>
     <view class="actions">
@@ -34,6 +25,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { localImageUrl } from '@/utils/common'
 const activityType = ref('')
 const status = ref()
 

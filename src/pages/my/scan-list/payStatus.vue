@@ -1,12 +1,8 @@
 <template>
   <div class="page">
     <view class="successIcon">
-      <image
-        class="img"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/paySuccess.png"
-        v-if="Number(status) === 1"
-      />
-      <image class="img" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/payfail.png" v-else />
+      <image class="img" :src="localImageUrl('images/paySuccess.png')" v-if="Number(status) === 1" />
+      <image class="img" :src="localImageUrl('images/payfail.png')" v-else />
     </view>
     <view :class="['payStatus', `type_${status}`]"> {{ Number(status) === 1 ? '支付成功' : '支付失败' }} </view>
 
@@ -17,6 +13,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { localImageUrl } from '@/utils/common'
 const status = ref(1)
 const toDetail = () => {
   uni.reLaunch({

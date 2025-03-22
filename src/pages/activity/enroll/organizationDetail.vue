@@ -7,7 +7,7 @@
       <view class="title">
         <view class="agencyName">{{ organizationDetailInfo.agencyName }}</view>
         <view class="callBtn" v-if="isAllowContact" @click="callMerchant">
-          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/call-icon-fff.png" class="img" />
+          <image :src="localImageUrl('icons/call-icon-fff.png')" class="img" />
           联系商家
         </view>
       </view>
@@ -16,7 +16,7 @@
           <view class="name">{{ item.storeName }}</view>
           <view class="address">
             <view class="icon">
-              <image class="img" src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg" />
+              <image class="img" :src="localImageUrl('images/address_icon.svg')" />
             </view>
 
             <view class="area">
@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
-import { isNotEmpty, parseBoolean } from '@/utils/common'
+import { isNotEmpty, parseBoolean, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 

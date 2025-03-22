@@ -11,18 +11,8 @@
           </swiper-item>
         </swiper>
         <view class="banner">
-          <image
-            class="bg"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/time_bg.svg"
-            mode="widthFix"
-            v-if="newTime.time >= 0"
-          />
-          <image
-            class="bg"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/time_bg_no.svg"
-            mode="widthFix"
-            v-else
-          />
+          <image class="bg" :src="localImageUrl('images/time_bg.svg')" mode="widthFix" v-if="newTime.time >= 0" />
+          <image class="bg" :src="localImageUrl('images/time_bg_no.svg')" mode="widthFix" v-else />
           <view class="bannerTag">
             <view class="info">
               <view class="peopleNum"> {{ activityInfo.requiredQuantity }}人成团 </view>
@@ -63,11 +53,7 @@
             </view>
           </view>
           <view class="address">
-            <image
-              class="icon"
-              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-              mode="widthFix"
-            />
+            <image class="icon" :src="localImageUrl('images/address_icon.svg')" mode="widthFix" />
             <view class="text">{{ activityInfo.activityAddress }}</view>
           </view>
         </view>
@@ -77,11 +63,7 @@
             <view class="title">这些人已拼，快快参与吧</view>
             <view class="findMore">
               查看全部
-              <image
-                class="icon"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/right.svg"
-                mode="widthFix"
-              />
+              <image class="icon" :src="localImageUrl('images/right.svg')" mode="widthFix" />
             </view>
           </view>
           <view class="list">
@@ -154,7 +136,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/shouye_icon.png" class="img" />
+          <image :src="localImageUrl('activity/shouye_icon.png')" class="img" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -201,7 +183,7 @@
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/closeBag.svg"
+        :src="localImageUrl('images/closeBag.svg')"
         mode="widthFix"
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
@@ -210,31 +192,19 @@
     <uni-popup ref="sharePopup" type="center">
       <view class="sharePopup">
         <view class="close" @click="sharePopup.close()">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
         </view>
         <view class="title"> 分享至 </view>
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pyq.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pyq.svg')" mode="widthFix" />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/timeLine.svg')" mode="widthFix" />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -302,7 +272,7 @@ import {
   GroupBuyingActivityShareInfoResponse,
 } from '@/https/activity/group.buying/index.d'
 import { activityIdHandler, activityNotExistHandler } from '../common'
-import { isEmpty, objectToQueryString } from '@/utils/common'
+import { isEmpty, objectToQueryString, localImageUrl } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
 

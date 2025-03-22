@@ -3,21 +3,13 @@
     <view class="header">
       <view class="address" @click="navigateToPage('/pages/index/city-select')">
         <view class="icon">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_2.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/address_2.svg')" mode="widthFix" />
         </view>
         <view class="text">{{ currentCityName }}</view>
       </view>
       <view class="search">
         <view class="icon">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/search_icon.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/search_icon.svg')" mode="widthFix" />
         </view>
         <input
           class="input"
@@ -44,11 +36,7 @@
               </view>
             </view>
             <view class="location">
-              <image
-                class="icon"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                mode="widthFix"
-              />
+              <image class="icon" :src="localImageUrl('images/address_icon.svg')" mode="widthFix" />
               <text class="text">{{ item.provinceCity }}</text>
             </view>
           </view>
@@ -56,21 +44,13 @@
         <view class="footer">
           <view class="poster btn" @click.stop="generateActivityPoster(item.activityId, item.canShared)">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pic.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pic.svg')" mode="widthFix" />
             </view>
             活动海报
           </view>
           <button class="share btn" open-type="share" hover-class="none" :id="item.activityId">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/share_2.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/share_2.svg')" mode="widthFix" />
             </view>
             分享
           </button>
@@ -78,7 +58,7 @@
       </view>
     </view>
     <view class="empty" v-else>
-      <image src="https://oss.qieziyk.com/project/customer-wechat-applet/default/active-empty.png" mode="scaleToFill" />
+      <image :src="localImageUrl('default/active-empty.png')" mode="scaleToFill" />
       <view class="text">暂无平台活动~</view>
     </view>
   </view>
@@ -86,7 +66,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { navigateToPage, toActivityInfo } from '@/utils/common'
+import { navigateToPage, toActivityInfo, localImageUrl } from '@/utils/common'
 import { useLocationStore } from '@/stores'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { getMpActivityRecordAPI } from '@/https/expert'

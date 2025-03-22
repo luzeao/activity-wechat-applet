@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/voting-empty.png" />
+        <image class="empty-image" :src="localImageUrl('my/voting-empty.png')" />
         <text class="empty-text">暂无报名记录~</text>
       </view>
       <view v-else>
@@ -49,9 +49,7 @@
               <image
                 class="img"
                 :src="
-                  item.activityCoverPictureUrl
-                    ? item.activityCoverPictureUrl
-                    : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
+                  item.activityCoverPictureUrl ? item.activityCoverPictureUrl : localImageUrl('images/hotquesheng.svg')
                 "
                 mode="aspectFill"
               />
@@ -60,11 +58,7 @@
               <view class="goods-title">{{ item.activityTitle }}</view>
               <view class="price"> ¥ {{ item.registrationFee }} </view>
               <view class="location">
-                <image
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                  mode="widthFix"
-                  class="icon"
-                />
+                <image :src="localImageUrl('images/address_icon.svg')" mode="widthFix" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
@@ -78,11 +72,7 @@
             <view class="time">活动时间：{{ item.activityDateTime }}</view>
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
-                <image
-                  class="img"
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/findMore.svg"
-                  mode="widthFix"
-                />
+                <image class="img" :src="localImageUrl('images/findMore.svg')" mode="widthFix" />
               </view>
               <view class="text">查看更多活动</view>
             </view>
@@ -97,6 +87,7 @@
 import { ref, onMounted, reactive } from 'vue'
 import { getCustomerActivityRegistrationRecordAPI } from '@/https/activity/registration'
 import { CustomerActivityRegistrationRecordResponse } from '@/https/activity/registration/index.d'
+import { localImageUrl } from '@/utils/common'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '未开始', '进行中', '已结束']

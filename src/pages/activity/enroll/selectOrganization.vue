@@ -34,7 +34,7 @@
       </view>
     </scroll-view>
     <view v-else class="empty">
-      <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/class-empty.png" />
+      <image class="empty-image" :src="localImageUrl('my/class-empty.png')" />
       <view class="empty-text">暂无商家</view>
     </view>
 
@@ -49,11 +49,7 @@
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/selectedOrganization.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/selectedOrganization.svg')" mode="widthFix" />
             </view>
             <view class="text">已选 {{ selectMerchantList.length }} / {{ courseNum }}</view>
           </view>
@@ -75,10 +71,7 @@
         v-if="isNotEmpty(selectMerchantList)"
       />
       <view v-else class="select-empty">
-        <image
-          class="empty-image"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-active-empty.png"
-        />
+        <image class="empty-image" :src="localImageUrl('my/group-active-empty.png')" />
         <view class="empty-text">暂无已选商家</view>
       </view>
     </view>
@@ -90,7 +83,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { payment, parseBoolean, isNotEmpty, isEmpty } from '@/utils/common'
+import { payment, parseBoolean, isNotEmpty, isEmpty, localImageUrl } from '@/utils/common'
 import { getActivityMerchantRecordAPI } from '@/https/activity'
 import {
   getCustomerActivityRegistrationStateAPI,

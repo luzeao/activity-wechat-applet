@@ -1,13 +1,13 @@
 <template>
   <view class="video" :style="{ top: top + 'rpx' }">
     <view class="video-box" v-if="isNotEmpty(src)" @click="changeStateMusic">
-      <image :class="['img', { active: musicActive }]" src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/music.png"> </image>
+      <image :class="['img', { active: musicActive }]" :src="localImageUrl('icons/music.png')"> </image>
       <view class="text">{{ musicActive ? '播放中' : '已暂停' }}</view>
     </view>
   </view>
 </template>
 <script lang="ts" setup>
-import { isNotEmpty } from '@/utils/common'
+import { isNotEmpty, localImageUrl } from '@/utils/common'
 import { onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({

@@ -11,11 +11,7 @@
           <view class="name">{{ options.agencyName + '-' + options.storeName }}</view>
           <view class="address">
             <view class="icon">
-              <image
-                class="icon"
-                mode="widthFix"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-              />
+              <image class="icon" mode="widthFix" :src="localImageUrl('images/address_icon.svg')" />
             </view>
             <view class="text"> {{ options.activityAddress }} </view>
           </view>
@@ -60,7 +56,7 @@ import {
 } from '@/https/activity/group.buying'
 import { involvedActivityRegistrationAPI } from '@/https/activity/registration'
 import { useAccountStore } from '@/stores'
-import { payment } from '@/utils/common'
+import { payment, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { computed } from 'vue'

@@ -4,12 +4,7 @@
     <navigationBar :background="'transparent'">
       <template>
         <view class="back">
-          <image
-            class="left_icon_back"
-            mode="widthFix"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back.svg"
-            @click="goBack"
-          >
+          <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back.svg')" @click="goBack">
           </image>
           <view class="title"> 活动详情 </view>
         </view>
@@ -18,15 +13,11 @@
     <CostomVideo :src="activityInfo.backgroundMusic" top="210" />
 
     <view class="bg">
-      <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/prize_bg.svg" mode="widthFix" />
+      <image class="img" :src="prize_bg.svg" mode="widthFix" />
     </view>
 
     <view class="trueTable">
-      <image
-        class="tBg"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/tureTable.svg"
-        mode="widthFix"
-      />
+      <image class="tBg" :src="localImageUrl('images/tureTable.svg')" mode="widthFix" />
       <view class="tableContainer" v-if="activityInfo">
         <view :class="['item', { active: currentIndex === index }]" v-for="(item, index) in prizeList" :key="index">
           <template v-if="index === 4">
@@ -47,19 +38,11 @@
     </view>
     <view class="actionsBtn">
       <view class="item" @click="toWinningPrize">
-        <image
-          class="icon"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/record.svg"
-          mode="widthFix"
-        />
+        <image class="icon" :src="localImageUrl('activity/record.svg')" mode="widthFix" />
         <view class="text"> 中奖记录 </view>
       </view>
       <view class="item" @click="handleShare">
-        <image
-          class="icon"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/share.svg"
-          mode="widthFix"
-        />
+        <image class="icon" :src="localImageUrl('activity/share.svg')" mode="widthFix" />
         <view class="text"> 邀请好友 </view>
       </view>
     </view>
@@ -85,14 +68,10 @@
       <uni-popup ref="popup" type="center" :animation="false">
         <view class="errorPopup" v-if="!winningval.winning">
           <view class="close" @click="openclose">
-            <image
-              class="img"
-              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-              mode="widthFix"
-            />
+            <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
           </view>
           <view class="goodsImg">
-            <image src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/errorImg.svg" class="img" />
+            <image :src="localImageUrl('activity/errorImg.svg')" class="img" />
           </view>
           <view class="title">很遗憾，未中奖</view>
           <view class="notice"> 这次未中奖!下次好运爆棚 </view>
@@ -100,11 +79,7 @@
         </view>
         <view class="successPopup" v-else>
           <view class="close" @click="openclose">
-            <image
-              class="img"
-              src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-              mode="widthFix"
-            />
+            <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
           </view>
           <view class="goodsImg">
             <image class="img" :src="winningval.prizePictureUrl" mode="widthFix" />
@@ -127,7 +102,7 @@
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/closeBag.svg"
+        :src="localImageUrl('images/closeBag.svg')"
         mode="widthFix"
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
@@ -136,31 +111,19 @@
     <uni-popup ref="sharePopup" type="center">
       <view class="sharePopup">
         <view class="close" @click="sharePopup.close()">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
         </view>
         <view class="title"> 分享至 </view>
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pyq.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pyq.svg')" mode="widthFix" />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/timeLine.svg')" mode="widthFix" />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -196,7 +159,7 @@ import {
   involvedPrizeDrawAPI,
 } from '@/https/activity/raffle'
 import { RaffleActivityInfoResponse } from '@/https/activity/raffle/index.d'
-import { isEmpty, objectToQueryString } from '@/utils/common'
+import { isEmpty, objectToQueryString, localImageUrl } from '@/utils/common'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { activityIdHandler, activityNotExistHandler } from '../common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'

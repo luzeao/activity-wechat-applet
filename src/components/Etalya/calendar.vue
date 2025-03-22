@@ -2,19 +2,11 @@
   <view :class="['calendar', { active }]">
     <view class="header">
       <view class="prev icon" @click="prevMonth">
-        <image
-          class="img"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/prev.svg"
-          mode="widthFix"
-        />
+        <image class="img" :src="localImageUrl('images/prev.svg')" mode="widthFix" />
       </view>
       <text class="text">{{ currentYear }}年{{ currentMonth + 1 }}月</text>
       <view class="next icon" @click="nextMonth">
-        <image
-          class="img"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/next.svg"
-          mode="widthFix"
-        />
+        <image class="img" :src="localImageUrl('images/next.svg')" mode="widthFix" />
       </view>
     </view>
     <view class="weekdays">
@@ -36,7 +28,7 @@
 <script lang="ts" setup>
 import { watch } from 'vue'
 import { ref, computed, defineProps } from 'vue'
-
+import { localImageUrl } from '@/utils/common'
 const emit = defineEmits(['selectDate'])
 
 const props = defineProps({

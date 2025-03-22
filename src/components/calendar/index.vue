@@ -4,11 +4,7 @@
     <view class="current-date" @click="$emit('changeWeek')">
       <view class="flex items-center" style="gap: 8rpx">
         <text>{{ currentDate.format('YYYY.MM') }}</text>
-        <image
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/select.svg"
-          mode="aspectFit"
-          style="width: 24rpx; height: 10rpx"
-        ></image>
+        <image :src="localImageUrl('images/select.svg')" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
       </view>
     </view>
     <!-- </picker> -->
@@ -68,6 +64,7 @@ import { ref, onMounted } from 'vue'
 import dayjs from 'dayjs'
 import updateLocale from 'dayjs/plugin/updateLocale'
 import { watch } from 'vue'
+import { localImageUrl } from '@/utils/common'
 
 dayjs.extend(updateLocale)
 dayjs.updateLocale('en', {

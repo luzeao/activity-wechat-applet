@@ -1,20 +1,20 @@
 <template>
   <view class="mask" v-if="showSharePopup" @click="closePopup">
     <view class="wechat-share-popup" @click="closePopup">
-      <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/wechat-share-popup.png" />
+      <image :src="localImageUrl('share-popup/wechat-share-popup.png')" />
     </view>
     <view class="top-mask" @click="closePopup">
       <view class="step-one">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/step-one.png" />
+        <image :src="localImageUrl('share-popup/step-one.png')" />
       </view>
       <view class="step-two" @click="closePopup">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/step-two.png" />
+        <image :src="localImageUrl('share-popup/step-two.png')" />
       </view>
       <view class="time-line" @click="closePopup">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/time-line-icon.png" />
+        <image :src="localImageUrl('share-popup/time-line-icon.png')" />
       </view>
       <view class="cursor" @click="closePopup">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/share-popup/cursour-icon.png" />
+        <image :src="localImageUrl('share-popup/cursour-icon.png')" />
       </view>
     </view>
   </view>
@@ -22,6 +22,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { localImageUrl } from '@/utils/common'
 
 const showSharePopup = ref(false)
 const showPopup = () => {

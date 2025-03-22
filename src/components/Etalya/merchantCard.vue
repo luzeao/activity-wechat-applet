@@ -11,8 +11,8 @@
           <image
             :src="
               isActive(item.agencyId, item.storeId)
-                ? 'https://oss.qieziyk.com/project/customer-wechat-applet/merchant/checkbox-active.png'
-                : 'https://oss.qieziyk.com/project/customer-wechat-applet/merchant/checkbox.png'
+                ? localImageUrl('merchant/checkbox-active.png')
+                : localImageUrl('merchant/checkbox.png')
             "
             class="image"
           />
@@ -30,11 +30,7 @@
               </view>
               <view class="actions" @click.stop="$emit('merchantDetail', item)" v-if="item.existedDetails">
                 简介
-                <image
-                  class="icon"
-                  mode="widthFix"
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/right.svg"
-                />
+                <image class="icon" mode="widthFix" :src="localImageUrl('images/right.svg')" />
               </view>
             </view>
             <view class="storeInfo">
@@ -47,16 +43,13 @@
             </view>
             <view class="address">
               <view class="address-icon">
-                <image
-                  class="img"
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                ></image>
+                <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
                 <view class="text">{{ item.storeAddress }}</view>
               </view>
 
               <view class="callBtn" @click="handleCall(item.phoneNumber)" v-if="item.allowContact">
                 <view class="text">联系商家</view>
-                <image src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/call-icon.png" class="icon" />
+                <image :src="localImageUrl('icons/call-icon.png')" class="icon" />
               </view>
             </view>
           </view>
@@ -68,7 +61,7 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-
+import { localImageUrl } from '@/utils/common'
 /**
  *  agencyId	            商家机构编号
     agencyLogoUrl	        商家机构Logo

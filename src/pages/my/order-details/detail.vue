@@ -14,11 +14,7 @@
           <view class="storeImg">
             <image
               class="img"
-              :src="
-                orderData.coverPictureUrl
-                  ? orderData.coverPictureUrl
-                  : 'https://oss.qieziyk.com/project/customer-wechat-applet//images/hotquesheng.svg'
-              "
+              :src="orderData.coverPictureUrl ? orderData.coverPictureUrl : localImageUrl('images/hotquesheng.svg')"
               mode="aspectFill"
             />
           </view>
@@ -32,7 +28,7 @@
           <view class="time">剩余支付时间：{{ getCountdownTime(orderData.paymentExpireTime) }}</view>
           <view class="actions">
             <view class="delete" @click.stop="deleteOrder()">
-              <image src="https://oss.qieziyk.com/project/customer-wechat-applet//icons/del-icon.png" />
+              <image :src="localImageUrl('icons/del-icon.png')" />
               删除
             </view>
             <view class="cancel" @click.stop="cancelOrder()"> 取消支付 </view>
@@ -46,7 +42,7 @@
         >
           <view class="payed" v-if="orderData.orderStateCode === 4"> 支付时间{{ orderData.transactionTime }} </view>
           <view class="cancel" @click.stop="deleteOrder(item)">
-            <image src="https://oss.qieziyk.com/project/customer-wechat-applet//icons/del-icon.png" class="icon" />
+            <image :src="localImageUrl('icons/del-icon.png')" class="icon" />
             删除
           </view>
         </view>
@@ -61,7 +57,7 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
-import { isEmpty, isNotEmpty, payment, navigateToPage } from '@/utils/common'
+import { isEmpty, isNotEmpty, payment, navigateToPage, localImageUrl } from '@/utils/common'
 import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {

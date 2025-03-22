@@ -3,21 +3,13 @@
     <view class="header">
       <view class="address" @click="navigateToPage('/pages/index/city-select')">
         <view class="icon">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_2.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/address_2.svg')" mode="widthFix" />
         </view>
         <view class="text">{{ currentCityName }}</view>
       </view>
       <view class="search">
         <view class="icon">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/search_icon.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/search_icon.svg')" mode="widthFix" />
         </view>
         <input
           class="input"
@@ -44,11 +36,7 @@
               </view>
             </view>
             <view class="location">
-              <image
-                class="icon"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                mode="widthFix"
-              />
+              <image class="icon" :src="localImageUrl('images/address_icon.svg')" mode="widthFix" />
               <text class="text">{{ item.provinceCity }}</text>
             </view>
           </view>
@@ -56,41 +44,25 @@
         <view class="footer">
           <view class="poster btn" @click.stop="generateActivityPoster(item.activityId, item.canShared)">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pic.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pic.svg')" mode="widthFix" />
             </view>
             活动海报
           </view>
           <button class="share btn" open-type="share" hover-class="none" :id="item.activityId" v-if="item.canShared">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/share_2.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/share_2.svg')" mode="widthFix" />
             </view>
             分享
           </button>
           <button class="share btn" hover-class="none" v-else @click.stop="showToastEvent('当前活动不可分享')">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/share_2.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/share_2.svg')" mode="widthFix" />
             </view>
             分享
           </button>
           <view class="share btn" @click.stop="showShareRecordPopup(item)">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/time.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/time.svg')" mode="widthFix" />
             </view>
             分享记录
           </view>
@@ -98,7 +70,7 @@
       </view>
     </view>
     <view class="empty" v-else>
-      <image src="https://oss.qieziyk.com/project/customer-wechat-applet/my/share-empty.png" />
+      <image :src="localImageUrl('my/share-empty.png')" />
       <view>还没有分享任何东西</view>
     </view>
   </view>
@@ -106,7 +78,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { navigateToPage, showToastEvent, toActivityInfo } from '@/utils/common'
+import { navigateToPage, showToastEvent, toActivityInfo, localImageUrl } from '@/utils/common'
 import { useLocationStore } from '@/stores'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'

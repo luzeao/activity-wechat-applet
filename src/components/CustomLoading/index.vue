@@ -11,11 +11,7 @@
     @scroll.stop.prevent="handlerPerventBubbling"
   >
     <view class="loading-wrapper">
-      <image
-        class="loading-icon"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/default/loading.gif"
-        mode="scaleToFill"
-      />
+      <image class="loading-icon" :src="localImageUrl('default/loading.gif')" mode="scaleToFill" />
       <view class="loading-tips">{{ loadingText }}</view>
     </view>
   </view>
@@ -23,6 +19,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import { localImageUrl } from '@/utils/common'
 const props = withDefaults(
   defineProps<{
     loading: boolean

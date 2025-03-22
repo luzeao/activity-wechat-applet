@@ -22,7 +22,7 @@
     >
       <!-- 添加空状态展示 -->
       <view v-if="!loading && groupList.length === 0" class="empty-state">
-        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/group-empty.png" />
+        <image class="empty-image" :src="localImageUrl('my/group-empty.png')" />
         <text class="empty-text">暂无拼团记录~</text>
       </view>
 
@@ -41,9 +41,7 @@
               <image
                 class="img"
                 :src="
-                  item.activityCoverPictureUrl
-                    ? item.activityCoverPictureUrl
-                    : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
+                  item.activityCoverPictureUrl ? item.activityCoverPictureUrl : localImageUrl('images/hotquesheng.svg')
                 "
                 mode="aspectFill"
               />
@@ -52,11 +50,7 @@
               <view class="goods-title">{{ item.activityTitle }}</view>
               <view class="price"> ¥ {{ item.activityPrice }} </view>
               <view class="location">
-                <image
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                  mode="widthFix"
-                  class="icon"
-                />
+                <image :src="localImageUrl('images/address_icon.svg')" mode="widthFix" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
@@ -83,21 +77,13 @@
             hover-class="none"
           >
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/share.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/share.svg')" mode="widthFix" />
             </view>
             <view class="text">立刻分享好友,一起成团</view>
           </button>
           <view class="findMore other" v-if="item.groupRecordStateCode === 3">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/findMore.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/findMore.svg')" mode="widthFix" />
             </view>
             <view class="text">查看更多活动</view>
           </view>
@@ -114,7 +100,7 @@ import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { getCustomerGroupBuyingActivityRecordAPI } from '@/https/activity/group.buying'
 import { CustomerGroupBuyingActivityRecordResponse } from '@/https/activity/group.buying/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
-
+import { localImageUrl } from '@/utils/common'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '待成团', '已成团', '未成团']

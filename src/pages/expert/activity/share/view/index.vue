@@ -15,11 +15,7 @@
       </view>
     </view>
     <view class="indexSearch">
-      <image
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/searchIndex.svg"
-        mode="widthFix"
-        class="icon"
-      ></image>
+      <image :src="localImageUrl('images/searchIndex.svg')" mode="widthFix" class="icon"></image>
       <view class="input">
         <input type="text" placeholder="关键字搜索" confirm-type="search" @input="inputHanlder" />
       </view>
@@ -34,7 +30,7 @@
       :refresher-triggered="refresherTriggered"
     >
       <view class="empty" v-if="isEmpty(shareRecordItems)">
-        <image src="https://oss.qieziyk.com/project/customer-wechat-applet/my/share-empty.png" />
+        <image :src="localImageUrl('my/share-empty.png')" />
         <view>{{ getEmptyText }}</view>
       </view>
       <view class="list" v-else>
@@ -61,7 +57,7 @@ import { getExpertShareViewRecordAPI } from '@/https/expert'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { ExpertShareViewRecordRequest, ExpertShareViewRecordResponse } from '@/https/expert/index.d'
-import { debounce, isEmpty } from '@/utils/common'
+import { debounce, isEmpty, localImageUrl } from '@/utils/common'
 
 interface IShareSummaryItem {
   shareQuantity: number

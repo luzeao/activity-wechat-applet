@@ -25,15 +25,12 @@
             </view>
             <view class="address">
               <view class="icon">
-                <image
-                  src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                  class="img"
-                />
+                <image :src="localImageUrl('images/address_icon.svg')" class="img" />
                 <view class="text">{{ item.storeAddress }}</view>
               </view>
               <view class="actions">
                 <view class="delete" @click="$emit('deleteMerchant', item)">
-                  <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/delete.svg" class="icon" />
+                  <image :src="localImageUrl('images/delete.svg')" class="icon" />
                 </view>
               </view>
             </view>
@@ -47,7 +44,7 @@
 <script setup lang="ts">
 import { defineProps } from 'vue'
 import { MerchantItem } from '@/components/Etalya/merchantCard.vue'
-
+import { localImageUrl } from '@/utils/common'
 defineProps({
   selectMerchantList: {
     type: Array<MerchantItem>,

@@ -41,7 +41,7 @@
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
       <view class="empty-state" v-if="isEmptyRecord">
-        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/drawal-empty.png" />
+        <image class="empty-image" :src="localImageUrl('my/drawal-empty.png')" />
         <text class="empty-text">暂无提现记录</text>
       </view>
     </scroll-view>
@@ -52,7 +52,7 @@
 import { computed, ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { Paging } from '@/https/index.d'
-import { isEmpty, formatterAmount } from '@/utils/common'
+import { isEmpty, formatterAmount, localImageUrl } from '@/utils/common'
 import { ExpertRewardSettlementRecordResponse } from '@/https/expert/index.d'
 import {
   getExpertRewardSettlementRecordAPI,

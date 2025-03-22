@@ -21,11 +21,7 @@
         </swiper>
 
         <view v-else style="height: 488rpx; width: 100%">
-          <image
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/lack.svg"
-            class="bgcimg"
-            style="width: 100%; height: 100%"
-          ></image>
+          <image :src="localImageUrl('images/lack.svg')" class="bgcimg" style="width: 100%; height: 100%"></image>
         </view>
       </view>
 
@@ -65,7 +61,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/shouye_icon.png" class="img" />
+          <image :src="localImageUrl('activity/shouye_icon.png')" class="img" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -95,7 +91,7 @@
       <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
       <image
         class="close"
-        src="https://oss.qieziyk.com/project/customer-wechat-applet/images/closeBag.svg"
+        :src="localImageUrl('images/closeBag.svg')"
         mode="widthFix"
         @click.stop="activityInfo.enableRecommendExpert = false"
       />
@@ -104,31 +100,19 @@
     <uni-popup ref="sharePopup" type="center">
       <view class="sharePopup">
         <view class="close" @click="sharePopup.close()">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
         </view>
         <view class="title"> 分享至 </view>
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pyq.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pyq.svg')" mode="widthFix" />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/timeLine.svg')" mode="widthFix" />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -158,7 +142,7 @@ import { useAccountStore } from '@/stores'
 import { ActivityStateEnums } from '@/types/enums.d'
 import { getCustomerActivityRegistrationStateAPI, getRegistrationActivityInfoAPI } from '@/https/activity/registration'
 import { getActivityBannerPictureRecordAPI, getActivityPictureRecordAPI } from '@/https/activity'
-import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString } from '@/utils/common'
+import { isEmpty, isNotEmpty, navigateToPage, objectToQueryString, localImageUrl } from '@/utils/common'
 import { RegistrationActivityInfoResponse } from '@/https/activity/registration/index.d'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { activityIdHandler, activityNotExistHandler } from '@/pages/activity/common'
@@ -418,37 +402,37 @@ const activityInfoList = computed((): IDescItem[] => {
   } = activityInfo.value
   const list = [
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/shijian.png',
+      icon: localImageUrl('activity/shijian.png'),
       label: '活动时间',
       name: activityDate,
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/time.png',
+      icon: localImageUrl('activity/time.png'),
       label: '活动报名截至时间',
       name: deadlineTime,
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/money.png',
+      icon: localImageUrl('activity/money.png'),
       label: '活动费用',
       name: activityPrice ? '￥' + activityPrice + '元/人' : '**元/人',
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/people.png',
+      icon: localImageUrl('activity/people.png'),
       label: '活动人数',
       name: platformed ? '不限' : !limitedQuota ? '不限' : activityQuota + '人',
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/leader.png',
+      icon: localImageUrl('activity/leader.png'),
       label: '活动负责人',
       name: activityDirector,
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/phone.png',
+      icon: localImageUrl('activity/phone.png'),
       label: '活动负责人电话',
       name: directorPhoneNumber,
     },
     {
-      icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/address.png',
+      icon: localImageUrl('activity/address.png'),
       label: '活动地址',
       name: activityAddress,
     },
@@ -458,12 +442,12 @@ const activityInfoList = computed((): IDescItem[] => {
       ...list.splice(0, 3),
       {
         label: '',
-        icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/activity/address.png',
+        icon: localImageUrl('activity/address.png'),
         name: '任选' + optionalMerchantQuantity + '家机构',
       },
       {
         label: '',
-        icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/images/course.svg',
+        icon: localImageUrl('images/course.svg'),
         name: '每家机构提供' + merchantCourseQuantity + '节课程',
       },
     ]

@@ -2,12 +2,7 @@
   <navigationBar background="#fff">
     <template>
       <view class="back">
-        <image
-          class="left_icon_back"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back-icon-black.png"
-          @click="goBack"
-        >
-        </image>
+        <image class="left_icon_back" :src="localImageUrl('images/back-icon-black.png')" @click="goBack"> </image>
         <view class="title"> 订单记录 </view>
       </view>
     </template>
@@ -35,10 +30,7 @@
       <view class="record-list">
         <template v-if="!loading && groupList.length === 0">
           <view class="empty-state">
-            <image
-              class="empty-image"
-              src="https://oss.qieziyk.com/project/customer-wechat-applet/my/order-empty.png"
-            />
+            <image class="empty-image" :src="localImageUrl('my/order-empty.png')" />
             <text class="empty-text">还没有订单</text>
           </view>
         </template>
@@ -60,11 +52,7 @@
               <view class="storeImg">
                 <image
                   class="img"
-                  :src="
-                    item.coverPictureUrl
-                      ? item.coverPictureUrl
-                      : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hotquesheng.svg'
-                  "
+                  :src="item.coverPictureUrl ? item.coverPictureUrl : localImageUrl('images/hotquesheng.svg')"
                   mode="aspectFill"
                 />
               </view>
@@ -78,7 +66,7 @@
               <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
               <view class="actions">
                 <view class="delete" @click.stop="deleteOrder(item)">
-                  <image src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/del-icon.png" />
+                  <image :src="localImageUrl('icons/del-icon.png')" />
                   删除
                 </view>
                 <view class="cancel" @click.stop="cancelOrder(item)"> 取消支付 </view>
@@ -92,7 +80,7 @@
             >
               <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
               <view class="cancel" @click.stop="deleteOrder(item)">
-                <image src="https://oss.qieziyk.com/project/customer-wechat-applet/icons/del-icon.png" class="icon" />
+                <image :src="localImageUrl('icons/del-icon.png')" class="icon" />
                 删除
               </view>
             </view>
@@ -105,7 +93,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onUnmounted } from 'vue'
-import { payment } from '@/utils/common'
+import { payment, localImageUrl } from '@/utils/common'
 import {
   cancelCustomerPendingOrderAPI,
   deleteOrderAPI,

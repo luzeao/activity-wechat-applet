@@ -3,12 +3,7 @@
     <navigationBar :background="'transparent'">
       <template>
         <view class="back">
-          <image
-            class="left_icon_back"
-            mode="widthFix"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back.svg"
-            @click="goBack"
-          >
+          <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back.svg')" @click="goBack">
           </image>
           <view class="title">
             {{ navTitle }}
@@ -23,11 +18,7 @@
           <view class="name">{{ agencyData.agencyName }}</view>
           <view class="address">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/address_icon.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/address_icon.svg')" mode="widthFix" />
             </view>
             <view class="text">
               {{ agencyData.storeAddress }}
@@ -104,7 +95,7 @@
 <script setup lang="ts">
 import { getScanCodeRegisterInfoAPI, submitPurchaseCoursePackageAPI } from '@/https/scan.code.register/indext'
 import { useAccountStore } from '@/stores'
-import { payment, navigateToPage } from '@/utils/common'
+import { payment, navigateToPage, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 

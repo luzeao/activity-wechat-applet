@@ -31,12 +31,7 @@
     <view class="footer">
       <view class="actions">
         <view class="item" @click="sharePopup.open()">
-          <image
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/activity/shouye_icon.png"
-            alt=""
-            class="img"
-            mode="widthFix"
-          />
+          <image :src="localImageUrl('activity/shouye_icon.png')" alt="" class="img" mode="widthFix" />
           <view class="text">分享</view>
         </view>
       </view>
@@ -62,11 +57,7 @@
     <uni-popup ref="popup" :safe-area="false" type="bottom" @change="popupChange">
       <view class="popup-content">
         <view class="close" @click="popup.close()">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
         </view>
         <view class="popup-title">获取更多票数进行投票</view>
         <view class="vote-options">
@@ -97,31 +88,19 @@
     <uni-popup ref="sharePopup" type="center">
       <view class="sharePopup">
         <view class="close" @click="sharePopup.close()">
-          <image
-            class="img"
-            src="https://oss.qieziyk.com/project/customer-wechat-applet/images/close.svg"
-            mode="widthFix"
-          />
+          <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
         </view>
         <view class="title"> 分享至 </view>
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/pyq.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/pyq.svg')" mode="widthFix" />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image
-                class="img"
-                src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg"
-                mode="widthFix"
-              />
+              <image class="img" :src="localImageUrl('images/timeLine.svg')" mode="widthFix" />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -146,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { generatePathQuery, objectToQueryString, payment } from '@/utils/common'
+import { generatePathQuery, objectToQueryString, payment, localImageUrl } from '@/utils/common'
 import { ref, reactive, nextTick, computed } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'

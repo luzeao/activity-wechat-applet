@@ -2,12 +2,7 @@
   <navigationBar :background="'transparent'">
     <template>
       <view class="custom-navigation-bar">
-        <image
-          class="left_icon_back"
-          mode="widthFix"
-          src="https://oss.qieziyk.com/project/customer-wechat-applet/images/back.svg"
-          @click="prevPage"
-        ></image>
+        <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back.svg')" @click="prevPage"></image>
         <view class="title"> 钱包 </view>
       </view>
     </template>
@@ -20,11 +15,7 @@
             提现余额(元)
             <image
               class="icon"
-              :src="
-                isViewAmount
-                  ? 'https://oss.qieziyk.com/project/customer-wechat-applet/images/viewNum.svg'
-                  : 'https://oss.qieziyk.com/project/customer-wechat-applet/images/hideNum.svg'
-              "
+              :src="isViewAmount ? localImageUrl('images/viewNum.svg') : localImageUrl('images/hideNum.svg')"
               mode="widthFix"
             />
           </view>

@@ -61,7 +61,7 @@
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
       <view class="empty-state" v-if="isEmptyRecord">
-        <image class="empty-image" src="https://oss.qieziyk.com/project/customer-wechat-applet/my/sub-empty.png" />
+        <image class="empty-image" :src="localImageUrl('my/sub-empty.png')" />
         <text class="empty-text">{{ emptyText }}</text>
       </view>
     </scroll-view>
