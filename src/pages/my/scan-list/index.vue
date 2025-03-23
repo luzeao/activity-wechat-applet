@@ -56,11 +56,7 @@
     <view v-else>
       <view class="loading-status">
         <view>
-          <image
-            class="img"
-            mode="widthFit"
-            src="https://oss.qieziyk.com/customer-applet/static/activity/ScanCodeRegistrationEmpty.svg"
-          />
+          <image class="img" mode="widthFit" :src="localImageUrl('activity/ScanCodeRegistrationEmpty.svg')" />
           <view class="text">暂无数据</view>
         </view>
       </view>
@@ -93,7 +89,7 @@
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import { navigateToPage, isNotEmpty } from '@/utils/common'
+import { navigateToPage, isNotEmpty, localImageUrl } from '@/utils/common'
 import {
   getAgencyPurchasableCoursePackageRecordAPI,
   getScanCodeRegisterInfoAPI,

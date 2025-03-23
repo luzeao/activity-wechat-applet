@@ -319,4 +319,21 @@ export const localImageUrl = (path: string): string | null => {
   }
 }
 
+/**
+ * 加载当前项目下资源
+ * @param path 资源路径
+ * @returns
+ */
+export const localProjectResources = (path: string): string | null => {
+  if (isEmpty(path)) {
+    return null
+  }
+  const baseUrl = import.meta.env.VITE_HTTP_PROD
+  if (path.startsWith('/')) {
+    return baseUrl + path
+  } else {
+    return `${baseUrl}/${path}`
+  }
+}
+
 export const common = () => {}

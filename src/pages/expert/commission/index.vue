@@ -72,7 +72,7 @@
 import { computed, ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { SelectorTypeEnums } from '@/types/enums.d'
-import { isEmpty, formatterAmount, handleFirstCharacter } from '@/utils/common'
+import { isEmpty, formatterAmount, handleFirstCharacter, localImageUrl } from '@/utils/common'
 import { SelectorOptionItemResponse } from '@/https/component/index.d'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { getMpExpertCommissionRecordAPI } from '@/https/expert'

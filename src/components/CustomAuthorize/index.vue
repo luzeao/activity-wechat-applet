@@ -10,16 +10,14 @@
             即表示您已阅读并同意
             <span
               class="mark-flag"
-              @click="navigateToPath('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
+              @click="navigateToPath('用户协议', localProjectResources('protocol/user_agreement.htm'))"
             >
               《用户协议》
             </span>
             及
             <span
               class="mark-flag"
-              @click="
-                navigateToPath('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')
-              "
+              @click="navigateToPath('隐私协议', localProjectResources('protocol/privacy_agreement.htm'))"
             >
               《隐私协议》
             </span>
@@ -39,7 +37,7 @@
 import { ref, reactive, watch } from 'vue'
 import { PageViewData } from './index.d'
 import { useAccountStore } from '@/stores'
-import { isEmpty, isNotEmpty } from '@/utils/common'
+import { isEmpty, isNotEmpty, localProjectResources } from '@/utils/common'
 
 const isLoadAccountConfig = ref<boolean>(false)
 const isRefresh = ref<boolean>(false)

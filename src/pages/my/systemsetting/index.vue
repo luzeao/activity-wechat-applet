@@ -23,12 +23,12 @@
     <view class="agreement-info">
       <text
         class="agreement-text"
-        @click="navigateToPath('隐私协议', 'https://customer-applet-api.qieziyk.com/protocol/privacy_agreement.htm')"
+        @click="navigateToPath('隐私协议', localProjectResources('protocol/privacy_agreement.htm'))"
         >《隐私协议》</text
       >
       <text
         class="agreement-text"
-        @click="navigateToPath('用户协议', 'https://customer-applet-api.qieziyk.com/protocol/user_agreement.htm')"
+        @click="navigateToPath('用户协议', localProjectResources('protocol/user_agreement.htm'))"
         >《用户协议》</text
       >
     </view>
@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAccountStore } from '@/stores'
-import { localImageUrl } from '@/utils/common'
+import { localImageUrl, localProjectResources } from '@/utils/common'
 /**
  * 跳转页面
  * @param title 页面标题

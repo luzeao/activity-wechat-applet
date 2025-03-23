@@ -180,7 +180,7 @@
       @click="nextPage('/pages/expert/register/index?channel=' + activityInfo.recommendExpertChannel)"
       v-if="activityInfo.enableRecommendExpert"
     >
-      <image class="img" src="https://oss.qieziyk.com/customer-applet/static/activity/redBag.svg" mode="widthFix" />
+      <image class="img" :src="localImageUrl('activity/redBag.svg')" mode="widthFix" />
       <image
         class="close"
         :src="localImageUrl('images/closeBag.svg')"
