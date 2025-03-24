@@ -98,7 +98,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import { isNotEmpty, navigateToPage, localImageUrl } from '@/utils/common'
 
@@ -260,6 +260,7 @@ const toNextPage = async (path: string, isAuthMobile: boolean = false, isAuth: b
  */
 const handleOnLogged = ({ openId, isAuthMobile }) => {
   if (!isNeedAuthMobile.value || isAuthMobile) {
+    uni.showTabBar()
     customAuthorizeRef.value?.closePopup()
     navigateToPage(jumpPagePath.value)
   }
@@ -269,8 +270,8 @@ const handleOnLogged = ({ openId, isAuthMobile }) => {
  * 处理授权手机号成功回调
  */
 const handleOnAuthorized = () => {
-  customAuthorizeRef.value?.closePopup()
   uni.showTabBar()
+  customAuthorizeRef.value?.closePopup()
   navigateToPage(jumpPagePath.value)
 }
 
@@ -369,7 +370,7 @@ onLoad(() => {
 
 onShow(() => {
   // 回到页面显示TabBar
-  uni.showTabBar()
+  // uni.showTabBar()
   // 回到个人中心刷新页面登录状态
   refreshAccountState()
 })

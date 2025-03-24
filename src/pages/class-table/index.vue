@@ -125,6 +125,7 @@ const getRecords = async (date: string = dayjs().format('YYYY-MM-DD')) => {
 const selectDay = (day: any) => {
   selectedDate.value = day.$d || day
   getRecords(dayjs(day).format('YYYY-MM-DD'))
+  eCalendarActive.value = false
 }
 
 const dateChange = (days: Date | string) => {

@@ -198,13 +198,13 @@
         <view class="list">
           <button open-type="share" class="item">
             <view class="icon">
-              <image class="img" :src="localImageUrl('images/pyq.svg')" mode="widthFix" />
+              <image class="img" :src="localImageUrl('images/wechat-logo-icon.png')" />
             </view>
             <view class="text">微信</view>
           </button>
           <view class="item" @click="shareTimeLine">
             <view class="icon">
-              <image class="img" :src="localImageUrl('images/timeLine.svg')" mode="widthFix" />
+              <image class="img" :src="localImageUrl('images/timeLine.svg')" />
             </view>
             <view class="text">朋友圈</view>
           </view>
@@ -1119,9 +1119,10 @@ onUnload(() => {
 
       .icon {
         width: 60rpx;
-
+        height: 60rpx;
         .img {
           width: 100%;
+          height: 100%;
         }
       }
 
