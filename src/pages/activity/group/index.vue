@@ -135,7 +135,7 @@
 
     <view class="footer">
       <view class="actions">
-        <view class="item" @click="sharePopup.open()">
+        <view class="item" @click="showSharePopup">
           <image :src="localImageUrl('activity/shouye_icon.png')" class="img" />
           <view class="text">分享</view>
         </view>
@@ -292,6 +292,7 @@ const shareTimeLine = () => {
   sharePopup.value.close()
   costomeSharePopup.value.showPopup()
 }
+
 /**
  * 获取详情图片
  * @param activityId 活动编号
@@ -300,6 +301,7 @@ const handleGetPictures = async (activityId: number) => {
   const { items } = await getActivityPictureRecordAPI(activityId)
   pictures.value = items
 }
+
 /**
  * 获取参与列表
  * @param activityId 活动编号
@@ -308,6 +310,7 @@ const handleGetJoinList = async (activityId: number) => {
   const { items } = await getGroupBuyingActivityGroupRecordAPI(activityId)
   joinsList.value = items
 }
+
 /**
  * 获取banner图片
  * @params activityId 活动编号
@@ -343,6 +346,7 @@ const handleOnAuthorized = (type: string, recordId: number) => {
     url: `/pages/activity/orderConfirm/index`,
   })
 }
+
 /**
  * 点击购买按钮处理
  * @params type 1:立即拼单 2:直接拼 3:原价购买
@@ -365,6 +369,21 @@ const handleClick = async (type: string, recordId?: number) => {
   }
   handleOnAuthorized(type, recordId!)
 }
+
+/**
+ * 显示分享弹窗
+ */
+const showSharePopup = () => {
+  const { activityStateCode } = activityInfo.value
+  if (activityStateCode === ActivityStateEnums.Ended) {
+    return uni.showToast({ title: '活动已结束,不可分享!', icon: 'none' })
+  }
+  if (activityStateCode === ActivityStateEnums.Unpublished) {
+    return uni.showToast({ title: '活动已下架,不可分享!', icon: 'none' })
+  }
+  sharePopup.value?.open()
+}
+
 /**
  * 计算直接拼团倒计时
  * @param endTime 结束时间

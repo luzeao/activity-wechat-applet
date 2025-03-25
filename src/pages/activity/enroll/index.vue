@@ -60,7 +60,7 @@
     </view>
     <view class="footer">
       <view class="actions">
-        <view class="item" @click="sharePopup.open()">
+        <view class="item" @click="showSharePopup">
           <image :src="localImageUrl('activity/shouye_icon.png')" class="img" />
           <view class="text">分享</view>
         </view>
@@ -186,31 +186,31 @@ const handleGetPictures = async (activityId: number) => {
 const getRegistrationBtnState = computed(() => {
   // 详情数据还未加载
   if (isEmpty(activityInfo.value)) {
-    return { disabled: false, btnText: '立即报名' }
+    return { disabled: false, btnText: '立即报名', share: false }
   }
   const { activityStateCode, quoteFull, allowDuplicate, isOptionalMerchant, closedRegistration, canRegistration } =
     activityInfo.value
   // 判断活动状态(已结束)
   if (activityStateCode === ActivityStateEnums.Ended) {
-    return { disabled: true, btnText: '活动已结束' }
+    return { disabled: true, btnText: '活动已结束', share: false }
   }
   // 判断活动状态(已下架)
   if (activityStateCode === ActivityStateEnums.Unpublished) {
-    return { disabled: true, btnText: '活动已下架' }
+    return { disabled: true, btnText: '活动已下架', share: false }
   }
   // 判断名额是否已满
   if (quoteFull) {
-    return { disabled: true, btnText: '名额已满' }
+    return { disabled: true, btnText: '名额已满', share: true }
   }
   // 判断报名时间是否已截止
   if (closedRegistration) {
-    return { disabled: true, btnText: '报名已截止' }
+    return { disabled: true, btnText: '报名已截止', share: true }
   }
   // 不可重复报名
   if (!allowDuplicate && !canRegistration && !isOptionalMerchant) {
-    return { disabled: true, btnText: '已报名' }
+    return { disabled: true, btnText: '已报名', share: true }
   }
-  return { disabled: false, btnText: isOptionalMerchant ? '立即查看' : '立即报名' }
+  return { disabled: false, btnText: isOptionalMerchant ? '立即查看' : '立即报名', share: true }
 })
 
 /**
@@ -287,6 +287,17 @@ const handleToEnroll = async () => {
   }
 
   handleOnAuthorized()
+}
+
+/**
+ * 显示分享弹窗
+ */
+const showSharePopup = () => {
+  const { btnText, share } = getRegistrationBtnState.value
+  if (!share) {
+    return uni.showToast({ title: `${btnText},不可分享!`, icon: 'none' })
+  }
+  sharePopup.value?.open()
 }
 
 /**
