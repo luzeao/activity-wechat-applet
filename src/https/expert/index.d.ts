@@ -139,6 +139,10 @@ export interface MpExpertWalletInfoResponse {
    * 已提现金额
    */
   extractedAmount: number
+  /**
+   * 实名姓名
+   */
+  fullName: string
 }
 
 /**
@@ -159,22 +163,12 @@ export interface MpExpertDailyRewardItemResponse {
 /**
  * 查询达人分佣记录请求参数
  */
-export interface SearchMpExpertCommissionRecordRequest extends Paging {
-  /**
-   * 账单状态
-   */
-  billState: BillStateEnums
-}
+export interface SearchMpExpertCommissionRecordRequest extends Paging {}
 
 /**
  * 达人分佣记录
  */
 export interface MpExpertCommissionRecordResponse {
-  /**
-   * 记录编号
-   */
-  recordId: number
-
   /**
    * 活动编号
    */
@@ -214,31 +208,6 @@ export interface MpExpertCommissionRecordResponse {
    * 佣金金额
    */
   rebateAmount: number
-
-  /**
-   * 账单状态Code
-   */
-  billStateCode: number
-
-  /**
-   * 账单状态描述
-   */
-  billStateDesc: string
-
-  /**
-   * 提现时间
-   */
-  extractionTime: string
-
-  /**
-   * 到账时间
-   */
-  arrivalTime: string
-
-  /**
-   * 是否选中
-   */
-  checked?: boolean
 }
 
 /**
@@ -256,9 +225,9 @@ export interface ExpertFullNameRequest {
  */
 export interface ApplyWalletWithdrawRewardRequest {
   /**
-   * 分佣记录编号
+   * 提现金额
    */
-  recordIds: number[]
+  extractAmount: number
 }
 
 /**

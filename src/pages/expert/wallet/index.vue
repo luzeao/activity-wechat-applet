@@ -12,7 +12,7 @@
       <view class="info-card">
         <view class="balance">
           <view class="label" @click="toggleViewAmount">
-            提现余额(元)
+            可提现余额(元)
             <image
               class="icon"
               :src="isViewAmount ? localImageUrl('images/viewNum.svg') : localImageUrl('images/hideNum.svg')"
@@ -41,7 +41,7 @@
       </view>
       <view class="summary-card">
         <view class="title-switch-box">
-          <view class="title">佣金统计</view>
+          <view class="title">销售统计</view>
           <view class="actions">
             <view :class="['btn', activeDay === 7 && 'active']" @click="switchSummaryDays(7)">7天</view>
             <view :class="['btn', activeDay === 30 && 'active']" @click="switchSummaryDays(30)">30天</view>
@@ -137,7 +137,7 @@ onLoad(async () => {
 /**
  * echart组件
  */
-const summaryChartRef = ref(null)
+const summaryChartRef = ref<any>(null)
 
 /**
  * Echart挂载结束事件
@@ -319,6 +319,10 @@ const loadExepertDailyRewardCharts = async () => {
         .value {
           font-size: 20 * 2rpx;
           color: #13111a;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
         }
       }
       .split-line {

@@ -1,88 +1,47 @@
 <template>
-  <view class="page-container">
-    <view class="notice">
-      <image class="notice-icon" :src="localImageUrl('images/error.svg')" mode="widthFix" />
-      <view class="notice-text"> 单次提现额度为¥200.00,单日提现额度为¥2000.00 </view>
-    </view>
-    <view class="record-wrapper">
-      <scroll-view
-        class="scroll-warpper"
-        scroll-y
-        :enable-flex="true"
-        :show-scrollbar="false"
-        :lower-threshold="100"
-        :refresher-enabled="true"
-        :refresher-triggered="isRefreshing"
-        @scrolltolower="loadExpertCommissionRecord(false)"
-        @refresherrefresh="handlePullDownRefresh"
-      >
-        <view class="info-card" v-for="(item, index) in recordItems" :key="index" @click="handleRecordSelected(item)">
-          <view class="body">
-            <view class="check-box">
-              <radio :checked="item.checked" color="#8041E6" />
-            </view>
-            <view class="info-box">
-              <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
-              <view class="describe">
-                <view class="name">{{ item.activityTitle }}</view>
-                <view class="price">￥{{ formatterAmount(item.orderAmount) }}</view>
-              </view>
-            </view>
-          </view>
-          <view class="footer">
-            <view class="item">
-              <view class="label"> 下单客户 </view>
-              <view class="value">
-                <image class="avatar" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
-                <view class="avatar empty" v-else>{{ handleFirstCharacter(item?.customerName) }}</view>
-                <view class="text">{{ item.customerName }}</view>
-              </view>
-            </view>
-            <view class="item">
-              <view class="label"> 下单时间 </view>
-              <view class="value">
-                <view class="text">{{ item.orderTime }}</view>
-              </view>
-            </view>
-            <view class="item">
-              <view class="label"> 分佣金额 </view>
-              <view class="value">
-                <view class="text">¥{{ formatterAmount(item.rebateAmount) }}</view>
-              </view>
-            </view>
-          </view>
-        </view>
-        <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
-        <view class="empty-state" v-if="isEmptyRecord">
-          <image class="empty-image" :src="localImageUrl('my/sub-empty.png')" />
-          <text class="empty-text">暂无可提现记录~</text>
-        </view>
-      </scroll-view>
-    </view>
-
-    <view class="footer">
-      <view class="operate-wrapper">
-        <view class="all-box">
-          <view
-            ><radio :checked="isAllChecked" :disabled="isEmptyRecord" color="#8041E6" @click="handleAllCheckRecord"
-          /></view>
-          <view class="text">全选</view>
-        </view>
-        <view class="select-text">已选{{ calculateInfo.selectionTotal }}条 合计:</view>
-        <view class="total-text">¥{{ formatterAmount(calculateInfo.selectionTotalAmount) }}</view>
+  <navigationBar :background="'transparent'">
+    <template>
+      <view class="custom-navigation-bar">
+        <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back.svg')" @click="prevPage"></image>
+        <view class="title"> 可提现记录 </view>
       </view>
-      <view :class="['btn-wrapper', { disabled: !allowApplyWithDraw }]" @click="handleApplyWithDraw">立即提现</view>
+    </template>
+  </navigationBar>
+  <view class="page-container">
+    <view class="title">可提现余额(元)</view>
+    <view class="usable-amount">￥{{ walletInfo.usableAmount }}</view>
+    <view class="notice">
+      <image class="notice-icon" :src="localImageUrl('icons/notice-icon.png')" />
+      <view class="notice-text">单次提现额度为200.00,单日额度2000.00</view>
+    </view>
+    <view class="card">
+      <view class="card-title">提现金额</view>
+      <view class="input-box">
+        <view class="input-prefix">￥</view>
+        <input
+          type="number"
+          v-model="withdrawAmount"
+          placeholder="请输入提现金额"
+          placeholder-style="font-size:36rpx"
+        />
+      </view>
+      <view class="name-box">
+        <view class="name-label">提现账户</view>
+        <view class="name-value" v-if="isNotEmpty(walletInfo.fullName)">{{ walletInfo.fullName }}</view>
+        <view v-else class="bind-name" @click="realNamePopupRef.open()">去实名</view>
+      </view>
+      <view :class="['btn', { disabled: btnState }]" @click="withdrawHanlder"> 立即提现 </view>
     </view>
   </view>
+
   <uni-popup ref="realNamePopupRef" type="dialog" style="width: 100%; height: 100%" :is-mask-click="false">
     <view class="confirm-modal">
-      <view class="title">收款方身份确认</view>
-      <view class="text">为了您的账户资金安全,请输入当前需要提现微信账户实名姓名</view>
+      <view class="text">请输入当前微信实名认证的姓名</view>
       <view class="input">
-        <input v-model="expertRealName" v-if="isShowRealNameInput" auto-focus placeholder="请输入微信账户实名姓名" />
+        <input auto-focus v-model="expertRealName" placeholder="请输入微信账户实名姓名" />
       </view>
       <view class="button-group">
-        <view class="btn" @click="closeRealNamePopup">取消</view>
+        <view class="btn" @click="realNamePopupRef.close()">取消</view>
         <view class="line"></view>
         <view class="btn" style="color: #8041e6" @click="submitExpertRealName">确定</view>
       </view>
@@ -91,216 +50,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
-import { isEmpty, formatterAmount, handleFirstCharacter, localImageUrl } from '@/utils/common'
+import { ref, computed } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { formatterAmount, isEmpty, isNotEmpty, localImageUrl } from '@/utils/common'
+import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
+import { applyWalletWithdrawRewardAPI, expertFullNameAPI, getMpExpertWalletInfoAPI } from '@/https/expert'
 
-import { onLoad, onShow, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
-import { BillStateEnums } from '@/types/enums.d'
-import { SearchMpExpertCommissionRecordRequest, MpExpertCommissionRecordResponse } from '@/https/expert/index.d'
-import { applyWalletWithdrawRewardAPI, expertFullNameAPI, getMpExpertCommissionRecordAPI } from '@/https/expert'
-
-const isAllChecked = ref<boolean>(false)
-
+const withdrawAmount = ref<number>() // 提现金额
+const realNamePopupRef = ref<any>() // 实名弹窗
+const expertRealName = ref<string>() // 实名姓名
 /**
- * 记录查询条件
+ * 导航条高度
  */
-const recordQuery = reactive<SearchMpExpertCommissionRecordRequest>({
-  billState: BillStateEnums.PendingExtract,
-  pageIndex: 0,
-  pageSize: 10,
+const navBarHeight = computed(() => {
+  return uni.getStorageSync('navBarHeight')
 })
 
 /**
- * 记录数据
+ * 返回上一页
  */
-const recordItems = ref<MpExpertCommissionRecordResponse[]>([])
+const prevPage = () => {
+  uni.navigateBack()
+}
 
 /**
- * 记录数据是否返回结束
+ * 钱包信息
  */
-const isFinished = ref<boolean>(false)
-
-/**
- * 是否是刷新状态
- */
-const isRefreshing = ref<boolean>(false)
-
-/**
- * 是否是空记录
- */
-const isEmptyRecord = computed(() => {
-  if (isRefreshing.value) {
-    return false
+const _walletInfo = ref<MpExpertWalletInfoResponse>({} as MpExpertWalletInfoResponse)
+const walletInfo = computed((): MpExpertWalletInfoResponse => {
+  const { usableAmount, yesterdayAmount, extractedAmount, fullName } = _walletInfo.value
+  return {
+    usableAmount: `${formatterAmount(usableAmount)}` as unknown as number,
+    yesterdayAmount: `${formatterAmount(yesterdayAmount)}` as unknown as number,
+    extractedAmount: `${formatterAmount(extractedAmount)}` as unknown as number,
+    fullName: fullName,
   }
-  return isEmpty(recordItems.value)
 })
 
 /**
- * 加载可提现记录数据
- * @param refreshed 是否是刷新
- */
-const loadExpertCommissionRecord = async (refreshed: boolean = false) => {
-  if (refreshed) {
-    recordQuery.pageIndex = 1
-    isFinished.value = false
-    recordItems.value = []
-    handleCalculateInfo()
-  } else {
-    recordQuery.pageIndex += 1
-  }
-  if (isFinished.value) {
-    isRefreshing.value = false
-    return Promise.resolve()
-  }
-  try {
-    uni.showLoading({ title: '数据加载中...' })
-    const { items, finished } = await getMpExpertCommissionRecordAPI(recordQuery)
-    recordItems.value = recordItems.value.concat(items.map((item) => ({ ...item, checked: false })))
-    isRefreshing.value = false
-    isFinished.value = finished
-    uni.hideLoading()
-  } catch (error) {
-    uni.hideLoading()
-    isRefreshing.value = false
-  }
-}
-
-/**
- * 处理下拉刷新
- */
-const handlePullDownRefresh = () => {
-  isRefreshing.value = true
-  loadExpertCommissionRecord(true)
-}
-
-onShow(async () => {
-  loadExpertCommissionRecord(true)
-})
-
-onLoad(() => {
-  // 隐藏当前页面小程序分享功能
-  wx.hideShareMenu({
-    menus: ['shareAppMessage', 'shareTimeline'],
-  })
-})
-
-/**
- * 处理记录选中
- * @param item
- */
-const handleRecordSelected = (item: MpExpertCommissionRecordResponse) => {
-  item.checked = !item.checked
-  handleCalculateInfo()
-}
-
-/**
- * 处理全选操作
- */
-const handleAllCheckRecord = () => {
-  isAllChecked.value = !isAllChecked.value
-  recordItems.value = recordItems.value.map((item) => ({ ...item, checked: isAllChecked.value }))
-  handleCalculateInfo()
-}
-
-/**
- * 汇总计算信息
- */
-const calculateInfo = reactive<{
-  selectionTotal: number
-  selectionTotalAmount: number
-}>({
-  selectionTotal: 0,
-  selectionTotalAmount: 0,
-})
-
-/**
- * 处理汇总计算信息
- */
-const handleCalculateInfo = () => {
-  if (isEmpty(recordItems.value)) {
-    calculateInfo.selectionTotal = 0
-    calculateInfo.selectionTotalAmount = 0
-    isAllChecked.value = false
-  } else {
-    calculateInfo.selectionTotal = recordItems.value.filter((item) => item.checked).length
-    calculateInfo.selectionTotalAmount = recordItems.value
-      .filter((item) => item.checked)
-      .reduce((accumulator, currentItem) => accumulator + currentItem.rebateAmount, 0)
-    isAllChecked.value = recordItems.value.every((item) => item.checked)
-  }
-}
-
-/**
- * 是否允许进行提现操作
- */
-const allowApplyWithDraw = computed(() => {
-  return calculateInfo.selectionTotalAmount <= 200 && calculateInfo.selectionTotalAmount > 0
-})
-
-/**
- * 处理申请提现
- */
-const handleApplyWithDraw = async () => {
-  if (!allowApplyWithDraw.value) {
-    return
-  }
-  try {
-    uni.showLoading()
-    const recordIds = recordItems.value.filter((item) => item.checked).map((item) => item.recordId)
-    const { successful, message, realName, appId, mchId, packageInfo } = await applyWalletWithdrawRewardAPI({
-      recordIds,
-    })
-    uni.hideLoading()
-    if (!realName) {
-      return showRealNamePopup()
-    }
-    if (!successful) {
-      return uni.showToast({ title: message, icon: 'none' })
-    }
-    if (successful && wx.canIUse('requestMerchantTransfer')) {
-      wx.requestMerchantTransfer({
-        mchId: mchId,
-        appId: appId,
-        package: packageInfo,
-        success: (res) => {},
-        fail: (res) => {},
-        complete: (res: any) => {
-          loadExpertCommissionRecord(true)
-        },
-      })
-    } else {
-      wx.showModal({
-        content: '你的微信版本过低，请更新至最新版本。',
-      })
-    }
-  } catch (e) {
-    uni.hideLoading()
-  }
-}
-
-const realNamePopupRef = ref(null)
-const isShowRealNameInput = ref<boolean>(false)
-const expertRealName = ref<string>('')
-
-/**
- * 显示实名填写弹窗
- */
-const showRealNamePopup = () => {
-  realNamePopupRef.value?.open()
-  isShowRealNameInput.value = true
-}
-
-/**
- * 关闭实名填写弹窗
- *
- */
-const closeRealNamePopup = () => {
-  realNamePopupRef.value?.close()
-  isShowRealNameInput.value = false
-}
-
-/**
- * 提交用户实名操作
+ * 提交实名认证
  */
 const submitExpertRealName = async () => {
   if (isEmpty(expertRealName.value)) {
@@ -309,14 +97,14 @@ const submitExpertRealName = async () => {
   const {
     data: { state },
     msg,
-  } = await expertFullNameAPI({ fullName: expertRealName.value })
-  closeRealNamePopup()
+  } = await expertFullNameAPI({ fullName: expertRealName.value as string })
+  realNamePopupRef.value?.close()
   if (state) {
     uni.showToast({
       title: '实名成功',
       icon: 'none',
       success: () => {
-        handleApplyWithDraw()
+        loadExpertWalletInfo()
       },
     })
   } else {
@@ -326,249 +114,250 @@ const submitExpertRealName = async () => {
     })
   }
 }
+
+const btnState = computed(() => {
+  return (
+    walletInfo.value.fullName ||
+    walletInfo.value.usableAmount <= 0 ||
+    withdrawAmount.value == 0 ||
+    isEmpty(withdrawAmount.value) ||
+    withdrawAmount.value > walletInfo.value.usableAmount ||
+    withdrawAmount.value > 200
+  )
+})
+/**
+ * 立即提现操作
+ */
+const withdrawHanlder = async () => {
+  if (isEmpty(walletInfo.value.fullName)) {
+    uni.showToast({
+      title: '请先实名',
+      icon: 'none',
+    })
+    return
+  }
+  if (walletInfo.value.usableAmount <= 0) {
+    uni.showToast({
+      title: '暂无可提现余额',
+      icon: 'none',
+    })
+    return
+  }
+  if (isEmpty(withdrawAmount.value)) {
+    uni.showToast({
+      title: '请输入提现金额',
+      icon: 'none',
+    })
+    return
+  }
+  if ((withdrawAmount.value as number) > walletInfo.value.usableAmount) {
+    uni.showToast({
+      title: '提现金额超出可提现余额',
+      icon: 'none',
+    })
+    return
+  }
+  if ((withdrawAmount.value as number) > 200) {
+    uni.showToast({
+      title: '单次提现金额上限200元',
+      icon: 'none',
+    })
+    return
+  }
+  uni.showLoading({ title: '申请提现中...' })
+  try {
+    const { successful, message, appId, mchId, packageInfo } = await applyWalletWithdrawRewardAPI({
+      extractAmount: +withdrawAmount.value,
+    })
+    uni.hideLoading()
+    if (!successful) {
+      return uni.showToast({ title: message, icon: 'none' })
+    }
+    if (wx.canIUse('requestMerchantTransfer')) {
+      wx.requestMerchantTransfer({
+        mchId: mchId,
+        appId: appId,
+        package: packageInfo,
+        complete: () => {
+          loadExpertWalletInfo()
+        },
+      })
+    } else {
+      wx.showModal({
+        content: '你的微信版本过低，请更新至最新版本。',
+      })
+    }
+  } catch (error) {
+    console.error(error)
+  } finally {
+    uni.hideLoading()
+  }
+}
+
+/**
+ * 钱包余额和收益
+ */
+const loadExpertWalletInfo = async () => {
+  try {
+    _walletInfo.value = await getMpExpertWalletInfoAPI()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+onLoad(async () => {
+  loadExpertWalletInfo()
+})
 </script>
 
 <style scoped lang="scss">
-.page-container {
+.custom-navigation-bar {
+  width: 100%;
   display: flex;
-  flex-direction: column;
+  padding: 15 * 2rpx;
+  .left_icon_back {
+    width: 12 * 2rpx;
+    height: 24 * 2rpx;
+    color: rgba($color: #ffffff, $alpha: 0.9);
+  }
+
+  .title {
+    margin-left: calc(50% - 120rpx);
+    font-size: 17 * 2rpx;
+    color: #fff;
+  }
+}
+
+.page-container {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100vw;
-  height: 100%;
-  background-color: #f8f7fa;
-
+  height: 100vh;
+  padding-top: calc(v-bind(navBarHeight) * 2rpx);
+  padding-left: 20rpx;
+  padding-right: 20rpx;
+  background: linear-gradient(180deg, #8041e6 0%, #8041e6 25%, #f8f7fa 38%, #f8f7fa 100%);
+  .title {
+    font-size: 28rpx;
+    line-height: 48rpx;
+    color: #fff;
+  }
+  .usable-amount {
+    font-weight: bold;
+    font-size: 56rpx;
+    color: #ffffff;
+    font-style: normal;
+    text-transform: none;
+  }
   .notice {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
     width: 100%;
-    height: 28 * 2rpx;
-    margin: 10 * 2rpx;
-    border-radius: 2 * 2rpx;
-    margin-top: 13 * 2rpx;
-    background-color: #edf6ff;
-
-    .notice-icon {
-      width: 16 * 2rpx;
-      height: 16 * 2rpx;
-      margin: auto 10 * 2rpx;
-      margin-right: 8 * 2rpx;
-    }
-
-    .notice-text {
-      font-size: 12 * 2rpx;
-      color: #4cabfe;
-    }
-  }
-
-  .record-wrapper {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    width: 100vw;
-    height: 100%;
-    padding: 0rpx 10 * 2rpx;
-    overflow-y: auto;
-  }
-
-  .scroll-warpper {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    .info-card {
-      display: flex;
-      flex-direction: column;
-      height: 168 * 2rpx;
-      margin-bottom: 10 * 2rpx;
-      border-radius: 8 * 2rpx;
-      background-color: #ffffff;
-      .body {
-        display: flex;
-        height: 109 * 2rpx;
-        padding: 10 * 2rpx;
-        align-items: center;
-        .check-box {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          width: 36 * 2rpx;
-        }
-        .info-box {
-          flex: 1;
-          display: flex;
-
-          .img {
-            width: 116 * 2rpx;
-            height: 87 * 2rpx;
-            border-radius: 2 * 2rpx;
-            overflow: hidden;
-          }
-          .describe {
-            margin: 8 * 2rpx;
-            width: calc(100% - 124 * 2rpx);
-            .name {
-              font-size: 14 * 2rpx;
-              font-weight: 400 * 2rpx;
-              color: #0d0919;
-
-              overflow: hidden;
-              text-overflow: ellipsis;
-              display: -webkit-box;
-              -webkit-box-orient: vertical;
-              -webkit-line-clamp: 2;
-            }
-            .price {
-              font-size: 14 * 2rpx;
-              font-weight: 500 * 2rpx;
-              margin-top: 14 * 2rpx;
-              color: #8041e6;
-            }
-          }
-        }
-      }
-
-      .footer {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        height: 59 * 2rpx;
-        margin-top: 2 * 2rpx;
-        padding: 12 * 2rpx;
-        border-top: 2rpx solid #f5f5f5;
-
-        .item {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          height: 100%;
-          margin: auto;
-          font-size: 12 * 2rpx;
-          color: #999999;
-
-          .value {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            .avatar {
-              width: 16 * 2rpx;
-              height: 16 * 2rpx;
-              border-radius: 50%;
-              margin-right: 4 * 2rpx;
-            }
-            .empty {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              background-color: #8041e6;
-              color: #ffffff;
-              font-size: 10 * 2rpx;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .footer {
-    flex: 0 0 auto;
+    height: 50rpx;
     display: flex;
     align-items: center;
-    width: 100vw;
-    height: calc(env(safe-area-inset-bottom) + 49 * 2rpx);
-    padding: 0rpx 10 * 2rpx;
-    padding-bottom: env(safe-area-inset-bottom);
-    background-color: #ffffff;
-
-    .operate-wrapper {
-      flex: 1;
+    margin-top: 16rpx;
+    background-color: #fff3e6;
+    border-radius: 12rpx;
+    .notice-icon {
+      width: 24rpx;
+      height: 24rpx;
+      margin-right: 16rpx;
+      margin-left: 16rpx;
+    }
+    .notice-text {
+      font-size: 26rpx;
+      color: #e48304;
+    }
+  }
+  .card {
+    width: 100%;
+    height: 300rpx;
+    background-color: #fff;
+    border-radius: 16rpx;
+    margin-top: 20rpx;
+    padding: 20rpx;
+    .card-title {
+      font-size: 28rpx;
+      color: #13111a;
+    }
+    .input-box {
+      width: 100%;
+      height: 120rpx;
       display: flex;
       align-items: center;
-
-      font-size: 12 * 2rpx;
-      color: #13111a;
-      .all-box {
-        display: flex;
-        align-items: center;
-        margin-right: 8 * 2rpx;
+      border-bottom: 1px solid #eaeaea;
+      font-size: 56rpx;
+      margin-bottom: 30rpx;
+      .input-prefix {
+        font-size: 56rpx;
       }
-      .total-text {
-        font-size: 18 * 2rpx;
-        font-weight: 500 * 2rpx;
+      input {
+        width: 100%;
+        height: 100%;
       }
     }
-
-    .btn-wrapper {
-      width: 138 * 2rpx;
-      height: 44 * 2rpx;
-      line-height: 44 * 2rpx;
-      border-radius: 24 * 2rpx;
+    .name-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .name-label {
+        font-size: 28rpx;
+        color: #13111a;
+      }
+      .name-value {
+        font-size: 28rpx;
+        color: #13111a;
+      }
+      .bind-name {
+        font-size: 28rpx;
+        color: #ff5858;
+      }
+    }
+    .btn {
+      width: 95%;
+      height: 80rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      bottom: env(safe-area-inset-bottom);
+      left: 50%;
+      transform: translateX(-50%);
       background-color: #8041e6;
-      font-size: 14 * 2rpx;
-      color: #ffffff;
-      text-align: center;
+      color: #fff;
+      border-radius: 44rpx;
       &.disabled {
         background-color: #c5c5c5;
       }
     }
   }
-
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 200rpx 0;
-
-    .empty-image {
-      width: 230rpx;
-      height: 186rpx;
-    }
-
-    .empty-text {
-      font-size: 28rpx;
-      color: #0d0919;
-    }
-  }
-  .load-more-text {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
 }
-
 .confirm-modal {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   width: 640rpx;
-  height: 485rpx;
   padding-top: 64rpx;
   background-color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
   border-radius: 16rpx;
-  .title {
-    font-size: 34rpx;
-    font-weight: 500;
-    color: #0d0919;
-    width: 100%;
-    text-align: center;
-    margin-bottom: 48rpx;
-  }
+
   .text {
     width: 100%;
-    font-size: 28rpx;
+    font-size: 34rpx;
     color: #4d4b53;
     padding: 0 48rpx;
-    margin-bottom: 52rpx;
+    margin-bottom: 90rpx;
+    text-align: center;
   }
   .input {
     width: 100%;
     padding: 0 48rpx;
-    margin-bottom: 40rpx;
+    margin-bottom: 130rpx;
     display: flex;
     input {
       width: 100%;

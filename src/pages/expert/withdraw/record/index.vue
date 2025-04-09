@@ -18,7 +18,7 @@
         <view class="item-card">
           <view class="item">
             <view class="label"> 提现金额 </view>
-            <view class="price"> ￥{{ formatterAmount(item.settlementAmount) }} </view>
+            <view class="price" :class="item.transferStateCode"> ￥{{ formatterAmount(item.settlementAmount) }} </view>
           </view>
           <view class="item">
             <view class="label">提现说明</view>
@@ -35,8 +35,7 @@
         </view>
         <view class="operate-box" v-if="item.confirmReceive">
           <view class="btn" @click="handleCancelReceive(item)">取消收款</view>
-          <view class="split-line"></view>
-          <view class="btn" @click="handleConfirmReceive(item)">确认收款</view>
+          <view class="btn confirmbtn" @click="handleConfirmReceive(item)">确认收款</view>
         </view>
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
@@ -214,6 +213,7 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
   overflow-y: auto;
 
   .record-wrapper {
+    height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -223,7 +223,7 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
       border-radius: 8 * 2rpx;
       background-color: #ffffff;
       position: relative;
-
+      margin-top: 10 * 2rpx;
       .item-card {
         display: flex;
         flex-direction: column;
@@ -247,6 +247,13 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
             font-size: 16 * 2rpx;
             font-weight: 500 * 2rpx;
             color: #8041e6;
+
+            &.CANCELLED {
+              text-decoration-line: line-through;
+            }
+            &.FAIL {
+              text-decoration-line: line-through;
+            }
           }
         }
         .item + .item {
@@ -256,50 +263,56 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
 
       .operate-box {
         display: flex;
-        align-content: center;
-        height: 39 * 2rpx;
+        justify-content: flex-end;
+        align-items: center;
+        height: 104rpx;
         border-top: 2rpx solid #e5e5e5;
         .btn {
-          margin: 0rpx auto;
-          width: calc(100% / 2 - 10rpx);
-          line-height: 39 * 2rpx;
-          font-size: 12 * 2rpx;
-          font-weight: 500 * 2rpx;
+          width: 176rpx;
+          height: 64rpx;
+          font-size: 28rpx;
           text-align: center;
-          color: #8041e6;
-        }
-        .split-line {
-          width: 1 * 2rpx;
-          height: 12 * 2rpx;
-          margin: auto 0;
-          background-color: #e5e5e5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 32rpx;
+          background-color: rgba(128, 65, 230, 0.1);
+          color: rgba(128, 65, 230, 1);
+          &.confirmbtn {
+            margin-left: 20rpx;
+            background-color: #8041e6;
+            color: #ffffff;
+          }
         }
       }
 
       .record-state {
         position: absolute;
         top: 0;
-        right: 15 * 2rpx;
-        width: 72 * 2rpx;
-        height: 26 * 2rpx;
-        line-height: 26 * 2rpx;
-        border-bottom-left-radius: 4 * 2rpx;
-        border-bottom-right-radius: 4 * 2rpx;
+        right: 20rpx;
+        height: 52rpx;
+        border-radius: 0rpx 0rpx 12rpx 12rpx;
         background-color: #f2ecfd;
-
         text-align: center;
-        font-size: 12 * 2rpx;
-        font-weight: 400 * 2rpx;
-        color: #8041e6;
-
+        font-size: 26rpx;
+        padding: 8rpx 16rpx;
+        &.WAIT_USER_CONFIRM {
+          background-color: rgba(242, 235, 253, 1);
+          color: rgba(128, 65, 230, 1);
+        }
+        &.SUCCESS {
+          background-color: rgba(240, 250, 237, 1);
+          color: rgba(111, 200, 84, 1);
+        }
+        &.CANCELLED {
+          color: rgba(254, 163, 71, 1);
+          background-color: rgba(255, 246, 236, 1);
+        }
         &.FAIL {
-          background-color: #ffefef;
-          color: #ff5858;
+          background-color: rgba(255, 88, 88, 0.1);
+          color: rgba(255, 88, 88, 1);
         }
       }
-    }
-    .info-card + .info-card {
-      margin-top: 10 * 2rpx;
     }
   }
 
@@ -325,6 +338,7 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: 20rpx;
   }
 }
 </style>

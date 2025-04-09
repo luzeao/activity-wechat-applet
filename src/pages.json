@@ -82,7 +82,8 @@
         {
           "path": "withdraw/index",
           "style": {
-            "navigationBarTitleText": "可提现记录"
+            "navigationBarTitleText": "可提现记录",
+            "navigationStyle": "custom"
           }
         },
         {

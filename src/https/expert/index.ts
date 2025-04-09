@@ -114,7 +114,7 @@ export const getMpExpertCommissionRecordAPI = (
   data: SearchMpExpertCommissionRecordRequest,
 ): SetsResult<MpExpertCommissionRecordResponse> => {
   return httpData<SetsResult<MpExpertCommissionRecordResponse>>({
-    url: '/api/expert/commission/records',
+    url: '/api/expert/recommended/order/records',
     method: 'GET',
     data,
   })
@@ -142,7 +142,7 @@ export const applyWalletWithdrawRewardAPI = (
   data: ApplyWalletWithdrawRewardRequest,
 ): MerchantTransferResultResponse => {
   return httpData<MerchantTransferResultResponse>({
-    url: '/api/expert/apply/wallet/withdraw/reward',
+    url: '/api/expert/apply/wallet/extract',
     method: 'POST',
     data,
   })
@@ -155,7 +155,7 @@ export const applyWalletWithdrawRewardAPI = (
  */
 export const getExpertRewardSettlementRecordAPI = (data: Paging): SetsResult<ExpertRewardSettlementRecordResponse> => {
   return httpData<SetsResult<ExpertRewardSettlementRecordResponse>>({
-    url: '/api/expert/reward/settlement/records',
+    url: '/api/expert/settlement/records',
     method: 'GET',
     data,
   })

@@ -1,14 +1,8 @@
 <template>
   <view class="page-container">
-    <view class="tabs-wrapper">
-      <view
-        :class="['tab-item', { active: tab.keyId === tabActiveKeyId }]"
-        v-for="tab in tabRecords"
-        :key="tab.keyId"
-        @click="handleSwitchTabs(tab)"
-      >
-        {{ tab.value }}
-      </view>
+    <view class="search-wrapper">
+      <image :src="localImageUrl('images/searchIndex.svg')" class="icon"></image>
+      <input type="text" placeholder="活动名称" confirm-type="search" @input="onKeyInput" />
     </view>
     <scroll-view
       class="record-wrapper"
@@ -21,42 +15,34 @@
       @scrolltolower="loadExpertCommissionRecord(false)"
       @refresherrefresh="handlePullDownRefresh"
     >
-      <view class="info-card" v-for="item in recordItems" :key="item.recordId">
-        <view :class="['record-state', `state_${item.billStateCode}`]">
-          {{ item.billStateDesc }}
+      <view class="info-card" v-for="item in recordItems" :key="item.activityId">
+        <view class="activity-pic">
+          <image :src="item.activityCoverPictureUrl" />
         </view>
-        <view class="activity-item">
-          <image class="cover-img" :src="item.activityCoverPictureUrl" mode="scaleToFill" />
-          <view class="describe">
-            <view class="name">{{ item.activityTitle }}</view>
+        <view class="activity-info">
+          <view class="activity-title">
+            {{ item.activityTitle }}
+          </view>
+          <view class="activity-price">
             <view class="price">￥{{ formatterAmount(item.orderAmount) }}</view>
-          </view>
-        </view>
-        <view class="customer-item">
-          <view class="item">
-            <view class="label"> 下单客户 </view>
-            <view class="value">
-              <image class="avatar" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
-              <view class="avatar empty" v-else>{{ handleFirstCharacter(item?.customerName) }}</view>
-              <view class="text">{{ item.customerName }}</view>
+            <view class="commission-box">
+              <view class="label">分佣价格：</view>
+              <view class="commission-price">￥{{ formatterAmount(item.rebateAmount) }}</view>
             </view>
           </view>
-          <view class="item">
-            <view class="label"> 下单时间 </view>
-            <view class="value">
-              <view class="text">{{ item.orderTime }}</view>
+          <view class="customer-box">
+            <view class="label">下单客户：</view>
+            <view class="customer-info">
+              <view class="customer-avatar">
+                <CostomAvatar
+                  :src="item.customerAvatarUrl ? item.customerAvatarUrl : item.customerName"
+                  :showAvatar="item.customerAvatarUrl"
+                />
+              </view>
+              <view class="customer-name label">{{ item.customerName }}</view>
             </view>
           </view>
-          <view class="item">
-            <view class="label"> 分佣金额 </view>
-            <view class="value">
-              <view class="text">¥{{ formatterAmount(item.rebateAmount) }}</view>
-            </view>
-          </view>
-        </view>
-        <view class="time-item">
-          <view class="item">提现时间:{{ item.extractionTime }}</view>
-          <view class="item">{{ item.arrivalTime ? `到账时间:${item.arrivalTime}` : '' }}</view>
+          <view class="time-box"> 下单时间：{{ item.orderTime }} </view>
         </view>
       </view>
       <view class="load-more-text" v-if="isFinished && !isEmptyRecord"> 已加载全部数据 </view>
@@ -71,35 +57,18 @@
 <script setup lang="ts">
 import { computed, ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { SelectorTypeEnums } from '@/types/enums.d'
-import { isEmpty, formatterAmount, handleFirstCharacter, localImageUrl } from '@/utils/common'
-import { SelectorOptionItemResponse } from '@/https/component/index.d'
-import { getSelectorOptionsAPI } from '@/https/component'
+import { isEmpty, formatterAmount, handleFirstCharacter, localImageUrl, debounce } from '@/utils/common'
 import { getMpExpertCommissionRecordAPI } from '@/https/expert'
 import { SearchMpExpertCommissionRecordRequest, MpExpertCommissionRecordResponse } from '@/https/expert/index.d'
 
 const emptyText = ref<string>('暂无分佣记录~')
-const tabActiveKeyId = ref<number>(0)
-const tabRecords = ref<SelectorOptionItemResponse[]>([])
-const loadTabRecord = async () => {
-  const { items } = await getSelectorOptionsAPI({ selectorType: SelectorTypeEnums.BillState })
-  tabRecords.value = [{ keyId: 0, value: '全部' }, ...items]
-}
-const handleSwitchTabs = (item: SelectorOptionItemResponse) => {
-  const { keyId, value } = item
-  tabActiveKeyId.value = keyId
-  recordQuery.billState = keyId
-  emptyText.value = keyId !== 0 ? `暂无${value}的分佣记录~` : '暂无分佣记录~'
-  loadExpertCommissionRecord(true)
-}
-
 /**
  * 记录查询条件
  */
 const recordQuery = reactive<SearchMpExpertCommissionRecordRequest>({
-  billState: 0,
   pageIndex: 0,
   pageSize: 10,
+  keyword: '',
 })
 
 /**
@@ -116,6 +85,14 @@ const isFinished = ref<boolean>(false)
  * 是否是刷新状态
  */
 const isRefreshing = ref<boolean>(false)
+
+// 使用防抖方法，返回一个新的防抖函数
+const newFunc = debounce(() => loadExpertCommissionRecord(true), 200)
+const onKeyInput = (e: any) => {
+  if (recordQuery.keyword === e.detail.value) return
+  recordQuery.keyword = e.detail.value
+  newFunc()
+}
 
 /**
  * 是否是空记录
@@ -169,7 +146,6 @@ onShow(async () => {
 })
 
 onLoad(() => {
-  loadTabRecord()
   // 隐藏当前页面小程序分享功能
   wx.hideShareMenu({
     menus: ['shareAppMessage', 'shareTimeline'],
@@ -178,53 +154,43 @@ onLoad(() => {
 </script>
 
 <style scoped lang="scss">
+view {
+  font-size: 24rpx;
+}
 .page-container {
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 100vw;
   height: 100vh;
   background-color: #f8f7fa;
   overflow-y: auto;
-
-  .tabs-wrapper {
+  .search-wrapper {
+    background-color: #fff;
+    width: 95%;
+    height: 72rpx;
+    padding: 14rpx 0;
+    border-radius: 36rpx;
+    padding-left: 88rpx;
+    box-sizing: border-box;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100vw;
-    background-color: #ffffff;
-    .tab-item {
+    padding-left: 24rpx;
+    gap: 16rpx;
+    margin-top: 20rpx;
+    .icon {
+      width: 48rpx;
+      height: 48rpx;
+    }
+
+    input {
+      height: 100%;
       flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 44 * 2rpx;
-      font-size: 14 * 2rpx;
-      font-weight: 400 * 2rpx;
-      color: #13111a;
-      position: relative;
+      line-height: 34rpx;
 
-      &.active {
-        font-weight: 500 * 2rpx;
-        color: #8041e6;
-      }
-
-      &::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        width: 24 * 2rpx;
-        height: 0rpx;
-        transform: translateX(-50%);
-        border-radius: 4 * 2rpx;
-        background-color: #8041e6;
-        transition: all 0.3s ease;
-      }
-
-      &.active {
-        &::after {
-          height: 8rpx;
-        }
+      &::placeholder {
+        font-size: 24rpx;
+        color: #c7c2ca;
       }
     }
   }
@@ -237,130 +203,79 @@ onLoad(() => {
     padding: 10 * 2rpx;
     box-sizing: border-box;
     overflow-y: auto;
+
     .info-card {
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      margin-bottom: 10 * 2rpx;
-      border-radius: 8 * 2rpx;
-      background-color: #ffffff;
-      position: relative;
-      .record-state {
-        position: absolute;
-        top: 0;
-        right: 10 * 2rpx;
-
-        width: 56 * 2rpx;
-        height: 26 * 2rpx;
-        line-height: 26 * 2rpx;
-        border-bottom-left-radius: 4 * 2rpx;
-        border-bottom-right-radius: 4 * 2rpx;
-        text-align: center;
-        font-size: 12 * 2rpx;
-        font-weight: 400 * 2rpx;
-
-        &.state_1 {
-          background-color: #f2ecfd;
-          color: #8041e6;
-        }
-        &.state_2 {
-          background-color: #edf6ff;
-          color: #4cabfe;
-        }
-        &.state_3 {
-          background-color: #eef8eb;
-          color: #58bf39;
-        }
-      }
-
-      .activity-item {
-        display: flex;
-        height: 109 * 2rpx;
-        padding: 10 * 2rpx;
-        align-items: center;
-        .cover-img {
-          width: 116 * 2rpx;
-          height: 87 * 2rpx;
-          border-radius: 2 * 2rpx;
-          overflow: hidden;
-        }
-        .describe {
-          margin: 8 * 2rpx;
-          width: calc(100% - 124 * 2rpx);
-          .name {
-            font-size: 14 * 2rpx;
-            font-weight: 400 * 2rpx;
-            color: #0d0919;
-
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-          }
-          .price {
-            font-size: 14 * 2rpx;
-            font-weight: 500 * 2rpx;
-            margin-top: 14 * 2rpx;
-            color: #8041e6;
-          }
-        }
-      }
-
-      .customer-item {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        height: 59 * 2rpx;
-        margin-top: 2 * 2rpx;
-        padding: 12 * 2rpx;
-        border-top: 2rpx solid #f5f5f5;
-
-        .item {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
+      align-items: flex-start;
+      padding: 20rpx;
+      background-color: #fff;
+      border-radius: 16rpx;
+      margin-bottom: 20rpx;
+      .activity-pic {
+        flex-shrink: 0;
+        width: 232rpx;
+        height: 174rpx;
+        image {
+          width: 100%;
           height: 100%;
-          margin: auto;
-          font-size: 12 * 2rpx;
-          color: #999999;
-
-          .value {
+        }
+      }
+      .activity-info {
+        width: 100%;
+        flex: 1;
+        overflow: hidden;
+        margin-left: 20rpx;
+        .label {
+          color: rgba(153, 153, 153, 1);
+        }
+        .activity-title {
+          width: 100%;
+          font-weight: bold;
+          font-size: 32rpx;
+          color: #0d0919;
+          line-height: 45rpx;
+          margin-bottom: 10rpx;
+          text-overflow: ellipsis;
+          overflow: hidden;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+        .activity-price {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10rpx;
+          .price {
+            font-size: 24rpx;
+          }
+          .commission-box {
             display: flex;
             align-items: center;
-            justify-content: center;
-            .avatar {
-              width: 16 * 2rpx;
-              height: 16 * 2rpx;
-              border-radius: 50%;
-              margin-right: 4 * 2rpx;
-            }
-            .empty {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              background-color: #8041e6;
-              color: #ffffff;
-              font-size: 10 * 2rpx;
+            .commission-price {
+              color: rgba(255, 88, 88, 1);
             }
           }
         }
-      }
-
-      .time-item {
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        height: 37 * 2rpx;
-        border-top: 2rpx solid #f5f5f5;
-
-        .item {
-          width: 50%;
-          margin: auto;
-          font-size: 12 * 2rpx;
-          font-weight: 400 * 2rpx;
-          text-align: center;
-          color: #999999;
+        .customer-box {
+          display: flex;
+          align-items: center;
+          margin-bottom: 10rpx;
+          .customer-info {
+            display: flex;
+            align-items: center;
+            .customer-avatar {
+              width: 32rpx;
+              height: 32rpx;
+              border-radius: 50%;
+              overflow: hidden;
+              margin-right: 8rpx;
+            }
+          }
+        }
+        .time-box {
+          color: rgba(153, 153, 153, 1);
         }
       }
     }
