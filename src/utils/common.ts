@@ -186,6 +186,20 @@ export const formatterAmount = (amount: number): string => {
 }
 
 /**
+ * 姓名格式化
+ * @param name 姓名
+ * @returns
+ */
+export const formatterName = (name: string): string => {
+  // 名字如果是两个字字，则只显示第一个字，第二个展示星号，名字长度如果大于两个字只展示首位两个字，中间用一个星号替代
+  if (name.length > 2) {
+    return `${name.slice(0, 1)}*${name.slice(-1)}`
+  } else {
+    return name.slice(0, 1) + '*'
+  }
+}
+
+/**
  * 处理第一个字符
  * @param str
  */

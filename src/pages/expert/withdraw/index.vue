@@ -27,7 +27,7 @@
       </view>
       <view class="name-box">
         <view class="name-label">提现账户</view>
-        <view class="name-value" v-if="isNotEmpty(walletInfo.fullName)">{{ walletInfo.fullName }}</view>
+        <view class="name-value" v-if="isNotEmpty(walletInfo.fullName)">{{ formatterName(walletInfo.fullName) }}</view>
         <view v-else class="bind-name" @click="realNamePopupRef.open()">去实名</view>
       </view>
       <view :class="['btn', { disabled: btnState }]" @click="withdrawHanlder"> 立即提现 </view>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { formatterAmount, isEmpty, isNotEmpty, localImageUrl } from '@/utils/common'
+import { formatterAmount, isEmpty, isNotEmpty, localImageUrl, formatterName } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { applyWalletWithdrawRewardAPI, expertFullNameAPI, getMpExpertWalletInfoAPI } from '@/https/expert'
 
