@@ -152,10 +152,10 @@ const btnState = computed(() => {
   return (
     isEmpty(walletInfo.value.fullName) ||
     walletInfo.value.usableAmount <= 0 ||
-    withdrawAmount.value == 0 ||
+    (withdrawAmount.value as unknown as number) == 0 ||
     isEmpty(withdrawAmount.value) ||
-    withdrawAmount.value > walletInfo.value.usableAmount ||
-    withdrawAmount.value > 200
+    (withdrawAmount.value as unknown as number) > walletInfo.value.usableAmount ||
+    (withdrawAmount.value as unknown as number) > 200
   )
 })
 /**
@@ -167,6 +167,7 @@ const withdrawHanlder = async () => {
       title: '请先实名',
       icon: 'none',
     })
+    realNamePopupRef.value.open()
     return
   }
   if (walletInfo.value.usableAmount <= 0) {
@@ -183,14 +184,14 @@ const withdrawHanlder = async () => {
     })
     return
   }
-  if ((withdrawAmount.value as number) > walletInfo.value.usableAmount) {
+  if ((withdrawAmount.value as unknown as number) > walletInfo.value.usableAmount) {
     uni.showToast({
       title: '提现金额超出可提现余额',
       icon: 'none',
     })
     return
   }
-  if ((withdrawAmount.value as number) > 200) {
+  if ((withdrawAmount.value as unknown as number) > 200) {
     uni.showToast({
       title: '单次提现金额上限200元',
       icon: 'none',
@@ -200,7 +201,7 @@ const withdrawHanlder = async () => {
   uni.showLoading({ title: '申请提现中...' })
   try {
     const { successful, message, appId, mchId, packageInfo } = await applyWalletWithdrawRewardAPI({
-      extractAmount: +withdrawAmount.value,
+      extractAmount: withdrawAmount.value as unknown as number,
     })
     uni.hideLoading()
     if (!successful) {
