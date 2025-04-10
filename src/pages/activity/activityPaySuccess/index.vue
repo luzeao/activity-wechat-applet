@@ -42,7 +42,7 @@ const toDetail = () => {
       : Number(activityType.value) === 2
         ? '/pages/my/voting-details/index'
         : '/pages/my/order-details/index'
-  uni.navigateTo({
+  uni.reLaunch({
     url,
   })
 }

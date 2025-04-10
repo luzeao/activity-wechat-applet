@@ -272,7 +272,7 @@ export interface ExpertRewardSettlementRecordResponse {
   /**
    * 结算记录编号
    */
-  recordId: string
+  recordId: number
 
   /**
    * 交易备注

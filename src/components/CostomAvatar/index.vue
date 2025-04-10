@@ -1,11 +1,15 @@
 <template>
   <view class="avatar">
     <image :src="src" v-if="showAvatar" />
-    <view v-else class="default-avatar">{{ src[0] }}</view>
+    <view v-else class="default-avatar" :style="{ fontSize: fontSize }">{{
+      isNotEmpty(src) ? src[0].toUpperCase() : '用'
+    }}</view>
   </view>
 </template>
 
 <script lang="ts" setup>
+import { isNotEmpty } from '@/utils/common'
+
 /**
  * @description: 自定义头像组件
  */
@@ -17,6 +21,10 @@ const props = defineProps({
   showAvatar: {
     type: Boolean,
     default: false,
+  },
+  fontSize: {
+    type: String,
+    default: '28rpx',
   },
 })
 </script>

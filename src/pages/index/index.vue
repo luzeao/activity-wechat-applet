@@ -640,7 +640,6 @@ onShow(async () => {
       padding: 20rpx;
       break-inside: avoid; /* 防止内容跨列 */
       clear: both; /* 防止内容跨列 */
-      display: inline-block;
       vertical-align: top; /* 顶部对齐 */
       .storeImg {
         width: 306rpx;

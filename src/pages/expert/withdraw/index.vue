@@ -19,10 +19,12 @@
       <view class="input-box">
         <view class="input-prefix">￥</view>
         <input
-          type="number"
-          v-model="withdrawAmount"
           placeholder="请输入提现金额"
           placeholder-style="font-size:36rpx"
+          @input="changeInputHandler"
+          :value="withdrawAmount"
+          :controlled="true"
+          @blur="blurHandler"
         />
       </view>
       <view class="name-box">
@@ -56,7 +58,7 @@ import { formatterAmount, isEmpty, isNotEmpty, localImageUrl, formatterName } fr
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { applyWalletWithdrawRewardAPI, expertFullNameAPI, getMpExpertWalletInfoAPI } from '@/https/expert'
 
-const withdrawAmount = ref<number>() // 提现金额
+const withdrawAmount = ref<string>() // 提现金额
 const realNamePopupRef = ref<any>() // 实名弹窗
 const expertRealName = ref<string>() // 实名姓名
 /**
@@ -65,6 +67,37 @@ const expertRealName = ref<string>() // 实名姓名
 const navBarHeight = computed(() => {
   return uni.getStorageSync('navBarHeight')
 })
+
+/**
+ * 输入框输入事件
+ * @param e 输入框输入事件
+ * @return 返回值会直接替代输入框的值
+ */
+const changeInputHandler = (e: any) => {
+  let value = e.detail.value.replace(/[^0-9.]/g, '')
+  const arr = value.split('.')
+  if (arr.length > 2) {
+    value = arr[0] + '.' + arr[1]
+  }
+  if (arr.length === 2 && arr[1].length > 2) {
+    value = arr[0] + '.' + arr[1].substring(0, 2)
+  }
+  if (value.startsWith('.')) {
+    value = '0' + value
+  }
+
+  withdrawAmount.value = value
+  return withdrawAmount.value
+}
+
+/**
+ * 输入框失去焦点事件
+ */
+const blurHandler = () => {
+  if (isNotEmpty(withdrawAmount.value) && withdrawAmount.value?.endsWith('.')) {
+    withdrawAmount.value = withdrawAmount.value.slice(0, -1)
+  }
+}
 
 /**
  * 返回上一页
@@ -117,7 +150,7 @@ const submitExpertRealName = async () => {
 
 const btnState = computed(() => {
   return (
-    walletInfo.value.fullName ||
+    isEmpty(walletInfo.value.fullName) ||
     walletInfo.value.usableAmount <= 0 ||
     withdrawAmount.value == 0 ||
     isEmpty(withdrawAmount.value) ||
@@ -180,6 +213,7 @@ const withdrawHanlder = async () => {
         package: packageInfo,
         complete: () => {
           loadExpertWalletInfo()
+          withdrawAmount.value = ''
         },
       })
     } else {

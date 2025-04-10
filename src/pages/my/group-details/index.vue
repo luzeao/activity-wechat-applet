@@ -63,7 +63,7 @@
                 :style="{ transform: `translateX(${-17 * index}rpx)` }"
                 :key="src"
               >
-                <CostomAvatar :src="src" :showAvatar="src.includes('http')" />
+                <CostomAvatar :src="src" :fontSize="'20rpx'" :showAvatar="src?.includes('http')" />
               </view>
             </view>
             <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>

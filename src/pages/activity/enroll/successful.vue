@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import { localImageUrl } from '@/utils/common'
 const viewRecord = () => {
   uni.switchTab({
     url: '/pages/index/index',
@@ -21,7 +22,7 @@ const viewRecord = () => {
 }
 
 const goPage = () => {
-  uni.redirectTo({ url: '/pages/my/voting-details/index' })
+  uni.reLaunch({ url: '/pages/my/voting-details/index' })
 }
 </script>
 

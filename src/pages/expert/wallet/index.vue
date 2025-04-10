@@ -62,9 +62,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-
 import { navigateToPage, formatterAmount, localImageUrl } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { getMpExpertWalletInfoAPI, getMpExpertDailyRewardRecordAPI } from '@/https/expert'
@@ -130,7 +129,7 @@ const loadExpertWalletInfo = async () => {
   }
 }
 
-onLoad(async () => {
+onShow(async () => {
   loadExpertWalletInfo()
 })
 

@@ -37,6 +37,7 @@
                 <CostomAvatar
                   :src="item.customerAvatarUrl ? item.customerAvatarUrl : item.customerName"
                   :showAvatar="item.customerAvatarUrl"
+                  :fontSize="'20rpx'"
                 />
               </view>
               <view class="customer-name label">{{ item.customerName }}</view>
