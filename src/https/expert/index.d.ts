@@ -142,7 +142,7 @@ export interface MpExpertWalletInfoResponse {
   /**
    * 实名姓名
    */
-  fullName: string
+  fullName?: string
 }
 
 /**

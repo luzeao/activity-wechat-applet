@@ -102,17 +102,21 @@ const toggleViewAmount = () => {
 }
 
 const isLoading = ref<boolean>(false)
-const _walletInfo = ref<MpExpertWalletInfoResponse>({})
+const _walletInfo = ref<MpExpertWalletInfoResponse>({} as MpExpertWalletInfoResponse)
 const walletInfo = computed((): MpExpertWalletInfoResponse => {
   const { usableAmount, yesterdayAmount, extractedAmount } = _walletInfo.value
   if (isViewAmount.value) {
     return {
-      usableAmount: `¥${formatterAmount(usableAmount)}`,
-      yesterdayAmount: `+¥${formatterAmount(yesterdayAmount)}`,
-      extractedAmount: `¥${formatterAmount(extractedAmount)}`,
+      usableAmount: `¥${formatterAmount(usableAmount)}` as unknown as number,
+      yesterdayAmount: `+¥${formatterAmount(yesterdayAmount)}` as unknown as number,
+      extractedAmount: `¥${formatterAmount(extractedAmount)}` as unknown as number,
     }
   } else {
-    return { usableAmount: '********', yesterdayAmount: '****', extractedAmount: '****' }
+    return {
+      usableAmount: '********' as unknown as number,
+      yesterdayAmount: '****' as unknown as number,
+      extractedAmount: '****' as unknown as number,
+    }
   }
 })
 
