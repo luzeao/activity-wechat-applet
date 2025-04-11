@@ -101,6 +101,8 @@ const customAuthorizeRef = ref()
 onLoad((options: any) => {
   const scene = decodeURIComponent(options.scene)
   if (isNotEmpty(scene)) {
+    console.log(scene)
+
     storeId.value = scene
   } else {
     storeId.value = options.storeId

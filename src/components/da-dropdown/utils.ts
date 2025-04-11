@@ -15,7 +15,8 @@ export function deepClone(originData) {
     data = {}
     for (const prop in originData) {
       // eslint-disable-next-line no-prototype-builtins
-      if (originData.hasOwnProperty(prop)) { // 非继承属性
+      if (originData.hasOwnProperty(prop)) {
+        // 非继承属性
         data[prop] = deepClone(originData[prop])
       }
     }
@@ -26,21 +27,22 @@ export function deepClone(originData) {
 }
 
 export function getValueByKey(object, path, defaultVal = undefined) {
-  console.log('object, path', object, path)
   // 先将path处理成统一格式
   let newPath = []
   if (Array.isArray(path)) {
     newPath = path
   } else {
-  // 先将字符串中的'['、']'去除替换为'.'，split分割成数组形式
+    // 先将字符串中的'['、']'去除替换为'.'，split分割成数组形式
     newPath = path.replace(/\[/g, '.').replace(/\]/g, '').split('.')
   }
 
   // 递归处理，返回最后结果
-  return newPath.reduce((o, k) => {
-    console.log(o, k) // 此处o初始值为下边传入的 object，后续值为每次取的内部值
-    return (o || {})[k]
-  }, object) || defaultVal
+  return (
+    newPath.reduce((o, k) => {
+      // 此处o初始值为下边传入的 object，后续值为每次取的内部值
+      return (o || {})[k]
+    }, object) || defaultVal
+  )
 }
 
 /**
@@ -130,7 +132,7 @@ export function getRangeDate(v) {
    * 获得某个月的天数
    * @param month 当前月份
    */
-  const getMonthDays = function(month) {
+  const getMonthDays = function (month) {
     const monthStartDate = new Date(nowYear, month, 1)
     const monthEndDate = new Date(nowYear, month + 1, 1)
     const days = (monthEndDate - monthStartDate) / oneDay
@@ -183,8 +185,7 @@ export const menuInitOpts = {
   cell: {
     showArrow: true,
   },
-  click: {
-  },
+  click: {},
   sort: {
     showSort: true,
   },

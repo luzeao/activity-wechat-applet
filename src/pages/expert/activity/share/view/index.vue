@@ -135,8 +135,6 @@ const getShareRecord = async (flag: boolean = false) => {
 }
 
 onLoad((options: any) => {
-  console.log(options, 'options')
-
   shareSummaryItem.value = {
     shareQuantity: options.shareQuantity || 0,
     dealQuantity: options.dealQuantity || 0,

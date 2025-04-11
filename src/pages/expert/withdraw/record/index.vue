@@ -158,6 +158,7 @@ const handleCancelReceive = async (item: ExpertRewardSettlementRecordResponse) =
       loadExpertRewardSettlementRecord(true)
     } else {
       uni.showToast({ title: msg, icon: 'none' })
+      loadExpertRewardSettlementRecord(true)
     }
   } catch (e) {
     uni.hideLoading()
@@ -178,6 +179,7 @@ const handleConfirmReceive = async (item: ExpertRewardSettlementRecordResponse) 
     const { successful, message, appId, mchId, packageInfo } = await confirmRewardSettlementReceiveAPI(recordId)
     uni.hideLoading()
     if (!successful) {
+      loadExpertRewardSettlementRecord(true)
       return uni.showToast({ title: message, icon: 'none' })
     }
     if (successful && wx.canIUse('requestMerchantTransfer')) {

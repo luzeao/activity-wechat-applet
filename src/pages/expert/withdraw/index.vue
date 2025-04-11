@@ -21,6 +21,7 @@
         <input
           placeholder="请输入提现金额"
           placeholder-style="font-size:36rpx"
+          type="digit"
           @input="changeInputHandler"
           :value="withdrawAmount"
           :controlled="true"
@@ -75,15 +76,28 @@ const navBarHeight = computed(() => {
  */
 const changeInputHandler = (e: any) => {
   let value = e.detail.value.replace(/[^0-9.]/g, '')
+  // 处理小数点，最多只允许一个小数点
   const arr = value.split('.')
   if (arr.length > 2) {
     value = arr[0] + '.' + arr[1]
   }
+
+  // 限制小数点后最多两位
   if (arr.length === 2 && arr[1].length > 2) {
     value = arr[0] + '.' + arr[1].substring(0, 2)
   }
+
+  // 如果以小数点开头，自动补零
   if (value.startsWith('.')) {
     value = '0' + value
+  }
+
+  // 处理前导零的情况
+  if (value.startsWith('0') && value.length > 1) {
+    // 如果是小数形式（如0.xx）则保留，否则去掉前导零
+    if (value.charAt(1) !== '.') {
+      value = value.substring(1)
+    }
   }
 
   withdrawAmount.value = value

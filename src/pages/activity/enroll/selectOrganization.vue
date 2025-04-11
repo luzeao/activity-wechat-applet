@@ -270,7 +270,6 @@ const toPay = async () => {
         uni.showToast({
           title: '支付未完成',
         })
-        // TODO:跳到订单列表页之后传值，让订单列表页得返回是返回到个人中心
         uni.navigateTo({
           url: '/pages/my/order-details/index',
         })

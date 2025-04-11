@@ -9,7 +9,6 @@ export function formatClassifications(rawData: any[], type?: number) {
     // 创建新对象
     const newNode: any = {
       label: item.value, // 使用原value作为label
-      // TODO:需要更换加密方式
       value: isNotEmpty(item.children) ? 'parantId' + item.keyId : item.keyId, // 使用原keyId作为value
       children: null,
     }

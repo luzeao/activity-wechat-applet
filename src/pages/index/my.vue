@@ -100,7 +100,7 @@
 import { ref, computed } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
-import { isNotEmpty, navigateToPage, localImageUrl } from '@/utils/common'
+import { isNotEmpty, navigateToPage, localImageUrl, isEmpty } from '@/utils/common'
 
 const accountStore = useAccountStore()
 
@@ -330,7 +330,7 @@ const handleScanQRCode = () => {
         const pagePath = path.startsWith('/') ? path : `/${path}`
         navigateToPage(pagePath)
       }
-      if (result) {
+      if (result && isEmpty(path)) {
         uni.showModal({
           title: '扫描结果',
           content: result,

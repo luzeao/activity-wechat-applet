@@ -339,8 +339,6 @@ const handleArr = (arr: any) => {
 }
 
 onReachBottom(() => {
-  console.log('onReachBottom', isRecommend.value)
-
   if (isRecommend.value) {
     if (!isLoad.value) {
       pageIndex.value++

@@ -536,8 +536,6 @@ const refreshActivityInfo = async (
 
 const groupShareData = ref<GroupBuyingActivityShareInfoResponse>({} as GroupBuyingActivityShareInfoResponse)
 const isShowGroupShareData = computed(() => {
-  console.log(!isEmpty(groupShareData.value))
-
   return !isEmpty(groupShareData.value)
 })
 /**
@@ -552,7 +550,6 @@ const getShareData = async (activityId: number, shareRecordId: number) => {
   })
   if (isEmpty(data)) return
   groupShareData.value = data
-  console.log('groupShareData', groupShareData.value)
 
   setTimeout(() => {
     shareGroupPopup.value?.open()
