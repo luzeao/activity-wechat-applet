@@ -97,6 +97,12 @@
           "style": {
             "navigationBarTitleText": "分佣记录"
           }
+        },
+        {
+          "path": "realname/index",
+          "style": {
+            "navigationBarTitleText": "实名认证"
+          }
         }
       ]
     },
