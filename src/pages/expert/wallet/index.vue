@@ -67,6 +67,7 @@ import { useAccountStore } from '@/stores'
 import { navigateToPage, formatterAmount, localImageUrl } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { getMpExpertWalletInfoAPI, getMpExpertDailyRewardRecordAPI } from '@/https/expert'
+import dayjs from 'dayjs'
 
 /**
  * 导航条高度
@@ -227,9 +228,7 @@ const loadExepertDailyRewardCharts = async () => {
   try {
     summaryChartRef.value.showLoading()
     const { items } = await getMpExpertDailyRewardRecordAPI(activeDay.value)
-    chartOption.xAxis.data = Array(activeDay.value)
-      .fill('')
-      .map((item, index) => (index + 1).toString())
+    chartOption.xAxis.data = items.map((item: any) => dayjs(item.rewardDate).format('MM-DD'))
     chartOption.series[0].data = items.map((item: any) => item.rewardAmount)
     summaryChartRef.value?.setOption(chartOption)
     summaryChartRef.value.hideLoading()
