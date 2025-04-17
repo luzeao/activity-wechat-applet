@@ -4,6 +4,11 @@ import {
   ApplyJoinMpExpertRequest,
   ApplyWalletWithdrawRewardRequest,
   ExpertFullNameRequest,
+  expertIdCardBadgeIdentifyResponse,
+  expertIdCardCertifiedRequest,
+  expertIdCardFaceIdentifyResponse,
+  expertIdCardIdentifyRequest,
+  expertIdCardIdentifyResponse,
   ExpertRewardSettlementRecordResponse,
   ExpertShareViewRecordRequest,
   ExpertShareViewRecordResponse,
@@ -196,6 +201,45 @@ export const getExpertShareViewRecordAPI = (
   return httpData<SetsResult<ExpertShareViewRecordResponse>>({
     url: '/api/expert/rebate/activity/share/records',
     method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 人像面认证
+ * @param data 请求参数
+ * @returns
+ */
+export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardIdentifyResponse => {
+  return httpData<expertIdCardFaceIdentifyResponse>({
+    url: '/api/expert/id/card/face/identify',
+    method: 'POST',
+    data,
+  })
+}
+
+/**
+ * 国徽面认证
+ * @param data 请求参数
+ * @returns
+ */
+export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardIdentifyResponse => {
+  return httpData<expertIdCardBadgeIdentifyResponse>({
+    url: '/api/expert/id/card/badge/identify',
+    method: 'POST',
+    data,
+  })
+}
+
+/**
+ * 身份信息认证
+ * @param data 请求参数
+ * @returns
+ */
+export const expertIdCardCertifiedAPI = (data: expertIdCardCertifiedRequest): HttpResult<OperateResult> => {
+  return http<HttpResult<OperateResult>>({
+    url: '/api/expert/id/card/certified',
+    method: 'POST',
     data,
   })
 }

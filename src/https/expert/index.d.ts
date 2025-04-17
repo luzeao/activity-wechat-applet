@@ -126,23 +126,29 @@ export interface MpActivityShareRecordResponse {
  */
 export interface MpExpertWalletInfoResponse {
   /**
-   * 可用金额
-   */
-  usableAmount: number
-
-  /**
-   * 昨日佣金金额
-   */
-  yesterdayAmount: number
-
-  /**
    * 已提现金额
    */
   extractedAmount: number
   /**
-   * 实名姓名
+   * 实名名称
    */
-  fullName?: string
+  fullName: string
+  /**
+   * 实名状态Code
+   */
+  idCardVerifyStateCode: number
+  /**
+   * 实名状态描述
+   */
+  idCardVerifyStateDesc: string
+  /**
+   * 可用金额
+   */
+  usableAmount: number
+  /**
+   * 昨日佣金金额
+   */
+  yesterdayAmount: number
 }
 
 /**
@@ -353,4 +359,92 @@ export interface ExpertShareViewRecordRequest {
    * 每页条数
    */
   pageSize: number
+}
+
+export interface expertIdCardIdentifyRequest {
+  /**
+   * 图片key
+   */
+  idcardPictureKey: string
+}
+
+export interface expertIdCardFaceIdentifyResponse {
+  /**
+   * 实名名称
+   */
+  fullName: string
+  /**
+   * 性别
+   */
+  gender: boolean
+  /**
+   * 图片
+   */
+  idCardFaceUrl: string
+  /**
+   * 身份证号码
+   */
+  idNumber: string
+  /**
+   * 消息
+   */
+  message: string
+  /**
+   * 是否成功
+   */
+  successful: boolean
+}
+
+export interface expertIdCardBadgeIdentifyResponse {
+  /**
+   * 国徽面图片
+   */
+  idCardBadgeUrl: string
+  /**
+   * 消息
+   */
+  message: string
+  /**
+   * 是否永久
+   */
+  permanent: boolean
+  /**
+   * 是否成功
+   */
+  successful: boolean
+  /**
+   * 有效期开始时间
+   */
+  validFromDate: string
+  /**
+   * 有效期结束时间
+   */
+  validToDate: string
+}
+
+export interface expertIdCardCertifiedRequest {
+  /**
+   * 实名名称
+   */
+  fullName: string
+  /**
+   * 性别
+   */
+  gender: boolean
+  /**
+   * 身份证号码
+   */
+  idNumber: string
+  /**
+   * 是否永久
+   */
+  permanent: boolean
+  /**
+   * 有效期开始时间
+   */
+  validFromDate: string
+  /**
+   * 有效期结束时间
+   */
+  validToDate: string
 }

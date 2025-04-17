@@ -53,7 +53,7 @@
       </view>
 
       <view class="footer">
-        <view class="btn" @click="navigateToPage('/pages/expert/withdraw/index')">立即提现</view>
+        <view class="btn" @click="goWithdraw">{{ btnText }}</view>
       </view>
     </view>
   </view>
@@ -62,12 +62,13 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onBackPress, onShow } from '@dcloudio/uni-app'
 import { useAccountStore } from '@/stores'
 import { navigateToPage, formatterAmount, localImageUrl } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { getMpExpertWalletInfoAPI, getMpExpertDailyRewardRecordAPI } from '@/https/expert'
 import dayjs from 'dayjs'
+import { CertificationStateEnums } from '@/types/enums.d'
 
 /**
  * 导航条高度
@@ -80,8 +81,12 @@ const navBarHeight = computed(() => {
  * 返回上一页
  */
 const prevPage = () => {
-  uni.navigateBack()
+  uni.reLaunch({ url: '/pages/index/my' })
 }
+
+onBackPress(() => {
+  uni.reLaunch({ url: '/pages/index/my' })
+})
 
 /**
  * 是否显示金额
@@ -111,15 +116,48 @@ const walletInfo = computed((): MpExpertWalletInfoResponse => {
       usableAmount: `¥${formatterAmount(usableAmount)}` as unknown as number,
       yesterdayAmount: `+¥${formatterAmount(yesterdayAmount)}` as unknown as number,
       extractedAmount: `¥${formatterAmount(extractedAmount)}` as unknown as number,
+      fullName: _walletInfo.value.fullName,
+      idCardVerifyStateCode: _walletInfo.value.idCardVerifyStateCode,
+      idCardVerifyStateDesc: _walletInfo.value.idCardVerifyStateDesc,
     }
   } else {
     return {
       usableAmount: '********' as unknown as number,
       yesterdayAmount: '****' as unknown as number,
       extractedAmount: '****' as unknown as number,
+      fullName: _walletInfo.value.fullName,
+      idCardVerifyStateCode: _walletInfo.value.idCardVerifyStateCode,
+      idCardVerifyStateDesc: _walletInfo.value.idCardVerifyStateDesc,
     }
   }
 })
+
+/**
+ * 提现按钮文本
+ */
+const btnText = computed(() => {
+  if (
+    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.Certified ||
+    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.IdentityInfoWillExpire
+  ) {
+    return '立即提现'
+  }
+  return '立即实名认证并提现'
+})
+
+/**
+ * 提现
+ */
+const goWithdraw = () => {
+  if (
+    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.Certified ||
+    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.IdentityInfoWillExpire
+  ) {
+    uni.reLaunch({ url: '/pages/expert/withdraw/index' })
+  } else {
+    uni.reLaunch({ url: '/pages/expert/realname/index' })
+  }
+}
 
 /**
  * 钱包余额和收益

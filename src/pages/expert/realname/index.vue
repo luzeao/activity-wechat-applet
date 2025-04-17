@@ -1,5 +1,18 @@
 <template>
-  <view class="realname-container">
+  <navigationBar :background="'#fff'">
+    <template>
+      <view class="custom-navigation-bar">
+        <image
+          class="left_icon_back"
+          mode="widthFix"
+          :src="localImageUrl('images/back-icon-black.png')"
+          @click="prevPage"
+        ></image>
+        <view class="title"> 实名认证 </view>
+      </view>
+    </template>
+  </navigationBar>
+  <view class="realname-container" v-if="!successfull">
     <view class="content">
       <!-- 提示板块 -->
       <view class="notice">
@@ -18,9 +31,11 @@
           <view class="label-tips">上传您身份证头像面</view>
         </view>
         <view class="image-box">
-          <image :src="localImageUrl('expert/portrait.png')" />
+          <image :src="idCardImage.portrait || localImageUrl('expert/portrait.png')" />
           <view class="mask" v-if="portraitMask">
-            <view class="mask-icon"></view>
+            <view class="mask-icon">
+              <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+            </view>
             <view class="mask-text">无法识别请重新上传</view>
           </view>
         </view>
@@ -35,9 +50,11 @@
           <view class="label-tips">上传您身份证国徽面</view>
         </view>
         <view class="image-box">
-          <image :src="localImageUrl('expert/emblem.png')" />
+          <image :src="idCardImage.emblem || localImageUrl('expert/emblem.png')" />
           <view class="mask" v-if="emblemMask">
-            <view class="mask-icon"></view>
+            <view class="mask-icon">
+              <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+            </view>
             <view class="mask-text">无法识别请重新上传</view>
           </view>
         </view>
@@ -68,26 +85,42 @@
       <view class="title">请确认身份信息</view>
       <view class="info">
         <view class="info-label">姓名</view>
-        <view class="info-value"><input v-model="idInfo.name" placeholder="请输入姓名" /></view>
+        <view class="info-value"><input v-model="idInfo.fullName" placeholder="请输入姓名" /></view>
+      </view>
+      <view class="info">
+        <view class="info-label">性别</view>
+        <view class="info-value">
+          <picker mode="selector" :value="idInfo.gender" :range="genderList" @change="(e: any) => bindGenderChange(e)">
+            <view :style="{ color: idInfo.gender ? '#13111A' : '#808080' }">
+              {{ idInfo.gender || '请选择性别' }}
+            </view>
+          </picker>
+        </view>
       </view>
       <view class="info">
         <view class="info-label">身份证号</view>
-        <view class="info-value"> <input v-model="idInfo.idCard" placeholder="请输入身份证号" /> </view>
+        <view class="info-value"> <input v-model="idInfo.idNumber" placeholder="请输入身份证号" /> </view>
       </view>
       <view class="info">
         <view class="info-label">有效期</view>
         <view class="info-value validity-box">
-          <picker mode="date" :value="idInfo.startDate" @change="(e: any) => bindDateChange(1, e)">
-            <view :style="{ color: idInfo.startDate ? '#13111A' : '#808080' }">
-              {{ idInfo.startDate || '请选择开始时间' }}
+          <picker mode="date" :value="idInfo.validFromDate" @change="(e: any) => bindDateChange(1, e)">
+            <view :style="{ color: idInfo.validFromDate ? '#13111A' : '#808080' }">
+              {{ idInfo.validFromDate || '请选择开始时间' }}
             </view>
           </picker>
           <text style="margin: 0 10rpx">至</text>
-          <picker mode="date" :value="idInfo.endDate" @change="(e: any) => bindDateChange(2, e)">
-            <view :style="{ color: idInfo.endDate ? '#13111A' : '#808080' }">
-              {{ idInfo.endDate || '请选择结束时间' }}
+          <picker
+            mode="date"
+            :value="idInfo.validToDate"
+            @change="(e: any) => bindDateChange(2, e)"
+            v-if="!idInfo.permanent"
+          >
+            <view :style="{ color: idInfo.validToDate ? '#13111A' : '#808080' }">
+              {{ idInfo.validToDate || '请选择结束时间' }}
             </view>
           </picker>
+          <view v-else>长期</view>
         </view>
       </view>
       <view class="checkbox-content" @click="checkobxState = !checkobxState">
@@ -95,19 +128,29 @@
         <view class="checkbox enable" v-else>
           <icon size="10" type="success_no_circle" color="#ffffff" />
         </view>
-        <view>我已同意<text style="color: rgba(128, 65, 230, 1)" @click.stop="goPage">茄子有课认证协议</text></view>
+        <view
+          >我已同意<text style="color: rgba(128, 65, 230, 1)" @click.stop="goAgreement">茄子有课认证协议</text></view
+        >
       </view>
       <view class="confirm-btn" @click="confirm"> 提交认证 </view>
     </view>
+  </view>
+  <view class="success-page" v-else>
+    <image class="success-icon" :src="localImageUrl('expert/certification-successful.png')" />
+    <view class="success-text">恭喜您认证成功</view>
+    <view class="success-btn" @click="goPage">知道了</view>
   </view>
 </template>
 
 <script lang="ts" setup>
 import { useUploadFile } from '@/core/hooks/useUploadFile'
+import { expertIdCardBadgeIdentifyAPI, expertIdCardCertifiedAPI, expertIdCardFaceIdentifyAPI } from '@/https/expert'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
-import { isEmpty, localImageUrl } from '@/utils/common'
+import { isEmpty, localImageUrl, navigateToPage } from '@/utils/common'
+import { onBackPress, onLoad } from '@dcloudio/uni-app'
 import { reactive, ref } from 'vue'
-
+// 性别列表
+const genderList = ref(['男', '女'])
 // 示例列表
 const exampleList = ref([
   { label: '标准', icon: 'success', img: localImageUrl('expert/idcard-success.png') },
@@ -117,6 +160,8 @@ const exampleList = ref([
 ])
 // 认证协议选择框
 const checkobxState = ref<boolean>(false)
+// 是否认证成功
+const successfull = ref(false)
 // 人像面以及国徽面图片地址
 const idCardImage = reactive({
   portrait: '',
@@ -127,11 +172,16 @@ const portraitMask = ref(false)
 const emblemMask = ref(false)
 // 身份信息
 const idInfo = reactive({
-  name: '',
-  idCard: '',
-  startDate: '',
-  endDate: '',
+  fullName: '',
+  idNumber: '',
+  validFromDate: '',
+  validToDate: '',
+  gender: '',
+  permanent: false,
 })
+// 定时器
+const timer = ref<any>()
+const delta = ref(1)
 
 /**
  * 时间改变回调
@@ -139,11 +189,18 @@ const idInfo = reactive({
  */
 const bindDateChange = (type: number, event: any) => {
   if (type === 1) {
-    idInfo.startDate = event.detail.value
+    idInfo.validFromDate = event.detail.value
   }
   if (type === 2) {
-    idInfo.endDate = event.detail.value
+    idInfo.validToDate = event.detail.value
   }
+}
+
+/**
+ * 性别改变回调
+ */
+const bindGenderChange = (event: any) => {
+  idInfo.gender = genderList.value[event.detail.value]
 }
 
 /**
@@ -157,18 +214,64 @@ const confirm = async () => {
   if (isEmpty(idCardImage.emblem)) {
     return uni.showToast({ title: '请上传身份证国徽面', icon: 'none' })
   }
-  if (isEmpty(idInfo.name) || isEmpty(idInfo.idCard) || isEmpty(idInfo.startDate) || isEmpty(idInfo.endDate)) {
+  if (
+    isEmpty(idInfo.fullName) ||
+    isEmpty(idInfo.idNumber) ||
+    isEmpty(idInfo.gender) ||
+    isEmpty(idInfo.validFromDate) ||
+    (!idInfo.permanent && isEmpty(idInfo.validToDate))
+  ) {
     return uni.showToast({ title: '请填写正确信息后再次提交认证', icon: 'none' })
   }
-  if (!reg.test(idInfo.idCard)) {
+  if (!reg.test(idInfo.idNumber)) {
     return uni.showToast({ title: '请填写正确的身份证号码', icon: 'none' })
   }
   if (!checkobxState.value) {
     return uni.showToast({ title: '请阅读并同意认证协议后再次提交', icon: 'none' })
   }
+  const {
+    msg,
+    data: { state },
+  } = await expertIdCardCertifiedAPI({
+    fullName: idInfo.fullName,
+    gender: idInfo.gender === '男',
+    idNumber: idInfo.idNumber,
+    validFromDate: idInfo.validFromDate,
+    validToDate: idInfo.validToDate,
+    permanent: idInfo.permanent,
+  })
+  if (state) {
+    successfull.value = true
+    timer.value = setTimeout(() => {
+      uni.reLaunch({ url: '/pages/expert/withdraw/index' })
+    }, 3000)
+  } else {
+    uni.showToast({ title: msg, icon: 'none' })
+  }
 }
 
-const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpCustomerAvatar)
+/**
+ * 点击知道了
+ */
+const goPage = () => {
+  clearTimeout(timer.value)
+  uni.reLaunch({ url: '/pages/expert/withdraw/index' })
+}
+
+/**
+ * 左上角返回钱包页面
+ */
+const prevPage = () => {
+  clearTimeout(timer.value)
+  uni.reLaunch({ url: '/pages/expert/wallet/index' })
+}
+
+onBackPress(() => {
+  clearTimeout(timer.value)
+  uni.reLaunch({ url: '/pages/expert/wallet/index' })
+})
+
+const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpExpertIDCard)
 /**
  * 提交认证回调
  * @type 1:人像面 2:国徽面
@@ -176,19 +279,71 @@ const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpCustomerAvatar)
 const uploadimage = async (type: number) => {
   // TODO:不确定调用哪一个接口
   const res = await uploadImg()
-  console.log(res)
+  let api
+  if (type === 1) {
+    api = expertIdCardFaceIdentifyAPI
+  } else {
+    api = expertIdCardBadgeIdentifyAPI
+  }
+  const response = await api({
+    idcardPictureKey: res as string,
+  })
+  const { successful } = response
+  if (type === 1) {
+    if (successful) {
+      portraitMask.value = false
+      const { idCardFaceUrl, fullName, gender, idNumber } = response
+      idCardImage.portrait = idCardFaceUrl
+      idInfo.fullName = fullName
+      idInfo.gender = gender ? '男' : '女'
+      idInfo.idNumber = idNumber
+    } else {
+      uni.showToast({ title: '人像面识别失败，请重新上传', icon: 'none' })
+      portraitMask.value = true
+    }
+  } else {
+    if (successful) {
+      emblemMask.value = false
+      const { idCardBadgeUrl, permanent, validFromDate, validToDate } = response
+      idCardImage.emblem = idCardBadgeUrl
+      idInfo.validFromDate = validFromDate
+      idInfo.validToDate = validToDate
+      idInfo.permanent = permanent
+    } else {
+      uni.showToast({ title: '国徽面识别失败，请重新上传', icon: 'none' })
+      emblemMask.value = true
+    }
+  }
 }
 
 /**
  * 跳转到协议页面
  */
-const goPage = () => {}
+const goAgreement = () => {
+  navigateToPage('/pages/expert/agreement/index')
+}
 </script>
 
 <style lang="scss" scoped>
+.custom-navigation-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  .left_icon_back {
+    width: 36rpx;
+    height: 36rpx;
+    cursor: pointer;
+  }
+
+  .title {
+    margin-left: calc(50% - 120rpx);
+    font-size: 34rpx;
+    color: #333;
+  }
+}
 .realname-container {
   width: 100%;
-  height: 100vh;
   overflow: hidden;
   background-color: rgb(255, 255, 255);
   display: flex;
@@ -274,7 +429,7 @@ const goPage = () => {}
             height: 60rpx;
             border-radius: 50%;
             overflow: hidden;
-            background-color: red;
+
             image {
               width: 100%;
               height: 100%;
@@ -333,7 +488,6 @@ const goPage = () => {}
   .confirm-identity {
     width: 100%;
     height: 510rpx;
-    border-radius: 20rpx 20rpx 0 0;
     padding: 20rpx;
     .info {
       width: 100%;
@@ -395,6 +549,34 @@ const goPage = () => {}
       font-size: 32rpx;
       background-color: rgba(128, 65, 230, 1);
     }
+  }
+}
+.success-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  .success-icon {
+    width: 540rpx;
+    height: 360rpx;
+  }
+  .success-text {
+    font-size: 40rpx;
+    color: #13111a;
+    font-weight: bold;
+    margin-top: 24rpx;
+  }
+  .success-btn {
+    width: 710rpx;
+    height: 88rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #8041e6;
+    border-radius: 44rpx;
+    color: #ffffff;
+    font-size: 32rpx;
+    margin-top: 183rpx;
   }
 }
 </style>

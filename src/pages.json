@@ -101,7 +101,8 @@
         {
           "path": "realname/index",
           "style": {
-            "navigationBarTitleText": "实名认证"
+            "navigationBarTitleText": "实名认证",
+            "navigationStyle": "custom"
           }
         }
       ]

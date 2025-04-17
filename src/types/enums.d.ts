@@ -62,6 +62,7 @@ export enum SelectorTypeEnums {
  */
 export enum ProjectFileDirectoryEnums {
   MpCustomerAvatar = 100,
+  MpExpertIDCard = 103,
 }
 
 /**
@@ -202,4 +203,25 @@ export enum ActivityStateEnums {
    * 已结束
    */
   Ended = 4,
+}
+/**
+ * 认证状态枚举
+ */
+export enum CertificationStateEnums {
+  /**
+   * 待认证
+   */
+  PendingCertification = 1,
+  /**
+   * 已认证
+   */
+  Certified = 4,
+  /**
+   * 身份信息即将过期
+   */
+  IdentityInfoWillExpire = 2,
+  /**
+   * 身份信息已过期
+   */
+  IdentityInfoExpired = 3,
 }
