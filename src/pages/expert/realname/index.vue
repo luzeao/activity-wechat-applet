@@ -277,7 +277,6 @@ const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpExpertIDCard)
  * @type 1:人像面 2:国徽面
  */
 const uploadimage = async (type: number) => {
-  // TODO:不确定调用哪一个接口
   const res = await uploadImg()
   let api
   if (type === 1) {
