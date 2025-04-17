@@ -57,7 +57,6 @@
       </view>
     </view>
   </view>
-  <!-- <Loading :loading="isLoading" /> -->
 </template>
 
 <script setup lang="ts">

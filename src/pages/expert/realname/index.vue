@@ -27,7 +27,7 @@
         :style="{ border: portraitMask ? '1px solid rgba(227, 26, 54, 1)' : 'none' }"
       >
         <view class="label">
-          <view class="label-title">人像面</view>
+          <view class="label-title">头像面</view>
           <view class="label-tips">上传您身份证头像面</view>
         </view>
         <view class="image-box">
@@ -154,7 +154,7 @@ import { expertIdCardBadgeIdentifyResponse, expertIdCardFaceIdentifyResponse } f
 import { expertIdCardBadgeIdentifyAPI, expertIdCardCertifiedAPI, expertIdCardFaceIdentifyAPI } from '@/https/expert'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { isEmpty, localImageUrl, navigateToPage } from '@/utils/common'
-import { onBackPress, onLoad } from '@dcloudio/uni-app'
+import { onBackPress } from '@dcloudio/uni-app'
 import { reactive, ref } from 'vue'
 // 性别列表
 const genderList = ref(['男', '女'])
@@ -169,14 +169,14 @@ const exampleList = ref([
 const checkobxState = ref<boolean>(false)
 // 是否认证成功
 const successfull = ref(false)
-// 人像面以及国徽面图片地址
+// 头像面以及国徽面图片地址
 const idCardImage = reactive({
   portrait: '',
   emblem: '',
 })
 // 识别失败的遮罩状态
-const portraitMask = ref(false)
-const emblemMask = ref(false)
+const portraitMask = ref<boolean>(false)
+const emblemMask = ref<boolean>(false)
 // 身份信息
 const idInfo = reactive({
   fullName: '',
@@ -216,7 +216,7 @@ const bindGenderChange = (event: any) => {
 const confirm = async () => {
   const reg = /^(?:\d{6})(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}(?:\d|X|x)$/
   if (isEmpty(idCardImage.portrait)) {
-    return uni.showToast({ title: '请上传身份证人像面', icon: 'none' })
+    return uni.showToast({ title: '请上传身份证头像面', icon: 'none' })
   }
   if (isEmpty(idCardImage.emblem)) {
     return uni.showToast({ title: '请上传身份证国徽面', icon: 'none' })
@@ -281,7 +281,7 @@ onBackPress(() => {
 const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpExpertIDCard)
 /**
  * 提交认证回调
- * @type 1:人像面 2:国徽面
+ * @type 1:头像面 2:国徽面
  */
 const uploadimage = async (type: number) => {
   const res = await uploadImg()
@@ -304,7 +304,7 @@ const uploadimage = async (type: number) => {
       idInfo.gender = gender ? '男' : '女'
       idInfo.idNumber = idNumber
     } else {
-      uni.showToast({ title: '人像面识别失败，请重新上传', icon: 'none' })
+      uni.showToast({ title: '头像面识别失败，请重新上传', icon: 'none' })
       portraitMask.value = true
     }
   } else {
