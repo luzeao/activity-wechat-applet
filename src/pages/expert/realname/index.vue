@@ -144,6 +144,7 @@
 
 <script lang="ts" setup>
 import { useUploadFile } from '@/core/hooks/useUploadFile'
+import { expertIdCardBadgeIdentifyResponse, expertIdCardFaceIdentifyResponse } from '@/https/expert/index.d'
 import { expertIdCardBadgeIdentifyAPI, expertIdCardCertifiedAPI, expertIdCardFaceIdentifyAPI } from '@/https/expert'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { isEmpty, localImageUrl, navigateToPage } from '@/utils/common'
@@ -291,7 +292,7 @@ const uploadimage = async (type: number) => {
   if (type === 1) {
     if (successful) {
       portraitMask.value = false
-      const { idCardFaceUrl, fullName, gender, idNumber } = response
+      const { idCardFaceUrl, fullName, gender, idNumber } = response as expertIdCardFaceIdentifyResponse
       idCardImage.portrait = idCardFaceUrl
       idInfo.fullName = fullName
       idInfo.gender = gender ? '男' : '女'
@@ -303,7 +304,7 @@ const uploadimage = async (type: number) => {
   } else {
     if (successful) {
       emblemMask.value = false
-      const { idCardBadgeUrl, permanent, validFromDate, validToDate } = response
+      const { idCardBadgeUrl, permanent, validFromDate, validToDate } = response as expertIdCardBadgeIdentifyResponse
       idCardImage.emblem = idCardBadgeUrl
       idInfo.validFromDate = validFromDate
       idInfo.validToDate = validToDate
@@ -319,7 +320,7 @@ const uploadimage = async (type: number) => {
  * 跳转到协议页面
  */
 const goAgreement = () => {
-  navigateToPage('/pages/expert/agreement/index')
+  navigateToPage('/pages/expert/realname/agreement')
 }
 </script>
 

@@ -104,6 +104,12 @@
             "navigationBarTitleText": "实名认证",
             "navigationStyle": "custom"
           }
+        },
+        {
+          "path": "realname/agreement",
+          "style": {
+            "navigationBarTitleText": "认证协议"
+          }
         }
       ]
     },

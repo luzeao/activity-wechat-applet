@@ -8,7 +8,6 @@ import {
   expertIdCardCertifiedRequest,
   expertIdCardFaceIdentifyResponse,
   expertIdCardIdentifyRequest,
-  expertIdCardIdentifyResponse,
   ExpertRewardSettlementRecordResponse,
   ExpertShareViewRecordRequest,
   ExpertShareViewRecordResponse,
@@ -210,7 +209,7 @@ export const getExpertShareViewRecordAPI = (
  * @param data 请求参数
  * @returns
  */
-export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardIdentifyResponse => {
+export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardFaceIdentifyResponse => {
   return httpData<expertIdCardFaceIdentifyResponse>({
     url: '/api/expert/id/card/face/identify',
     method: 'POST',
@@ -223,7 +222,7 @@ export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): 
  * @param data 请求参数
  * @returns
  */
-export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardIdentifyResponse => {
+export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardBadgeIdentifyResponse => {
   return httpData<expertIdCardBadgeIdentifyResponse>({
     url: '/api/expert/id/card/badge/identify',
     method: 'POST',
