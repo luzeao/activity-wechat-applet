@@ -17,7 +17,9 @@
     >
       <view class="info-card" v-for="item in recordItems" :key="item.activityId">
         <view class="activity-pic">
-          <image :src="item.activityCoverPictureUrl" />
+          <view style="width: 100%; height: 100%">
+            <Limage :src="item.activityCoverPictureUrl"></Limage>
+          </view>
         </view>
         <view class="activity-info">
           <view class="activity-title">
@@ -217,10 +219,6 @@ view {
         flex-shrink: 0;
         width: 232rpx;
         height: 174rpx;
-        image {
-          width: 100%;
-          height: 100%;
-        }
       }
       .activity-info {
         width: 100%;

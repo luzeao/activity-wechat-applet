@@ -49,13 +49,10 @@
               <text class="text">{{ item.agencyName }}</text>
             </view>
             <view class="body">
-              <view class="storeImg">
-                <image
-                  class="img"
-                  :src="item.coverPictureUrl ? item.coverPictureUrl : localImageUrl('images/hotquesheng.svg')"
-                  mode="aspectFill"
-                />
+              <view class="storeImg" v-if="item.coverPictureUrl">
+                <Limage :src="item.coverPictureUrl" mode="aspectFill" />
               </view>
+              <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" class="storeImg" />
               <view class="goods-info">
                 <view class="goods-title">{{ item.orderSubjectName }}</view>
                 <view class="price"> ¥ {{ item.orderAmount }} </view>

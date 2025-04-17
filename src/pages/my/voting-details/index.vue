@@ -37,22 +37,15 @@
           </text>
 
           <view class="venue-tag">
-            <!-- <image :src="item.agencyLogo" mode="aspectFit" class="logo" v-if="item.agencyLogo" />
-            <view class="empty" v-else-if="item.agencyName">
-              {{ item.agencyName[0] }}
-            </view> -->
             <text class="text">{{ item.agencyName }}</text>
           </view>
 
           <view class="body">
             <view class="storeImg">
-              <image
-                class="img"
-                :src="
-                  item.activityCoverPictureUrl ? item.activityCoverPictureUrl : localImageUrl('images/hotquesheng.svg')
-                "
-                mode="aspectFill"
-              />
+              <view v-if="item.activityCoverPictureUrl" class="img">
+                <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              </view>
+              <image v-else class="img" :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
             </view>
             <view class="goods-info">
               <view class="goods-title">{{ item.activityTitle }}</view>

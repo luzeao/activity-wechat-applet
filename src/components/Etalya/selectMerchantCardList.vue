@@ -2,9 +2,6 @@
   <div>
     <view class="selectMerchantList">
       <view class="selectMerchantCard" v-for="item in selectMerchantList" :key="item.agencyId">
-        <!-- <view class="imgBox">
-          <image :src="item.agencyLogoUrl" mode="aspectFit" class="img" />
-        </view> -->
         <view class="describeAndActions">
           <view class="describe">
             <view class="nameAndTags">

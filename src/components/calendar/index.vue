@@ -4,7 +4,7 @@
     <view class="current-date" @click="$emit('changeWeek')">
       <view class="flex items-center" style="gap: 8rpx">
         <text>{{ currentDate.format('YYYY.MM') }}</text>
-        <image :src="localImageUrl('images/select.svg')" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+        <image :src="localImageUrl('images/select.svg')" mode="aspectFill" style="width: 24rpx; height: 10rpx"></image>
       </view>
     </view>
     <!-- </picker> -->

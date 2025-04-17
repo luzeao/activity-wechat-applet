@@ -5,7 +5,9 @@
     <view class="infoCard" :style="[{ paddingTop: navBarHeight }]">
       <view class="user-info">
         <view class="avatar" v-if="userInfo?.avatarUrl">
-          <image :src="userInfo?.avatarUrl" mode="aspectFill"></image>
+          <view style="width: 100%; height: 100%">
+            <Limage :src="userInfo?.avatarUrl" mode="aspectFill" type="user"></Limage>
+          </view>
         </view>
         <view class="avatar" v-else>
           <image :src="localImageUrl('index/bgc.png')" mode="aspectFill"></image>
@@ -17,7 +19,7 @@
             <view class="descs" v-if="userInfo?.promoter">
               <image
                 :src="localImageUrl('images/vip.png')"
-                mode="aspectFit"
+                mode="aspectFill"
                 style="width: 28rpx; height: 28rpx"
               ></image>
               <text>活动达人</text>
@@ -30,7 +32,7 @@
         </view>
 
         <view class="scan-btn" @click="handleWxScanCode">
-          <image style="width: 40rpx; height: 40rpx" :src="localImageUrl('index/scan.png')" mode="aspectFit"></image>
+          <image style="width: 40rpx; height: 40rpx" :src="localImageUrl('index/scan.png')" mode="aspectFill"></image>
         </view>
       </view>
 
@@ -53,13 +55,13 @@
             :key="index"
             @click="toNextPage(item.path)"
           >
-            <image :src="item.icon" mode="aspectFit"></image>
+            <image :src="item.icon" mode="aspectFill"></image>
             <text>{{ item.name }}</text>
           </view>
         </template>
 
         <view class="record-item" v-for="(item, index) in commonMenuItems" :key="index" @click="toNextPage(item.path)">
-          <image :src="item.icon" mode="aspectFit"></image>
+          <image :src="item.icon" mode="aspectFill"></image>
           <text>{{ item.name }}</text>
         </view>
       </view>
@@ -73,7 +75,7 @@
           @click="toNextPage(item.path, false, item.isAuth)"
         >
           <view class="menu-icon">
-            <image :src="item.icon" mode="aspectFit"></image>
+            <image :src="item.icon" mode="aspectFill"></image>
           </view>
           <text class="menu-name">{{ item.name }}</text>
           <view class="arrow">

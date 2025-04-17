@@ -38,13 +38,10 @@
 
           <view class="group-content body" @click="goDetail(item)">
             <view class="storeImg">
-              <image
-                class="img"
-                :src="
-                  item.activityCoverPictureUrl ? item.activityCoverPictureUrl : localImageUrl('images/hotquesheng.svg')
-                "
-                mode="aspectFill"
-              />
+              <view v-if="item.activityCoverPictureUrl" class="img">
+                <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              </view>
+              <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
             </view>
             <view class="goods-info">
               <view class="goods-title">{{ item.activityTitle }}</view>

@@ -24,7 +24,9 @@
       <view class="activity-item" v-for="item in recordItems" :key="item.activityId">
         <view class="body" @click="toActivityInfo(item.activityId, item.activityTypeCode)">
           <view class="imgBox">
-            <image class="img" :src="item.activityCoverPictureUrl" mode="aspectFill" />
+            <view class="img">
+              <Limage :src="item.activityCoverPictureUrl" mode="aspectFill"></Limage>
+            </view>
           </view>
           <view class="describe">
             <view class="title">{{ item.activityTitle }}</view>

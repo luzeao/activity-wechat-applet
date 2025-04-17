@@ -1,7 +1,9 @@
 <template>
   <view class="page-container">
     <div class="image-box">
-      <image class="bg-image" :src="pageBackgroudImage" mode="widthFix" />
+      <view class="bg-image">
+        <Limage :src="pageBackgroudImage" mode="widthFix" />
+      </view>
     </div>
     <view class="operate-box" v-if="isShowRegisterBtn">
       <view class="operate-btn" @click="handleExpertRegister">立即入驻</view>

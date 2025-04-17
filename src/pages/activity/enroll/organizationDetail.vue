@@ -1,7 +1,9 @@
 <template>
   <div>
     <view class="banner" v-if="organizationDetailInfo.publicityCoverPictureUrl">
-      <image class="img" :src="organizationDetailInfo.publicityCoverPictureUrl" />
+      <view class="img">
+        <Limage :src="organizationDetailInfo.publicityCoverPictureUrl" />
+      </view>
     </view>
     <view class="store-box">
       <view class="title">
@@ -29,13 +31,9 @@
     </view>
 
     <view class="storeDetail">
-      <image
-        class="img"
-        mode="widthFix"
-        :src="item"
-        v-for="item in organizationDetailInfo.publicityPictureUrls"
-        :key="item"
-      />
+      <view v-for="item in organizationDetailInfo.publicityPictureUrls" :key="item" class="img">
+        <Limage :src="item" mode="widthFix" />
+      </view>
     </view>
   </div>
 </template>

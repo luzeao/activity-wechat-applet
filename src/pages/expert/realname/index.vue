@@ -31,7 +31,10 @@
           <view class="label-tips">上传您身份证头像面</view>
         </view>
         <view class="image-box">
-          <image :src="idCardImage.portrait || localImageUrl('expert/portrait.png')" />
+          <view style="width: 100%; height: 100%" v-if="idCardImage.portrait">
+            <Limage :src="idCardImage.portrait"></Limage>
+          </view>
+          <image :src="localImageUrl('expert/portrait.png')" v-else />
           <view class="mask" v-if="portraitMask">
             <view class="mask-icon">
               <image :src="localImageUrl('expert/idcard-error-icon.png')" />
@@ -50,7 +53,10 @@
           <view class="label-tips">上传您身份证国徽面</view>
         </view>
         <view class="image-box">
-          <image :src="idCardImage.emblem || localImageUrl('expert/emblem.png')" />
+          <view style="width: 100%; height: 100%" v-if="idCardImage.emblem">
+            <Limage :src="idCardImage.emblem"></Limage>
+          </view>
+          <image :src="localImageUrl('expert/emblem.png')" v-else />
           <view class="mask" v-if="emblemMask">
             <view class="mask-icon">
               <image :src="localImageUrl('expert/idcard-error-icon.png')" />

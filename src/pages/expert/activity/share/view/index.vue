@@ -37,7 +37,9 @@
         <view class="item" v-for="item in shareRecordItems" :key="item.customerId">
           <view class="info">
             <view class="avatar">
-              <image class="img" :src="item.customerAvatarUrl" mode="aspectFill" v-if="item.customerAvatarUrl" />
+              <view class="img" v-if="item.customerAvatarUrl">
+                <Limage :src="item.customerAvatarUrl" type="user" mode="aspectFill"></Limage>
+              </view>
               <view class="avatarEmpty" v-else>{{ item.customerName[0] }}</view>
             </view>
           </view>

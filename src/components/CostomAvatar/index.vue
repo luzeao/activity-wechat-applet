@@ -1,6 +1,8 @@
 <template>
   <view class="avatar">
-    <image :src="src" v-if="showAvatar" />
+    <view v-if="showAvatar" style="width: 100%; height: 100%">
+      <Limage :src="src" type="user" />
+    </view>
     <view v-else class="default-avatar" :style="{ fontSize: fontSize }">{{
       isNotEmpty(src) ? src[0].toUpperCase() : '用'
     }}</view>
@@ -9,7 +11,7 @@
 
 <script lang="ts" setup>
 import { isNotEmpty } from '@/utils/common'
-
+import Limage from '@/components/common/L-image.vue'
 /**
  * @description: 自定义头像组件
  */
@@ -32,11 +34,7 @@ const props = defineProps({
 .avatar {
   width: 100%;
   height: 100%;
-  image {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+
   .default-avatar {
     width: 100%;
     height: 100%;

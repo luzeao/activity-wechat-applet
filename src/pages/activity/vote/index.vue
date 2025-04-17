@@ -28,7 +28,9 @@
           </view>
           <view class="noun"> 第{{ index + 1 }}名 </view>
           <view class="avatar">
-            <image class="img" :src="item.playerAvatarUrl" mode="aspectFill" v-if="item.playerAvatarUrl" />
+            <view class="img" v-if="item.playerAvatarUrl">
+              <Limage :src="item.playerAvatarUrl" type="user" mode="aspectFill"></Limage>
+            </view>
             <view class="empty" v-else-if="item.playerName">{{ item.playerName[0] }}</view>
           </view>
           <view class="name">{{ item.playerName }}</view>
@@ -528,7 +530,6 @@ onShow(() => {
       border-radius: 50%;
       overflow: hidden;
       border: 2rpx solid #fff;
-
       position: relative;
       z-index: 2;
 

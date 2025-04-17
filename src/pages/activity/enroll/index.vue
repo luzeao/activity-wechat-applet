@@ -15,8 +15,9 @@
           :circular="true"
         >
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item?.pictureUrl" alt="" style="width: 100%; height: 488rpx; display: block" mode="aspectFill">
-            </image>
+            <view style="width: 100%; height: 488rpx; display: block">
+              <Limage :src="item?.pictureUrl" mode="aspectFill"> </Limage>
+            </view>
           </swiper-item>
         </swiper>
 
@@ -53,7 +54,9 @@
         <view class="activityDetail">
           <view class="title" style="padding: 0 30rpx">活动详情</view>
           <view class="imgList">
-            <image :src="item.pictureUrl" v-for="(item, index) in imageList" :key="index" mode="widthFix" class="img" />
+            <view v-for="(item, index) in imageList" :key="index" class="img">
+              <Limage :src="item.pictureUrl" mode="widthFix" />
+            </view>
           </view>
         </view>
       </view>

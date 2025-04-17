@@ -1,6 +1,8 @@
 <template>
   <button class="avatar-container" hover-class="none" open-type="chooseAvatar" @chooseavatar="handleChooseAvatarUpload">
-    <image class="image-box" :src="avatarUrl" v-if="avatarUrl" mode="aspectFill" />
+    <view class="image-box" v-if="avatarUrl">
+      <Limage :src="avatarUrl" mode="aspectFill" type="user" />
+    </view>
     <view class="default-avatar" v-else>
       <view class="text">{{ nameAvatar }}</view>
       <image class="camera-icon" :src="localImageUrl('images/avatar-bg.png')" />
@@ -13,6 +15,7 @@ import { computed } from 'vue'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import { localImageUrl } from '@/utils/common'
+import Limage from '../common/L-image.vue'
 
 const props = defineProps<{
   nickName: string

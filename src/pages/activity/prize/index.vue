@@ -30,7 +30,9 @@
             </template>
           </template>
           <template v-else>
-            <image class="good" :src="item.prizePictureUrl" mode="aspectFill" />
+            <view class="good">
+              <Limage :src="item.prizePictureUrl" mode="aspectFill" />
+            </view>
             <view class="describe">{{ item.prizeName }}</view>
           </template>
         </view>
@@ -82,7 +84,7 @@
             <image class="img" :src="localImageUrl('images/close.svg')" mode="widthFix" />
           </view>
           <view class="goodsImg">
-            <image class="img" :src="winningval.prizePictureUrl" mode="widthFix" />
+            <Limage class="img" :src="winningval.prizePictureUrl" mode="widthFix" />
           </view>
           <view class="title">恭喜获得{{ winningval.prizeName }}奖品</view>
           <view class="notice"> 可在个人中心——中奖记录中查看 </view>

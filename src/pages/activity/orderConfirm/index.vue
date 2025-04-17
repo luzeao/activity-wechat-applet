@@ -3,10 +3,6 @@
     <view class="bg"></view>
     <view class="content">
       <view class="storeCard" v-if="!options.platformed">
-        <!-- <view class="logo">
-          <image class="img" mode="aspectFit" :src="options.agencyLogo" v-if="options.agencyLogo" />
-          <view class="empty" v-else-if="options.agencyName">{{ options.agencyName[0] }}</view>
-        </view> -->
         <view class="describe">
           <view class="name">{{ options.agencyName + '-' + options.storeName }}</view>
           <view class="address">

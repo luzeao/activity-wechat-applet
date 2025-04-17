@@ -6,7 +6,7 @@
         <image :src="localImageUrl('images/select.svg')" mode="widthFix" class="selectIcon"></image>
       </view>
       <view class="index-search flex items-center">
-        <image :src="localImageUrl('images/search.svg')" mode="aspectFit" class="searchIcon"></image>
+        <image :src="localImageUrl('images/search.svg')" mode="aspectFill" class="searchIcon"></image>
         <view class="index-search-input">
           <input
             type="text"

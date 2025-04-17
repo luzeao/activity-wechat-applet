@@ -12,11 +12,10 @@
         </view>
         <view class="body">
           <view class="storeImg">
-            <image
-              class="img"
-              :src="orderData.coverPictureUrl ? orderData.coverPictureUrl : localImageUrl('images/hotquesheng.svg')"
-              mode="aspectFill"
-            />
+            <view v-if="orderData.coverPictureUrl" class="img">
+              <Limage :src="orderData.coverPictureUrl" mode="aspectFill" />
+            </view>
+            <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
           </view>
           <view class="goods-info">
             <view class="goods-title">{{ orderData.orderSubjectName }}</view>

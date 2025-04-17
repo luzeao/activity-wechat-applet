@@ -5,11 +5,10 @@
       <text class="title">支付成功</text>
 
       <view class="success-icon">
-        <image :src="localImageUrl('images/success.png')" mode="aspectFit"></image>
+        <image :src="localImageUrl('images/success.png')" mode="aspectFill"></image>
       </view>
 
       <button class="primary-btn" @tap="viewRecord">继续投票</button>
-      <!-- <button class="secondary-btn" @tap="stayOnPage">留在活动页</button> -->
     </view>
   </view>
 </template>

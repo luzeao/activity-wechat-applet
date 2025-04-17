@@ -7,7 +7,9 @@
         <view class="end" v-if="activityBannerState.showMask">{{ activityBannerState.text }}</view>
         <swiper class="swiperbox" :indicator-dots="true" :interval="3000" :autoplay="true" :circular="true">
           <swiper-item v-for="(item, index) in bannerPictures" :key="index">
-            <image :src="item.pictureUrl" alt="" style="width: 100%; height: 488rpx" mode="aspectFit"></image>
+            <view style="width: 100%; height: 488rpx">
+              <Limage :src="item.pictureUrl" mode="aspectFill"></Limage>
+            </view>
           </swiper-item>
         </swiper>
         <view class="banner">
@@ -127,7 +129,9 @@
         <view class="activityDetail">
           <view class="title" style="padding: 0 30rpx">活动详情</view>
           <view class="imgList">
-            <image :src="item.pictureUrl" v-for="(item, index) in pictures" :key="index" mode="widthFix" class="img" />
+            <view v-for="(item, index) in pictures" :key="index" class="img">
+              <Limage :src="item.pictureUrl" mode="widthFix" />
+            </view>
           </view>
         </view>
       </view>
@@ -216,11 +220,12 @@
       </view>
     </uni-popup>
     <uni-popup ref="shareGroupPopup" type="center" :is-mask-click="false" v-if="isShowGroupShareData">
-      <!-- groupShareData -->
       <view class="GroupPopup">
         <view class="title">
           <view class="avatar">
-            <image v-if="groupShareData.avatarUrl" :src="groupShareData.avatarUrl" class="image" />
+            <view v-if="groupShareData.avatarUrl" class="image">
+              <Limage :src="groupShareData.avatarUrl" type="user" />
+            </view>
             <view v-else class="image">
               {{ groupShareData.customerName[0] }}
             </view>
@@ -229,7 +234,7 @@
           <view class="text">给你分享了活动</view>
         </view>
         <view class="image">
-          <image :src="groupShareData.activityCoverPictureUrl" />
+          <Limage :src="groupShareData.activityCoverPictureUrl" />
         </view>
         <view class="name-price">
           <view class="name">{{ groupShareData.activityTitle }}</view>
@@ -1196,7 +1201,7 @@ onUnload(() => {
       justify-content: center;
       overflow: hidden;
       margin-right: 20rpx;
-      image {
+      .image {
         width: 100%;
         height: 100%;
         display: block;
@@ -1220,11 +1225,6 @@ onUnload(() => {
     border-radius: 16rpx;
     margin-top: 10rpx;
     overflow: hidden;
-    image {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
   }
   .name-price {
     margin: 10rpx 0 26rpx 0;

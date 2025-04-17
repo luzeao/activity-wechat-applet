@@ -5,7 +5,9 @@
     <view class="player-info">
       <view class="player-header">
         <view class="player-number">{{ playerInfo.playerSerialNumber }}号选手</view>
-        <image class="avatar" :src="playerInfo.playerAvatarUrl" mode="aspectFill"></image>
+        <view class="avatar">
+          <Limage :src="playerInfo.playerAvatarUrl" type="user" mode="aspectFill"></Limage>
+        </view>
         <view class="player-number"></view>
       </view>
 
@@ -24,7 +26,9 @@
     </view>
     <view class="vote-info">
       <view class="vote-info-item" v-for="item in playerInfo.pictureUrls" :key="item.id">
-        <image class="vote-info-img" :src="item" mode="aspectFill"></image>
+        <view class="vote-info-img">
+          <Limage :src="item" mode="aspectFill"></Limage>
+        </view>
       </view>
     </view>
 

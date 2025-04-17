@@ -3,7 +3,7 @@
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view class="city" @click="onClickCity">{{ currentName }}</view>
-        <image :src="localImageUrl('images/select.svg')" mode="aspectFit" style="width: 24rpx; height: 10rpx"></image>
+        <image :src="localImageUrl('images/select.svg')" mode="aspectFill" style="width: 24rpx; height: 10rpx"></image>
       </view>
     </view>
   </navigationBar>
@@ -30,13 +30,9 @@
     <view class="banner">
       <swiper class="swiper" @change="changIndex" :interval="3000" :autoplay="true" :circular="true">
         <swiper-item v-for="item in bannerList" :key="item.activityId">
-          <image
-            v-if="item.bannerPictureUrl"
-            :src="item.bannerPictureUrl"
-            mode="scaleToFill"
-            style="width: 100%; height: 100%"
-            @click="nextPage(item)"
-          />
+          <view style="width: 100%; height: 100%" v-if="item.bannerPictureUrl" @click="nextPage(item)">
+            <Limage :src="item.bannerPictureUrl" mode="scaleToFill" />
+          </view>
           <image v-else :src="localImageUrl('images/lack.svg')" mode="aspectFill" style="width: 100%; height: 100%" />
         </swiper-item>
       </swiper>
@@ -54,7 +50,10 @@
       <template v-for="item in listMode === 'list' ? recordItems : masonryRecordList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
-            <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
+            <view style="width: 100%; height: 100%" v-if="item.activityCoverPictureUrl">
+              <Limage :src="item.activityCoverPictureUrl" class="img"></Limage>
+            </view>
+
             <view v-else class="quesheng">
               <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
               <view class="queshengText">暂无活动图</view>
@@ -83,7 +82,9 @@
           </view>
         </view>
         <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
-          <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
+          <view v-if="item.activityCoverPictureUrl" class="storeImg">
+            <Limage :src="item.activityCoverPictureUrl"></Limage>
+          </view>
           <view v-else class="quesheng">
             <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
             <view class="queshengText">暂无活动图</view>
@@ -124,7 +125,9 @@
       <template v-for="item in listMode === 'list' ? recommendList : masonryRecommendList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
           <view class="group-left">
-            <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="img"></image>
+            <view style="width: 100%; height: 100%" v-if="item.activityCoverPictureUrl" class="img">
+              <Limage :src="item.activityCoverPictureUrl"></Limage>
+            </view>
             <view v-else class="quesheng">
               <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
               <view class="queshengText">暂无活动图</view>
@@ -153,7 +156,9 @@
           </view>
         </view>
         <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
-          <image v-if="item.activityCoverPictureUrl" :src="item.activityCoverPictureUrl" class="storeImg"></image>
+          <view class="storeImg" v-if="item.activityCoverPictureUrl">
+            <Limage :src="item.activityCoverPictureUrl"></Limage>
+          </view>
           <view v-else class="quesheng">
             <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
             <view class="queshengText">暂无活动图</view>
@@ -643,6 +648,11 @@ onShow(async () => {
         width: 306rpx;
         height: 228rpx;
         border-radius: 8rpx;
+        overflow: hidden;
+        image {
+          width: 100%;
+          height: 100%;
+        }
       }
       .quesheng {
         width: 306rpx;
