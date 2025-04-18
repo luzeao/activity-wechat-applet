@@ -115,7 +115,7 @@
         </view>
         <view class="info">
           <view class="info-label">有效期</view>
-          <view class="info-value validity-box">
+          <view class="validity-box">
             <picker mode="date" :value="idInfo.validFromDate" @change="(e: any) => bindDateChange(1, e)">
               <view :style="{ color: idInfo.validFromDate ? '#13111A' : '#808080' }">
                 {{ idInfo.validFromDate || '请选择开始时间' }}
@@ -222,28 +222,48 @@ const bindGenderChange = (event: any) => {
 /**
  * 提交认证回调
  */
+const confirmValidate = async (): Promise<{ agree: boolean; message: string }> => {
+  return new Promise((resolve, reject) => {
+    const reg = /^(?:\d{6})(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}(?:\d|X|x)$/
+    if (isEmpty(idCardImage.portrait)) {
+      return resolve({ agree: false, message: '请上传身份证头像面' })
+    }
+    if (isEmpty(idCardImage.emblem)) {
+      return resolve({ agree: false, message: '请上传身份证国徽面' })
+    }
+    if (
+      isEmpty(idInfo.fullName) ||
+      isEmpty(idInfo.idNumber) ||
+      isEmpty(idInfo.gender) ||
+      isEmpty(idInfo.validFromDate) ||
+      (!idInfo.permanent && isEmpty(idInfo.validToDate))
+    ) {
+      return resolve({ agree: false, message: '请填写正确信息后再次提交认证' })
+    }
+    if (!reg.test(idInfo.idNumber)) {
+      return resolve({ agree: false, message: '请填写正确的身份证号码' })
+    }
+    if (!checkobxState.value) {
+      uni.showModal({
+        title: '',
+        content: '是否实名并同意认证协议？',
+        success: ({ confirm, cancel }) => {
+          if (confirm) {
+            checkobxState.value = true
+            resolve({ agree: true, message: '' })
+          } else {
+            resolve({ agree: false, message: '' })
+          }
+        },
+      })
+    }
+  })
+}
+
 const confirm = async () => {
-  const reg = /^(?:\d{6})(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}(?:\d|X|x)$/
-  if (isEmpty(idCardImage.portrait)) {
-    return uni.showToast({ title: '请上传身份证头像面', icon: 'none' })
-  }
-  if (isEmpty(idCardImage.emblem)) {
-    return uni.showToast({ title: '请上传身份证国徽面', icon: 'none' })
-  }
-  if (
-    isEmpty(idInfo.fullName) ||
-    isEmpty(idInfo.idNumber) ||
-    isEmpty(idInfo.gender) ||
-    isEmpty(idInfo.validFromDate) ||
-    (!idInfo.permanent && isEmpty(idInfo.validToDate))
-  ) {
-    return uni.showToast({ title: '请填写正确信息后再次提交认证', icon: 'none' })
-  }
-  if (!reg.test(idInfo.idNumber)) {
-    return uni.showToast({ title: '请填写正确的身份证号码', icon: 'none' })
-  }
-  if (!checkobxState.value) {
-    return uni.showToast({ title: '请阅读并同意认证协议后再次提交', icon: 'none' })
+  const { agree, message } = await confirmValidate()
+  if (!agree) {
+    return message && uni.showToast({ title: message, icon: 'none' })
   }
   const {
     msg,
@@ -294,40 +314,47 @@ const { uploadImg } = useUploadFile(ProjectFileDirectoryEnums.MpExpertIDCard)
  */
 const uploadimage = async (type: number) => {
   const res = await uploadImg()
+  uni.showLoading({ title: '上传中...', mask: true })
   let api
   if (type === 1) {
     api = expertIdCardFaceIdentifyAPI
   } else {
     api = expertIdCardBadgeIdentifyAPI
   }
-  const response = await api({
-    idcardPictureKey: res as string,
-  })
-  const { successful, message } = response
-  if (type === 1) {
-    if (successful) {
-      portraitMask.value = false
-      const { idCardFaceUrl, fullName, gender, idNumber } = response as expertIdCardFaceIdentifyResponse
-      idCardImage.portrait = idCardFaceUrl
-      idInfo.fullName = fullName
-      idInfo.gender = gender ? '男' : '女'
-      idInfo.idNumber = idNumber
+  try {
+    const response = await api({
+      idcardPictureKey: res as string,
+    })
+    const { successful, message } = response
+    if (type === 1) {
+      if (successful) {
+        portraitMask.value = false
+        const { idCardFaceUrl, fullName, gender, idNumber } = response as expertIdCardFaceIdentifyResponse
+        idCardImage.portrait = idCardFaceUrl
+        idInfo.fullName = fullName
+        idInfo.gender = gender ? '男' : '女'
+        idInfo.idNumber = idNumber
+      } else {
+        uni.showToast({ title: message, icon: 'none' })
+        portraitMask.value = true
+      }
     } else {
-      uni.showToast({ title: message, icon: 'none' })
-      portraitMask.value = true
+      if (successful) {
+        emblemMask.value = false
+        const { idCardBadgeUrl, permanent, validFromDate, validToDate } = response as expertIdCardBadgeIdentifyResponse
+        idCardImage.emblem = idCardBadgeUrl
+        idInfo.validFromDate = validFromDate
+        idInfo.validToDate = validToDate
+        idInfo.permanent = permanent
+      } else {
+        uni.showToast({ title: message, icon: 'none' })
+        emblemMask.value = true
+      }
     }
-  } else {
-    if (successful) {
-      emblemMask.value = false
-      const { idCardBadgeUrl, permanent, validFromDate, validToDate } = response as expertIdCardBadgeIdentifyResponse
-      idCardImage.emblem = idCardBadgeUrl
-      idInfo.validFromDate = validFromDate
-      idInfo.validToDate = validToDate
-      idInfo.permanent = permanent
-    } else {
-      uni.showToast({ title: message, icon: 'none' })
-      emblemMask.value = true
-    }
+  } catch (error) {
+    uni.showToast({ title: '上传失败，请重新上传', icon: 'none' })
+  } finally {
+    uni.hideLoading()
   }
 }
 
@@ -569,16 +596,20 @@ const goAgreement = () => {
           padding-left: 20rpx;
           border-radius: 8rpx;
           height: 100%;
+          width: 100%;
           input {
+            width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
           }
           picker {
+            width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
             view {
+              width: 500rpx;
               height: 100%;
               display: flex;
               align-items: center;
@@ -586,9 +617,16 @@ const goAgreement = () => {
           }
         }
         .validity-box {
+          flex: 1;
+          font-size: 28rpx;
+          line-height: 40rpx;
+          background-color: rgba(248, 247, 250, 1);
+          padding-left: 20rpx;
+          border-radius: 8rpx;
+          height: 100%;
+          width: 100%;
           display: flex;
           align-items: center;
-          height: 100%;
           input {
             max-width: 150rpx;
             height: 100%;
