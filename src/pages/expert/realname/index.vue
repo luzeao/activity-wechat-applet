@@ -256,6 +256,7 @@ const confirmValidate = async (): Promise<{ agree: boolean; message: string }> =
           }
         },
       })
+      return
     }
     resolve({ agree: true, message: '' })
   })
