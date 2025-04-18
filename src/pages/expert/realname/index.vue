@@ -17,7 +17,7 @@
       <view class="content">
         <!-- 提示板块 -->
         <view class="notice">
-          <image class="notice-icon" :src="localImageUrl('icons/notice-icon.png')" />
+          <image class="notice-icon" :src="localImageUrl('icons/safe-icon.png')" />
           <view class="notice-text">信息仅用于达人提现实名认证，茄子有课保障您的信息安全</view>
         </view>
 
@@ -246,7 +246,7 @@ const confirmValidate = async (): Promise<{ agree: boolean; message: string }> =
     if (!checkobxState.value) {
       uni.showModal({
         title: '',
-        content: '是否实名并同意认证协议？',
+        content: '是否同意实名认证协议？',
         success: ({ confirm, cancel }) => {
           if (confirm) {
             checkobxState.value = true
@@ -449,7 +449,7 @@ const goAgreement = () => {
         display: flex;
         align-items: center;
         margin-bottom: 16rpx;
-        background-color: #fff3e6;
+        background-color: rgba(64, 158, 255, 0.1);
         border-radius: 12rpx;
         .notice-icon {
           width: 24rpx;
@@ -460,7 +460,7 @@ const goAgreement = () => {
         .notice-text {
           line-height: 50rpx;
           font-size: 24rpx;
-          color: #e48304;
+          color: rgba(82, 167, 255, 1);
         }
       }
       .upload-box {
