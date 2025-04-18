@@ -250,13 +250,14 @@ const confirmValidate = async (): Promise<{ agree: boolean; message: string }> =
         success: ({ confirm, cancel }) => {
           if (confirm) {
             checkobxState.value = true
-            resolve({ agree: true, message: '' })
+            return resolve({ agree: true, message: '' })
           } else {
-            resolve({ agree: false, message: '' })
+            return resolve({ agree: false, message: '' })
           }
         },
       })
     }
+    resolve({ agree: true, message: '' })
   })
 }
 
