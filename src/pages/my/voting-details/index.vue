@@ -41,33 +41,35 @@
           </view>
 
           <view class="body">
-            <view class="storeImg">
-              <view v-if="item.activityCoverPictureUrl" class="img">
-                <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+            <view class="body-content">
+              <view class="storeImg">
+                <view v-if="item.activityCoverPictureUrl" class="img">
+                  <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+                </view>
+                <image v-else class="img" :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
               </view>
-              <image v-else class="img" :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
-            </view>
-            <view class="goods-info">
-              <view class="goods-title">{{ item.activityTitle }}</view>
-              <view class="price"> ¥ {{ item.registrationFee }} </view>
-              <view class="location">
-                <image :src="localImageUrl('images/address_icon.svg')" mode="widthFix" class="icon" />
-                <view class="text"> {{ item.activityAddress }}</view>
+              <view class="goods-info">
+                <view class="goods-title">{{ item.activityTitle }}</view>
+                <view class="price"> <span style="font-size: 28rpx">￥</span>{{ item.registrationFee }} </view>
+                <view class="location">
+                  <image :src="localImageUrl('images/address_icon.svg')" class="icon" />
+                  <view class="text"> {{ item.activityAddress }}</view>
+                </view>
               </view>
             </view>
+            <view class="time">活动时间：{{ item.activityDateTime }}</view>
           </view>
 
-          <view class="footer">
+          <!-- <view class="footer">
             <view class="price"> 实付：{{ item.orderAmount }} </view>
-          </view>
+          </view> -->
 
           <view class="other">
-            <view class="time">活动时间：{{ item.activityDateTime }}</view>
             <view class="findMore" @click.stop="goHome()">
               <view class="icon">
-                <image class="img" :src="localImageUrl('images/findMore.svg')" mode="widthFix" />
+                <image class="img" :src="localImageUrl('icons/more-activity-icon.png')" />
               </view>
-              <view class="text">查看更多活动</view>
+              <view class="text">更多活动</view>
             </view>
           </view>
         </view>
@@ -247,17 +249,17 @@ onMounted(() => {
 
       &.type_1 {
         color: #8041e6;
-        background-color: #f2ecfd;
+        background-color: #f2ebfd;
       }
 
       &.type_2 {
-        color: #efeff0;
-        background-color: #c7c2ca;
+        color: rgba(153, 153, 153, 1);
+        background-color: rgba(239, 239, 240, 1);
       }
 
       &.type_3 {
-        background-color: rgba(76, 171, 254, 0.1);
-        color: #4cabfe;
+        background-color: rgba(64, 158, 255, 0.1);
+        color: rgba(64, 158, 255, 1);
       }
     }
 
@@ -294,57 +296,65 @@ onMounted(() => {
 }
 
 .body {
-  display: flex;
   padding: 20rpx 20rpx 24rpx;
-  gap: 16rpx;
   border-bottom: 2rpx solid #f5f5f5;
+  .body-content {
+    display: flex;
+    gap: 16rpx;
+    .storeImg {
+      width: 232rpx;
+      height: 174rpx;
+      background-color: #f4f3f4;
 
-  .storeImg {
-    width: 232rpx;
-    height: 174rpx;
-    background-color: #f4f3f4;
+      .img {
+        width: 100%;
+        height: 100%;
+      }
+    }
 
-    .img {
-      width: 100%;
-      height: 100%;
+    .goods-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      .goods-title {
+        font-size: 28rpx;
+        color: #0d0919;
+      }
+
+      .price {
+        color: #13111a;
+        font-size: 36rpx;
+      }
+
+      .location {
+        display: flex;
+        gap: 6rpx;
+        align-items: center;
+
+        .icon {
+          width: 20rpx;
+          height: 21rpx;
+          flex-shrink: 0;
+        }
+
+        .text {
+          color: #4d4953;
+          font-size: 24rpx;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 1;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
     }
   }
-
-  .goods-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16rpx;
-
-    .goods-title {
-      font-size: 28rpx;
-      color: #0d0919;
-    }
-
-    .price {
-      color: #8041e6;
-      font-size: 36rpx;
-    }
-
-    .location {
-      display: flex;
-      gap: 6rpx;
-      align-items: center;
-
-      .icon {
-        width: 16rpx;
-      }
-
-      .text {
-        color: #999999;
-        font-size: 20rpx;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
+  .time {
+    margin-top: 18rpx;
+    font-size: 24rpx;
+    color: #4d4953;
   }
 }
 
@@ -386,26 +396,25 @@ onMounted(() => {
 }
 
 .other {
-  padding: 24rpx 20rpx;
+  padding: 20rpx;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-
-  .time {
-    font-size: 20rpx;
-    color: #999999;
-  }
+  justify-content: flex-end;
 
   .findMore {
+    padding: 12rpx 36rpx;
     display: flex;
     align-items: center;
-    gap: 4rpx;
+    gap: 12rpx;
+    border-radius: 32rpx;
+    background-color: #f2ebfd;
 
     .icon {
-      width: 24rpx;
-
+      width: 36rpx;
+      height: 36rpx;
       .img {
         width: 100%;
+        height: 100%;
         display: block;
       }
     }
