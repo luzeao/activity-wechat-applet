@@ -9,8 +9,7 @@
             <Limage :src="userInfo?.avatarUrl" mode="aspectFill" type="user"></Limage>
           </view>
         </view>
-        <view class="avatar" v-else>
-          <image :src="localImageUrl('index/bgc.png')" mode="aspectFill"></image>
+        <view class="avatar-temp" v-else>
           <view class="text">{{ userInfo?.nickName ? userInfo?.nickName[0] : '' }}</view>
         </view>
         <view class="info">
@@ -408,8 +407,8 @@ onShow(() => {
     display: flex;
     align-items: flex-end;
     gap: 16rpx;
-
-    .avatar {
+    .avatar-temp {
+      background-color: #8041e6;
       border-radius: 50%;
       overflow: hidden;
       width: 108rpx;
@@ -424,11 +423,14 @@ onShow(() => {
         transform: translate(-50%, -50%);
         color: #fff;
       }
+    }
 
-      image {
-        width: 100%;
-        height: 100%;
-      }
+    .avatar {
+      border-radius: 50%;
+      overflow: hidden;
+      width: 108rpx;
+      height: 108rpx;
+      position: relative;
     }
 
     .info {
