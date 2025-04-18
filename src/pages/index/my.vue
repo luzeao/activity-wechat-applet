@@ -414,7 +414,6 @@ onShow(() => {
       overflow: hidden;
       width: 108rpx;
       height: 108rpx;
-      background: #8b6ef9;
       position: relative;
 
       .text {

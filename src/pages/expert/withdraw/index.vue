@@ -99,6 +99,13 @@ const changeInputHandler = (e: any) => {
       value = value.substring(1)
     }
   }
+  if (value > 200) {
+    uni.showToast({
+      title: '单次提现金额上限200元',
+      icon: 'none',
+    })
+    value = '200'
+  }
 
   withdrawAmount.value = value
   return withdrawAmount.value

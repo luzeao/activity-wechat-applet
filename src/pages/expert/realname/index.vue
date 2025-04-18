@@ -13,122 +13,131 @@
     </template>
   </navigationBar>
   <view class="realname-container" v-if="!successfull">
-    <view class="content">
-      <!-- 提示板块 -->
-      <view class="notice">
-        <image class="notice-icon" :src="localImageUrl('icons/notice-icon.png')" />
-        <view class="notice-text">信息仅用于达人提现实名认证，茄子有课保障您的信息安全</view>
-      </view>
+    <view class="content-box">
+      <view class="content">
+        <!-- 提示板块 -->
+        <view class="notice">
+          <image class="notice-icon" :src="localImageUrl('icons/notice-icon.png')" />
+          <view class="notice-text">信息仅用于达人提现实名认证，茄子有课保障您的信息安全</view>
+        </view>
 
-      <!-- 上传板块 -->
-      <view
-        class="upload-box"
-        @click="uploadimage(1)"
-        :style="{ border: portraitMask ? '1px solid rgba(227, 26, 54, 1)' : 'none' }"
-      >
-        <view class="label">
-          <view class="label-title">头像面</view>
-          <view class="label-tips">上传您身份证头像面</view>
-        </view>
-        <view class="image-box">
-          <view style="width: 100%; height: 100%" v-if="idCardImage.portrait">
-            <Limage :src="idCardImage.portrait"></Limage>
+        <!-- 上传板块 -->
+        <view
+          class="upload-box"
+          @click="uploadimage(1)"
+          :style="{ border: portraitMask ? '1px solid rgba(227, 26, 54, 1)' : 'none' }"
+        >
+          <view class="label">
+            <view class="label-title">头像面</view>
+            <view class="label-tips">上传您身份证头像面</view>
           </view>
-          <image :src="localImageUrl('expert/portrait.png')" v-else />
-          <view class="mask" v-if="portraitMask">
-            <view class="mask-icon">
-              <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+          <view class="image-box">
+            <view style="width: 100%; height: 100%" v-if="idCardImage.portrait">
+              <Limage :src="idCardImage.portrait"></Limage>
             </view>
-            <view class="mask-text">无法识别请重新上传</view>
-          </view>
-        </view>
-      </view>
-      <view
-        class="upload-box"
-        @click="uploadimage(2)"
-        :style="{ border: emblemMask ? '1px solid rgba(227, 26, 54, 1)' : 'none' }"
-      >
-        <view class="label">
-          <view class="label-title">国徽面</view>
-          <view class="label-tips">上传您身份证国徽面</view>
-        </view>
-        <view class="image-box">
-          <view style="width: 100%; height: 100%" v-if="idCardImage.emblem">
-            <Limage :src="idCardImage.emblem"></Limage>
-          </view>
-          <image :src="localImageUrl('expert/emblem.png')" v-else />
-          <view class="mask" v-if="emblemMask">
-            <view class="mask-icon">
-              <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+            <image :src="localImageUrl('expert/portrait.png')" v-else />
+            <view class="mask" v-if="portraitMask">
+              <view class="mask-icon">
+                <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+              </view>
+              <view class="mask-text">无法识别请重新上传</view>
             </view>
-            <view class="mask-text">无法识别请重新上传</view>
           </view>
         </view>
-      </view>
+        <view
+          class="upload-box"
+          @click="uploadimage(2)"
+          :style="{ border: emblemMask ? '1px solid rgba(227, 26, 54, 1)' : 'none' }"
+        >
+          <view class="label">
+            <view class="label-title">国徽面</view>
+            <view class="label-tips">上传您身份证国徽面</view>
+          </view>
+          <view class="image-box">
+            <view style="width: 100%; height: 100%" v-if="idCardImage.emblem">
+              <Limage :src="idCardImage.emblem"></Limage>
+            </view>
+            <image :src="localImageUrl('expert/emblem.png')" v-else />
+            <view class="mask" v-if="emblemMask">
+              <view class="mask-icon">
+                <image :src="localImageUrl('expert/idcard-error-icon.png')" />
+              </view>
+              <view class="mask-text">无法识别请重新上传</view>
+            </view>
+          </view>
+        </view>
 
-      <!-- 拍摄示例 -->
-      <view class="title">拍摄示例</view>
-      <view class="example-box">
-        <view class="example-item" v-for="item in exampleList" :key="item.label">
-          <view class="example-image">
-            <image :src="item.img" />
-            <view class="example-icon">
-              <image
-                :src="
-                  item.icon === 'success'
-                    ? localImageUrl('expert/idcard-success-icon.png')
-                    : localImageUrl('expert/idcard-error-icon.png')
-                "
-              />
+        <!-- 拍摄示例 -->
+        <view class="title">拍摄示例</view>
+        <view class="example-box">
+          <view class="example-item" v-for="item in exampleList" :key="item.label">
+            <view class="example-image">
+              <image :src="item.img" />
+              <view class="example-icon">
+                <image
+                  :src="
+                    item.icon === 'success'
+                      ? localImageUrl('expert/idcard-success-icon.png')
+                      : localImageUrl('expert/idcard-error-icon.png')
+                  "
+                />
+              </view>
             </view>
+            <view class="example-label">{{ item.label }}</view>
           </view>
-          <view class="example-label">{{ item.label }}</view>
+        </view>
+      </view>
+      <!-- 确认身份信息 -->
+      <view class="confirm-identity">
+        <view class="title">请确认身份信息</view>
+        <view class="info">
+          <view class="info-label">姓名</view>
+          <view class="info-value"><input v-model="idInfo.fullName" placeholder="请输入姓名" /></view>
+        </view>
+        <view class="info">
+          <view class="info-label">性别</view>
+          <view class="info-value">
+            <picker
+              mode="selector"
+              :value="idInfo.gender"
+              :range="genderList"
+              @change="(e: any) => bindGenderChange(e)"
+            >
+              <view :style="{ color: idInfo.gender ? '#13111A' : '#808080' }">
+                {{ idInfo.gender || '请选择性别' }}
+              </view>
+            </picker>
+          </view>
+        </view>
+        <view class="info">
+          <view class="info-label">身份证号</view>
+          <view class="info-value"> <input v-model="idInfo.idNumber" placeholder="请输入身份证号" /> </view>
+        </view>
+        <view class="info">
+          <view class="info-label">有效期</view>
+          <view class="info-value validity-box">
+            <picker mode="date" :value="idInfo.validFromDate" @change="(e: any) => bindDateChange(1, e)">
+              <view :style="{ color: idInfo.validFromDate ? '#13111A' : '#808080' }">
+                {{ idInfo.validFromDate || '请选择开始时间' }}
+              </view>
+            </picker>
+            <text style="margin: 0 10rpx">至</text>
+            <picker
+              mode="date"
+              :value="idInfo.validToDate"
+              @change="(e: any) => bindDateChange(2, e)"
+              v-if="!idInfo.permanent"
+            >
+              <view :style="{ color: idInfo.validToDate ? '#13111A' : '#808080' }">
+                {{ idInfo.validToDate || '请选择结束时间' }}
+              </view>
+            </picker>
+            <view v-else>长期</view>
+          </view>
         </view>
       </view>
     </view>
-    <!-- 确认身份信息 -->
-    <view class="confirm-identity">
-      <view class="title">请确认身份信息</view>
-      <view class="info">
-        <view class="info-label">姓名</view>
-        <view class="info-value"><input v-model="idInfo.fullName" placeholder="请输入姓名" /></view>
-      </view>
-      <view class="info">
-        <view class="info-label">性别</view>
-        <view class="info-value">
-          <picker mode="selector" :value="idInfo.gender" :range="genderList" @change="(e: any) => bindGenderChange(e)">
-            <view :style="{ color: idInfo.gender ? '#13111A' : '#808080' }">
-              {{ idInfo.gender || '请选择性别' }}
-            </view>
-          </picker>
-        </view>
-      </view>
-      <view class="info">
-        <view class="info-label">身份证号</view>
-        <view class="info-value"> <input v-model="idInfo.idNumber" placeholder="请输入身份证号" /> </view>
-      </view>
-      <view class="info">
-        <view class="info-label">有效期</view>
-        <view class="info-value validity-box">
-          <picker mode="date" :value="idInfo.validFromDate" @change="(e: any) => bindDateChange(1, e)">
-            <view :style="{ color: idInfo.validFromDate ? '#13111A' : '#808080' }">
-              {{ idInfo.validFromDate || '请选择开始时间' }}
-            </view>
-          </picker>
-          <text style="margin: 0 10rpx">至</text>
-          <picker
-            mode="date"
-            :value="idInfo.validToDate"
-            @change="(e: any) => bindDateChange(2, e)"
-            v-if="!idInfo.permanent"
-          >
-            <view :style="{ color: idInfo.validToDate ? '#13111A' : '#808080' }">
-              {{ idInfo.validToDate || '请选择结束时间' }}
-            </view>
-          </picker>
-          <view v-else>长期</view>
-        </view>
-      </view>
+    <view class="confirm-box">
       <view class="checkbox-content" @click="checkobxState = !checkobxState">
         <view class="checkbox" v-if="!checkobxState" />
         <view class="checkbox enable" v-else>
@@ -294,7 +303,7 @@ const uploadimage = async (type: number) => {
   const response = await api({
     idcardPictureKey: res as string,
   })
-  const { successful } = response
+  const { successful, message } = response
   if (type === 1) {
     if (successful) {
       portraitMask.value = false
@@ -304,7 +313,7 @@ const uploadimage = async (type: number) => {
       idInfo.gender = gender ? '男' : '女'
       idInfo.idNumber = idNumber
     } else {
-      uni.showToast({ title: '头像面识别失败，请重新上传', icon: 'none' })
+      uni.showToast({ title: message, icon: 'none' })
       portraitMask.value = true
     }
   } else {
@@ -316,7 +325,7 @@ const uploadimage = async (type: number) => {
       idInfo.validToDate = validToDate
       idInfo.permanent = permanent
     } else {
-      uni.showToast({ title: '国徽面识别失败，请重新上传', icon: 'none' })
+      uni.showToast({ title: message, icon: 'none' })
       emblemMask.value = true
     }
   }
@@ -350,185 +359,23 @@ const goAgreement = () => {
 }
 .realname-container {
   width: 100%;
-  overflow: hidden;
   background-color: rgb(255, 255, 255);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  .title {
-    font-size: 32rpx;
-    font-weight: bold;
-    line-height: 45rpx;
-  }
-  .content {
-    padding: 20rpx;
-    .notice {
-      width: 100%;
-      height: 50rpx;
-      display: flex;
-      align-items: center;
-      margin-bottom: 16rpx;
-      background-color: #fff3e6;
-      border-radius: 12rpx;
-      .notice-icon {
-        width: 24rpx;
-        height: 24rpx;
-        margin-right: 16rpx;
-        margin-left: 16rpx;
-      }
-      .notice-text {
-        line-height: 50rpx;
-        font-size: 24rpx;
-        color: #e48304;
-      }
-    }
-    .upload-box {
-      width: 100%;
-      height: 266rpx;
-      background-color: rgba(248, 247, 250, 1);
-      border-radius: 20rpx;
-      margin-bottom: 20rpx;
-      display: flex;
-      justify-content: space-between;
-      padding: 20rpx;
-      .label {
-        margin-top: 40rpx;
-        .label-title {
-          font-size: 40rpx;
-          font-weight: blod;
-          line-height: 56rpx;
-          color: rgba(77, 73, 83, 1);
-        }
-        .label-tips {
-          font-size: 24rpx;
-          line-height: 33rpx;
-          color: rgba(77, 73, 83, 1);
-        }
-      }
-      .image-box {
-        width: 360rpx;
-        height: 226rpx;
-        background-color: rgba(242, 235, 253, 1);
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        image {
-          width: 312rpx;
-          height: 198rpx;
-          display: block;
-        }
-        .mask {
-          width: 100%;
-          height: 100%;
-          position: absolute;
-          left: 0;
-          top: 0;
-          z-index: 1;
-          background-color: rgba(248, 247, 250, 0.7);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          .mask-icon {
-            width: 60rpx;
-            height: 60rpx;
-            border-radius: 50%;
-            overflow: hidden;
-
-            image {
-              width: 100%;
-              height: 100%;
-            }
-          }
-          .mask-text {
-            font-size: 28rpx;
-            line-height: 40rpx;
-            margin-top: 20rpx;
-            color: rgba(255, 88, 88, 1);
-          }
-        }
-      }
-    }
-    .example-box {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10rpx;
-      margin-top: 20rpx;
-      .example-item {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        .example-image {
-          width: 170rpx;
-          height: 120rpx;
-          position: relative;
-          image {
-            width: 100%;
-            height: 100%;
-            display: block;
-          }
-          .example-icon {
-            width: 40rpx;
-            height: 40rpx;
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: -20rpx;
-            image {
-              width: 100%;
-              height: 100%;
-            }
-          }
-        }
-        .example-label {
-          margin-top: 30rpx;
-          font-size: 28rpx;
-          color: rgba(153, 153, 153, 1);
-        }
-      }
-    }
-  }
-  .confirm-identity {
+  .confirm-box {
     width: 100%;
-    height: 510rpx;
-    padding: 20rpx;
-    .info {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      margin-top: 20rpx;
-      .info-label {
-        font-size: 28rpx;
-        width: 20%;
-        flex-shrink: 0;
-        line-height: 40rpx;
-      }
-      .info-value {
-        flex: 1;
-        font-size: 28rpx;
-        line-height: 40rpx;
-        background-color: rgba(248, 247, 250, 1);
-        padding-left: 20rpx;
-        border-radius: 8rpx;
-      }
-      .validity-box {
-        display: flex;
-        align-items: center;
-        input {
-          max-width: 150rpx;
-        }
-      }
-    }
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    padding: 0 20rpx;
+    padding-bottom: env(safe-area-inset-bottom);
+    background-color: #fff;
     .checkbox-content {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      margin-top: 47rpx;
       .checkbox {
         width: 24rpx;
         height: 24rpx;
@@ -554,6 +401,200 @@ const goAgreement = () => {
       color: #ffffff;
       font-size: 32rpx;
       background-color: rgba(128, 65, 230, 1);
+    }
+  }
+  .title {
+    font-size: 32rpx;
+    font-weight: bold;
+    line-height: 45rpx;
+  }
+  .content-box {
+    width: 100%;
+    height: calc(100vh - 300rpx);
+    overflow: auto;
+    .content {
+      padding: 20rpx;
+      .notice {
+        width: 100%;
+        height: 50rpx;
+        display: flex;
+        align-items: center;
+        margin-bottom: 16rpx;
+        background-color: #fff3e6;
+        border-radius: 12rpx;
+        .notice-icon {
+          width: 24rpx;
+          height: 24rpx;
+          margin-right: 16rpx;
+          margin-left: 16rpx;
+        }
+        .notice-text {
+          line-height: 50rpx;
+          font-size: 24rpx;
+          color: #e48304;
+        }
+      }
+      .upload-box {
+        width: 100%;
+        height: 266rpx;
+        background-color: rgba(248, 247, 250, 1);
+        border-radius: 20rpx;
+        display: flex;
+        justify-content: space-between;
+        padding: 20rpx;
+        margin-bottom: 20rpx;
+
+        .label {
+          margin-top: 40rpx;
+          .label-title {
+            font-size: 40rpx;
+            font-weight: blod;
+            line-height: 56rpx;
+            color: rgba(77, 73, 83, 1);
+          }
+          .label-tips {
+            font-size: 24rpx;
+            line-height: 33rpx;
+            color: rgba(77, 73, 83, 1);
+          }
+        }
+        .image-box {
+          width: 360rpx;
+          height: 226rpx;
+          background-color: rgba(242, 235, 253, 1);
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          image {
+            width: 312rpx;
+            height: 198rpx;
+            display: block;
+          }
+          .mask {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 1;
+            background-color: rgba(248, 247, 250, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            .mask-icon {
+              width: 60rpx;
+              height: 60rpx;
+              border-radius: 50%;
+              overflow: hidden;
+
+              image {
+                width: 100%;
+                height: 100%;
+              }
+            }
+            .mask-text {
+              font-size: 28rpx;
+              line-height: 40rpx;
+              margin-top: 20rpx;
+              color: rgba(255, 88, 88, 1);
+            }
+          }
+        }
+      }
+      .example-box {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10rpx;
+        margin-top: 20rpx;
+        .example-item {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          .example-image {
+            width: 170rpx;
+            height: 120rpx;
+            position: relative;
+            image {
+              width: 100%;
+              height: 100%;
+              display: block;
+            }
+            .example-icon {
+              width: 40rpx;
+              height: 40rpx;
+              position: absolute;
+              left: 50%;
+              transform: translateX(-50%);
+              bottom: -20rpx;
+              image {
+                width: 100%;
+                height: 100%;
+              }
+            }
+          }
+          .example-label {
+            margin-top: 30rpx;
+            font-size: 28rpx;
+            color: rgba(153, 153, 153, 1);
+          }
+        }
+      }
+    }
+    .confirm-identity {
+      width: 100%;
+      height: 510rpx;
+      padding: 20rpx;
+      .info {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 20rpx;
+        height: 60rpx;
+        .info-label {
+          font-size: 28rpx;
+          width: 20%;
+          flex-shrink: 0;
+          line-height: 40rpx;
+        }
+        .info-value {
+          flex: 1;
+          font-size: 28rpx;
+          line-height: 40rpx;
+          background-color: rgba(248, 247, 250, 1);
+          padding-left: 20rpx;
+          border-radius: 8rpx;
+          height: 100%;
+          input {
+            height: 100%;
+            display: flex;
+            align-items: center;
+          }
+          picker {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            view {
+              height: 100%;
+              display: flex;
+              align-items: center;
+            }
+          }
+        }
+        .validity-box {
+          display: flex;
+          align-items: center;
+          height: 100%;
+          input {
+            max-width: 150rpx;
+            height: 100%;
+          }
+        }
+      }
     }
   }
 }
