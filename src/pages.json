@@ -190,6 +190,12 @@
       "root": "pages/activity",
       "pages": [
         {
+          "path": "activityDetail/index",
+          "style": {
+            "navigationBarTitleText": "活动详情"
+          }
+        },
+        {
           "path": "enroll/index",
           "style": {
             "navigationBarTitleText": "报名活动详情"
