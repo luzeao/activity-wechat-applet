@@ -161,9 +161,9 @@
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import { expertIdCardBadgeIdentifyResponse, expertIdCardFaceIdentifyResponse } from '@/https/expert/index.d'
 import { expertIdCardBadgeIdentifyAPI, expertIdCardCertifiedAPI, expertIdCardFaceIdentifyAPI } from '@/https/expert'
-import { ProjectFileDirectoryEnums } from '@/types/enums.d'
+import { CertificationStateEnums, ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { isEmpty, localImageUrl, navigateToPage } from '@/utils/common'
-import { onBackPress } from '@dcloudio/uni-app'
+import { onBackPress, onLoad } from '@dcloudio/uni-app'
 import { reactive, ref } from 'vue'
 // 性别列表
 const genderList = ref(['男', '女'])
@@ -366,6 +366,22 @@ const uploadimage = async (type: number) => {
 const goAgreement = () => {
   navigateToPage('/pages/expert/realname/agreement')
 }
+
+onLoad((options: any) => {
+  console.log(options)
+
+  if (options.type == CertificationStateEnums.Certified) {
+    uni.showModal({
+      title: '',
+      content: '本次认证将覆盖之前认证信息，是否继续？',
+      success: ({ confirm, cancel }) => {
+        if (cancel) {
+          uni.reLaunch({ url: '/pages/expert/withdraw/index' })
+        }
+      },
+    })
+  }
+})
 </script>
 
 <style lang="scss" scoped>

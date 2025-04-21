@@ -33,10 +33,18 @@
         <view
           class="name-value"
           :style="{
-            color: walletInfo.idCardVerifyStateCode === CertificationStateEnums.Certified ? '#13111a' : '#FF5858',
+            color:
+              walletInfo.idCardVerifyStateCode === CertificationStateEnums.Certified ||
+              walletInfo.idCardVerifyStateCode === CertificationStateEnums.IdentityInfoWillExpire
+                ? '#13111a'
+                : '#FF5858',
           }"
           @click="goRealName"
           >{{ getWithdrawName }}
+          <uni-icons
+            type="right"
+            v-if="walletInfo.idCardVerifyStateCode === CertificationStateEnums.Certified"
+          ></uni-icons>
         </view>
       </view>
       <view
@@ -165,10 +173,7 @@ const getWithdrawName = computed(() => {
  * 去实名
  */
 const goRealName = () => {
-  if (walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.Certified) {
-    return
-  }
-  uni.reLaunch({ url: '/pages/expert/realname/index' })
+  uni.reLaunch({ url: '/pages/expert/realname/index?type=' + walletInfo.value.idCardVerifyStateCode })
 }
 
 const btnState = computed(() => {
@@ -371,6 +376,8 @@ onShow(() => {
       .name-value {
         font-size: 26rpx;
         color: #13111a;
+        display: flex;
+        align-items: center;
       }
     }
     .bind-name {
