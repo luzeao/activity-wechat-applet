@@ -12,7 +12,9 @@
       @animationend="onAnimationEnd(index)"
     >
       <view class="danmu-content">
-        <image v-if="item.avatar" :src="localImageUrl(item.avatar)" mode="aspectFill" class="danmu-avatar" />
+        <view class="danmu-avatar" v-if="item.avatar">
+          <Limage :src="item.avatar" mode="aspectFill" type="user" />
+        </view>
         <text>{{ item.text }}</text>
       </view>
     </view>
@@ -228,6 +230,7 @@ onUnmounted(() => {
   height: 40rpx;
   border-radius: 50%;
   margin-right: 8rpx;
+  overflow: hidden;
 }
 
 @keyframes danmu-animate {

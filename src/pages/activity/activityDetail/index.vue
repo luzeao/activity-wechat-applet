@@ -8,17 +8,14 @@
       <!-- 头图区域 -->
       <view class="header-image">
         <Limage
-          src="https://oss-test.qieziyk.com/agency/activity/picture/75239015448577/1894378143500271616.png?x-oss-date=20250421T093654Z&x-oss-expires=1800&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=LTAI5tHvo9vquroVe3nNZgsD%2F20250421%2Fcn-shanghai%2Foss%2Faliyun_v4_request&x-oss-signature=9f7d5d4ce3c6e93770edd196426a06b55ff1114e8ceefb7777d06036b763c3f5"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertEnterWelfareCardBg.png"
           mode="widthFix"
-        ></Limage>
+        />
       </view>
       <!-- 活动标题区域 -->
       <view class="activity-title">
         <view class="activite-title-bgc">
-          <Limage
-            src="https://oss-test.qieziyk.com/agency/activity/picture/75239015448577/1894377991737769984.jpg?x-oss-date=20250421T093654Z&x-oss-expires=1800&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=LTAI5tHvo9vquroVe3nNZgsD%2F20250421%2Fcn-shanghai%2Foss%2Faliyun_v4_request&x-oss-signature=d3615627dc006f2602a6bcf8757531ab4602c1050275bdffa18156a88a477125"
-          >
-          </Limage>
+          <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertEnterWelfareCardBg.png" />
         </view>
         <view class="activite-title-text"> 活动标题 </view>
       </view>
@@ -28,10 +25,54 @@
         <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
         <span class="num-card">{{ time.millisecond }}</span>
       </view>
+      <!-- 围观区域 -->
+      <view class="watch-container">
+        <ActivityWatching :watchData="watchingData" />
+      </view>
+      <!-- 满团榜区域 -->
+      <view class="full-group-container">
+        <view class="swiper-container">
+          <TextSwiper :list="fullGroup">
+            <template #item="{ item }">
+              <view class="swiper-item">
+                <view
+                  class="swiper-item-avatar"
+                  v-for="(info, index) in item.groupItem"
+                  :key="index"
+                  :style="{
+                    transform: `translateX(${index * -10}rpx)`,
+                  }"
+                >
+                  <Limage :src="info.customerAvatar" />
+                </view>
+                <view class="swiper-item-name">
+                  <view class="swiper-item-name-text">恭喜</view>
+                  <view class="swiper-item-name-view">{{
+                    item.groupItem.map((item) => item.customerName).join('、')
+                  }}</view
+                  ><view class="swiper-item-name-text">满团啦</view>
+                </view>
+              </view>
+            </template>
+          </TextSwiper>
+        </view>
+        <view class="full-group-title" @click="handleFullGroup"> 查看满团榜 ></view>
+      </view>
+      <!-- 商品区域 -->
+      <view class="goods-container">
+        <GoodsList :goodsList="goodsList">
+          <template #item="{ item }">
+            <view class="goods-top"> 123123 </view>
+            <view class="goods-middle"> 456456 </view>
+            <view class="goods-bottom"> 立即开团 </view>
+          </template>
+        </GoodsList>
+      </view>
+
       <!-- 活动详情图片区域 -->
       <view class="image-list">
         <Limage
-          src="https://oss-test.qieziyk.com/agency/activity/picture/75239015448577/1894378143500271616.png?x-oss-date=20250421T093654Z&x-oss-expires=1800&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=LTAI5tHvo9vquroVe3nNZgsD%2F20250421%2Fcn-shanghai%2Foss%2Faliyun_v4_request&x-oss-signature=9f7d5d4ce3c6e93770edd196426a06b55ff1114e8ceefb7777d06036b763c3f5"
+          src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertEnterWelfareCardBg.png"
           mode="widthFix"
           v-for="item in 2"
           :key="item"
@@ -42,21 +83,178 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import DanmuBox from '@/components/DanmuBox/DanmuBox.vue'
+import ActivityWatching from '@/components/ActivityWatching/index.vue'
+import TextSwiper from '@/components/text-swiper/index.vue'
+import GoodsList from '@/components/GoodsList/index.vue'
 
 const timeTimer = ref<any>(null) // 倒计时定时器
-const avatarTimer = ref<any>(null) // 围观头像定时器
-const time = ref<any>({ day: 0, hour: 0, minute: 0, second: 20, millisecond: 10, show: true }) // 时间
+const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
 // 定义弹幕数据
 const danmuList = ref([
-  { text: '这个活动太棒了！', avatar: 'images/lack.svg' },
-  { text: '已经报名参加了，超期待', avatar: 'images/lack.svg' },
-  { text: '这个活动值得推荐给朋友', avatar: 'images/lack.svg' },
-  { text: '价格很实惠，体验非常好', avatar: 'images/lack.svg' },
-  { text: '组织得很专业，点赞', avatar: 'images/lack.svg' },
-  { text: '老师讲得很好，收获满满', avatar: 'images/lack.svg' },
+  { text: '这个活动太棒了！', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '已经报名参加了，超期待', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '这个活动值得推荐给朋友', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '价格很实惠，体验非常好', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '组织得很专业，点赞', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '老师讲得很好，收获满满', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
 ])
+
+// 围观区域数据
+const watchingData = ref({
+  purchased: [
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  ],
+  watching: [
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  ],
+
+  watchNum: 2589,
+  purchasedNum: 1589,
+  shareNum: 989,
+  prizeDrawNum: 1222,
+})
+
+// 满团榜数据
+const fullGroup = [
+  {
+    groupItem: [
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张啊实打实的三',
+      },
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张啊实打实的阿斯顿三',
+      },
+    ],
+  },
+  {
+    groupItem: [
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+    ],
+  },
+  {
+    groupItem: [
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+    ],
+  },
+  {
+    groupItem: [
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+      {
+        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+        customerName: '张阿斯顿阿斯顿三',
+      },
+    ],
+  },
+]
+
+// 商品列表数据
+const goodsList = ref([
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: true,
+    price: '100元',
+    originalPrice: '1000元',
+    maxNum: 3,
+    prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
+    stairsInfo: [
+      {
+        name: '1人团',
+        value: '100元',
+        remark: '1人成团',
+      },
+      {
+        name: '2人团',
+        value: '90元',
+        remark: '2人成团',
+      },
+      {
+        name: '3人团',
+        value: '80元',
+        remark: '3人成团',
+      },
+    ],
+  },
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: false,
+    price: '100元',
+    originalPrice: '1000元',
+    maxNum: 3,
+    prizeInfo: ['下单可抽奖1次'],
+  },
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: false,
+    price: '100元',
+    originalPrice: '1000元',
+    maxNum: 3,
+    prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
+    stairsInfo: [
+      {
+        name: '1人团',
+        value: '100元',
+        remark: '1人成团',
+      },
+      {
+        name: '2人团',
+        value: '90元',
+        remark: '2人成团',
+      },
+      {
+        name: '3人团',
+        value: '80元',
+        remark: '3人成团',
+      },
+    ],
+  },
+])
+
+/**
+ * 查看满团榜
+ */
+const handleFullGroup = () => {
+  console.log('查看满团榜')
+}
 
 onMounted(() => {
   timeTimer.value = setInterval(() => {
@@ -111,11 +309,17 @@ onMounted(() => {
 }
 .content {
   width: 100%;
-  overflow: auto;
-  .activity-title {
+  height: 100%;
+  .header-image {
     width: 100%;
+  }
+  .activity-title {
+    width: 90%;
     height: 100rpx;
     position: relative;
+    margin: 0 auto;
+    border-radius: 10rpx;
+    overflow: hidden;
     .activite-title-bgc {
       width: 100%;
       height: 100%;
@@ -145,9 +349,10 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 20rpx 0;
     .num-card {
-      width: 40rpx;
-      height: 40rpx;
+      width: 50rpx;
+      height: 50rpx;
       background-color: #66cbff;
       border-radius: 10rpx;
       display: flex;
@@ -156,9 +361,70 @@ onMounted(() => {
       margin: 0 10rpx;
     }
   }
-  .header-image {
+  .watch-container {
     width: 100%;
+    height: 350rpx;
   }
+  .full-group-container {
+    width: 90%;
+    padding: 0 20rpx;
+    height: 70rpx;
+    background-color: #e799b1;
+    margin: 0 auto;
+    border-radius: 0 0 10rpx 10rpx;
+    display: flex;
+    align-items: center;
+    .swiper-container {
+      width: 80%;
+      height: 100%;
+
+      .swiper-item {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+
+        .swiper-item-avatar {
+          width: 50rpx;
+          height: 50rpx;
+          border-radius: 50%;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .swiper-item-name {
+          flex: 1;
+          font-size: 28rpx;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          .swiper-item-name-text {
+            flex-shrink: 0;
+          }
+          .swiper-item-name-view {
+            width: 180rpx;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+    .full-group-title {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      color: #ff2f80;
+      font-size: 28rpx;
+    }
+  }
+  .goods-container {
+    width: 90%;
+    margin: 20rpx auto;
+    .goods-item {
+      width: 100%;
+    }
+  }
+
   .image-list {
     width: 100%;
     image {
