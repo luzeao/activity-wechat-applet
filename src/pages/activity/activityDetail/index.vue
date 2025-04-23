@@ -60,13 +60,7 @@
       </view>
       <!-- 商品区域 -->
       <view class="goods-container">
-        <GoodsList :goodsList="goodsList">
-          <template #item="{ item }">
-            <view class="goods-top"> 123123 </view>
-            <view class="goods-middle"> 456456 </view>
-            <view class="goods-bottom"> 立即开团 </view>
-          </template>
-        </GoodsList>
+        <GoodsList :goodsList="goodsList" />
       </view>
 
       <!-- 活动详情图片区域 -->
@@ -188,61 +182,62 @@ const fullGroup = [
 const goodsList = ref([
   {
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
     showStairsInfo: true,
-    price: '100元',
-    originalPrice: '1000元',
+    price: '100',
+    originalPrice: '1000',
     maxNum: 3,
     prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
     stairsInfo: [
       {
         name: '1人团',
-        value: '100元',
+        value: '100',
         remark: '1人成团',
       },
       {
         name: '2人团',
-        value: '90元',
+        value: '90',
         remark: '2人成团',
       },
       {
         name: '3人团',
-        value: '80元',
+        value: '80',
         remark: '3人成团',
       },
     ],
   },
   {
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
     showStairsInfo: false,
-    price: '100元',
-    originalPrice: '1000元',
+    price: '100',
+    originalPrice: '1000',
     maxNum: 3,
     prizeInfo: ['下单可抽奖1次'],
+    stairsInfo: [],
   },
   {
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    name: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
     showStairsInfo: false,
-    price: '100元',
-    originalPrice: '1000元',
+    price: '100',
+    originalPrice: '1000',
     maxNum: 3,
     prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
     stairsInfo: [
       {
         name: '1人团',
-        value: '100元',
+        value: '100',
         remark: '1人成团',
       },
       {
         name: '2人团',
-        value: '90元',
+        value: '90',
         remark: '2人成团',
       },
       {
         name: '3人团',
-        value: '80元',
+        value: '80',
         remark: '3人成团',
       },
     ],
@@ -420,9 +415,9 @@ onMounted(() => {
   .goods-container {
     width: 90%;
     margin: 20rpx auto;
-    .goods-item {
-      width: 100%;
-    }
+    border-radius: 32rpx;
+    background-color: #fff;
+    padding: 20rpx;
   }
 
   .image-list {

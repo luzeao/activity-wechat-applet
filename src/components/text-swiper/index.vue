@@ -9,7 +9,7 @@
     disable-touch
     vertical
   >
-    <swiper-item v-for="(item, index) in list" :key="index">
+    <swiper-item v-for="(item, index) in list" :key="index" :style="{ justifyContent: jc }">
       <slot :item="item" name="item"></slot>
     </swiper-item>
   </swiper>
@@ -21,9 +21,10 @@ const props = defineProps<{
   interval?: number
   duration?: number
   indicatorDots?: boolean
+  jc?: string
 }>()
 
-const { list, interval = 3000, duration = 2000, indicatorDots = false } = props
+const { list, interval = 3000, duration = 2000, indicatorDots = false, jc = 'flex-start' } = props
 </script>
 
 <style lang="scss" scoped>
@@ -35,6 +36,7 @@ const { list, interval = 3000, duration = 2000, indicatorDots = false } = props
     height: 100%;
     display: flex;
     align-items: center;
+    justify-content: center;
   }
 }
 </style>
