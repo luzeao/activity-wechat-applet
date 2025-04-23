@@ -15,7 +15,7 @@
       <!-- 活动标题区域 -->
       <view class="activity-title">
         <view class="activite-title-bgc">
-          <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertEnterWelfareCardBg.png" />
+          <Limage src="" />
         </view>
         <view class="activite-title-text"> 活动标题 </view>
       </view>
@@ -62,7 +62,12 @@
       <view class="goods-container">
         <GoodsList :goodsList="goodsList" />
       </view>
-
+      <!-- 抽奖区域 -->
+      <view class="prize-container">
+        <PrizeBox />
+      </view>
+      <!-- 门店信息区域 -->
+      <view class="store-info-container"> 门店信息 </view>
       <!-- 活动详情图片区域 -->
       <view class="image-list">
         <Limage
@@ -72,17 +77,19 @@
           :key="item"
         ></Limage>
       </view>
+      <!-- 购买记录区域 -->
+      <view class="purchase-record-container"></view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import DanmuBox from '@/components/DanmuBox/DanmuBox.vue'
-import ActivityWatching from '@/components/ActivityWatching/index.vue'
-import TextSwiper from '@/components/text-swiper/index.vue'
-import GoodsList from '@/components/GoodsList/index.vue'
-
+import { getCurrentInstance, onMounted, ref } from 'vue'
+import DanmuBox from './components/DanmuBox/DanmuBox.vue'
+import ActivityWatching from './components/ActivityWatching/index.vue'
+import TextSwiper from './components/text-swiper/index.vue'
+import GoodsList from './components/GoodsList/index.vue'
+import PrizeBox from './components/prizeBox/index.vue'
 const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
 // 定义弹幕数据
@@ -186,22 +193,25 @@ const goodsList = ref([
     showStairsInfo: true,
     price: '100',
     originalPrice: '1000',
+    showOriginalPrice: false,
     maxNum: 3,
     prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
+    buttonText: '立即拼团',
+    deposit: '80',
     stairsInfo: [
       {
-        name: '1人团',
-        value: '100',
+        num: '1',
+        price: '100',
         remark: '1人成团',
       },
       {
-        name: '2人团',
-        value: '90',
+        num: '2',
+        price: '90',
         remark: '2人成团',
       },
       {
-        name: '3人团',
-        value: '80',
+        num: '3',
+        price: '80',
         remark: '3人成团',
       },
     ],
@@ -212,9 +222,11 @@ const goodsList = ref([
     showStairsInfo: false,
     price: '100',
     originalPrice: '1000',
-    maxNum: 3,
+    showOriginalPrice: true,
+    maxNum: 5,
     prizeInfo: ['下单可抽奖1次'],
     stairsInfo: [],
+    buttonText: '立即拼团',
   },
   {
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
@@ -222,27 +234,32 @@ const goodsList = ref([
     showStairsInfo: false,
     price: '100',
     originalPrice: '1000',
+    showOriginalPrice: true,
     maxNum: 3,
     prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
+    buttonText: '立即拼团',
+    deposit: '80',
     stairsInfo: [
       {
-        name: '1人团',
-        value: '100',
+        num: '1',
+        price: '100',
         remark: '1人成团',
       },
       {
-        name: '2人团',
-        value: '90',
+        num: '2',
+        price: '90',
         remark: '2人成团',
       },
       {
-        name: '3人团',
-        value: '80',
+        num: '3',
+        price: '80',
         remark: '3人成团',
       },
     ],
   },
 ])
+
+const yourList = ref([{ content: '1' }, { content: '2' }, { content: '3' }])
 
 /**
  * 查看满团榜
@@ -322,6 +339,7 @@ onMounted(() => {
       top: 0;
       left: 0;
       z-index: 1;
+      background-color: #d90223;
     }
     .activite-title-text {
       width: 100%;
@@ -416,6 +434,20 @@ onMounted(() => {
     width: 90%;
     margin: 20rpx auto;
     border-radius: 32rpx;
+    background-color: #fff;
+    padding: 20rpx;
+  }
+  .prize-container {
+    width: 90%;
+    margin: 20rpx auto;
+    background-color: #fff;
+    padding: 20rpx;
+  }
+  .store-info-container {
+    width: 90%;
+    height: 150rpx;
+    margin: 20rpx auto;
+    border-radius: 16rpx;
     background-color: #fff;
     padding: 20rpx;
   }
