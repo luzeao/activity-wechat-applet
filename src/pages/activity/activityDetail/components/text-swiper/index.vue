@@ -2,15 +2,17 @@
   <swiper
     class="swiper"
     circular
-    :indicator-dots="indicatorDots"
+    vertical
     autoplay
+    :indicator-dots="indicatorDots"
     :interval="interval"
     :duration="duration"
-    disable-touch
-    vertical
+    :display-multiple-items="multiple"
   >
-    <swiper-item v-for="(item, index) in list" :key="index" :style="{ justifyContent: jc }">
-      <slot :item="item" name="item"></slot>
+    <swiper-item v-for="(item, index) in list" :key="index">
+      <view class="swiper-item-content" :style="{ justifyContent: jc }">
+        <slot :item="item" name="item"></slot>
+      </view>
     </swiper-item>
   </swiper>
 </template>
@@ -22,9 +24,11 @@ const props = defineProps<{
   duration?: number
   indicatorDots?: boolean
   jc?: string
+  multiple?: number
+  vertical?: boolean
 }>()
 
-const { list, interval = 3000, duration = 2000, indicatorDots = false, jc = 'flex-start' } = props
+const { list, interval = 2000, duration = 500, indicatorDots = false, jc = 'flex-start', multiple = 1 } = props
 </script>
 
 <style lang="scss" scoped>
@@ -36,7 +40,12 @@ const { list, interval = 3000, duration = 2000, indicatorDots = false, jc = 'fle
     height: 100%;
     display: flex;
     align-items: center;
-    justify-content: center;
+    .swiper-item-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
   }
 }
 </style>

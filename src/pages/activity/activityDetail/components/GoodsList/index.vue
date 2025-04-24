@@ -5,7 +5,7 @@
         <view class="goods-top-left">
           <Limage :src="item.image"></Limage>
           <view class="goods-top-left-prize">
-            <TextSwiper :list="item.prizeInfo" jc="center" :interval="1500" :duration="1000">
+            <TextSwiper :list="item.prizeInfo" jc="center">
               <template #item="{ item: prize }">
                 <view class="prize-text">{{ prize }}</view>
               </template>
@@ -48,6 +48,52 @@
       <view class="goods-button">
         {{ item.buttonText }}
         <view class="btn-tag" v-if="item.deposit">支付定金{{ item.deposit }}元</view>
+      </view>
+      <view class="open-group-list" v-if="item.showOpenGroupList">
+        <view class="open-group-list-title">
+          <view
+            ><text style="color: #d90223; font-size: 40rpx">{{ item.openGroupNum }}</text
+            >人发出邀请，去参加他们的团</view
+          >
+          <view class="open-group-list-title-more">查看全部 ></view>
+        </view>
+        <view class="open-group-list-content" :style="{ height: item.openGroupList.length >= 2 ? '150rpx' : '75rpx' }">
+          <TextSwiper
+            :list="item.openGroupList"
+            :interval="2000"
+            :duration="500"
+            :multiple="item.openGroupList.length >= 2 ? 2 : 1"
+          >
+            <template #item="{ item: openGroup }">
+              <view class="open-group-list-item">
+                <view class="open-group-list-left">
+                  <view class="customer-avatar-list">
+                    <view
+                      class="customer-avatar"
+                      v-for="(customer, i) in openGroup.customer"
+                      :key="i"
+                      :style="{
+                        transform: `translateX(${i * -10}rpx)`,
+                      }"
+                    >
+                      <image :src="customer.customerAvatar"></image>
+                    </view>
+                  </view>
+                  <view class="customer-name-list">
+                    {{ openGroup.customer.map((item: any) => item.customerName).join('、') }}
+                  </view>
+                </view>
+                <view class="open-group-list-right">
+                  <view
+                    >还差<text class="open-group-list-right-text">{{ openGroup.deficientNum }}人</text
+                    >，拼成最低价</view
+                  >
+                  <view class="open-group-list-right-btn">去拼团</view>
+                </view>
+              </view>
+            </template>
+          </TextSwiper>
+        </view>
       </view>
     </view>
   </view>
@@ -235,6 +281,82 @@ defineProps<{
         align-items: center;
         justify-content: center;
         font-size: 24rpx;
+      }
+    }
+    .open-group-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      margin: 20rpx 0;
+      .open-group-list-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 32rpx;
+      }
+      .open-group-list-title-more {
+        font-size: 24rpx;
+        color: #999;
+      }
+      .open-group-list-content {
+        width: 100%;
+        height: 150rpx;
+
+        .open-group-list-item {
+          width: calc(100vw - 40rpx - 75rpx);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+
+          .open-group-list-left {
+            width: 35%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            .customer-avatar-list {
+              display: flex;
+              align-items: center;
+              flex-shrink: 0;
+              .customer-avatar {
+                width: 50rpx;
+                height: 50rpx;
+                border-radius: 50%;
+                overflow: hidden;
+              }
+            }
+            .customer-name-list {
+              flex: 1;
+              margin-left: 10rpx;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              white-space: nowrap;
+              .customer-name {
+                font-size: 24rpx;
+              }
+            }
+          }
+          .open-group-list-right {
+            width: 65%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10rpx;
+            .open-group-list-right-text {
+              color: #d90223;
+            }
+
+            .open-group-list-right-btn {
+              height: 50rpx;
+              padding: 0 20rpx;
+              background-color: #d90223;
+              color: #fff;
+              border-radius: 10rpx;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+          }
+        }
       }
     }
   }

@@ -36,29 +36,37 @@
         </view>
       </view>
       <!-- 围观头像 -->
-      <view class="watching-avatar" v-if="watchData.watching.length <= 6">
-        <view class="avatar-item" v-for="(item, index) in watchData.watching" :key="index">
+      <view class="watching-avatar" v-if="scrollAvatar.length <= 6">
+        <view class="avatar-item" v-for="(item, index) in scrollAvatar" :key="index">
           <Limage :src="item.src" type="user" />
         </view>
       </view>
       <!-- 围观头像滚动 -->
-      <view class="scroll-avatar" v-if="watchData.watching.length > 6">
+      <view class="scroll-avatar" v-if="displayAvatars.length > 6">
         <view class="avatar-item-scroll">
           <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg" />
         </view>
-        <view
-          class="avatar-item"
-          v-for="(item, index) in watching"
-          :key="index"
-          :style="{
-            left: item.left + 'rpx',
-            opacity: item.opc,
-            transition: 'all 1s ease-in-out',
-            width: item.width + 'rpx',
-            height: item.height + 'rpx',
-          }"
-        >
-          <Limage :src="item.src" type="user" />
+        <view class="avatar-item-scroll-container" :class="{ 'move-flag': moveFlag }">
+          <view class="avatar-list" :class="{ 'move-flag': moveFlag }">
+            <view
+              v-for="(item, index) in visibleAvatars"
+              :key="item.id"
+              :class="['avatar-wrapper', { 'fade-out': index === 0 && moveFlag }]"
+            >
+              <Limage :src="item.src" type="user" />
+            </view>
+          </view>
+          <view
+            class="next-avatar"
+            :class="{ 'fade-in': moveFlag }"
+            :data-type="'next-avatar'"
+            @animationend="handleAnimationEnd"
+          >
+            <view class="image">
+              <Limage :src="nextAvatar.src" type="user" />
+            </view>
+            <view class="border"></view>
+          </view>
         </view>
       </view>
     </view>
@@ -66,8 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { localImageUrl } from '@/utils/common'
-import { ref, onMounted, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 // 定义组件接收的属性
 const { watchData } = defineProps({
@@ -76,29 +83,23 @@ const { watchData } = defineProps({
     default: () => ({}),
   },
 })
-const watching = ref<any[]>([])
+
+const scrollAvatar = ref([])
+const moveFlag = ref(false)
+const animateFlag = ref(false)
+const displayAvatars = ref([]) // 新增用于显示的数组
 
 watch(
-  () => watchData,
-  () => {
-    if (watchData.watching && watchData.watching.length > 0) {
-      watching.value = watchData.watching.map((item: any, index: number) => {
-        if (watchData.watching.length > 6) {
-          return {
-            id: index,
-            src: item,
-            opc: index >= 5 ? 0 : 1,
-            left: index === 0 ? 108 : (index + 1) * 108,
-            height: index <= 4 ? 90 : 0,
-            width: index <= 4 ? 90 : 0,
-          }
-        } else {
-          return {
-            src: item,
-          }
-        }
-      })
-    }
+  watchData,
+  (newVal) => {
+    scrollAvatar.value = newVal.watching.map((item: any, index: number) => {
+      return {
+        id: index + 1,
+        src: item,
+      }
+    })
+    // 初始化显示数组
+    displayAvatars.value = [...scrollAvatar.value]
   },
   {
     immediate: true,
@@ -106,48 +107,37 @@ watch(
   },
 )
 
-/**
- * 当动画结束时移除
- * @param index 动画结束的索引
- */
-const onAnimationEnd = (index: number) => {
-  watching.value.splice(index, 1)
-}
+const visibleAvatars = computed(() => {
+  return displayAvatars.value.slice(0, 5)
+})
 
-let timer: number | null = null
+const nextAvatar = computed(() => {
+  return displayAvatars.value[5]
+})
 
-/**
- * 开始动画
- */
-const startAnimation = () => {
-  if (timer) {
-    clearTimeout(timer)
-  }
-  timer = setTimeout(() => {
-    // 更新所有元素的位置
-    watching.value.forEach((item, index) => {
-      if (index === 0) {
-        // 第一个元素
-        item.left = 0
-        item.opc = 0
-        item.width = 0
-        item.height = 0
-      } else {
-        // 其他元素向前移动108rpx
-        item.left = item.left - 108
-      }
-      // 处理第6个元素的特殊效果
-      if (index === 5) {
-        item.opc = 1
-        item.width = 90
-        item.height = 90
-      }
-    })
-  }, 1000)
+const handleAnimationEnd = (e: any) => {
+  // 使用 dataset 来判断元素类型
+  if (!animateFlag.value || e.target.dataset.type !== 'next-avatar') return
+
+  nextTick(() => {
+    moveFlag.value = false
+    animateFlag.value = false
+
+    // 更新数组
+    const firstItem = displayAvatars.value[0]
+    displayAvatars.value = [...displayAvatars.value.slice(1), firstItem]
+  })
 }
 
 onMounted(() => {
-  startAnimation()
+  setInterval(() => {
+    if (displayAvatars.value.length <= 6) return
+    // 确保上一次动画完全结束
+    if (!moveFlag.value && !animateFlag.value) {
+      moveFlag.value = true
+      animateFlag.value = true
+    }
+  }, 3000)
 })
 </script>
 
@@ -247,19 +237,117 @@ onMounted(() => {
   width: 90%;
   height: 90rpx;
   margin: 20rpx auto;
-  position: relative;
-  .avatar-item {
-    border-radius: 50%;
-    overflow: hidden;
-    position: absolute;
-    top: 0;
-  }
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20rpx;
+
   .avatar-item-scroll {
-    position: absolute;
-    left: 0;
-    top: 0;
     width: 90rpx;
     height: 90rpx;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .avatar-item-scroll-container {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    position: relative;
+    height: 90rpx;
+    overflow: visible;
+    padding-right: 90rpx;
+
+    .avatar-list {
+      width: 100%;
+      display: flex;
+      gap: 20rpx;
+      position: relative;
+
+      &.move-flag {
+        .avatar-wrapper {
+          transition: transform 1s linear;
+          transform: translateX(-110rpx);
+
+          &.fade-out {
+            opacity: 0;
+            transition:
+              opacity 1s linear,
+              transform 1s linear;
+          }
+        }
+      }
+    }
+    .avatar-wrapper {
+      width: 90rpx;
+      height: 90rpx;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .next-avatar {
+      position: absolute;
+      right: 90rpx;
+      top: 0;
+      width: 90rpx;
+      height: 90rpx;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0);
+      .image {
+        width: 90rpx;
+        height: 90rpx;
+        border-radius: 50%;
+        overflow: hidden;
+      }
+      .border {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 91rpx;
+        height: 91rpx;
+        border: 1px dashed red;
+        border-radius: 50%;
+        animation: rotate 4s linear forwards infinite;
+      }
+
+      &.fade-in {
+        animation: slideIn 1s linear forwards;
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes slideIn {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rotate {
+  0% {
+    transform: rotate3d(0, 0, 1, 0deg);
+  }
+  100% {
+    transform: rotate3d(0, 0, 1, 360deg);
   }
 }
 </style>
