@@ -1,15 +1,11 @@
 <template>
   <view class="activity-container" style="background-color: pink">
+    <!-- 弹幕区域 -->
     <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="400" :speed="8" :rows="4" :maxVisible="20" />
     </view>
     <!-- 头图区域 -->
-    <view class="header-image">
-      <Limage
-        src="https://oss-test.qieziyk.com/agency/activity/picture/1903277206749655040.png?x-oss-date=20250424T075803Z&x-oss-expires=1800&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=LTAI5tHvo9vquroVe3nNZgsD%2F20250424%2Fcn-shanghai%2Foss%2Faliyun_v4_request&x-oss-signature=126cc6f2631e1a03b3b3ddbbe36bc6f929d2ba68d78f88fe643d2bc5d8497421"
-        mode="widthFix"
-      />
-    </view>
+    <view class="header-image"> </view>
     <!-- 活动标题区域 -->
     <view class="activity-title">
       <view class="activite-title-bgc">
@@ -83,7 +79,7 @@
     <!-- 活动详情图片区域 -->
     <view class="image-list">
       <Limage
-        src="https://oss-test.qieziyk.com/agency/activity/picture/1903277206749655040.png?x-oss-date=20250424T075803Z&x-oss-expires=1800&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=LTAI5tHvo9vquroVe3nNZgsD%2F20250424%2Fcn-shanghai%2Foss%2Faliyun_v4_request&x-oss-signature=126cc6f2631e1a03b3b3ddbbe36bc6f929d2ba68d78f88fe643d2bc5d8497421"
+        src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png"
         mode="widthFix"
         v-for="item in 2"
         :key="item"
@@ -131,6 +127,7 @@ import ActivityWatching from './components/ActivityWatching/index.vue'
 import TextSwiper from './components/text-swiper/index.vue'
 import GoodsList from './components/GoodsList/index.vue'
 import PrizeBox from './components/prizeBox/index.vue'
+
 const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
 // 定义弹幕数据
@@ -141,6 +138,13 @@ const danmuList = ref([
   { text: '价格很实惠，体验非常好', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
   { text: '组织得很专业，点赞', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
   { text: '老师讲得很好，收获满满', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+])
+
+// 头图数据
+const headerImage = ref([
+  { url: 'https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png', type: 'image' },
+  { url: 'https://oss.qieziyk.com/project/customer-wechat-applet/my/share-empty.png', type: 'image' },
+  // { url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/2minute-demo.mp4', type: 'video' },
 ])
 
 // 围观区域数据
@@ -492,9 +496,6 @@ onMounted(() => {
   z-index: 10;
 }
 
-.header-image {
-  width: 100%;
-}
 .activity-title {
   width: 90%;
   height: 100rpx;
@@ -693,7 +694,9 @@ onMounted(() => {
     border-radius: 32rpx;
     padding: 20rpx;
     .purchase-record-item {
-      width: calc(100vw - 40rpx - 75rpx - 40rpx);
+      width: calc(
+        100vw - 40rpx - 75rpx - 40rpx
+      ); // 计算宽度(屏幕宽度 - 自己的左右padding - 父盒子左右外边距 - 父盒子左右内边距)
       height: 100rpx;
       display: flex;
       align-items: center;
