@@ -1,0 +1,195 @@
+<template>
+  <view class="prize-content" :style="{ height: height }">
+    <image src="@/assets/activity/turn-card/turn-card-bg.png" class="back" />
+    <!-- 规则轮播 -->
+    <view class="prize-rule-swiper-box">
+      <TextSwiper :list="prizeData.prizeInfo" jc="center">
+        <template #item="{ item: prize }">
+          <view class="prize-text">{{ prize }}</view>
+        </template>
+      </TextSwiper>
+    </view>
+    <!-- 抽奖区域 -->
+    <view class="prize-content-box">
+      <view
+        v-for="item in 6"
+        :key="item"
+        @click="clickHanllder(item)"
+        :class="['item-box', { activity: current === item && clickFlag }]"
+      >
+        <image src="@/assets/activity/turn-card/turn-card-item.png" />
+      </view>
+    </view>
+    <!-- 中奖记录 -->
+    <view class="prize-winning-record-box">
+      <view class="prize-winning-record-icon">
+        <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
+      </view>
+      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningRecord" />
+    </view>
+    <!-- 奖品区域 -->
+    <view class="prize-list-box">
+      <PrizeList :prizeRecord="prizeData.prizeRecord" />
+    </view>
+  </view>
+</template>
+
+<script lang="ts" setup>
+import TextSwiper from '../text-swiper/index.vue'
+import PrizeWinningRecord from './components/prize-winning-record/index.vue'
+import PrizeList from './components/prize-list/index.vue'
+import { ref } from 'vue'
+defineProps<{
+  prizeData: {
+    prizeInfo: string[]
+    winningRecord: {
+      customerName: string
+      prizeName: string
+    }[]
+    prizeRecord: {
+      name: string
+      image: string
+    }[]
+  }
+  clickFlag: boolean
+  height: string
+}>()
+// 调用父组件事件
+const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
+
+const current = ref(null)
+/**
+ * 点击抽奖了
+ */
+const clickHanllder = (item: any) => {
+  current.value = item
+  emit('update:clickFlag', true)
+  emit('handlerPrize')
+}
+</script>
+
+<style lang="scss" scoped>
+.prize-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+
+  .back {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+  .prize-rule-swiper-box {
+    width: 456rpx;
+    height: 82rpx;
+    position: absolute;
+    top: 320rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    border-radius: 41rpx;
+    .prize-text {
+      font-size: 38rpx;
+      color: rgba(255, 240, 186, 1);
+      font-weight: bolder;
+    }
+  }
+  .prize-content-box {
+    width: 630rpx;
+    height: 495rpx;
+    position: absolute;
+    top: calc(320rpx + 80rpx + 57rpx);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    row-gap: 22rpx;
+    column-gap: 40rpx;
+    .item-box {
+      width: 172rpx;
+      height: 188rpx;
+      image {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      &.activity {
+        animation: move 0.6s infinite ease-in-out forwards;
+      }
+    }
+  }
+
+  .prize-winning-record-box {
+    width: 630rpx;
+    height: 65rpx;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(320rpx + 80rpx + 57rpx + 495rpx + 86rpx);
+    z-index: 1;
+    background-color: rgba($color: #000000, $alpha: 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 54rpx;
+    border-radius: 16rpx;
+    &::after {
+      content: '';
+      width: 10rpx;
+      height: 10rpx;
+      border-radius: 50%;
+      background-color: rgba(255, 219, 127, 1);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 20rpx;
+    }
+    &::before {
+      content: '';
+      width: 10rpx;
+      height: 10rpx;
+      border-radius: 50%;
+      background-color: rgba(255, 219, 127, 1);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 20rpx;
+    }
+    .prize-winning-record-icon {
+      width: 40rpx;
+      height: 40rpx;
+      border-radius: 50%;
+      margin-right: 20rpx;
+      flex-shrink: 0;
+    }
+  }
+  .prize-list-box {
+    width: 690rpx;
+    position: absolute;
+    padding: 20rpx;
+    top: calc(320rpx + 80rpx + 57rpx + 495rpx + 86rpx + 65rpx + 56rpx);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+}
+@keyframes move {
+  0% {
+    transform: perspective(800px) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(800px) rotateY(90deg);
+  }
+  100% {
+    transform: perspective(800px) rotateY(0deg);
+  }
+}
+</style>

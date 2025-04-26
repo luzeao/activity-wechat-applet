@@ -1,32 +1,32 @@
 <template>
   <view class="activity-container" style="background-color: pink">
     <!-- 弹幕区域 -->
-    <view class="danmu-container">
+    <!-- <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="200" :speed="8" :rows="3" :maxVisible="20" />
-    </view>
+    </view> -->
     <!-- 头图区域 -->
-    <view class="header-image">
+    <!-- <view class="header-image">
       <ImageSwiper :imageList="headerImage"></ImageSwiper>
-    </view>
+    </view> -->
     <!-- 活动标题区域 -->
-    <view class="activity-title">
+    <!-- <view class="activity-title">
       <view class="activite-title-bgc">
         <Limage src="" />
       </view>
       <view class="activite-title-text"> 活动标题 </view>
-    </view>
+    </view> -->
     <!-- 倒计时区域 -->
-    <view class="countdown-container" v-if="time.show">
+    <!-- <view class="countdown-container" v-if="time.show">
       距活动结束仅剩: <span class="num-card">{{ time.day }}</span> 天 <span class="num-card">{{ time.hour }}</span> :
       <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
       <span class="num-card">{{ time.millisecond }}</span>
-    </view>
+    </view> -->
     <!-- 围观区域 -->
-    <view class="watch-container">
+    <!-- <view class="watch-container">
       <ActivityWatching :watchData="watchingData" />
-    </view>
+    </view> -->
     <!-- 满团榜区域 -->
-    <view class="full-group-container">
+    <!-- <view class="full-group-container">
       <view class="swiper-container">
         <TextSwiper :list="fullGroup">
           <template #item="{ item }">
@@ -53,17 +53,51 @@
         </TextSwiper>
       </view>
       <view class="full-group-title" @click="handleFullGroup"> 查看满团榜 ></view>
-    </view>
+    </view> -->
     <!-- 商品区域 -->
-    <view class="goods-container">
+    <!-- <view class="goods-container">
       <GoodsList :goodsList="goodsList" />
-    </view>
+    </view> -->
     <!-- 抽奖区域 -->
     <view class="prize-container" v-if="prizeData.showPrize">
-      <PrizeBox :prizeData="prizeData" />
+      <BlindBox
+        v-if="prizeData.type == 'blindBox'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
+      <GoldenEggs
+        v-if="prizeData.type == 'goldenEggs'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
+      <TurnCard
+        v-if="prizeData.type == 'turnCard'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
+      <PlayGame
+        v-if="prizeData.type == 'playGame'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
+      <CapsuleToys
+        v-if="prizeData.type == 'capsuleToys'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
     </view>
     <!-- 门店信息区域 -->
-    <view class="store-info-container" v-if="storeInfo.showStoreInfo">
+    <!-- <view class="store-info-container" v-if="storeInfo.showStoreInfo">
       <view class="store-image">
         <Limage :src="storeInfo.image"></Limage>
       </view>
@@ -77,18 +111,18 @@
         </view>
         <view class="store-phonenumber-text">联系Ta</view>
       </view>
-    </view>
+    </view> -->
     <!-- 活动详情图片区域 -->
-    <view class="image-list">
+    <!-- <view class="image-list">
       <Limage
         src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png"
         mode="widthFix"
         v-for="item in 2"
         :key="item"
       ></Limage>
-    </view>
+    </view> -->
     <!-- 购买记录区域 -->
-    <view class="purchase-record-container">
+    <!-- <view class="purchase-record-container">
       <view class="purchase-record-title">
         <view class="purchase-record-icon">
           <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
@@ -114,11 +148,11 @@
           </template>
         </TextSwiper>
       </view>
-    </view>
+    </view> -->
     <!-- 底部按钮 -->
-    <view class="activity-button">
+    <!-- <view class="activity-button">
       <view class="button">立即购买</view>
-    </view>
+    </view> -->
   </view>
 </template>
 
@@ -128,11 +162,16 @@ import DanmuBox from './components/DanmuBox/DanmuBox.vue'
 import ActivityWatching from './components/ActivityWatching/index.vue'
 import TextSwiper from './components/text-swiper/index.vue'
 import GoodsList from './components/GoodsList/index.vue'
-import PrizeBox from './components/prizeBox/index.vue'
 import ImageSwiper from './components/ImageSwiper/index.vue'
+import BlindBox from './components/prizeBox/blind-box.vue'
+import GoldenEggs from './components/prizeBox/golden-eggs.vue'
+import TurnCard from './components/prizeBox/turn-card.vue'
+import PlayGame from './components/prizeBox/play-game.vue'
+import CapsuleToys from './components/prizeBox/capsule-toys.vue'
 
 const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
+const clickFlag = ref(false)
 // 定义弹幕数据
 const danmuList = ref([
   { text: '这个活动太棒了！', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
@@ -382,6 +421,7 @@ const goodsList = ref([
 // 抽奖数据
 const prizeData = ref({
   showPrize: true,
+  type: 'capsuleToys',
   winningRecord: [
     {
       customerName: '张三三三三三三',
@@ -394,6 +434,22 @@ const prizeData = ref({
     {
       customerName: '张五五五五五五',
       prizeName: 'iphone15ProMax',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
     },
   ],
   prizeRecord: [
@@ -461,6 +517,14 @@ const purchaseRecord = ref([
     time: '2021-01-01 12:00:00',
   },
 ])
+
+const handlerPrize = () => {
+  uni.showLoading()
+  setTimeout(() => {
+    clickFlag.value = false
+    uni.hideLoading()
+  }, 500)
+}
 
 /**
  * 查看满团榜
@@ -639,12 +703,7 @@ onMounted(() => {
   padding: 20rpx;
 }
 .prize-container {
-  width: 90%;
-  margin: auto;
-  background-color: #fc2d40;
-  padding: 20rpx;
-  border-radius: 32rpx;
-  overflow: hidden;
+  width: 100%;
 }
 .store-info-container {
   width: 90%;
