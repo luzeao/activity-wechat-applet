@@ -1,32 +1,32 @@
 <template>
   <view class="activity-container" style="background-color: pink">
     <!-- 弹幕区域 -->
-    <!-- <view class="danmu-container">
+    <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="200" :speed="8" :rows="3" :maxVisible="20" />
-    </view> -->
+    </view>
     <!-- 头图区域 -->
-    <!-- <view class="header-image">
+    <view class="header-image">
       <ImageSwiper :imageList="headerImage"></ImageSwiper>
-    </view> -->
+    </view>
     <!-- 活动标题区域 -->
-    <!-- <view class="activity-title">
+    <view class="activity-title">
       <view class="activite-title-bgc">
         <Limage src="" />
       </view>
       <view class="activite-title-text"> 活动标题 </view>
-    </view> -->
+    </view>
     <!-- 倒计时区域 -->
-    <!-- <view class="countdown-container" v-if="time.show">
+    <view class="countdown-container" v-if="time.show">
       距活动结束仅剩: <span class="num-card">{{ time.day }}</span> 天 <span class="num-card">{{ time.hour }}</span> :
       <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
       <span class="num-card">{{ time.millisecond }}</span>
-    </view> -->
+    </view>
     <!-- 围观区域 -->
-    <!-- <view class="watch-container">
+    <view class="watch-container">
       <ActivityWatching :watchData="watchingData" />
-    </view> -->
+    </view>
     <!-- 满团榜区域 -->
-    <!-- <view class="full-group-container">
+    <view class="full-group-container">
       <view class="swiper-container">
         <TextSwiper :list="fullGroup">
           <template #item="{ item }">
@@ -53,11 +53,11 @@
         </TextSwiper>
       </view>
       <view class="full-group-title" @click="handleFullGroup"> 查看满团榜 ></view>
-    </view> -->
+    </view>
     <!-- 商品区域 -->
-    <!-- <view class="goods-container">
+    <view class="goods-container">
       <GoodsList :goodsList="goodsList" />
-    </view> -->
+    </view>
     <!-- 抽奖区域 -->
     <view class="prize-container" v-if="prizeData.showPrize">
       <BlindBox
@@ -95,9 +95,16 @@
         @handlerPrize="handlerPrize"
         v-model:clickFlag="clickFlag"
       />
+      <RotaryTable
+        v-if="prizeData.type == 'rotaryTable'"
+        height="1624rpx"
+        :prizeData="prizeData"
+        @handlerPrize="handlerPrize"
+        v-model:clickFlag="clickFlag"
+      />
     </view>
     <!-- 门店信息区域 -->
-    <!-- <view class="store-info-container" v-if="storeInfo.showStoreInfo">
+    <view class="store-info-container" v-if="storeInfo.showStoreInfo">
       <view class="store-image">
         <Limage :src="storeInfo.image"></Limage>
       </view>
@@ -111,18 +118,18 @@
         </view>
         <view class="store-phonenumber-text">联系Ta</view>
       </view>
-    </view> -->
+    </view>
     <!-- 活动详情图片区域 -->
-    <!-- <view class="image-list">
+    <view class="image-list">
       <Limage
         src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png"
         mode="widthFix"
         v-for="item in 2"
         :key="item"
       ></Limage>
-    </view> -->
+    </view>
     <!-- 购买记录区域 -->
-    <!-- <view class="purchase-record-container">
+    <view class="purchase-record-container">
       <view class="purchase-record-title">
         <view class="purchase-record-icon">
           <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
@@ -148,11 +155,11 @@
           </template>
         </TextSwiper>
       </view>
-    </view> -->
+    </view>
     <!-- 底部按钮 -->
-    <!-- <view class="activity-button">
+    <view class="activity-button">
       <view class="button">立即购买</view>
-    </view> -->
+    </view>
   </view>
 </template>
 
@@ -168,6 +175,7 @@ import GoldenEggs from './components/prizeBox/golden-eggs.vue'
 import TurnCard from './components/prizeBox/turn-card.vue'
 import PlayGame from './components/prizeBox/play-game.vue'
 import CapsuleToys from './components/prizeBox/capsule-toys.vue'
+import RotaryTable from './components/prizeBox/rotary-table.vue'
 
 const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
@@ -421,62 +429,56 @@ const goodsList = ref([
 // 抽奖数据
 const prizeData = ref({
   showPrize: true,
-  type: 'capsuleToys',
+  type: 'rotaryTable',
   winningRecord: [
     {
       customerName: '张三三三三三三',
       prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张四四四四四四',
       prizeName: '300元代金券',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张五五五五五五',
       prizeName: 'iphone15ProMax',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张三三三三三三',
       prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张三三三三三三',
       prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张三三三三三三',
       prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
     {
       customerName: '张三三三三三三',
       prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
     },
   ],
   prizeRecord: [
     {
-      name: '床上四件套',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+      name: '手机阿三大苏打阿斯顿',
+      image: 'https://bkimg.cdn.bcebos.com/pic/3801213fb80e7bec54e7d237ad7eae389b504ec23d9e',
     },
-    {
-      name: '300元代金券',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      name: 'iphone15ProMax',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      name: '800元代金券',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      name: '一节免费课程',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      name: '五折代金券',
-      image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
+    { name: '手表', image: 'https://img1.baidu.com/it/u=2631716577,1296460670&fm=253&fmt=auto&app=120&f=JPEG' },
+    { name: '苹果', image: 'https://img2.baidu.com/it/u=2611478896,137965957&fm=253&fmt=auto&app=138&f=JPEG' },
+    { name: '棒棒糖', image: 'https://img2.baidu.com/it/u=576980037,1655121105&fm=253&fmt=auto&app=138&f=PNG' },
+    { name: '娃娃', image: 'https://img2.baidu.com/it/u=4075390137,3967712457&fm=253&fmt=auto&app=138&f=PNG' },
+    // { name: '木马', image: 'https://img1.baidu.com/it/u=2434318933,2727681086&fm=253&fmt=auto&app=120&f=JPEG' },
+    // { name: '德芙', image: 'https://img0.baidu.com/it/u=1378564582,2397555841&fm=253&fmt=auto&app=120&f=JPEG' },
+    // { name: '玫瑰', image: 'https://img1.baidu.com/it/u=1125656938,422247900&fm=253&fmt=auto&app=120&f=JPEG' },
   ],
   prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
 })
@@ -518,11 +520,20 @@ const purchaseRecord = ref([
   },
 ])
 
-const handlerPrize = () => {
-  uni.showLoading()
+const handlerPrize = (flag = true) => {
+  if (flag) {
+    uni.showLoading({ title: '抽奖中...', mask: true })
+  }
+
+  // 模拟调接口
   setTimeout(() => {
     clickFlag.value = false
     uni.hideLoading()
+    uni.showModal({
+      title: '',
+      content: '中奖啦！！！！！！！',
+      showCancel: false,
+    })
   }, 500)
 }
 

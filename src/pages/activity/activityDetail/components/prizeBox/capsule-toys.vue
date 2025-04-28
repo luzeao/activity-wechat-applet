@@ -10,19 +10,13 @@
       </TextSwiper>
     </view>
     <!-- 抽奖区域 -->
-    <view class="prize-content-box" ref="prizeBoxRef">
+    <view class="prize-content-box">
       <view
-        v-for="(item, index) in ballsData"
+        v-for="(item, index) in ballImages"
         :key="index"
-        class="ball-item"
-        :style="{
-          left: item.x + 'rpx',
-          top: item.y + 'rpx',
-          width: item.size + 'rpx',
-          height: item.size + 'rpx',
-        }"
+        :class="['ball-item', `type_${index}`, { animated: startPrize }]"
       >
-        <image :src="item.image" style="width: 100%; height: 100%" />
+        <image :src="item" style="width: 100%; height: 100%" />
       </view>
     </view>
     <!-- 中奖记录 -->
@@ -33,6 +27,11 @@
         fontSize="30rpx"
         :winningRecord="prizeData.winningRecord"
       />
+    </view>
+    <view class="winning-box">
+      <view :class="showResult ? 'move' : ''">
+        <image :src="ball1" />
+      </view>
     </view>
     <view class="start" @click="clickHanllder"></view>
     <!-- 中奖记录 -->
@@ -56,7 +55,7 @@ import ball4 from '@/assets/activity/capsule-toys/ball-4.png'
 import ball5 from '@/assets/activity/capsule-toys/ball-5.png'
 import ball6 from '@/assets/activity/capsule-toys/ball-6.png'
 import ball7 from '@/assets/activity/capsule-toys/ball-7.png'
-import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
+import { ref, watch } from 'vue'
 
 const props = defineProps<{
   prizeData: {
@@ -77,277 +76,34 @@ const props = defineProps<{
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
 const ballImages = [ball1, ball2, ball3, ball4, ball5, ball6, ball7]
-const prizeBoxRef = ref<HTMLElement | null>(null)
-const boxWidth = ref(0)
-const boxHeight = ref(0)
-
-// 扭蛋数据
-interface BallData {
-  image: string
-  x: number
-  y: number
-  size: number
-  vx: number
-  vy: number
-  transition: string
-  settled: boolean
-}
-
-const ballsData = ref<BallData[]>([])
-const animationTimerId = ref<number | null>(null)
-const isAnimating = ref(false)
-const isRandomMoving = ref(false)
-
-// 获取随机值的辅助函数
-const getRandomValue = (min: number, max: number) => {
-  return Math.random() * (max - min) + min
-}
-
-// 初始化扭蛋数据
-const initBallsData = () => {
-  const balls: BallData[] = []
-  const sizeRange = 70 // 162 - 92 = 70
-
-  for (let i = 0; i < ballImages.length; i++) {
-    // 均匀分布扭蛋大小 (92rpx到162rpx)
-    const sizeStep = sizeRange / (ballImages.length - 1)
-    // 计算大小 - 均匀分布，并添加小随机变化
-    const baseSize = 92 + i * sizeStep
-    const randomOffset = getRandomValue(-5, 5)
-    const size = Math.min(Math.max(baseSize + randomOffset, 92), 162)
-
-    // 初始位置设为固定值，确保能看到
-    balls.push({
-      image: ballImages[i],
-      x: 50 + i * 60, // 水平均匀分布
-      y: -100, // 初始在盒子上方
-      size,
-      vx: 0,
-      vy: getRandomValue(1, 3),
-      transition: 'none',
-      settled: false,
-    })
-  }
-
-  ballsData.value = balls
-}
-
-// 检测碰撞，计算新位置
-const checkCollisions = (ball: BallData, index: number) => {
-  if (ball.settled) return
-
-  const minGap = 20 // 球之间保持20rpx的间距
-  const halfSize = ball.size / 2
-
-  // 边界检测 - 使用rpx单位
-  if (ball.x < halfSize) {
-    ball.x = halfSize
-    ball.vx = Math.abs(ball.vx) * 0.8
-  } else if (ball.x + halfSize > boxWidth.value) {
-    ball.x = boxWidth.value - halfSize
-    ball.vx = -Math.abs(ball.vx) * 0.8
-  }
-
-  // 底部检测
-  if (ball.y + halfSize > boxHeight.value) {
-    ball.y = boxHeight.value - halfSize
-    ball.vy = 0
-    ball.vx = 0
-
-    // 落到底部后标记为安定状态
-    if (!isRandomMoving.value) {
-      ball.settled = true
-    }
-  }
-
-  // 与其他球碰撞检测
-  for (let i = 0; i < ballsData.value.length; i++) {
-    if (i !== index) {
-      const otherBall = ballsData.value[i]
-      const otherHalfSize = otherBall.size / 2
-      const dx = otherBall.x - ball.x
-      const dy = otherBall.y - ball.y
-      const distance = Math.sqrt(dx * dx + dy * dy)
-      const minDistance = halfSize + otherHalfSize + minGap // 加上最小间距
-
-      // 如果两球太近
-      if (distance < minDistance) {
-        // 如果另一个球已经停止，且这个球在上面
-        if ((otherBall.settled || (otherBall.vy === 0 && otherBall.vx === 0)) && ball.y < otherBall.y) {
-          ball.vy = 0
-          ball.vx = 0
-          ball.y = otherBall.y - minDistance
-
-          // 如果不是随机运动状态，则标记为安定
-          if (!isRandomMoving.value) {
-            ball.settled = true
-          }
-          return
-        }
-
-        // 如果是随机运动状态，球与球之间也要反弹
-        if (isRandomMoving.value) {
-          // 计算单位向量
-          const nx = dx / distance
-          const ny = dy / distance
-
-          // 反弹
-          const speed = 2
-          ball.vx = -nx * speed
-          ball.vy = -ny * speed
-          otherBall.vx = nx * speed
-          otherBall.vy = ny * speed
-        }
-      }
-    }
-  }
-}
-
-// 动画循环
-const animate = () => {
-  if (!isAnimating.value) return
-
-  let allSettled = true // 检查所有球是否都已安定
-
-  for (let i = 0; i < ballsData.value.length; i++) {
-    const ball = ballsData.value[i]
-
-    // 如果球已安定且不在随机运动状态，跳过
-    if (ball.settled && !isRandomMoving.value) {
-      continue
-    }
-
-    allSettled = false // 至少有一个球未安定
-
-    // 重力 (只在不是随机运动状态或下落过程中添加)
-    if (!isRandomMoving.value) {
-      ball.vy += 0.2
-    }
-
-    // 更新位置
-    ball.x += ball.vx
-    ball.y += ball.vy
-
-    // 碰撞检测
-    checkCollisions(ball, i)
-  }
-
-  // 如果所有球都已安定，停止动画
-  if (allSettled) {
-    clearTimeout(animationTimerId.value!)
-    animationTimerId.value = null
-    isAnimating.value = false
-    return
-  }
-
-  // 使用setTimeout替代requestAnimationFrame
-  animationTimerId.value = setTimeout(() => {
-    animate()
-  }, 30) // 约30fps，减少闪烁
-}
-
-// 随机运动动画
-const startRandomMovement = () => {
-  isRandomMoving.value = true
-
-  // 重置所有球的安定状态
-  for (const ball of ballsData.value) {
-    ball.settled = false
-  }
-
-  for (let i = 0; i < ballsData.value.length; i++) {
-    const ball = ballsData.value[i]
-    ball.vx = getRandomValue(-3, 3) // 速度
-    ball.vy = getRandomValue(-3, 3) // 速度
-
-    // 确保球在盒子内
-    ball.x = Math.min(Math.max(ball.x, ball.size / 2), boxWidth.value - ball.size / 2)
-    ball.y = Math.min(Math.max(ball.y, ball.size / 2), boxHeight.value - ball.size / 2)
-  }
-
-  isAnimating.value = true
-  if (animationTimerId.value === null) {
-    animate()
-  }
-}
-
-// 停止动画，让扭蛋下落
-const stopRandomMovement = () => {
-  isRandomMoving.value = false
-
-  // 重置所有扭蛋位置，准备下落
-  for (const ball of ballsData.value) {
-    ball.y = -ball.size
-    ball.x = getRandomValue(ball.size / 2, boxWidth.value - ball.size / 2)
-    ball.vx = 0
-    ball.vy = getRandomValue(1, 3)
-    ball.settled = false
-  }
-
-  // 使用nextTick确保DOM更新后再开始下落动画
-  nextTick(() => {
-    startFallingAnimation()
-  })
-}
-
-// 开始下落动画
-const startFallingAnimation = () => {
-  isAnimating.value = true
-
-  // 为了使DOM更新生效，延迟一帧
-  setTimeout(() => {
-    // 开始动画
-    if (animationTimerId.value === null) {
-      animate()
-    }
-  }, 50)
-}
+const showResult = ref(false)
+const startPrize = ref(false)
 
 // 点击抽奖按钮
 const clickHanllder = () => {
-  emit('update:clickFlag', true)
-  emit('handlerPrize')
-  startRandomMovement()
+  startPrize.value = true
+  setTimeout(() => {
+    startPrize.value = false
+  }, 3000)
 }
 
-// 监听 clickFlag 变化
+watch(startPrize, (newVal) => {
+  if (!newVal) {
+    showResult.value = true
+    setTimeout(() => {
+      emit('update:clickFlag', true)
+      emit('handlerPrize', false)
+    }, 1000)
+  }
+})
 watch(
   () => props.clickFlag,
   (newVal) => {
     if (!newVal) {
-      stopRandomMovement()
+      showResult.value = false
     }
   },
 )
-
-// 获取盒子尺寸
-const updateBoxSize = () => {
-  // 直接使用固定值，不依赖DOM测量
-  boxWidth.value = 546 // 直接使用rpx值作为计算基准
-  boxHeight.value = 383
-
-  // 初始化小球
-  initBallsData()
-
-  // 开始下落动画
-  setTimeout(() => {
-    startFallingAnimation()
-  }, 300) // 增加延迟确保DOM已完全渲染
-}
-
-onMounted(() => {
-  // 延迟获取尺寸，确保DOM已渲染
-  nextTick(() => {
-    updateBoxSize()
-  })
-})
-
-onUnmounted(() => {
-  // 清除动画
-  if (animationTimerId.value !== null) {
-    clearTimeout(animationTimerId.value)
-  }
-})
 </script>
 
 <style lang="scss" scoped>
@@ -393,8 +149,74 @@ onUnmounted(() => {
     .ball-item {
       position: absolute;
       border-radius: 50%;
-      transform-origin: center;
-      will-change: auto;
+      transition: all 0.5s ease;
+
+      &.type_0 {
+        width: 92rpx;
+        height: 92rpx;
+        bottom: 0;
+        right: 81rpx;
+      }
+      &.type_1 {
+        width: 162rpx;
+        height: 162rpx;
+        right: 381rpx;
+        bottom: -8rpx;
+      }
+      &.type_2 {
+        width: 118rpx;
+        height: 118rpx;
+        bottom: 96rpx;
+        right: 294rpx;
+      }
+      &.type_3 {
+        width: 102rpx;
+        height: 102rpx;
+        bottom: 0;
+        right: 281rpx;
+      }
+      &.type_4 {
+        width: 106rpx;
+        height: 106rpx;
+        bottom: 102rpx;
+        right: 220rpx;
+      }
+      &.type_5 {
+        width: 108rpx;
+        height: 108rpx;
+        bottom: 8rpx;
+        right: 173rpx;
+      }
+      &.type_6 {
+        width: 142rpx;
+        height: 142rpx;
+        bottom: 91rpx;
+        right: 81rpx;
+      }
+
+      &.animated {
+        &.type_0 {
+          animation: bounce0 0.7s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_1 {
+          animation: bounce1 0.6s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_2 {
+          animation: bounce2 0.7s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_3 {
+          animation: bounce3 0.8s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_4 {
+          animation: bounce4 0.6s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_5 {
+          animation: bounce5 0.7s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+        &.type_6 {
+          animation: bounce6 0.6s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+        }
+      }
     }
   }
 
@@ -408,6 +230,32 @@ onUnmounted(() => {
     transform: translateX(-50%);
     top: calc(383rpx + 358rpx + 51rpx);
     z-index: 1;
+  }
+  .winning-box {
+    width: 108rpx;
+    height: 78rpx;
+    position: absolute;
+    left: 97rpx;
+    top: calc(383rpx + 358rpx + 51rpx + 62rpx + 205rpx);
+    z-index: 1;
+    overflow: hidden;
+    .move {
+      animation: move 0.8s linear forwards;
+    }
+    view {
+      width: 70rpx;
+      height: 70rpx;
+      border-radius: 50%;
+      overflow: hidden;
+      position: absolute;
+      top: -100rpx;
+      left: 50%;
+      transform: translateX(-50%);
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
   }
   .start {
     width: 353.43rpx;
@@ -436,6 +284,275 @@ onUnmounted(() => {
       overflow: hidden;
       white-space: nowrap;
     }
+  }
+}
+
+@keyframes bounce0 {
+  0% {
+    transform: translate(15rpx, 10rpx) rotate(0deg) scale(0.98);
+  }
+  12% {
+    transform: translate(25rpx, -30rpx) rotate(43.2deg) scale(0.97);
+  }
+  24% {
+    transform: translate(60rpx, -20rpx) rotate(86.4deg) scale(0.94);
+  }
+  36% {
+    transform: translate(70rpx, 15rpx) rotate(129.6deg) scale(0.98);
+  }
+  48% {
+    transform: translate(50rpx, 50rpx) rotate(172.8deg) scale(1.02);
+  }
+  60% {
+    transform: translate(0rpx, 65rpx) rotate(216deg) scale(1.04);
+  }
+  72% {
+    transform: translate(-40rpx, 55rpx) rotate(259.2deg) scale(1.01);
+  }
+  84% {
+    transform: translate(-60rpx, 25rpx) rotate(302.4deg) scale(0.98);
+  }
+  96% {
+    transform: translate(-30rpx, 10rpx) rotate(345.6deg) scale(0.99);
+  }
+  100% {
+    transform: translate(15rpx, 10rpx) rotate(360deg) scale(0.98);
+  }
+}
+
+@keyframes bounce1 {
+  0% {
+    transform: translate(-10rpx, 15rpx) rotate(0deg) scale(0.99);
+  }
+  10% {
+    transform: translate(-20rpx, 25rpx) rotate(36deg) scale(0.98);
+  }
+  20% {
+    transform: translate(-45rpx, 40rpx) rotate(72deg) scale(0.96);
+  }
+  30% {
+    transform: translate(-60rpx, 10rpx) rotate(108deg) scale(0.97);
+  }
+  40% {
+    transform: translate(-50rpx, -30rpx) rotate(144deg) scale(1.01);
+  }
+  50% {
+    transform: translate(-15rpx, -55rpx) rotate(180deg) scale(1.03);
+  }
+  60% {
+    transform: translate(25rpx, -50rpx) rotate(216deg) scale(1.02);
+  }
+  70% {
+    transform: translate(55rpx, -25rpx) rotate(252deg) scale(0.99);
+  }
+  80% {
+    transform: translate(60rpx, 15rpx) rotate(288deg) scale(0.97);
+  }
+  90% {
+    transform: translate(35rpx, 45rpx) rotate(324deg) scale(0.98);
+  }
+  100% {
+    transform: translate(-10rpx, 15rpx) rotate(360deg) scale(0.99);
+  }
+}
+
+@keyframes bounce2 {
+  0% {
+    transform: translate(10rpx, -15rpx) rotate(0deg) scale(0.98);
+  }
+  11% {
+    transform: translate(25rpx, 30rpx) rotate(39.6deg) scale(0.97);
+  }
+  22% {
+    transform: translate(55rpx, 45rpx) rotate(79.2deg) scale(0.94);
+  }
+  33% {
+    transform: translate(45rpx, -10rpx) rotate(118.8deg) scale(0.96);
+  }
+  44% {
+    transform: translate(10rpx, -55rpx) rotate(158.4deg) scale(1.02);
+  }
+  55% {
+    transform: translate(-30rpx, -50rpx) rotate(198deg) scale(1.05);
+  }
+  66% {
+    transform: translate(-60rpx, -15rpx) rotate(237.6deg) scale(1.03);
+  }
+  77% {
+    transform: translate(-50rpx, 30rpx) rotate(277.2deg) scale(0.98);
+  }
+  88% {
+    transform: translate(-20rpx, 55rpx) rotate(316.8deg) scale(0.96);
+  }
+  100% {
+    transform: translate(10rpx, -15rpx) rotate(360deg) scale(0.98);
+  }
+}
+
+@keyframes bounce3 {
+  0% {
+    transform: translate(-15rpx, 10rpx) rotate(0deg) scale(0.97);
+  }
+  9% {
+    transform: translate(-20rpx, -30rpx) rotate(32.4deg) scale(0.99);
+  }
+  18% {
+    transform: translate(-40rpx, -45rpx) rotate(64.8deg) scale(0.96);
+  }
+  27% {
+    transform: translate(-20rpx, -65rpx) rotate(97.2deg) scale(0.97);
+  }
+  36% {
+    transform: translate(15rpx, -60rpx) rotate(129.6deg) scale(1.01);
+  }
+  45% {
+    transform: translate(45rpx, -35rpx) rotate(162deg) scale(1.03);
+  }
+  54% {
+    transform: translate(60rpx, 0rpx) rotate(194.4deg) scale(1.01);
+  }
+  63% {
+    transform: translate(50rpx, 35rpx) rotate(226.8deg) scale(0.98);
+  }
+  72% {
+    transform: translate(20rpx, 60rpx) rotate(259.2deg) scale(0.96);
+  }
+  81% {
+    transform: translate(-15rpx, 55rpx) rotate(291.6deg) scale(0.97);
+  }
+  90% {
+    transform: translate(-40rpx, 25rpx) rotate(324deg) scale(0.99);
+  }
+  100% {
+    transform: translate(-15rpx, 10rpx) rotate(360deg) scale(0.97);
+  }
+}
+
+@keyframes bounce4 {
+  0% {
+    transform: translate(10rpx, 15rpx) rotate(0deg) scale(0.97);
+  }
+  8% {
+    transform: translate(-25rpx, 20rpx) rotate(28.8deg) scale(0.98);
+  }
+  16% {
+    transform: translate(-45rpx, 35rpx) rotate(57.6deg) scale(0.96);
+  }
+  24% {
+    transform: translate(-55rpx, 10rpx) rotate(86.4deg) scale(0.97);
+  }
+  32% {
+    transform: translate(-45rpx, -20rpx) rotate(115.2deg) scale(0.99);
+  }
+  40% {
+    transform: translate(-20rpx, -45rpx) rotate(144deg) scale(1.02);
+  }
+  48% {
+    transform: translate(10rpx, -55rpx) rotate(172.8deg) scale(1.04);
+  }
+  56% {
+    transform: translate(40rpx, -45rpx) rotate(201.6deg) scale(1.02);
+  }
+  64% {
+    transform: translate(60rpx, -15rpx) rotate(230.4deg) scale(0.99);
+  }
+  72% {
+    transform: translate(55rpx, 20rpx) rotate(259.2deg) scale(0.97);
+  }
+  80% {
+    transform: translate(35rpx, 50rpx) rotate(288deg) scale(0.96);
+  }
+  88% {
+    transform: translate(5rpx, 60rpx) rotate(316.8deg) scale(0.98);
+  }
+  96% {
+    transform: translate(-15rpx, 40rpx) rotate(345.6deg) scale(0.99);
+  }
+  100% {
+    transform: translate(10rpx, 15rpx) rotate(360deg) scale(0.97);
+  }
+}
+
+@keyframes bounce5 {
+  0% {
+    transform: translate(-10rpx, -15rpx) rotate(0deg) scale(0.96);
+  }
+  10% {
+    transform: translate(25rpx, -20rpx) rotate(36deg) scale(0.97);
+  }
+  20% {
+    transform: translate(45rpx, -35rpx) rotate(72deg) scale(0.95);
+  }
+  30% {
+    transform: translate(25rpx, -60rpx) rotate(108deg) scale(0.96);
+  }
+  40% {
+    transform: translate(-10rpx, -65rpx) rotate(144deg) scale(0.99);
+  }
+  50% {
+    transform: translate(-40rpx, -45rpx) rotate(180deg) scale(1.02);
+  }
+  60% {
+    transform: translate(-60rpx, -10rpx) rotate(216deg) scale(1.04);
+  }
+  70% {
+    transform: translate(-55rpx, 30rpx) rotate(252deg) scale(1.02);
+  }
+  80% {
+    transform: translate(-30rpx, 55rpx) rotate(288deg) scale(0.98);
+  }
+  90% {
+    transform: translate(0rpx, 60rpx) rotate(324deg) scale(0.96);
+  }
+  100% {
+    transform: translate(-10rpx, -15rpx) rotate(360deg) scale(0.96);
+  }
+}
+
+@keyframes bounce6 {
+  0% {
+    transform: translate(15rpx, -10rpx) rotate(0deg) scale(0.97);
+  }
+  9% {
+    transform: translate(-20rpx, -25rpx) rotate(32.4deg) scale(0.99);
+  }
+  18% {
+    transform: translate(-40rpx, -40rpx) rotate(64.8deg) scale(0.97);
+  }
+  27% {
+    transform: translate(-25rpx, -60rpx) rotate(97.2deg) scale(0.96);
+  }
+  36% {
+    transform: translate(10rpx, -65rpx) rotate(129.6deg) scale(0.98);
+  }
+  45% {
+    transform: translate(40rpx, -45rpx) rotate(162deg) scale(1.01);
+  }
+  54% {
+    transform: translate(60rpx, -10rpx) rotate(194.4deg) scale(1.03);
+  }
+  63% {
+    transform: translate(55rpx, 25rpx) rotate(226.8deg) scale(1.01);
+  }
+  72% {
+    transform: translate(35rpx, 55rpx) rotate(259.2deg) scale(0.98);
+  }
+  81% {
+    transform: translate(0rpx, 65rpx) rotate(291.6deg) scale(0.96);
+  }
+  90% {
+    transform: translate(-30rpx, 50rpx) rotate(324deg) scale(0.97);
+  }
+  96% {
+    transform: translate(-45rpx, 20rpx) rotate(345.6deg) scale(0.99);
+  }
+  100% {
+    transform: translate(15rpx, -10rpx) rotate(360deg) scale(0.97);
+  }
+}
+@keyframes move {
+  100% {
+    top: 8rpx;
   }
 }
 </style>
