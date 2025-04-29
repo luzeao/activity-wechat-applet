@@ -132,7 +132,7 @@ export default {
       let beginDeg = this.deg
       let beginSpeed = this.speed
 
-      const rangeAngle = (Math.floor(Math.random() * 4) + 4) * 360 // 随机旋转几圈再停止
+      const rangeAngle = Math.floor(Math.random() * 4 + 1) * 360 // 随机旋转几圈再停止
 
       let cAngle
       beginDeg = 0

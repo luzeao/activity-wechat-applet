@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import TextSwiper from '../text-swiper/index.vue'
 import PrizeWinningRecord from './components/prize-winning-record/index.vue'
 import mosoweRotaryTableCompatible from './components/mosowe-rotary-table-compatible/mosowe-rotary-table-compatible.vue'
@@ -101,7 +101,7 @@ const end = () => {}
 onMounted(() => {
   rotaryTableRef.value?.begin()
   rotaryTableRef.value?.stop(1)
-  speed.value = 25
+  speed.value = 30
 })
 </script>
 
@@ -112,8 +112,6 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   position: relative;
-  background-color: linear-gradient(180deg, #e92c49 0%, #f64169 45%, #fc7788 100%);
-
   .back {
     width: 100%;
     height: 100%;
