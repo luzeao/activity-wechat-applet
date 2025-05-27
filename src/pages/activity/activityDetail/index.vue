@@ -1,13 +1,23 @@
 <template>
   <view class="activity-container" style="background-color: pink">
+    <!-- 自定义头部 -->
+    <navigationBar :background="''">
+      <template>
+        <Header />
+      </template>
+    </navigationBar>
     <!-- 弹幕区域 -->
     <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="200" :speed="8" :rows="3" :maxVisible="20" />
     </view>
     <!-- 头图区域 -->
-    <!-- <view class="header-image">
+    <view class="header-image">
       <ImageSwiper :imageList="headerImage"></ImageSwiper>
-    </view> -->
+    </view>
+    <!-- 活动模块 -->
+    <view class="title-module">
+      <TitleModule :titleModule="titleModule" />
+    </view>
     <!-- 活动标题区域 -->
     <view class="activity-title">
       <view class="activite-title-bgc">
@@ -16,10 +26,12 @@
       <view class="activite-title-text"> 活动标题 </view>
     </view>
     <!-- 倒计时区域 -->
-    <view class="countdown-container" v-if="time.show">
-      距活动结束仅剩: <span class="num-card">{{ time.day }}</span> 天 <span class="num-card">{{ time.hour }}</span> :
-      <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
-      <span class="num-card">{{ time.millisecond }}</span>
+    <view class="countdown-container" v-if="!titleModule.show">
+      距活动结束仅剩: <span class="num-card">{{ titleModule.time.day }}</span> 天
+      <span class="num-card">{{ titleModule.time.hour }}</span> :
+      <span class="num-card">{{ titleModule.time.minute }}</span> :
+      <span class="num-card">{{ titleModule.time.second }}</span> :
+      <span class="num-card">{{ titleModule.time.millisecond }}</span>
     </view>
     <!-- 围观区域 -->
     <view class="watch-container">
@@ -133,17 +145,11 @@
     </view>
     <!-- 购买记录区域 -->
     <view class="purchase-record-container">
-      <view class="purchase-record-title">
-        <view class="purchase-record-icon">
-          <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
-        </view>
-        <view class="purchase-record-text">活动火热进行中</view>
-      </view>
       <view
         class="purchase-record-swiper"
-        :style="{ height: purchaseRecord.length > 3 ? '400rpx' : purchaseRecord.length * 120 + 'rpx' }"
+        :style="{ height: purchaseRecord.length > 5 ? '561rpx' : purchaseRecord.length * 80 + 'rpx' }"
       >
-        <TextSwiper :list="purchaseRecord" :multiple="purchaseRecord.length >= 3 ? 3 : purchaseRecord.length">
+        <TextSwiper :list="purchaseRecord" :multiple="purchaseRecord.length >= 5 ? 5 : purchaseRecord.length">
           <template #item="{ item }">
             <view class="purchase-record-item">
               <view class="purchase-record-item-avatar">
@@ -180,9 +186,10 @@ import TurnCard from './components/prizeBox/turn-card.vue'
 import PlayGame from './components/prizeBox/play-game.vue'
 import CapsuleToys from './components/prizeBox/capsule-toys.vue'
 import RotaryTable from './components/prizeBox/rotary-table.vue'
+import Header from './components/header/index.vue'
+import TitleModule from './components/titleModule/index.vue'
 
 const timeTimer = ref<any>(null) // 倒计时定时器
-const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
 // 抽奖点击flag
 const clickFlag = ref(false)
 // 商品类型
@@ -196,6 +203,17 @@ const danmuList = ref([
   { text: '组织得很专业，点赞', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
   { text: '老师讲得很好，收获满满', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
 ])
+
+// 活动标题模板数据
+const titleModule = ref({
+  time: { day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: false },
+  show: true,
+  isEnd: false,
+  price: 1000,
+  originalPrice: 888,
+  background: '',
+  title: '123',
+})
 
 // 头图数据
 const headerImage = ref([
@@ -493,6 +511,24 @@ const purchaseRecord = ref([
     price: 100,
     time: '2021-01-01 12:00:00',
   },
+  {
+    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    customerName: '张三三三三三三',
+    price: 100,
+    time: '2021-01-01 12:00:00',
+  },
+  {
+    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    customerName: '张三三三三三三',
+    price: 100,
+    time: '2021-01-01 12:00:00',
+  },
+  {
+    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    customerName: '张三三三三三三',
+    price: 100,
+    time: '2021-01-01 12:00:00',
+  },
 ])
 
 const handlerPrize = (flag = true) => {
@@ -520,34 +556,36 @@ const handleFullGroup = () => {
 }
 
 onMounted(() => {
-  timeTimer.value = setInterval(() => {
-    time.value.millisecond--
-    if (time.value.millisecond < 0) {
-      time.value.second--
-      time.value.millisecond = 9
-    }
-    if (time.value.second < 0) {
-      time.value.minute--
-      time.value.second = 59
-    }
-    if (time.value.minute < 0) {
-      time.value.hour--
-      time.value.minute = 59
-    }
-    if (time.value.hour < 0) {
-      time.value.day--
-      time.value.hour = 23
-    }
-    if (
-      time.value.day <= 0 &&
-      time.value.hour <= 0 &&
-      time.value.minute <= 0 &&
-      time.value.second <= 0 &&
-      time.value.millisecond <= 0
-    ) {
-      time.value.show = false
-    }
-  }, 100)
+  if (!titleModule.value.show) {
+    timeTimer.value = setInterval(() => {
+      titleModule.value.time.millisecond--
+      if (titleModule.value.time.millisecond < 0) {
+        titleModule.value.time.second--
+        titleModule.value.time.millisecond = 9
+      }
+      if (titleModule.value.time.second < 0) {
+        titleModule.value.time.minute--
+        titleModule.value.time.second = 59
+      }
+      if (titleModule.value.time.minute < 0) {
+        titleModule.value.time.hour--
+        titleModule.value.time.minute = 59
+      }
+      if (titleModule.value.time.hour < 0) {
+        titleModule.value.time.day--
+        titleModule.value.time.hour = 23
+      }
+      if (
+        titleModule.value.time.day <= 0 &&
+        titleModule.value.time.hour <= 0 &&
+        titleModule.value.time.minute <= 0 &&
+        titleModule.value.time.second <= 0 &&
+        titleModule.value.time.millisecond <= 0
+      ) {
+        titleModule.value.show = false
+      }
+    }, 100)
+  }
 })
 
 onUnmounted(() => {
@@ -562,21 +600,32 @@ onUnmounted(() => {
   height: 100%;
   overflow: auto;
   position: relative;
+  padding-top: env(safe-area-inset-top);
+}
+.header {
+  width: 100%;
+  height: 88rpx;
+  position: sticky;
+  top: 0;
+  left: 0;
+  background-color: red;
+  z-index: 10;
 }
 
 .danmu-container {
   width: 100%;
   height: 200rpx;
   position: absolute;
-  top: 0;
+  top: 88rpx;
   left: 0;
   z-index: 10;
 }
 .header-image {
   width: 100%;
-  .variable-height-item {
-    width: 100%;
-  }
+}
+.title-module {
+  width: 100%;
+  height: 128rpx;
 }
 
 .activity-title {
@@ -757,24 +806,6 @@ onUnmounted(() => {
   width: 95%;
   margin: 20rpx auto 150rpx auto;
   border-radius: 32rpx;
-  background-color: #e93d15;
-  padding: 20rpx;
-  .purchase-record-title {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    .purchase-record-icon {
-      width: 50rpx;
-      height: 50rpx;
-      margin-right: 20rpx;
-    }
-    .purchase-record-text {
-      font-size: 40rpx;
-      color: #fff;
-      font-weight: bold;
-      margin-bottom: 20rpx;
-    }
-  }
   .purchase-record-swiper {
     width: 100%;
     height: 400rpx;
@@ -785,14 +816,16 @@ onUnmounted(() => {
       width: calc(
         100vw - 40rpx - 75rpx - 40rpx
       ); // 计算宽度(屏幕宽度 - 自己的左右padding - 父盒子左右外边距 - 父盒子左右内边距)
-      height: 100rpx;
+      height: 80rpx;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       .purchase-record-item-avatar {
-        width: 100rpx;
-        height: 100rpx;
+        width: 80rpx;
+        height: 80rpx;
         border-radius: 50%;
         overflow: hidden;
+        margin-right: 24rpx;
       }
       .purchase-record-item-info {
         flex: 1;
@@ -801,16 +834,15 @@ onUnmounted(() => {
         flex-direction: column;
         align-items: flex-start;
         .purchase-record-item-info-name {
-          margin-bottom: 10rpx;
+          margin-bottom: 7rpx;
         }
         .purchase-record-item-info-time {
-          font-size: 24rpx;
           color: #999;
         }
       }
       .purchase-record-item-price {
-        font-size: 28rpx;
-        color: #ff2f80;
+        font-size: 30rpx;
+        color: #8041e6;
       }
     }
   }
@@ -831,7 +863,7 @@ onUnmounted(() => {
   .button {
     width: 90%;
     height: 80rpx;
-    background-color: #f75a1e;
+    background: #8041e6;
     border-radius: 40rpx;
     display: flex;
     align-items: center;
