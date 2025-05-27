@@ -1,6 +1,5 @@
 <template>
   <view class="watching-component">
-    <image class="watching-bg" src="" />
     <view class="watching-content">
       <!-- 数据统计部分 -->
       <view class="stats-container">
@@ -42,14 +41,12 @@
       </view>
       <!-- 围观头像滚动 -->
       <view class="scroll-avatar" v-if="displayAvatars.length > 6">
-        <view class="avatar-item-scroll">
-          <image src="https://oss.qieziyk.com/project/customer-wechat-applet/images/timeLine.svg" />
-        </view>
+        <view class="avatar-item-scroll"> ··· </view>
         <view class="avatar-item-scroll-container" :class="{ 'move-flag': moveFlag }">
           <view class="avatar-list" :class="{ 'move-flag': moveFlag }">
             <view
               v-for="(item, index) in visibleAvatars"
-              :key="item.id"
+              :key="index"
               :class="['avatar-wrapper', { 'fade-out': index === 0 && moveFlag }]"
             >
               <Limage :src="item.src" type="user" />
@@ -83,10 +80,10 @@ const { watchData } = defineProps({
   },
 })
 
-const scrollAvatar = ref([])
+const scrollAvatar = ref<any[]>([])
 const moveFlag = ref(false)
 const animateFlag = ref(false)
-const displayAvatars = ref([]) // 新增用于显示的数组
+const displayAvatars = ref<any[]>([]) // 新增用于显示的数组
 
 watch(
   watchData,
@@ -106,11 +103,11 @@ watch(
   },
 )
 
-const visibleAvatars = computed(() => {
+const visibleAvatars: any = computed(() => {
   return displayAvatars.value.slice(0, 5)
 })
 
-const nextAvatar = computed(() => {
+const nextAvatar: any = computed(() => {
   return displayAvatars.value[5]
 })
 
@@ -142,13 +139,14 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .watching-component {
-  width: 90%;
+  width: 95%;
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   position: relative;
   margin: 0 auto;
   border-radius: 16rpx;
+  background:#fff;
   .watching-bg {
     width: 100%;
     height: 100%;
@@ -194,13 +192,7 @@ onMounted(() => {
   }
 }
 
-// 分割线
-.divider {
-  width: 90%;
-  height: 1rpx;
-  background-color: #919191;
-  margin: 0 auto;
-}
+
 
 // 已购买头像
 .purchased-avatar {
@@ -249,6 +241,12 @@ onMounted(() => {
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
+    background: #f2ebfd;
+    font-size: 50rpx;
+    color: #8041e6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
   .avatar-item-scroll-container {
     flex: 1;

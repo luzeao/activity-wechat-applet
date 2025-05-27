@@ -1,32 +1,32 @@
 <template>
   <view class="activity-container" style="background-color: pink">
     <!-- 弹幕区域 -->
-    <!-- <view class="danmu-container">
+    <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="200" :speed="8" :rows="3" :maxVisible="20" />
-    </view> -->
+    </view>
     <!-- 头图区域 -->
     <!-- <view class="header-image">
       <ImageSwiper :imageList="headerImage"></ImageSwiper>
     </view> -->
     <!-- 活动标题区域 -->
-    <!-- <view class="activity-title">
+    <view class="activity-title">
       <view class="activite-title-bgc">
         <Limage src="" />
       </view>
       <view class="activite-title-text"> 活动标题 </view>
-    </view> -->
+    </view>
     <!-- 倒计时区域 -->
-    <!-- <view class="countdown-container" v-if="time.show">
+    <view class="countdown-container" v-if="time.show">
       距活动结束仅剩: <span class="num-card">{{ time.day }}</span> 天 <span class="num-card">{{ time.hour }}</span> :
       <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
       <span class="num-card">{{ time.millisecond }}</span>
-    </view> -->
+    </view>
     <!-- 围观区域 -->
-    <!-- <view class="watch-container">
+    <view class="watch-container">
       <ActivityWatching :watchData="watchingData" />
-    </view> -->
+    </view>
     <!-- 满团榜区域 -->
-    <!-- <view class="full-group-container">
+    <view class="full-group-container">
       <view class="full-group-title">
         <span>这些人已购买，快快参与吧~</span>
         <span class="full-group-title-more" @click="handleFullGroup">查看全部 ></span>
@@ -55,12 +55,12 @@
           </template>
         </TextSwiper>
       </view>
-    </view> -->
+    </view>
     <!-- 商品区域 -->
-    <!-- <view class="goods-container">
-      <GroupGoodsList :goodsList="goodsList" />
-      <SignGoodsList :goodsList="signGoodsList" />
-    </view> -->
+    <view class="goods-container">
+      <GroupGoodsList v-if="type == 'group'" :goodsList="goodsList" />
+      <SignGoodsList v-if="type == 'sign'" :goodsList="signGoodsList" />
+    </view>
     <!-- 抽奖区域 -->
     <view class="prize-container" v-if="prizeData.showPrize">
       <BlindBox
@@ -107,7 +107,7 @@
       />
     </view>
     <!-- 门店信息区域 -->
-    <!-- <view class="store-info-container" v-if="storeInfo.showStoreInfo">
+    <view class="store-info-container" v-if="storeInfo.showStoreInfo">
       <view class="store-image">
         <Limage :src="storeInfo.image"></Limage>
       </view>
@@ -121,18 +121,18 @@
         </view>
         <view class="store-phonenumber-text">联系Ta</view>
       </view>
-    </view> -->
+    </view>
     <!-- 活动详情图片区域 -->
-    <!-- <view class="image-list">
+    <view class="image-list">
       <Limage
         src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png"
         mode="widthFix"
         v-for="item in 2"
         :key="item"
       ></Limage>
-    </view> -->
+    </view>
     <!-- 购买记录区域 -->
-    <!-- <view class="purchase-record-container">
+    <view class="purchase-record-container">
       <view class="purchase-record-title">
         <view class="purchase-record-icon">
           <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
@@ -158,7 +158,7 @@
           </template>
         </TextSwiper>
       </view>
-    </view> -->
+    </view>
     <!-- 底部按钮 -->
     <view class="activity-button">
       <view class="button">立即购买</view>
@@ -167,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import DanmuBox from './components/DanmuBox/DanmuBox.vue'
 import ActivityWatching from './components/ActivityWatching/index.vue'
 import TextSwiper from './components/text-swiper/index.vue'
@@ -185,6 +185,8 @@ const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
 // 抽奖点击flag
 const clickFlag = ref(false)
+// 商品类型
+const type = ref('group')
 // 定义弹幕数据
 const danmuList = ref([
   { text: '这个活动太棒了！', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
@@ -514,7 +516,7 @@ const handlerPrize = (flag = true) => {
  * 查看满团榜
  */
 const handleFullGroup = () => {
-  console.log('查看满团榜')
+  console.log('查看开团记录')
 }
 
 onMounted(() => {
@@ -546,9 +548,11 @@ onMounted(() => {
       time.value.show = false
     }
   }, 100)
-  return () => {
-    clearInterval(timeTimer.value)
-  }
+})
+
+onUnmounted(() => {
+  clearInterval(timeTimer.value)
+  timeTimer.value = null
 })
 </script>
 
@@ -629,7 +633,7 @@ onMounted(() => {
 }
 
 .full-group-container {
-  width: 90%;
+  width: 95%;
   padding: 24rpx;
   height: 300rpx;
   background-color: #fff;
@@ -693,14 +697,14 @@ onMounted(() => {
   }
 }
 .goods-container {
-  width: 90%;
+  width: 95%;
   margin: 20rpx auto;
 }
 .prize-container {
   width: 100%;
 }
 .store-info-container {
-  width: 90%;
+  width: 95%;
   height: 150rpx;
   margin: 20rpx auto;
   border-radius: 16rpx;
@@ -750,7 +754,7 @@ onMounted(() => {
   }
 }
 .purchase-record-container {
-  width: 90%;
+  width: 95%;
   margin: 20rpx auto 150rpx auto;
   border-radius: 32rpx;
   background-color: #e93d15;
