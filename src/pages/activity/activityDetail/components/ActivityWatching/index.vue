@@ -21,8 +21,7 @@
           <view class="stat-label">已抽奖</view>
         </view>
       </view>
-      <!-- 分割线 -->
-      <view class="divider"></view>
+
       <!-- 已购买头像 -->
       <view class="purchased-avatar">
         <view
@@ -149,6 +148,7 @@ onMounted(() => {
   overflow: hidden;
   position: relative;
   margin: 0 auto;
+  border-radius: 16rpx;
   .watching-bg {
     width: 100%;
     height: 100%;
@@ -180,15 +180,16 @@ onMounted(() => {
     align-items: center;
 
     .stat-value {
-      font-size: 32rpx;
       font-weight: bold;
-      color: #fa1d00;
+      font-size: 40rpx;
+      color: #8041e6;
     }
 
     .stat-label {
-      font-size: 24rpx;
+      font-weight: 400;
+      font-size: 28rpx;
       color: #666666;
-      margin-top: 5rpx;
+      margin-top: 8rpx;
     }
   }
 }

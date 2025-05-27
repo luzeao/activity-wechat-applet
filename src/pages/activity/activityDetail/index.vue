@@ -1,34 +1,38 @@
 <template>
   <view class="activity-container" style="background-color: pink">
     <!-- 弹幕区域 -->
-    <view class="danmu-container">
+    <!-- <view class="danmu-container">
       <DanmuBox :danmus="danmuList" :height="200" :speed="8" :rows="3" :maxVisible="20" />
-    </view>
+    </view> -->
     <!-- 头图区域 -->
-    <view class="header-image">
+    <!-- <view class="header-image">
       <ImageSwiper :imageList="headerImage"></ImageSwiper>
-    </view>
+    </view> -->
     <!-- 活动标题区域 -->
-    <view class="activity-title">
+    <!-- <view class="activity-title">
       <view class="activite-title-bgc">
         <Limage src="" />
       </view>
       <view class="activite-title-text"> 活动标题 </view>
-    </view>
+    </view> -->
     <!-- 倒计时区域 -->
-    <view class="countdown-container" v-if="time.show">
+    <!-- <view class="countdown-container" v-if="time.show">
       距活动结束仅剩: <span class="num-card">{{ time.day }}</span> 天 <span class="num-card">{{ time.hour }}</span> :
       <span class="num-card">{{ time.minute }}</span> : <span class="num-card">{{ time.second }}</span> :
       <span class="num-card">{{ time.millisecond }}</span>
-    </view>
+    </view> -->
     <!-- 围观区域 -->
-    <view class="watch-container">
+    <!-- <view class="watch-container">
       <ActivityWatching :watchData="watchingData" />
-    </view>
+    </view> -->
     <!-- 满团榜区域 -->
-    <view class="full-group-container">
+    <!-- <view class="full-group-container">
+      <view class="full-group-title">
+        <span>这些人已购买，快快参与吧~</span>
+        <span class="full-group-title-more" @click="handleFullGroup">查看全部 ></span>
+      </view>
       <view class="swiper-container">
-        <TextSwiper :list="fullGroup">
+        <TextSwiper :list="fullGroup" :multiple="3">
           <template #item="{ item }">
             <view class="swiper-item">
               <view
@@ -42,22 +46,21 @@
                 <Limage :src="info.customerAvatar" />
               </view>
               <view class="swiper-item-name">
-                <view class="swiper-item-name-text">恭喜</view>
                 <view class="swiper-item-name-view">{{
                   item.groupItem.map((item) => item.customerName).join('、')
                 }}</view
-                ><view class="swiper-item-name-text">满团啦</view>
+                ><view class="swiper-item-name-text">满团啦!</view>
               </view>
             </view>
           </template>
         </TextSwiper>
       </view>
-      <view class="full-group-title" @click="handleFullGroup"> 查看满团榜 ></view>
-    </view>
+    </view> -->
     <!-- 商品区域 -->
-    <view class="goods-container">
-      <GoodsList :goodsList="goodsList" />
-    </view>
+    <!-- <view class="goods-container">
+      <GroupGoodsList :goodsList="goodsList" />
+      <SignGoodsList :goodsList="signGoodsList" />
+    </view> -->
     <!-- 抽奖区域 -->
     <view class="prize-container" v-if="prizeData.showPrize">
       <BlindBox
@@ -104,7 +107,7 @@
       />
     </view>
     <!-- 门店信息区域 -->
-    <view class="store-info-container" v-if="storeInfo.showStoreInfo">
+    <!-- <view class="store-info-container" v-if="storeInfo.showStoreInfo">
       <view class="store-image">
         <Limage :src="storeInfo.image"></Limage>
       </view>
@@ -118,18 +121,18 @@
         </view>
         <view class="store-phonenumber-text">联系Ta</view>
       </view>
-    </view>
+    </view> -->
     <!-- 活动详情图片区域 -->
-    <view class="image-list">
+    <!-- <view class="image-list">
       <Limage
         src="https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png"
         mode="widthFix"
         v-for="item in 2"
         :key="item"
       ></Limage>
-    </view>
+    </view> -->
     <!-- 购买记录区域 -->
-    <view class="purchase-record-container">
+    <!-- <view class="purchase-record-container">
       <view class="purchase-record-title">
         <view class="purchase-record-icon">
           <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
@@ -155,7 +158,7 @@
           </template>
         </TextSwiper>
       </view>
-    </view>
+    </view> -->
     <!-- 底部按钮 -->
     <view class="activity-button">
       <view class="button">立即购买</view>
@@ -168,7 +171,8 @@ import { onMounted, ref } from 'vue'
 import DanmuBox from './components/DanmuBox/DanmuBox.vue'
 import ActivityWatching from './components/ActivityWatching/index.vue'
 import TextSwiper from './components/text-swiper/index.vue'
-import GoodsList from './components/GoodsList/index.vue'
+import GroupGoodsList from './components/GroupGoodsList/index.vue'
+import SignGoodsList from './components/SignGoodsList/index.vue'
 import ImageSwiper from './components/ImageSwiper/index.vue'
 import BlindBox from './components/prizeBox/blind-box.vue'
 import GoldenEggs from './components/prizeBox/golden-eggs.vue'
@@ -179,6 +183,7 @@ import RotaryTable from './components/prizeBox/rotary-table.vue'
 
 const timeTimer = ref<any>(null) // 倒计时定时器
 const time = ref<any>({ day: 1, hour: 2, minute: 30, second: 20, millisecond: 10, show: true }) // 时间
+// 抽奖点击flag
 const clickFlag = ref(false)
 // 定义弹幕数据
 const danmuList = ref([
@@ -307,46 +312,11 @@ const goodsList = ref([
     showStairsInfo: true,
     price: 100,
     originalPrice: 1000,
-    showOriginalPrice: false,
+    showOriginalPrice: true,
     maxNum: 3,
-    prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
     buttonText: '立即拼团',
-    deposit: 80,
     showOpenGroupList: true,
     openGroupNum: 3,
-    openGroupList: [
-      {
-        customer: [
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三三',
-          },
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三',
-          },
-        ],
-        deficientNum: 3,
-      },
-      {
-        customer: [
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三',
-          },
-        ],
-        deficientNum: 4,
-      },
-      {
-        customer: [
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三三三三三三',
-          },
-        ],
-        deficientNum: 4,
-      },
-    ],
     stairsInfo: [
       {
         num: 1,
@@ -373,26 +343,10 @@ const goodsList = ref([
     originalPrice: 1000,
     showOriginalPrice: true,
     maxNum: 5,
-    prizeInfo: ['下单可抽奖1次'],
     stairsInfo: [],
     buttonText: '立即拼团',
     showOpenGroupList: true,
     openGroupNum: 2,
-    openGroupList: [
-      {
-        customer: [
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三三三三三三',
-          },
-          {
-            customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-            customerName: '张三三三三三三',
-          },
-        ],
-        deficientNum: 3,
-      },
-    ],
   },
   {
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
@@ -402,34 +356,53 @@ const goodsList = ref([
     originalPrice: 1000,
     showOriginalPrice: true,
     maxNum: 3,
-    prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
     buttonText: '立即拼团',
-    deposit: 80,
     showOpenGroupList: false,
     stairsInfo: [
       {
         num: 1,
         price: 100,
-        remark: '1人成团',
+        remark: '',
       },
       {
         num: 2,
         price: 90,
-        remark: '2人成团',
+        remark: '',
       },
       {
         num: 3,
         price: 80,
-        remark: '3人成团',
+        remark: '',
       },
     ],
+  },
+])
+
+const signGoodsList = ref([
+  {
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: true,
+    buttonText: '立即购买',
+    detail: false,
+  },
+  {
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: false,
+    buttonText: '立即购买',
+    detail: true,
   },
 ])
 
 // 抽奖数据
 const prizeData = ref({
   showPrize: true,
-  type: 'rotaryTable',
+  type: 'capsuleToys',
   winningRecord: [
     {
       customerName: '张三三三三三三',
@@ -652,30 +625,49 @@ onMounted(() => {
 }
 .watch-container {
   width: 100%;
-  height: 350rpx;
+  height: 387rpx;
 }
+
 .full-group-container {
   width: 90%;
-  padding: 0 20rpx;
-  height: 70rpx;
-  background-color: #e799b1;
+  padding: 24rpx;
+  height: 300rpx;
+  background-color: #fff;
   margin: 0 auto;
-  border-radius: 0 0 10rpx 10rpx;
+  border-radius: 10rpx;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  margin-top: 20rpx;
+  box-sizing: border-box;
+  .full-group-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 30rpx;
+    color: #0d0919;
+    margin-bottom: 36rpx;
+    .full-group-title-more {
+      font-size: 24rpx;
+      color: #999999;
+    }
+  }
   .swiper-container {
-    width: 80%;
-    height: 100%;
+    width: 100%;
+    height: 172rpx;
 
     .swiper-item {
       width: 100%;
       height: 100%;
       display: flex;
       align-items: center;
+      &:last-child {
+        margin-bottom: 0;
+      }
 
       .swiper-item-avatar {
-        width: 50rpx;
-        height: 50rpx;
+        width: 44rpx;
+        height: 44rpx;
         border-radius: 50%;
         overflow: hidden;
         flex-shrink: 0;
@@ -687,10 +679,11 @@ onMounted(() => {
         display: flex;
         align-items: center;
         .swiper-item-name-text {
+          color: #ff5858;
           flex-shrink: 0;
         }
         .swiper-item-name-view {
-          width: 180rpx;
+          flex: 1;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -698,20 +691,10 @@ onMounted(() => {
       }
     }
   }
-  .full-group-title {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    color: #ff2f80;
-    font-size: 28rpx;
-  }
 }
 .goods-container {
   width: 90%;
   margin: 20rpx auto;
-  border-radius: 32rpx;
-  background-color: #fff;
-  padding: 20rpx;
 }
 .prize-container {
   width: 100%;
