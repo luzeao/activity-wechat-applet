@@ -23,5 +23,6 @@ defineProps({
   font-weight: bold;
   font-size: 40rpx;
   color: #8041e6;
+  margin-bottom: 40rpx;
 }
 </style>

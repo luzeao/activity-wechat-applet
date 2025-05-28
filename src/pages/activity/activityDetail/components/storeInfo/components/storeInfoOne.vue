@@ -40,6 +40,7 @@ const storeInfo = ref({
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 40rpx;
 }
 .store-image {
   width: 100rpx;

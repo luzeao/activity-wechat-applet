@@ -133,6 +133,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   position: relative;
+  margin-bottom:26rpx;
 
   .back {
     width: 100%;

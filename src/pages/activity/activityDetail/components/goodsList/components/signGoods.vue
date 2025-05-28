@@ -56,6 +56,7 @@ const goodsList = ref([
   display: flex;
   flex-direction: column;
   gap: 20rpx;
+  margin-bottom: 20rpx;
   .goods-item {
     background-color: #fff;
     border-radius: 16rpx;

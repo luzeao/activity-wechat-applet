@@ -128,6 +128,7 @@ const goodsList = ref([
   display: flex;
   flex-direction: column;
   gap: 20rpx;
+  margin-bottom: 20rpx;
   .goods-item {
     width: 100%;
     height: 100%;

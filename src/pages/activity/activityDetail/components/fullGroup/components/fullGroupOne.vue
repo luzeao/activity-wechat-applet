@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import TextSwiper from '../text-swiper/index.vue'
+import TextSwiper from '../../text-swiper/index.vue'
 import { ref } from 'vue'
 // 满团榜数据
 const fullGroup = ref([
@@ -101,6 +101,7 @@ const handleFullGroup = () => {}
   flex-direction: column;
   box-sizing: border-box;
   padding: 24rpx 30rpx;
+  margin-bottom: 47rpx;
 
   .full-group-title {
     display: flex;

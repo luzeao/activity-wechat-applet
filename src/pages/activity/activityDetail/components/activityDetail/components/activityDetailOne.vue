@@ -20,6 +20,7 @@ defineProps<{
 <style lang="scss" scoped>
 .activity-detail {
   width: 100vw;
+  margin-bottom: 27rpx;
   .image-list {
     width: 100%;
     image {

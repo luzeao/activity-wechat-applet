@@ -24,7 +24,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import TextSwiper from '../text-swiper/index.vue'
+import TextSwiper from '../../text-swiper/index.vue'
 
 // 购买记录数据
 const purchaseRecord = ref([

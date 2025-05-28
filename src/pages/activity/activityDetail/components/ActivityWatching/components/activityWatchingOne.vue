@@ -175,6 +175,7 @@ onMounted(() => {
   margin: 0 auto;
   border-radius: 16rpx;
   background: #fff;
+  margin-bottom: 20rpx;
   .watching-bg {
     width: 100%;
     height: 100%;

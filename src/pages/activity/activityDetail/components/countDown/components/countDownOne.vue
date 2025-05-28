@@ -65,8 +65,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 20rpx 0;
-
+  margin-bottom: 20rpx;
   .num-card {
     width: 50rpx;
     height: 50rpx;
