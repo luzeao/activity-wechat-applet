@@ -14,20 +14,48 @@
         </view>
       </view>
       <view class="goods-item-detail-button">
-        <view class="detail" v-if="item.detail">
+        <view class="detail" v-if="item.detail" @click="showDetail(item.goodId)">
           <image src="@/assets/icons/pic-icon.png" class="detail-img"></image>
-
           查看详情
         </view>
-        <view class="goods-item-detail-button-text">{{ item.buttonText }}</view>
+        <view class="goods-item-detail-button-text" @click="clickHanlder({ goodsId: item.goodId, type: 'sign' })">{{
+          item.buttonText
+        }}</view>
       </view>
     </view>
   </view>
+  <uni-popup ref="popup" type="bottom" :safe-area="false">
+    <view class="popup-container">
+      <view class="popup-title">
+        商品详情
+        <image src="@/assets/icons/close-icon.png" @click="popup.close()" />
+      </view>
+      <view class="image-list">
+        <image v-for="(item, index) in goodsDetail" :key="index" :src="item" mode="widthFix" />
+      </view>
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, inject } from 'vue'
 
+// 主组件购买方法
+const buyHandler: any = inject('buyHandler')
+// 弹窗ref
+const popup = ref()
+// 详情图片
+const goodsDetail = ref([
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+])
+// 商品列表
 const goodsList = ref([
   {
     title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
@@ -37,6 +65,7 @@ const goodsList = ref([
     showOriginalPrice: true,
     buttonText: '立即购买',
     detail: false,
+    goodId: '123123',
   },
   {
     title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
@@ -46,8 +75,26 @@ const goodsList = ref([
     showOriginalPrice: false,
     buttonText: '立即购买',
     detail: true,
+    goodId: '123123',
   },
 ])
+
+/**
+ * 点击商品详情
+ * @param params
+ */
+const clickHanlder = (params: any) => {
+  buyHandler(params)
+}
+
+/**
+ * 显示商品详情
+ * @param goodId 商品id
+ */
+const showDetail = (goodId: string) => {
+  // TODO：获取商品详情
+  popup.value?.open()
+}
 </script>
 
 <style lang="scss" scoped>
@@ -133,6 +180,39 @@ const goodsList = ref([
         align-items: center;
         justify-content: center;
       }
+    }
+  }
+}
+.popup-container {
+  width: 750rpx;
+  height: 1140rpx;
+  background-color: #fff;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .popup-title {
+    width: 100%;
+    height: 110rpx;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30rpx 20rpx;
+    font-weight: 600;
+    font-size: 36rpx;
+    color: #121212;
+    image {
+      width: 50rpx;
+      height: 50rpx;
+    }
+  }
+  .image-list {
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
+    image {
+      width: 100%;
     }
   }
 }

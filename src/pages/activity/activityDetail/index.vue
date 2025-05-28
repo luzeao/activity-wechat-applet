@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { provide, ref } from 'vue'
 import CostomVideo from './components/CustomVideo/index.vue' // 自定义音频模块
 import DanmuBox from './components/DanmuBox/index.vue' // 弹幕模块
 import Header from './components/header/index.vue' // 头部模块
@@ -65,6 +65,7 @@ import StoreInfo from './components/storeInfo/index.vue' // 门店信息模块
 import ActivityDetail from './components/activityDetail/index.vue' // 活动详情图片模块
 import PurchaseRecord from './components/purchaseRecord/index.vue' // 购买记录模块
 import ActivityButton from './components/activityButton/index.vue' // 底部按钮模块
+import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 
 // 主配置数据
 const activityModule = ref({
@@ -103,6 +104,10 @@ const activityModule = ref({
   activityDetailModule: 'activityDetailModuleOne', // 活动详情模块ID
   showMusic: true, // 是否展示音乐
 })
+const buyHandler = (params: any) => {
+  console.log(params)
+}
+provide('buyHandler', buyHandler)
 
 const handlePoster = () => {
   console.log('生成海报')
@@ -111,6 +116,21 @@ const handlePoster = () => {
 const handleContact = () => {
   console.log('联系商家')
 }
+
+onShareAppMessage(() => {
+  return {
+    title: '分享',
+    path: '/pages/activity/activityDetail/index',
+    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: '分享',
+    path: '/pages/activity/activityDetail/index',
+    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  }
+})
 </script>
 
 <style lang="scss">
@@ -124,6 +144,7 @@ const handleContact = () => {
   align-items: center;
   padding-bottom: 166rpx;
 }
+
 .fixed-item {
   width: 90rpx;
   height: 159rpx;
@@ -134,19 +155,22 @@ const handleContact = () => {
   justify-content: center;
   position: fixed;
   right: 0;
-  z-index: 9;
+  z-index: 11;
   border-radius: 12rpx 0rpx 0rpx 12rpx;
   color: #fff;
   font-weight: normal;
   font-size: 24rpx;
+
   image {
     width: 50rpx;
     height: 50rpx;
     margin-bottom: 12rpx;
   }
+
   &.poster-container {
     top: calc(264rpx + 88rpx);
   }
+
   &.contact-container {
     top: calc(443rpx + 88rpx);
   }

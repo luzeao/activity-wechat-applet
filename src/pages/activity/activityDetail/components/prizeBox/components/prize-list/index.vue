@@ -2,7 +2,7 @@
   <view class="prize-list-components">
     <view class="prize-list-title">
       <view class="prize-list-title-text"> 奖品区 ({{ prizeRecord.length }})</view>
-      <view class="prize-list-title-button"> 我的奖品 </view>
+      <view class="prize-list-title-button" @click="showprizeRecord"> 我的奖品 </view>
     </view>
     <view class="prize-list-swiper">
       <swiper :indicator-dots="false" autoplay circular display-multiple-items="4" :interval="2000" :duration="500">
@@ -20,9 +20,16 @@
 </template>
 
 <script lang="ts" setup>
+import { inject } from 'vue'
+
 defineProps<{
   prizeRecord: { name: string; image: string }[]
 }>()
+
+const showMyPrizePopup: any = inject('showMyPrizePopup')
+const showprizeRecord = () => {
+  showMyPrizePopup('1')
+}
 </script>
 
 <style lang="scss" scoped>

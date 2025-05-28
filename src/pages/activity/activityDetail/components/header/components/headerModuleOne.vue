@@ -1,9 +1,9 @@
 <template>
   <view class="header-container" v-if="isCustomHeader">
-    <view class="share">
+    <button open-type="share" class="share">
       <image class="share-icon" src="@/assets/icons/share-icon.png" />
       分享给好友
-    </view>
+    </button>
     <view class="browse">
       <view class="avatar-container">
         <image
@@ -15,13 +15,14 @@
         />
       </view>
       <view class="browse-num" :style="{ transform: `translateX(${browse.imageList.length * -20}rpx)` }">
-        已浏览<span style="color: #ff5858">{{ browse.num }}</span>
+        已浏览<span style="color: #ff5858; margin-left: 10rpx">{{ browse.num }}</span>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 defineProps({
@@ -40,6 +41,21 @@ const browse = ref({
     'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   ],
   num: 123,
+})
+
+onShareAppMessage(() => {
+  return {
+    title: '分享',
+    path: '/pages/activity/activityDetail/index',
+    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  }
+})
+onShareTimeline(() => {
+  return {
+    title: '分享',
+    path: '/pages/activity/activityDetail/index',
+    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  }
 })
 </script>
 
@@ -84,6 +100,10 @@ const browse = ref({
         height: 56rpx;
         border-radius: 50%;
       }
+    }
+    .browse-num {
+      color: #fff;
+      font-size: 24rpx;
     }
   }
 }

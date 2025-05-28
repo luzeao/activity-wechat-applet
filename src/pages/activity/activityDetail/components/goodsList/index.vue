@@ -1,6 +1,6 @@
 <template>
-  <GroupGoodsList v-if="activityModule.goodsType === 'group'" />
-  <SignGoodsList v-if="activityModule.goodsType === 'sign'" />
+  <GroupGoodsList v-if="activityModule.goodsType === 'group'" :activityId="activityModule.activityId" />
+  <SignGoodsList v-if="activityModule.goodsType === 'sign'" :activityId="activityModule.activityId" />
 </template>
 
 <script setup lang="ts">

@@ -1,82 +1,77 @@
 <template>
   <view class="store-container">
-    <view class="store-image">
-      <Limage :src="storeInfo.image"></Limage>
+    <view class="top-container">
+      <view class="top-container-title">共有三家门店，看看哪家离你更近</view>
+      <view class="view-all-store">查看全部门店 ></view>
     </view>
-    <view class="store-info">
-      <view class="store-name">{{ storeInfo.name }}</view>
-      <view class="store-address">{{ storeInfo.address }}</view>
-    </view>
-    <view class="store-phonenumber">
-      <view class="store-phonenumber-icon">
-        <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
-      </view>
-      <view class="store-phonenumber-text">联系Ta</view>
-    </view>
+    <view class="bottom-container"> </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
+
 defineProps<{
   activityId: string
 }>()
+// 当前经纬度
+const currentLocation = reactive<any>({
+  latitude: 33.97113, // 纬度
+  longitude: 114.0406, // 经度
+})
 // 门店信息数据
-const storeInfo = ref({
-  showStoreInfo: true,
+const storeInfo = ref<any>({
   name: '门店名称',
-  address: '门店地址',
   phone: '门店电话',
-  image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  tags: ['标签1', '标签2', '标签3'],
+  address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
+  storeName: '安徽省淮北市濉溪县恒大名都店',
+  distance: '1.2km',
+})
+
+onMounted(() => {
+  // 获取当前经纬度
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      currentLocation.latitude = res.latitude
+      currentLocation.longitude = res.longitude
+    },
+  })
 })
 </script>
 
 <style lang="scss" scoped>
 .store-container {
   width: 710rpx;
-  border-radius: 16rpx;
-  background-color: #fff;
   padding: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 40rpx;
 }
-.store-image {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 50%;
-  overflow: hidden;
-}
-
-.store-info {
-  flex: 1;
+.top-container {
+  width: 100%;
+  height: 82rpx;
+  background: rgba(255, 88, 88, 0.1);
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  margin-left: 20rpx;
-
-  .store-name {
-    margin-bottom: 20rpx;
-  }
-}
-
-.store-phonenumber {
-  width: 100rpx;
-  height: 100rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-
-  .store-phonenumber-icon {
-    width: 50rpx;
-    height: 50rpx;
-  }
-
-  .store-phonenumber-text {
+  justify-content: space-between;
+  border-radius: 16rpx 16rpx 0rpx 0rpx;
+  padding: 0 20rpx;
+  .top-container-title {
+    font-weight: normal;
     font-size: 24rpx;
+    color: #ff5858;
   }
+  .view-all-store {
+    font-weight: bold;
+    font-size: 28rpx;
+    color: #ff5858;
+  }
+}
+.bottom-container {
+  width: 100%;
+  height: 200rpx;
+  background: #fff;
+  border-radius: 0rpx 0rpx 16rpx 16rpx;
 }
 </style>
