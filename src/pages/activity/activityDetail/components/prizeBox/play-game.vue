@@ -1,5 +1,5 @@
 <template>
-  <view class="prize-content" :style="{ height: height }">
+  <view class="prize-content">
     <image src="@/assets/activity/play-game/play-game-bg.png" class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
@@ -54,20 +54,63 @@ import PrizeWinningRecord from './components/prize-winning-record/index.vue'
 import PrizeList from './components/prize-list/index.vue'
 import { ref } from 'vue'
 defineProps<{
-  prizeData: {
-    prizeInfo: string[]
-    winningRecord: {
-      customerName: string
-      prizeName: string
-    }[]
-    prizeRecord: {
-      name: string
-      image: string
-    }[]
-  }
   clickFlag: boolean
-  height: string
 }>()
+
+// 抽奖数据
+const prizeData = ref({
+  showPrize: true,
+  type: 'BlindBox',
+  winningRecord: [
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张四四四四四四',
+      prizeName: '300元代金券',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张五五五五五五',
+      prizeName: 'iphone15ProMax',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+    {
+      customerName: '张三三三三三三',
+      prizeName: '床上四件套',
+      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    },
+  ],
+  prizeRecord: [
+    {
+      name: '手机阿三大苏打阿斯顿',
+      image: 'https://bkimg.cdn.bcebos.com/pic/3801213fb80e7bec54e7d237ad7eae389b504ec23d9e',
+    },
+    { name: '手表', image: 'https://img1.baidu.com/it/u=2631716577,1296460670&fm=253&fmt=auto&app=120&f=JPEG' },
+    { name: '苹果', image: 'https://img2.baidu.com/it/u=2611478896,137965957&fm=253&fmt=auto&app=138&f=JPEG' },
+    { name: '棒棒糖', image: 'https://img2.baidu.com/it/u=576980037,1655121105&fm=253&fmt=auto&app=138&f=PNG' },
+    { name: '娃娃', image: 'https://img2.baidu.com/it/u=4075390137,3967712457&fm=253&fmt=auto&app=138&f=PNG' },
+  ],
+  prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
+})
+
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
 const speed = ref([2000, 2500, 3000])
@@ -116,7 +159,8 @@ const imageList = [
 
 <style lang="scss" scoped>
 .prize-content {
-  width: 100%;
+  width: 100vw;
+  height: 1624rpx;
   display: flex;
   flex-direction: column;
   align-items: center;

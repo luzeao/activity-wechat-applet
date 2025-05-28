@@ -26,14 +26,33 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  goodsList: any[]
-}>()
+import { ref } from 'vue'
+
+const goodsList = ref([
+  {
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: true,
+    buttonText: '立即购买',
+    detail: false,
+  },
+  {
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: false,
+    buttonText: '立即购买',
+    detail: true,
+  },
+])
 </script>
 
 <style lang="scss" scoped>
 .goods-list {
-  width: 100%;
+  width: 710rpx;
   display: flex;
   flex-direction: column;
   gap: 20rpx;

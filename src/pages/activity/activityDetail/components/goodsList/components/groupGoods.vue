@@ -26,18 +26,18 @@
         </view>
 
         <!-- <view class="goods-group-buying-stairs">
-          <view class="goods-group-buying-stairs-item group-buying-stairs-item-price">￥{{ item.originalPrice }}</view>
-          <view>→</view>
-          <view v-for="(info, index) in item.stairsInfo" :key="index" class="goods-group-buying-stairs-item-group">
-            <view class="goods-group-buying-stairs-item">
-              <view class="group-buying-stairs-item-price">￥{{ info.price }}</view>
-              <view class="group-buying-stairs-item-num">{{ info.num }}人团</view>
+            <view class="goods-group-buying-stairs-item group-buying-stairs-item-price">￥{{ item.originalPrice }}</view>
+            <view>→</view>
+            <view v-for="(info, index) in item.stairsInfo" :key="index" class="goods-group-buying-stairs-item-group">
+              <view class="goods-group-buying-stairs-item">
+                <view class="group-buying-stairs-item-price">￥{{ info.price }}</view>
+                <view class="group-buying-stairs-item-num">{{ info.num }}人团</view>
+              </view>
+              <view v-if="index !== item.stairsInfo.length - 1">→</view>
             </view>
-            <view v-if="index !== item.stairsInfo.length - 1">→</view>
-          </view>
-        </view> -->
+          </view> -->
       </view>
-      <view class="goods-button" :style="{ marginTop: item.deposit ? '40rpx' : '20rpx' }">
+      <view class="goods-button">
         {{ item.buttonText }}
       </view>
     </view>
@@ -45,17 +45,86 @@
 </template>
 
 <script setup lang="ts">
-import { isNotEmpty } from '@/utils/common'
-import TextSwiper from '../text-swiper/index.vue'
+import { ref } from 'vue'
 
-defineProps<{
-  goodsList: any[]
-}>()
+// 商品列表数据
+const goodsList = ref([
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: true,
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: true,
+    maxNum: 3,
+    buttonText: '立即拼团',
+    showOpenGroupList: true,
+    openGroupNum: 3,
+    stairsInfo: [
+      {
+        num: 1,
+        price: 100,
+        remark: '1人成团',
+      },
+      {
+        num: 2,
+        price: 90,
+        remark: '2人成团',
+      },
+      {
+        num: 3,
+        price: 80,
+        remark: '3人成团',
+      },
+    ],
+  },
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: false,
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: true,
+    maxNum: 5,
+    stairsInfo: [],
+    buttonText: '立即拼团',
+    showOpenGroupList: true,
+    openGroupNum: 2,
+  },
+  {
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
+    showStairsInfo: false,
+    price: 100,
+    originalPrice: 1000,
+    showOriginalPrice: true,
+    maxNum: 3,
+    buttonText: '立即拼团',
+    showOpenGroupList: false,
+    stairsInfo: [
+      {
+        num: 1,
+        price: 100,
+        remark: '',
+      },
+      {
+        num: 2,
+        price: 90,
+        remark: '',
+      },
+      {
+        num: 3,
+        price: 80,
+        remark: '',
+      },
+    ],
+  },
+])
 </script>
 
 <style lang="scss" scoped>
 .goods-list {
-  width: 100%;
+  width: 710rpx;
   display: flex;
   flex-direction: column;
   gap: 20rpx;

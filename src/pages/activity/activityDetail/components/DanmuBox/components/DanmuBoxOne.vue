@@ -23,7 +23,6 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
-import { localImageUrl } from '@/utils/common'
 
 interface DanmuItem {
   text: string
@@ -38,12 +37,6 @@ interface VisibleDanmuItem extends DanmuItem {
 }
 
 const props = defineProps({
-  // 弹幕数据
-  danmus: {
-    type: Array as () => DanmuItem[],
-    default: () => [],
-    required: true,
-  },
   // 弹幕盒子高度
   height: {
     type: Number,
@@ -57,7 +50,7 @@ const props = defineProps({
   // 弹幕轨道数量
   rows: {
     type: Number,
-    default: 5,
+    default: 3,
   },
   // 同时显示的最大弹幕数
   maxVisible: {
@@ -65,6 +58,16 @@ const props = defineProps({
     default: 30,
   },
 })
+
+// 定义弹幕数据
+const danmus = ref([
+  { text: '这个活动太棒了！', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '已经报名参加了，超期待', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '这个活动值得推荐给朋友', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '价格很实惠，体验非常好', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '组织得很专业，点赞', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+  { text: '老师讲得很好，收获满满', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
+])
 
 // 计算每个轨道的高度
 const trackHeight = computed(() => props.height / props.rows)
@@ -89,11 +92,11 @@ const onAnimationEnd = (index: number) => {
 // 发送弹幕
 const sendDanmu = () => {
   // 如果没有弹幕数据或已达到最大显示数量，则不再添加
-  if (props.danmus.length === 0 || visibleDanmus.value.length >= props.maxVisible) return
+  if (danmus.value.length === 0 || visibleDanmus.value.length >= props.maxVisible) return
 
   // 循环使用弹幕数据
-  const item = props.danmus[danmuIndex % props.danmus.length]
-  danmuIndex = (danmuIndex + 1) % props.danmus.length
+  const item = danmus.value[danmuIndex % danmus.value.length]
+  danmuIndex = (danmuIndex + 1) % danmus.value.length
 
   // 找到最早空闲的轨道
   const now = Date.now()
@@ -148,7 +151,7 @@ const startDanmu = () => {
   trackTimes.value = Array(props.rows).fill(0)
 
   // 初始发送弹幕，随机时间出现
-  for (let i = 0; i < Math.min(props.rows * 2, props.danmus.length); i++) {
+  for (let i = 0; i < Math.min(props.rows * 2, danmus.value.length); i++) {
     setTimeout(() => {
       sendDanmu()
     }, Math.random() * 1500) // 0-1.5秒内随机出现
@@ -172,7 +175,7 @@ const startDanmu = () => {
 
 // 监听弹幕数据变化
 watch(
-  () => props.danmus,
+  () => danmus.value,
   (newVal) => {
     if (newVal.length > 0) {
       // 重新启动弹幕
@@ -184,7 +187,7 @@ watch(
 
 // 生命周期
 onMounted(() => {
-  if (props.danmus.length > 0) {
+  if (danmus.value.length > 0) {
     startDanmu()
   }
 })
@@ -199,9 +202,12 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .danmu-container {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  width: 100vw;
   overflow: hidden;
+  top: 176rpx;
+  left: 0;
+  z-index: 9;
 }
 
 .danmu-item {
