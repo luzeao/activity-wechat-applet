@@ -1,6 +1,6 @@
 <template>
   <view class="prize-content">
-    <image src="@/assets/activity/play-game/play-game-bg.png" class="back" />
+    <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/play-game/play-game-bg.png" class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
       <TextSwiper :list="prizeData.prizeInfo" jc="center">

@@ -1,6 +1,6 @@
 <template>
   <view class="prize-content">
-    <image src="@/assets/activity/blind-box/blind-box-bg.png" class="back" />
+    <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/blind-box/blind-box-bg.png" class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
       <TextSwiper :list="prizeData.prizeInfo" jc="center">
@@ -13,8 +13,12 @@
     <view class="prize-content-box">
       <view v-for="item in 4" :key="item" @click="clickHanllder">
         <view class="blind-item-box">
-          <image src="@/assets/activity/blind-box/blind-item-box.png" class="box" />
-          <image src="@/assets/activity/prize-finger.png" class="finger" v-if="current[index] == item && !clickFlag" />
+          <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/blind-box/blind-item-box.png" class="box" />
+          <image
+            src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/blind-box/prize-finger.png"
+            class="finger"
+            v-if="current[index] == item && !clickFlag"
+          />
         </view>
       </view>
     </view>

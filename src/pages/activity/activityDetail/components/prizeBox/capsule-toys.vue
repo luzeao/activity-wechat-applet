@@ -1,6 +1,9 @@
 <template>
   <view class="prize-content">
-    <image src="@/assets/activity/capsule-toys/capsule-toys-bg.png" class="back" />
+    <image
+      src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/capsule-toys-bg.png"
+      class="back"
+    />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
       <TextSwiper :list="prizeData.prizeInfo" jc="center">
@@ -30,7 +33,9 @@
     </view>
     <view class="winning-box">
       <view :class="showResult ? 'move' : ''">
-        <image :src="ball1" />
+        <image
+          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png"
+        />
       </view>
     </view>
     <view class="start" @click="clickHanllder"></view>
@@ -48,13 +53,6 @@
 <script lang="ts" setup>
 import TextSwiper from '../text-swiper/index.vue'
 import PrizeWinningRecord from './components/prize-winning-record/index.vue'
-import ball1 from '@/assets/activity/capsule-toys/ball-1.png'
-import ball2 from '@/assets/activity/capsule-toys/ball-2.png'
-import ball3 from '@/assets/activity/capsule-toys/ball-3.png'
-import ball4 from '@/assets/activity/capsule-toys/ball-4.png'
-import ball5 from '@/assets/activity/capsule-toys/ball-5.png'
-import ball6 from '@/assets/activity/capsule-toys/ball-6.png'
-import ball7 from '@/assets/activity/capsule-toys/ball-7.png'
 import { ref, watch } from 'vue'
 
 const props = defineProps<{
@@ -117,7 +115,15 @@ const prizeData = ref({
 
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
-const ballImages = [ball1, ball2, ball3, ball4, ball5, ball6, ball7]
+const ballImages = [
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-2.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-3.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-4.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-5.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-6.png',
+  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-7.png',
+]
 const showResult = ref(false)
 const startPrize = ref(false)
 
@@ -156,7 +162,7 @@ watch(
   flex-direction: column;
   align-items: center;
   position: relative;
-  margin-bottom:26rpx;
+  margin-bottom: 26rpx;
 
   .back {
     width: 100%;

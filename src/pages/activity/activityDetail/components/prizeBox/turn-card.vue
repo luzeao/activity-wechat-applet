@@ -1,6 +1,6 @@
 <template>
   <view class="prize-content">
-    <image src="@/assets/activity/turn-card/turn-card-bg.png" class="back" />
+    <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/turn-card/turn-card-bg.png" class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
       <TextSwiper :list="prizeData.prizeInfo" jc="center">
@@ -17,7 +17,7 @@
         @click="clickHanllder(item)"
         :class="['item-box', { activity: current === item && clickFlag }]"
       >
-        <image src="@/assets/activity/turn-card/turn-card-item.png" />
+        <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/turn-card/turn-card-item.png" />
       </view>
     </view>
     <!-- 中奖记录 -->

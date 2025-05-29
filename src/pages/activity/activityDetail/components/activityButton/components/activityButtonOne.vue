@@ -1,13 +1,21 @@
 <template>
   <view class="activity-button">
-    <view class="button">立即购买</view>
+    <view class="button" @click="handleBuy">立即购买</view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { inject } from 'vue'
+
 defineProps<{
   activityId: string
 }>()
+
+const buyHandler: any = inject('buyHandler')
+
+const handleBuy = () => {
+  buyHandler({ type: 'buy' })
+}
 </script>
 
 <style lang="scss" scoped>

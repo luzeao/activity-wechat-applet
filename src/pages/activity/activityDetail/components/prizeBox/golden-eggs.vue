@@ -1,6 +1,6 @@
 <template>
   <view class="prize-content">
-    <image src="@/assets/activity/golden-eggs/golden-eggs-bg.png" class="back" />
+    <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-bg.png" class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
       <TextSwiper :list="prizeData.prizeInfo" jc="center">
@@ -13,9 +13,9 @@
     <view class="prize-content-box">
       <view v-for="item in 6" :key="item" :class="'type' + item">
         <view class="golden-eggs-item-box" @click="clickHanllder">
-          <image src="@/assets/activity/golden-eggs/golden-eggs-box.png" class="box" />
+          <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-box.png" class="box" />
           <image
-            src="@/assets/activity/golden-eggs/golden-eggs-hammer.png"
+            src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-hammer.png"
             class="hammer"
             v-if="current[index] == item && !clickFlag"
           />

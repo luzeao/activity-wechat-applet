@@ -9,9 +9,14 @@
         <template #item="{ item }">
           <view class="swiper-item">
             <view class="swiper-item-avatar-container">
-              <view class="swiper-item-avatar" v-for="(info, index) in item.groupItem" :key="index" :style="{
-                transform: index === 0 ? 'translateX(0)' : `translateX(${index * -10}rpx)`,
-              }">
+              <view
+                class="swiper-item-avatar"
+                v-for="(info, index) in item.groupItem"
+                :key="index"
+                :style="{
+                  transform: `translateX(${index * -22}rpx)`,
+                }"
+              >
                 <Limage :src="info.customerAvatar" />
               </view>
             </view>
@@ -31,13 +36,20 @@
     <view class="popup-container">
       <view class="popup-title">
         开团列表
-        <image src="@/assets/icons/close-icon.png" @click="popup.close()" />
+        <image
+          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          @click="popup.close()"
+        />
       </view>
       <view class="group-list">
         <view class="group-item" v-for="(item, index) in fullGroup" :key="index">
           <view class="group-item-avatar-list">
-            <view class="group-item-avatar" v-for="(info, index) in item.groupItem" :key="index"
-              :style="{ transform: `translateX(${index * -10}rpx)` }">
+            <view
+              class="group-item-avatar"
+              v-for="(info, index) in item.groupItem"
+              :key="index"
+              :style="{ transform: `translateX(${index * -32}rpx)` }"
+            >
               <image :src="info.customerAvatar" />
             </view>
           </view>

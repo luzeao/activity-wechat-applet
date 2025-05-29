@@ -9,43 +9,53 @@
     <CostomVideo src="123123" />
     <!-- 生成海报 -->
     <view class="poster-container fixed-item" @click="handlePoster">
-      <image src="@/assets/icons/poster-icon.png" />
+      <image
+        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/poster-icon.png"
+      />
       <span>生成</span>
       <span>海报</span>
     </view>
     <!-- 联系商家 -->
     <view class="contact-container fixed-item" @click="handleContact">
-      <image src="@/assets/icons/contact-icon.png" />
+      <image
+        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/contact-icon.png"
+      />
       <span>联系</span>
       <span>商家</span>
     </view>
     <!-- 弹幕区域 -->
-    <DanmuBox :activityModule="activityModule" />
+    <!-- <DanmuBox :activityModule="activityModule" /> -->
     <!-- 头图区域 -->
-    <ImageSwiper :activityModule="activityModule" />
+    <!-- <ImageSwiper :activityModule="activityModule" /> -->
     <!-- 活动标题模块 -->
-    <TitleModule :activityModule="activityModule" />
+    <!-- <TitleModule :activityModule="activityModule" /> -->
     <!-- 活动标题区域 -->
-    <ActivityTitle :activityModule="activityModule" />
+    <!-- <ActivityTitle :activityModule="activityModule" /> -->
     <!-- 倒计时区域 -->
-    <CountDown :activityModule="activityModule" />
+    <!-- <CountDown :activityModule="activityModule" /> -->
     <!-- 围观区域 -->
-    <ActivityWatching :activityModule="activityModule" />
+    <!-- <ActivityWatching :activityModule="activityModule" /> -->
     <!-- 满团榜区域 -->
-    <FullGroup :activityModule="activityModule" />
+    <!-- <FullGroup :activityModule="activityModule" /> -->
     <!-- 商品区域 -->
-    <GoodsList :activityModule="activityModule" />
+    <!-- <GoodsList :activityModule="activityModule" /> -->
     <!-- 抽奖区域 -->
-    <Prize :activityModule="activityModule" />
-    <!-- 门店信息区域 -->
-    <StoreInfo :activityModule="activityModule" />
+    <!-- <Prize :activityModule="activityModule" /> -->
     <!-- 活动详情图片区域 -->
-    <ActivityDetail :activityModule="activityModule" />
+    <!-- <ActivityDetail :activityModule="activityModule" /> -->
+    <!-- 门店信息区域 -->
+    <!-- <StoreInfo :activityModule="activityModule" /> -->
     <!-- 购买记录区域 -->
-    <PurchaseRecord :activityModule="activityModule" />
+    <!-- <PurchaseRecord :activityModule="activityModule" /> -->
     <!-- 底部按钮 -->
     <ActivityButton :activityModule="activityModule" />
   </view>
+  <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
+    <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
+  </uni-popup>
+  <uni-popup ref="goodsPopup" type="bottom" :safe-area="false" :is-mask-click="false">
+    <GoodsPopup :goodsList="goodsList" @closePopup="closeGoodsPopup" @confirm="confirmGoods" />
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -65,7 +75,10 @@ import StoreInfo from './components/storeInfo/index.vue' // 门店信息模块
 import ActivityDetail from './components/activityDetail/index.vue' // 活动详情图片模块
 import PurchaseRecord from './components/purchaseRecord/index.vue' // 购买记录模块
 import ActivityButton from './components/activityButton/index.vue' // 底部按钮模块
+import Information from './components/information/index.vue' // 信息模块
+import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { isEmpty } from '@/utils/common'
 
 // 主配置数据
 const activityModule = ref({
@@ -103,20 +116,175 @@ const activityModule = ref({
   showActivityDetail: true, // 是否展示活动详情
   activityDetailModule: 'activityDetailModuleOne', // 活动详情模块ID
   showMusic: true, // 是否展示音乐
+  informationPopup: true, // 是否有自定义表单
+  goodsPopup: true, // 是否有商品选择
 })
+
+// 信息弹窗
+const informationPopup = ref()
+// 商品弹窗
+const goodsPopup = ref()
+// 选中的商品id
+const selectGoodsId = ref('')
+// 信息收集表单
+const formValue = ref([
+  {
+    label: '姓名',
+    type: 'text',
+    value: null,
+    id: '1',
+    required: true,
+  },
+  {
+    label: '手机号',
+    type: 'number',
+    value: null,
+    id: '2',
+    required: true,
+  },
+  {
+    label: '报名日期',
+    type: 'time',
+    value: null,
+    id: '3',
+    required: true,
+    placeholder: '请选择报名日期',
+  },
+  {
+    label: '您本次参加活动是为了?',
+    type: 'radio',
+    value: null,
+    id: '4',
+    required: true,
+    options: [
+      {
+        label: '孩子喜欢',
+        value: '186',
+      },
+      {
+        label: '有钱没地方花',
+        value: '187',
+      },
+    ],
+  },
+  {
+    label: '您希望孩子通过本次活动获得什么?',
+    type: 'checkbox',
+    value: [],
+    id: '5',
+    required: true,
+    options: [
+      {
+        label: '得到老婆',
+        value: '188',
+      },
+      {
+        label: '得到二胎',
+        value: '189',
+      },
+      {
+        label: '得到钱',
+        value: '190',
+      },
+    ],
+  },
+])
+// 可选商品列表
+const goodsList = ref([
+  {
+    id: '1',
+    name: '商品1',
+    price: 100,
+    originPrice: 100,
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  },
+  {
+    id: '2',
+    name: '商品2',
+    price: 200,
+    originPrice: 200,
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  },
+])
+
+/**
+ * 购买回调
+ * @param params type: 购买类型 buy:点击最下面的购买
+ */
 const buyHandler = (params: any) => {
-  console.log(params)
+  if (params.type === 'buy') {
+    // 如果是点击最下面的直接购买并且多选商品
+    if (activityModule.value.goodsPopup) {
+      goodsPopup.value?.open()
+      return
+    }
+    // 如果没有商品选择弹窗并且有自定义表单
+    if (!activityModule.value.goodsPopup && activityModule.value.informationPopup) {
+      // TODO: 调用接口查询活动信息
+      informationPopup.value?.open()
+      return
+    }
+  }
+  // 如果不是点击直接购买并且有自定义表单
+  if (params.type !== 'buy' && activityModule.value.informationPopup) {
+    informationPopup.value?.open()
+    return
+  }
+  // 如果不是点击的直接购买并且没有表单收集直接进入付款流程
 }
 provide('buyHandler', buyHandler)
 
+/**
+ * 关闭信息弹窗
+ */
+const closeInformationPopup = () => {
+  informationPopup.value.close()
+}
+
+/**
+ * 确认提交信息表单
+ */
+const confirmInformation = (res: any) => {
+  console.log(res)
+  closeInformationPopup()
+}
+
+/**
+ * 关闭商品弹窗
+ */
+const closeGoodsPopup = () => {
+  goodsPopup.value.close()
+}
+
+/**
+ * 确认提交商品表单
+ */
+const confirmGoods = (res: any) => {
+  selectGoodsId.value = res
+  goodsPopup.value.close()
+  if (activityModule.value.informationPopup) {
+    // TODO: 选择完商品之后打开信息收集弹窗
+    informationPopup.value?.open()
+  }
+}
+
+/**
+ * 点击生成海报
+ */
 const handlePoster = () => {
   console.log('生成海报')
 }
 
+/**
+ * 点击联系商家
+ */
 const handleContact = () => {
   console.log('联系商家')
 }
 
+/**
+ * 分享好友
+ */
 onShareAppMessage(() => {
   return {
     title: '分享',
@@ -124,6 +292,10 @@ onShareAppMessage(() => {
     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   }
 })
+
+/**
+ * 分享到朋友圈
+ */
 onShareTimeline(() => {
   return {
     title: '分享',

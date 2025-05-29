@@ -1,7 +1,7 @@
 <template>
   <view class="header-container" v-if="isCustomHeader">
     <button open-type="share" class="share">
-      <image class="share-icon" src="@/assets/icons/share-icon.png" />
+      <image class="share-icon" src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/share-icon.png" />
       分享给好友
     </button>
     <view class="browse">

@@ -27,12 +27,12 @@ defineProps({
 // 头图数据
 const headerImage = ref([
   {
-    src: 'https://oss.qieziyk.com/project/customer-wechat-applet/my/share-empty.png',
+    src: 'https://globalimg.sucai999.com/preimg/DBC456/1000/DBC456/98/651f62e0e58b64f99655f24b117c956e.png',
     type: 'image',
     id: 1,
   },
   {
-    src: 'https://oss.qieziyk.com/project/customer-wechat-applet/my/expertInviteCard.png',
+    src: 'http://gips2.baidu.com/it/u=3093819921,829322739&fm=3028&app=3028&f=JPEG&fmt=auto?w=1024&h=1024',
     type: 'image',
     id: 2,
   },

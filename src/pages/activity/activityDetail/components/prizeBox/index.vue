@@ -37,24 +37,35 @@
   />
   <uni-popup ref="popup" type="bottom" :safe-area="false">
     <view class="popup-container">
+      <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/my-winning.png" class="my-winning-icon" />
       <view class="popup-title">
         我的奖品
-        <image src="@/assets/icons/close-icon.png" @click="popup.close()" />
+        <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon-white.png" @click="popup.close()" />
       </view>
-      <!-- <view class="my-prize-list">
-        <view class="prize-item">
-          <view class="prize-item-image">
-            <image src="@/assets/icons/prize-icon.png" />
+      <view class="my-prize-list">
+        <view
+          class="prize-item"
+          :class="{ 'prize-item-discard': item.discard }"
+          v-for="(item, index) in winningList"
+          :key="index"
+        >
+          <image :src="item.image" class="prize-image" />
+          <view class="prize-item-info">
+            <view class="prize-name">{{ item.name }} </view>
+            <view class="prize-status-time">{{ prizeStatusTime(item) }}</view>
           </view>
-          <view class="prize-item-name"> </view>
+          <view class="prize-item-status">
+            <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/discard.png" v-if="item.discard" />
+            <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/verification.png" v-if="item.verification && !item.discard" />
+          </view>
         </view>
-      </view> -->
+      </view>
     </view>
   </uni-popup>
 </template>
 
 <script setup lang="ts">
-import { provide, ref } from 'vue'
+import { computed, provide, ref } from 'vue'
 import BlindBox from './blind-box.vue'
 import CapsuleToys from './capsule-toys.vue'
 import GoldenEggs from './golden-eggs.vue'
@@ -74,16 +85,95 @@ const winningList = ref([
   {
     name: '奖品1',
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    endDate: '2024年10月10日过期',
-    discard: false,
+    verification: false,
+    discard: true,
+    verificationDate: null,
+    discardDate: '2024年10月10日',
+    winningDate: '2024年10月10日',
   },
   {
     name: '奖品2',
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    endDate: '2024年10月10日过期',
+    verification: true,
+    discard: false,
+    verificationDate: '2024年10月10日',
+    discardDate: null,
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品3',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: true,
     discard: true,
+    verificationDate: '2024年10月10日',
+    discardDate: '2024年10月10日',
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品4',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: false,
+    discard: false,
+    verificationDate: null,
+    discardDate: null,
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品4',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: false,
+    discard: false,
+    verificationDate: null,
+    discardDate: null,
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品4',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: false,
+    discard: false,
+    verificationDate: null,
+    discardDate: null,
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品4',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: false,
+    discard: false,
+    verificationDate: null,
+    discardDate: null,
+    winningDate: '2024年10月10日',
+  },
+  {
+    name: '奖品4',
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+    verification: false,
+    discard: false,
+    verificationDate: null,
+    discardDate: null,
+    winningDate: '2024年10月10日',
   },
 ])
+
+/**
+ * 奖品状态时间
+ * @param item
+ * @returns
+ */
+const prizeStatusTime = computed(() => {
+  return (item: any) => {
+    if (!item.discard && !item.verification) {
+      return '中奖时间:' + item.winningDate
+    }
+    if (item.discard) {
+      return '废弃时间:' + item.discardDate
+    }
+    if (item.verification && !item.discard) {
+      return '核销时间:' + item.verificationDate
+    }
+  }
+})
 
 /**
  * 抽奖
@@ -127,6 +217,15 @@ provide('showMyPrizePopup', showMyPrizePopup)
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  .my-winning-icon {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -130rpx;
+    width: 210rpx;
+    height: 210rpx;
+  }
 
   .popup-title {
     width: 100%;
@@ -141,6 +240,60 @@ provide('showMyPrizePopup', showMyPrizePopup)
     image {
       width: 50rpx;
       height: 50rpx;
+    }
+  }
+  .my-prize-list {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+    padding-bottom: env(safe-area-inset-bottom);
+    .prize-item {
+      width: 710rpx;
+      height: 165rpx;
+      background-color: #fff;
+      border-radius: 24rpx;
+      display: flex;
+      align-items: center;
+      padding: 20rpx;
+      .prize-image {
+        width: 125rpx;
+        height: 125rpx;
+      }
+      .prize-item-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        margin-left: 30rpx;
+        .prize-name {
+          font-weight: 600;
+          font-size: 32rpx;
+          color: #121212;
+        }
+        .prize-status-time {
+          font-size: 28rpx;
+          color: #666666;
+        }
+      }
+      .prize-item-status {
+        width: 84rpx;
+        height: 84rpx;
+        image {
+          width: 100%;
+          height: 100%;
+        }
+      }
+      &.prize-item-discard {
+        .prize-item-info {
+          .prize-name {
+            color: #eaeaea;
+          }
+          .prize-status-time {
+            color: #eaeaea;
+          }
+        }
+      }
     }
   }
 }

@@ -15,7 +15,7 @@
       </view>
       <view class="goods-item-detail-button">
         <view class="detail" v-if="item.detail" @click="showDetail(item.goodId)">
-          <image src="@/assets/icons/pic-icon.png" class="detail-img"></image>
+          <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/pic-icon.png" class="detail-img"></image>
           查看详情
         </view>
         <view class="goods-item-detail-button-text" @click="clickHanlder({ goodsId: item.goodId, type: 'sign' })">{{
@@ -28,7 +28,7 @@
     <view class="popup-container">
       <view class="popup-title">
         商品详情
-        <image src="@/assets/icons/close-icon.png" @click="popup.close()" />
+        <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png" @click="popup.close()" />
       </view>
       <view class="image-list">
         <image v-for="(item, index) in goodsDetail" :key="index" :src="item" mode="widthFix" />
