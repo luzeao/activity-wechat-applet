@@ -78,7 +78,6 @@ import ActivityButton from './components/activityButton/index.vue' // 底部按�
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { isEmpty } from '@/utils/common'
 
 // 主配置数据
 const activityModule = ref({
@@ -118,6 +117,8 @@ const activityModule = ref({
   showMusic: true, // 是否展示音乐
   informationPopup: true, // 是否有自定义表单
   goodsPopup: true, // 是否有商品选择
+  selectStorePopup: true, // 是否有门店选择
+  multiMerchant: true, // 是否有多个商家
 })
 
 // 信息弹窗
@@ -126,6 +127,8 @@ const informationPopup = ref()
 const goodsPopup = ref()
 // 选中的商品id
 const selectGoodsId = ref('')
+// 提交的表单信息
+const submitForm = ref({})
 // 信息收集表单
 const formValue = ref([
   {
@@ -205,34 +208,81 @@ const goodsList = ref([
     originPrice: 200,
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   },
+  {
+    id: '3',
+    name: '商品3',
+    price: 200,
+    originPrice: 200,
+    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  },
 ])
 
 /**
  * 购买回调
- * @param params type: 购买类型 buy:点击最下面的购买
+ * @param params type: buy:点击最下面的购买；original:点击原价购买；group:点击拼团购买；sign:点击商品立即报名
  */
 const buyHandler = (params: any) => {
   if (params.type === 'buy') {
-    // 如果是点击最下面的直接购买并且多选商品
+    // 如果是点击最下面的直接购买
     if (activityModule.value.goodsPopup) {
+      // 1. 如果有多选商品弹出选择商品的弹窗
       goodsPopup.value?.open()
       return
     }
-    // 如果没有商品选择弹窗并且有自定义表单
-    if (!activityModule.value.goodsPopup && activityModule.value.informationPopup) {
-      // TODO: 调用接口查询活动信息
+    // 2. 如果没有多选商品并且有多选商家的情况下，跳转到多选商家的页面
+    if (!activityModule.value.goodsPopup && activityModule.value.multiMerchant) {
+      // 跳转到多选商家页面
+      uni.navigateTo({
+        url: '/pages/activity/activityDetail/components/selectStore/index',
+      })
+      return
+    }
+    // 3. 如果没有多选商品并且也没有多选商家且有表单的情况下，弹出信息收集表单
+    if (
+      !activityModule.value.goodsPopup &&
+      !activityModule.value.multiMerchant &&
+      activityModule.value.informationPopup
+    ) {
       informationPopup.value?.open()
       return
     }
+    // 4. 如果没有多选商品且没有多选商家且没有表单的情况下，直接走支付流程
+    if (
+      !activityModule.value.goodsPopup &&
+      !activityModule.value.multiMerchant &&
+      !activityModule.value.informationPopup
+    ) {
+      payHandler({})
+      return
+    }
+  } else {
+    // 点击商品上的拼团，或者原价或者报名购买
+    // 1. 如果有多选商家，跳转到多选商家的页面
+    if (activityModule.value.multiMerchant) {
+      uni.navigateTo({
+        url: '/pages/activity/activityDetail/components/selectStore/index',
+      })
+      return
+    }
+    // 2. 如果没有多选商家且有表单，弹出信息收集表单
+    if (!activityModule.value.multiMerchant && activityModule.value.informationPopup) {
+      informationPopup.value?.open()
+      return
+    }
+    // 3. 如果没有多选商家且没有表单，直接走支付流程
+    if (!activityModule.value.multiMerchant && !activityModule.value.informationPopup) {
+      payHandler({})
+      return
+    }
   }
-  // 如果不是点击直接购买并且有自定义表单
-  if (params.type !== 'buy' && activityModule.value.informationPopup) {
-    informationPopup.value?.open()
-    return
-  }
-  // 如果不是点击的直接购买并且没有表单收集直接进入付款流程
 }
-provide('buyHandler', buyHandler)
+
+/**
+ * 支付回调
+ */
+const payHandler = (params: any) => {
+  // TODO:支付流程
+}
 
 /**
  * 关闭信息弹窗
@@ -245,8 +295,15 @@ const closeInformationPopup = () => {
  * 确认提交信息表单
  */
 const confirmInformation = (res: any) => {
-  console.log(res)
+  submitForm.value = res.map((item: any) => {
+    return {
+      id: item.id,
+      value: item.value,
+    }
+  })
   closeInformationPopup()
+  // 填写完信息后走支付流程
+  payHandler({})
 }
 
 /**
@@ -261,12 +318,28 @@ const closeGoodsPopup = () => {
  */
 const confirmGoods = (res: any) => {
   selectGoodsId.value = res
+
   goodsPopup.value.close()
-  if (activityModule.value.informationPopup) {
-    // TODO: 选择完商品之后打开信息收集弹窗
+
+  // 选择完商品后的逻辑
+  if (activityModule.value.multiMerchant) {
+    // 如果有多选商家，跳转到多选商家页面
+    uni.navigateTo({
+      url: '/pages/activity/activityDetail/components/selectStore/index',
+    })
+  } else if (activityModule.value.informationPopup) {
+    // 如果有信息收集弹窗，打开信息收集弹窗
     informationPopup.value?.open()
+  } else {
+    // 如果没有多选商家也没有信息收集，直接走支付流程
+    payHandler({})
   }
 }
+
+/**
+ * 提供购买回调
+ */
+provide('buyHandler', buyHandler)
 
 /**
  * 点击生成海报

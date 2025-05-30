@@ -1,50 +1,63 @@
 <template>
   <view class="page">
+    <view class="search-container">
+      <view class="input">
+        <view class="city">襄阳</view>
+        <input type="text" placeholder="搜索商家" class="search-input" />
+        <view class="change-icon" v-if="contentType === 'list'" @click="changeType('map')">
+          <image class="icon" src="@/assets/activity/icons/map-icon.png" />
+          地图
+        </view>
+        <view class="change-icon" v-else @click="changeType('list')">
+          <image class="icon" src="@/assets/activity/icons/list-icon.png" />
+          列表
+        </view>
+      </view>
+    </view>
     <DaDropdown
       v-if="isRefreshDropDownMenu"
       :dropdownMenu="dropdownMenuList"
       themeColor="#000"
       textColor="#333333"
       :duration="300"
-      fixedTop
       @confirm="handleConfirm"
       @open="handleOpen"
       @reset="handlerReast"
     >
     </DaDropdown>
 
-    <scroll-view
-      class="content"
-      scroll-y
-      :lower-threshold="100"
-      :show-scrollbar="false"
-      @scrolltolower="loadMore"
-      v-if="isNotEmpty(merchantList)"
-    >
-      <EtalyaMerchantCard
-        :filterList="merchantList"
-        :gap="20"
-        :showCheckBox="true"
-        :selectMerchantList="selectMerchantList"
-        @selectMerchant="selectMerchant"
-        @merchantDetail="merchantDetail"
-      />
-      <view class="loadMore">
-        {{ loadMoreStateText }}
+    <view v-if="contentType === 'list'">
+      <scroll-view
+        class="content"
+        scroll-y
+        :lower-threshold="100"
+        :show-scrollbar="false"
+        @scrolltolower="loadMore"
+        v-if="isNotEmpty(merchantList)"
+      >
+        <EtalyaMerchantCard
+          :filterList="merchantList"
+          :gap="20"
+          :showCheckBox="true"
+          :selectMerchantList="selectMerchantList"
+          @selectMerchant="selectMerchant"
+          @merchantDetail="merchantDetail"
+        />
+        <view class="loadMore">
+          {{ loadMoreStateText }}
+        </view>
+      </scroll-view>
+      <view v-else class="empty">
+        <image class="empty-image" :src="localImageUrl('my/class-empty.png')" />
+        <view class="empty-text">暂无商家</view>
       </view>
-    </scroll-view>
-    <view v-else class="empty">
-      <image class="empty-image" :src="localImageUrl('my/class-empty.png')" />
-      <view class="empty-text">暂无商家</view>
+    </view>
+
+    <view v-else class="map-container">
+      <map name="storeListMap" :longitude="114.0406" :latitude="33.97113" style="width: 100%; height: 100%"></map>
     </view>
 
     <view :class="['subTab', { openPopup: subTabPopupFlag }]">
-      <view class="toHome" @click="toHome">
-        <view class="icon">
-          <image class="img" src="@/static/home.png" mode="widthFix" />
-        </view>
-        <view class="text">首页</view>
-      </view>
       <view class="actionAndDescribe">
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
@@ -78,33 +91,44 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import EtalyaMerchantCard, { MerchantItem } from '@/components/Etalya/merchantCard.vue'
-import selectMerchantCardList from '@/components/Etalya/selectMerchantCardList.vue'
-import { payment, parseBoolean, isNotEmpty, localImageUrl } from '@/utils/common'
+import EtalyaMerchantCard, { MerchantItem } from './components/merchantCard.vue'
+import selectMerchantCardList from './components/selectMerchantCardList.vue'
+import { isNotEmpty, localImageUrl } from '@/utils/common'
 import { getActivityMerchantRecordAPI } from '@/https/activity'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { SelectorTypeEnums } from '@/types/enums.d'
 import { formatClassifications } from '@/utils/select'
 
-const activityId = ref(0) //活动id
-const shareRecordId = ref(0) //分享id
-const courseNum = ref(0) //可选课程数量
-const endActivityDate = ref('')
-const activityCityId = ref(0) //活动城市id
-const pageIndex = ref(1) //页码
-const pageSize = ref(20) //每页显示
-const finished = ref(false) //是否结束
-const allowDuplicate = ref(false) //是否允许重复报名
+/**
+ * 加载状态
+ */
 enum LoadMoreState {
   LOADING_MORE = 0, // 下拉加载更多
   LOADING = 1, // 加载中
   NO_MORE_DATA = 2, // 暂无更多数据
 }
-const businessRecordIds = ref<any>([])
-const industryCategoryIds = ref<any>([])
-const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE)
+const contentType = ref<'list' | 'map'>('list') // 内容类型
+const activityId = ref(0) //活动id
+const shareRecordId = ref(0) //分享id
+const courseNum = ref(3) //可选商家数量
+const activityCityId = ref(0) //活动城市id
+const pageIndex = ref(1) //页码
+const pageSize = ref(20) //每页显示
+const finished = ref(false) //是否结束
+const districtTitle = ref<string>('选择商圈') // 商圈标题
+const categoryTitle = ref<string>('选择分类') // 分类标题
+const openIndex = ref<number | null>(null) // 打开的筛选组件下标
+const isRefreshDropDownMenu = ref<boolean>(false) // 是否刷新筛选组件
+const dropdownMenuList = ref() // 筛选组件列表
+const districtIds = ref<any>([]) // 商圈id
+const primaryIndustryCategoryId = ref<number | null>() // 分类id
+const businessRecordIds = ref<any>([]) // 商圈id
+const industryCategoryIds = ref<any>([]) // 分类id
+const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE) // 加载状态
+const subTabPopupFlag = ref(false) //查看选中商家弹窗
+const merchantList = ref<MerchantItem[]>([]) // 商家列表
+// 加载状态文本
 const loadMoreStateText = computed(() => {
-  //下拉加载更多组合
   switch (loadMoreState.value) {
     case LoadMoreState.LOADING_MORE:
       return '上拉加载更多'
@@ -116,17 +140,52 @@ const loadMoreStateText = computed(() => {
       return ''
   }
 })
+// 地图标记点
+const markers = ref(
+  [
+    {
+      id: '1234567890',
+      latitude: 32.04487,
+      longitude: 112.13555,
+      iconPath: '/static/map-location.png',
+      width: 30,
+      height: 30,
+      callout: {
+        content: '门店名称',
+        color: '#333333',
+        fontSize: 14,
+        borderWidth: 0,
+        borderRadius: 5,
+        borderColor: '#000000',
+        bgColor: '#fff',
+        padding: 5,
+        display: 'ALWAYS',
+        textAlign: 'center',
+      },
+    },
+  ]
+)
 
+/**
+ * 切换主视图类型
+ */
+const changeType = (type: 'list' | 'map') => {
+  contentType.value = type
+}
+
+/**
+ * 上拉加载更多
+ */
 const loadMore = () => {
   loadMoreState.value = LoadMoreState.LOADING
   pageIndex.value++
   getMerchantList()
 }
 
-const subTabPopupFlag = ref(false) //查看选中商家
-
-const merchantList = ref<MerchantItem[]>([])
-
+/**
+ * 获取商家列表
+ * @param flag 是否刷新
+ */
 const getMerchantList = async (flag: boolean = false) => {
   if (flag) {
     pageIndex.value = 1
@@ -136,7 +195,8 @@ const getMerchantList = async (flag: boolean = false) => {
   uni.showLoading()
   //获取商家列表
   const params: any = {
-    activityId: activityId.value,
+    // activityId: activityId.value,
+    activityId: '77604374315009',
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     businessRecordIds: businessRecordIds.value,
@@ -150,12 +210,9 @@ const getMerchantList = async (flag: boolean = false) => {
     return
   }
   loadMoreState.value = LoadMoreState.LOADING_MORE
-
   const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
   uni.hideLoading()
-
   merchantList.value = merchantList.value.concat(...items)
-
   finished.value = finish
   if (total <= 0) {
     merchantList.value = []
@@ -165,15 +222,23 @@ const getMerchantList = async (flag: boolean = false) => {
   }
 }
 
+/**
+ * 商家详情
+ * @param item 商家信息
+ */
 const merchantDetail = (item: MerchantItem) => {
   if (item.existedDetails) {
     uni.navigateTo({
-      url: `/pages/activity/enroll/organizationDetail?agencyId=${item.agencyId}`,
+      url: `/pages/activity/activityDetail/components/selectStore/organizationDetail?agencyId=${item.agencyId}`,
     })
   }
 }
 
-const selectMerchantList = ref<MerchantItem[]>([])
+const selectMerchantList = ref<MerchantItem[]>([]) // 已选商家列表
+/**
+ * 选择商家
+ * @param item 商家信息
+ */
 const selectMerchant = (item: MerchantItem) => {
   const existingIndex = selectMerchantList.value?.findIndex((selected) => {
     return selected.agencyId === item.agencyId && selected.storeId === item.storeId
@@ -188,8 +253,11 @@ const selectMerchant = (item: MerchantItem) => {
   }
 }
 
+/**
+ * 删除已选商家
+ * @param item 商家信息
+ */
 const deleteMerchant = (item: any) => {
-  //删除已选商家
   uni.showModal({
     title: '提示',
     content: '确定要删除吗？',
@@ -203,34 +271,14 @@ const deleteMerchant = (item: any) => {
   })
 }
 
-const toHome = () => {
-  uni.switchTab({
-    url: '/pages/index/index',
-  })
-}
+/**
+ * 支付方法
+ */
+const toPay = async () => {}
 
-const toPay = async () => {
-  if (selectMerchantList.value.length === Number(courseNum.value)) {
-    uni.showLoading()
-  }
-}
-
-onLoad((options: any) => {
-  activityCityId.value = options.cityId
-  activityId.value = options.activityId
-  shareRecordId.value = options.shareRecordId
-  courseNum.value = options.courseNum
-  endActivityDate.value = options.endActivityDate
-  allowDuplicate.value = parseBoolean(options.allowDuplicate)
-  loadDropDownMenuRecord()
-  getMerchantList(true)
-})
-const districtTitle = ref<string>('选择商圈')
-const categoryTitle = ref<string>('选择分类')
-const openIndex = ref<number | null>(null)
-const isRefreshDropDownMenu = ref<boolean>(false)
-const dropdownMenuList = ref()
-
+/**
+ * 加载筛选组件数据
+ */
 const loadDropDownMenuRecord = async () => {
   dropdownMenuList.value = [
     {
@@ -278,8 +326,7 @@ const loadDropDownMenuRecord = async () => {
   ]
   isRefreshDropDownMenu.value = true
 }
-const districtIds = ref<any>([])
-const primaryIndustryCategoryId = ref<number | null>()
+
 /**
  * 筛选组件确认按钮回调
  * @param v 筛选组件返回值
@@ -306,7 +353,6 @@ const handleConfirm = ({ data, index, pickerItem, parentItem }: any) => {
 
   getMerchantList(true)
 }
-
 /**
  * 筛选组件重置按钮回调
  */
@@ -332,15 +378,59 @@ const handlerReast = () => {
 const handleOpen = (v: any) => {
   openIndex.value = v
 }
+
+onLoad((options: any) => {
+  activityId.value = options.activityId
+  shareRecordId.value = options.shareRecordId
+  loadDropDownMenuRecord()
+  getMerchantList(true)
+})
 </script>
 
 <style scoped lang="scss">
 .page {
   position: relative;
   background-color: #f8f6fe;
+  .search-container {
+    width: 100%;
+    height: 80rpx;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .input {
+      width: 710rpx;
+      height: 80rpx;
+      background: #f8f6fe;
+      border-radius: 100rpx 100rpx 100rpx 100rpx;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20rpx 30rpx;
+      .search-input {
+        flex: 1;
+        height: 100%;
+        margin-left: 40rpx;
+      }
+      .change-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8rpx;
+        font-weight: normal;
+        font-size: 24rpx;
+        color: #8041e6;
+        .icon {
+          width: 28rpx;
+          height: 28rpx;
+        }
+      }
+    }
+  }
 
   .content {
-    height: 83vh;
+    height: 77vh;
     padding: 20rpx 26rpx 0;
     box-sizing: border-box;
 
@@ -404,27 +494,6 @@ const handleOpen = (v: any) => {
     background-color: #fff;
     width: 100%;
     z-index: 99;
-
-    .toHome {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6rpx;
-
-      .icon {
-        width: 44rpx;
-
-        .img {
-          width: 100%;
-          display: block;
-        }
-      }
-
-      .text {
-        font-size: 20rpx;
-        color: #13111a;
-      }
-    }
 
     .actionAndDescribe {
       flex: 1;
@@ -492,10 +561,6 @@ const handleOpen = (v: any) => {
         max-height: 100vh;
       }
 
-      .toHome {
-        display: none;
-      }
-
       .actionAndDescribe {
         .describe {
           display: none;
@@ -544,6 +609,11 @@ const handleOpen = (v: any) => {
       font-weight: 600;
       width: 100%;
     }
+  }
+
+  .map-container {
+    width: 100%;
+    height: 77vh;
   }
 }
 </style>

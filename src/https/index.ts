@@ -2,7 +2,8 @@ import { useAccountStore } from '@/stores'
 import { HttpResult } from './index.d'
 import { isNotEmpty } from '@/utils/common'
 
-const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
+// const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
+const baseURL = 'https://customer-applet-api.qieziyk.com'
 
 /**
  * 拦截器配置

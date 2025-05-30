@@ -197,6 +197,18 @@
           }
         },
         {
+          "path": "activityDetail/components/selectStore/index",
+          "style": {
+            "navigationBarTitleText": "商家列表"
+          }
+        },
+        {
+          "path": "activityDetail/components/selectStore/organizationDetail",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        },
+        {
           "path": "enroll/index",
           "style": {
             "navigationBarTitleText": "报名活动详情"
