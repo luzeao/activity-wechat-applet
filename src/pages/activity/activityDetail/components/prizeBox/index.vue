@@ -37,10 +37,16 @@
   />
   <uni-popup ref="popup" type="bottom" :safe-area="false">
     <view class="popup-container">
-      <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/my-winning.png" class="my-winning-icon" />
+      <image
+        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/my-winning.png"
+        class="my-winning-icon"
+      />
       <view class="popup-title">
         我的奖品
-        <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon-white.png" @click="popup.close()" />
+        <image
+          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon-white.png"
+          @click="popup.close()"
+        />
       </view>
       <view class="my-prize-list">
         <view
@@ -55,8 +61,14 @@
             <view class="prize-status-time">{{ prizeStatusTime(item) }}</view>
           </view>
           <view class="prize-item-status">
-            <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/discard.png" v-if="item.discard" />
-            <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/verification.png" v-if="item.verification && !item.discard" />
+            <image
+              src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/discard.png"
+              v-if="item.discard"
+            />
+            <image
+              src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/my-winning/verification.png"
+              v-if="item.verification && !item.discard"
+            />
           </view>
         </view>
       </view>

@@ -54,7 +54,58 @@
     </view>
 
     <view v-else class="map-container">
-      <map name="storeListMap" :longitude="114.0406" :latitude="33.97113" style="width: 100%; height: 100%"></map>
+      <map
+        name="storeListMap"
+        :markers="markers"
+        :longitude="center.longitude"
+        :latitude="center.latitude"
+        style="width: 100%; height: 100%"
+        :scale="mapScale"
+      ></map>
+
+      <swiper
+        class="swiper"
+        :indicator-dots="false"
+        :autoplay="false"
+        :circular="true"
+        :current="currentIndex"
+        @change="changeCurrentIndex"
+      >
+        <swiper-item v-for="(item, index) in merchantList" :key="index">
+          <view class="map-info">
+            <view class="map-info-item-title" @click="selectMerchant(item)">
+              <view class="map-info-item-title-text">{{ item.agencyName }}</view>
+              <image
+                :src="localImageUrl('merchant/checkbox-active.png')"
+                class="image"
+                v-if="isActive(item.agencyId, item.storeId)"
+              />
+              <view v-else class="map-info-item-title-checkbox"></view>
+            </view>
+            <view class="map-info-item-content">
+              <view class="map-info-item-content-title">
+                <view class="map-info-item-content-title-text">{{ item.storeName }}</view>
+                <view class="map-info-item-content-title-businessDistrictName">{{ item.businessDistrictName }}</view>
+              </view>
+              <view class="map-info-item-content-tags">
+                <view class="map-info-item-content-tag age" v-if="item.childMinAge">{{
+                  getAgeRange(item.childMinAge, item.childMaxAge)
+                }}</view>
+                <view class="map-info-item-content-tag" v-for="(tag, index) in item.industryCategoryNames" :key="index">
+                  {{ tag }}
+                </view>
+              </view>
+              <view class="map-info-item-content-class">
+                单节课{{ item.singleCourseDuration || '--' }}分钟 共{{ item.courseQuantity || '--' }}节课
+              </view>
+              <view class="map-info-item-content-address">
+                <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
+                <view class="text">{{ item.storeAddress }}</view>
+              </view>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
     </view>
 
     <view :class="['subTab', { openPopup: subTabPopupFlag }]">
@@ -66,7 +117,10 @@
             </view>
             <view class="text">已选 {{ selectMerchantList.length }} / {{ courseNum }}</view>
           </view>
-          <view :class="['toPay', 'btn', { active: selectMerchantList.length === Number(courseNum) }]" @click="toPay">
+          <view
+            :class="['toPay', 'btn', { active: selectMerchantList.length === Number(courseNum) }]"
+            @click="payHnalder"
+          >
             去支付
           </view>
         </view>
@@ -86,6 +140,9 @@
       </view>
     </view>
   </view>
+  <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
+    <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -98,7 +155,7 @@ import { getActivityMerchantRecordAPI } from '@/https/activity'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { SelectorTypeEnums } from '@/types/enums.d'
 import { formatClassifications } from '@/utils/select'
-
+import Information from '../information/index.vue'
 /**
  * 加载状态
  */
@@ -127,6 +184,72 @@ const industryCategoryIds = ref<any>([]) // 分类id
 const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE) // 加载状态
 const subTabPopupFlag = ref(false) //查看选中商家弹窗
 const merchantList = ref<MerchantItem[]>([]) // 商家列表
+const currentIndex = ref(0) // 当前显示的商家下标
+const informationPopup = ref() // 信息表单弹窗
+const mapScale = ref(13) // 地图缩放比例
+// 信息收集表单
+const formValue = ref([
+  {
+    label: '姓名',
+    type: 'text',
+    value: null,
+    id: '1',
+    required: true,
+  },
+  {
+    label: '手机号',
+    type: 'number',
+    value: null,
+    id: '2',
+    required: true,
+  },
+  {
+    label: '报名日期',
+    type: 'time',
+    value: null,
+    id: '3',
+    required: true,
+    placeholder: '请选择报名日期',
+  },
+  {
+    label: '您本次参加活动是为了?',
+    type: 'radio',
+    value: null,
+    id: '4',
+    required: true,
+    options: [
+      {
+        label: '孩子喜欢',
+        value: '186',
+      },
+      {
+        label: '有钱没地方花',
+        value: '187',
+      },
+    ],
+  },
+  {
+    label: '您希望孩子通过本次活动获得什么?',
+    type: 'checkbox',
+    value: [],
+    id: '5',
+    required: true,
+    options: [
+      {
+        label: '得到老婆',
+        value: '188',
+      },
+      {
+        label: '得到二胎',
+        value: '189',
+      },
+      {
+        label: '得到钱',
+        value: '190',
+      },
+    ],
+  },
+])
 // 加载状态文本
 const loadMoreStateText = computed(() => {
   switch (loadMoreState.value) {
@@ -140,18 +263,32 @@ const loadMoreStateText = computed(() => {
       return ''
   }
 })
+
+// 地图中心点
+const center = computed(() => {
+  return {
+    longitude: merchantList.value[currentIndex.value].longitude,
+    latitude: merchantList.value[currentIndex.value].latitude,
+  }
+})
+
+// 是否选中
+const isActive = computed(
+  () => (agencyId: number, storeId: number) =>
+    selectMerchantList.value.some((item) => item.agencyId === agencyId && item.storeId === storeId),
+)
 // 地图标记点
-const markers = ref(
-  [
-    {
-      id: '1234567890',
-      latitude: 32.04487,
-      longitude: 112.13555,
+const markers = computed(() => {
+  return merchantList.value.map((item) => {
+    return {
+      id: item.storeId,
+      latitude: item.latitude,
+      longitude: item.longitude,
       iconPath: '/static/map-location.png',
       width: 30,
       height: 30,
       callout: {
-        content: '门店名称',
+        content: item.storeName,
         color: '#333333',
         fontSize: 14,
         borderWidth: 0,
@@ -162,9 +299,32 @@ const markers = ref(
         display: 'ALWAYS',
         textAlign: 'center',
       },
-    },
-  ]
-)
+    }
+  })
+})
+
+/**
+ * 获取年龄范围
+ * @param childMinAge 最小年龄
+ * @param childMaxAge 最大年龄
+ */
+const getAgeRange = (childMinAge: number, childMaxAge: number) => {
+  let result = `${childMinAge}岁`
+  if (childMaxAge > 0) {
+    result += `至${childMaxAge}岁`
+  } else {
+    result += '以上'
+  }
+  return result
+}
+
+/**
+ * 切换当前显示的商家
+ */
+const changeCurrentIndex = (e: any) => {
+  currentIndex.value = e.detail.current
+  mapScale.value = 20
+}
 
 /**
  * 切换主视图类型
@@ -213,6 +373,14 @@ const getMerchantList = async (flag: boolean = false) => {
   const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
   uni.hideLoading()
   merchantList.value = merchantList.value.concat(...items)
+  merchantList.value = merchantList.value.map((item) => {
+    return {
+      ...item,
+      latitude: Math.random() + 32,
+      longitude: Math.random() + 112,
+    }
+  })
+  currentIndex.value = 0
   finished.value = finish
   if (total <= 0) {
     merchantList.value = []
@@ -269,6 +437,28 @@ const deleteMerchant = (item: any) => {
       }
     },
   })
+}
+
+/**
+ * 点击去支付回调
+ */
+const payHandler = () => {
+  // TODO：调用接口查询是否有自定义表单
+  informationPopup.value.open()
+}
+
+/**
+ * 关闭信息表单弹窗
+ */
+const closeInformationPopup = () => {
+  informationPopup.value.close()
+}
+
+/**
+ * 确认信息表单
+ */
+const confirmInformation = (res: any) => {
+  console.log(res)
 }
 
 /**
@@ -493,7 +683,7 @@ onLoad((options: any) => {
     gap: 34rpx;
     background-color: #fff;
     width: 100%;
-    z-index: 99;
+    z-index: 9999;
 
     .actionAndDescribe {
       flex: 1;
@@ -575,7 +765,7 @@ onLoad((options: any) => {
 
   .mask {
     position: fixed;
-    z-index: 1;
+    z-index: 7777;
     background-color: #3e3b41;
     opacity: 0.52;
     width: 100vw;
@@ -589,7 +779,7 @@ onLoad((options: any) => {
     width: 100%;
     background-color: #fff;
     border-radius: 24rpx 24rpx 0 0;
-    z-index: 2;
+    z-index: 8888;
     bottom: 154rpx;
     left: 0;
     transition: all 0.6s;
@@ -614,6 +804,126 @@ onLoad((options: any) => {
   .map-container {
     width: 100%;
     height: 77vh;
+    position: relative;
+    .swiper {
+      width: 710rpx;
+      min-height: 354rpx;
+      position: absolute;
+      bottom: 0;
+      left: 20rpx;
+      swiper-item {
+        .map-info {
+          width: 710rpx;
+          min-height: 354rpx;
+          display: flex;
+          flex-direction: column;
+          .map-info-item-title {
+            width: 100%;
+            height: 100rpx;
+            background: linear-gradient(180deg, #f1e8ff 0%, #f8f7fa 100%);
+            border-radius: 24rpx 24rpx 0rpx 0rpx;
+            border: 2rpx solid #ffffff;
+            font-size: 32rpx;
+            color: #121212;
+            border-radius: 24rpx 24rpx 0rpx 0rpx;
+            display: flex;
+            align-items: center;
+            padding: 0 20rpx;
+            .map-info-item-title-text {
+              font-weight: 600;
+              font-size: 32rpx;
+              color: #121212;
+              flex: 1;
+            }
+            .map-info-item-title-checkbox {
+              width: 36rpx;
+              height: 36rpx;
+              flex-shrink: 0;
+              border-radius: 50%;
+              background: #fff;
+              border: 2rpx solid #eaeaea;
+            }
+            .image {
+              width: 36rpx;
+              height: 36rpx;
+              flex-shrink: 0;
+            }
+          }
+          .map-info-item-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20rpx;
+            padding: 20rpx;
+            border-radius: 0 0 24rpx 24rpx;
+            background-color: #fff;
+            .map-info-item-content-title {
+              display: flex;
+              align-items: center;
+              gap: 8rpx;
+
+              .map-info-item-content-title-text {
+                font-weight: bold;
+                font-size: 30rpx;
+                color: #333333;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+              .map-info-item-content-title-businessDistrictName {
+                font-weight: normal;
+                font-size: 24rpx;
+                color: #333333;
+              }
+            }
+            .map-info-item-content-tags {
+              display: flex;
+              align-items: center;
+              gap: 16rpx;
+              .map-info-item-content-tag {
+                height: 34rpx;
+                padding: 0 16rpx;
+                background-color: #f2ebfd;
+                border-radius: 4rpx;
+                font-weight: 400;
+                font-size: 24rpx;
+                color: #8041e6;
+                line-height: 34rpx;
+                &.age {
+                  color: #048aff;
+                  background-color: #f1f8ff;
+                }
+              }
+            }
+            .map-info-item-content-address {
+              display: flex;
+              align-items: center;
+              .img {
+                width: 24rpx;
+                height: 24rpx;
+                flex-shrink: 0;
+                margin-right: 8rpx;
+              }
+              .text {
+                font-weight: normal;
+                font-size: 24rpx;
+                color: #999999;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+            }
+            .map-info-item-content-class {
+              font-weight: normal;
+              font-size: 28rpx;
+              color: #999999;
+              display: flex;
+              align-items: center;
+            }
+          }
+        }
+      }
+    }
   }
 }
 </style>

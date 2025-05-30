@@ -128,7 +128,7 @@ const goodsPopup = ref()
 // 选中的商品id
 const selectGoodsId = ref('')
 // 提交的表单信息
-const submitForm = ref({})
+const submitForm = ref([])
 // 信息收集表单
 const formValue = ref([
   {

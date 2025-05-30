@@ -74,6 +74,8 @@ import { localImageUrl } from '@/utils/common'
     storeAddress	        门店地址
     storeId	                门店编号
     storeName	            门店名称
+    latitude	            纬度
+    longitude	            经度
  */
 export interface MerchantItem {
   agencyId?: number | string
@@ -93,6 +95,8 @@ export interface MerchantItem {
   existedDetails?: boolean
   phoneNumber?: string | number
   allowContact?: boolean
+  latitude?: number
+  longitude?: number
 }
 
 const handleCall = (phoneNumber: string | number) => {
