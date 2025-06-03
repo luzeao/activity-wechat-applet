@@ -160,6 +160,13 @@
           }
         },
         {
+          "path": "write-off/index",
+          "style": {
+            "navigationBarTitleText": "核销码",
+            "navigationStyle": "custom"
+          }
+        },
+        {
           "path": "systemsetting/outLine",
           "style": {
             "navigationBarTitleText": ""
