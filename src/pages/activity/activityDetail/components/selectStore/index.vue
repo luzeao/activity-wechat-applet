@@ -119,7 +119,7 @@
           </view>
           <view
             :class="['toPay', 'btn', { active: selectMerchantList.length === Number(courseNum) }]"
-            @click="payHnalder"
+            @click="payHandler"
           >
             去支付
           </view>
@@ -187,6 +187,7 @@ const merchantList = ref<MerchantItem[]>([]) // 商家列表
 const currentIndex = ref(0) // 当前显示的商家下标
 const informationPopup = ref() // 信息表单弹窗
 const mapScale = ref(13) // 地图缩放比例
+const selectMerchantList = ref<MerchantItem[]>([]) // 已选商家列表
 // 信息收集表单
 const formValue = ref([
   {
@@ -402,7 +403,6 @@ const merchantDetail = (item: MerchantItem) => {
   }
 }
 
-const selectMerchantList = ref<MerchantItem[]>([]) // 已选商家列表
 /**
  * 选择商家
  * @param item 商家信息
