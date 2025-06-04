@@ -17,6 +17,7 @@
           或点击
           <span class="active-text">立即核销</span>
         </view>
+        <!-- 二维码展示 -->
         <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.writeCode"></uv-qrcode>
         <view class="scan-code-text" @click="copy">
           核销码: {{ writeInfo.writeCode }}
