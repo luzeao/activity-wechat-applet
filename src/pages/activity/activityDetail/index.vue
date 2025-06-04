@@ -353,6 +353,10 @@ const handlePoster = () => {
  */
 const handleContact = () => {
   console.log('联系商家')
+  // TODO：拨打电话，后续替换成真实的电话
+  uni.makePhoneCall({
+    phoneNumber: '18600000000',
+  })
 }
 
 /**

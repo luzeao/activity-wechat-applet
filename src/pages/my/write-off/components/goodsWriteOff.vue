@@ -55,6 +55,8 @@
 <script setup>
 import { ref } from 'vue'
 
+const emit = defineEmits(['writeOff'])
+
 const writeInfo = ref({
   id: '1234567890',
   title: '小篮球大梦想：青少年篮，小篮球大梦想：青少年篮,小篮球大梦想：青少年篮',
@@ -75,7 +77,7 @@ const writeInfo = ref({
  * 核销
  */
 const writeOff = () => {
-  console.log('点击立即核销')
+  emit('writeOff', { type: 'order', writeInfo: writeInfo.value })
 }
 
 /**

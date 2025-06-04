@@ -9,8 +9,8 @@
   </navigationBar>
   <view class="content">
     <view class="background"></view>
-    <GoodsWriteOff class="goods-write-off" v-if="true" />
-    <prizeWriteOff class="prize-write-off" v-if="false" />
+    <GoodsWriteOff class="goods-write-off" v-if="true" @writeOff="writeOff" />
+    <prizeWriteOff class="prize-write-off" v-if="false" @writeOff="writeOff" />
   </view>
 </template>
 
@@ -25,6 +25,13 @@ import { localImageUrl } from '@/utils/common'
  */
 const prevPage = () => {
   uni.navigateBack()
+}
+
+/**
+ * 核销
+ */
+const writeOff = (data: any) => {
+  console.log('核销', data)
 }
 </script>
 

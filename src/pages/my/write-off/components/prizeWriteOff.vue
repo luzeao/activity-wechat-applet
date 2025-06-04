@@ -61,11 +61,13 @@ const writeInfo = ref({
   orderStatusDesc: '已完成',
 })
 
+const emit = defineEmits(['writeOff'])
+
 /**
  * 核销
  */
 const writeOff = () => {
-  console.log('点击立即核销')
+  emit('writeOff', { type: 'prize', writeInfo: writeInfo.value })
 }
 
 /**
