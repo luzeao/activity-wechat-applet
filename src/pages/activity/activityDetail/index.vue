@@ -29,10 +29,10 @@
     <!-- <ImageSwiper :activityModule="activityModule" /> -->
     <!-- 活动标题模块 -->
     <!-- <TitleModule :activityModule="activityModule" /> -->
-    <!-- 活动标题区域 -->
-    <!-- <ActivityTitle :activityModule="activityModule" /> -->
     <!-- 倒计时区域 -->
     <!-- <CountDown :activityModule="activityModule" /> -->
+    <!-- 活动标题区域 -->
+    <!-- <ActivityTitle :activityModule="activityModule" /> -->
     <!-- 围观区域 -->
     <!-- <ActivityWatching :activityModule="activityModule" /> -->
     <!-- 满团榜区域 -->
