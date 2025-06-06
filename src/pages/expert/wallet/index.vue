@@ -61,8 +61,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
-import { onBackPress, onShow } from '@dcloudio/uni-app'
-import { useAccountStore } from '@/stores'
+import { onBackPress, onLoad, onShow } from '@dcloudio/uni-app'
 import { navigateToPage, formatterAmount, localImageUrl } from '@/utils/common'
 import { MpExpertWalletInfoResponse } from '@/https/expert/index.d'
 import { getMpExpertWalletInfoAPI, getMpExpertDailyRewardRecordAPI } from '@/https/expert'
@@ -90,20 +89,30 @@ onBackPress(() => {
 /**
  * 是否显示金额
  */
-const accountStore = useAccountStore()
 const isViewAmount = computed({
   get() {
-    return accountStore.config.viewAmount
+    return uni.getStorageSync('viewAmount')
   },
   set(value: boolean) {
-    accountStore.setViewAmount(value)
+    uni.setStorageSync('viewAmount', value)
   },
 })
+
+onLoad(() => {
+  const viewAmount = uni.getStorageSync('viewAmount')
+  if (viewAmount) {
+    isViewAmount.value = viewAmount
+  } else {
+    isViewAmount.value = true
+  }
+})
+
 /**
  * 切换是否显示金额
  */
 const toggleViewAmount = () => {
   isViewAmount.value = !isViewAmount.value
+  uni.setStorageSync('viewAmount', isViewAmount.value)
 }
 
 const isLoading = ref<boolean>(false)

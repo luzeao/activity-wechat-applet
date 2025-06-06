@@ -28,40 +28,43 @@ export enum PayOrderStateEnums {
  */
 export enum SelectorTypeEnums {
   /**
-   * 热门城市
+   * 入驻城市
    */
-  PopularCity = 1,
+  PopularCity = 10001,
   /**
    * 省份城市
    */
-  ProvinceCity = 2,
+  ProvinceCity = 10002,
   /**
    * 城市区县
    */
-  CityDistrict = 3,
+  CityDistrict = 10003,
   /**
    * 行业类目
    */
-  IndustryCategory = 4,
+  IndustryCategory = 10004,
   /**
    * 账单状态
    */
-  BillState = 5,
+  BillState = 10005,
   /**
    * 城市商圈
    */
-  CityBusinessDistrict = 6,
+  CityBusinessDistrict = 10006,
   /**
    * 多级行业类目
    */
-  MultilevelIndustryCategory = 7,
+  MultilevelIndustryCategory = 10007,
 }
 
 /**
  * 项目文件夹枚举
  */
 export enum ProjectFileDirectoryEnums {
-  MpCustomerAvatar = 100,
+  /**
+   * 用户头像
+   */
+  MpCustomerAvatar = 20000,
   MpExpertIDCard = 103,
 }
 

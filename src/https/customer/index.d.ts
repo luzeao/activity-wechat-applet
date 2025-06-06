@@ -2,108 +2,98 @@ import { Paging } from '@/https/index.d'
 import { PayOrderStateEnums } from '@/types/enums.d'
 
 /**
- * 检查客户在线状态响应结果
+ * OAuth2授权路径
  */
-export interface CheckOnlineResultResponse {
+export interface AuthorizationUrlVo {
   /**
-   * 是否在线
+   * 授权URL
    */
-  online: boolean
+  authorizeUrl: string
 }
 
 /**
- * 登录响应结果
+ * 用户状态
  */
-export interface SignInResponse {
+export interface UserStateVo {
   /**
-   * 授权绑定的小程序openId
+   * 是否已授权
    */
-  openId: string
-
+  authorized?: boolean
   /**
    * 账户是否绑定了手机号码
    */
-  bindMobile: boolean
-
+  bindMobile?: boolean
   /**
-   * 账户登录成功的令牌
+   * 是否在线
    */
-  token: string
+  online?: boolean
 }
 
 /**
- * 绑定微信授权手机号码请求参数
+ * 登录结果
  */
-export interface BindMobileRequest {
+export interface SignInVo {
   /**
-   * 绑定手机号码授权Code
+   * 访问令牌
    */
-  code: string
-
+  accessToken?: string
   /**
-   * 当前小程序账户openId
+   * 授权绑定的小程序openId
    */
-  openId: string
+  openId?: string
+  userState: UserStateVo
 }
 
 /**
- * 客户详情数据响应结果
+ * 更新用户信息入参
  */
-export interface CustomerInfoResponse {
-  /**
-   * 客户名称
-   */
-  customerName: string
-
-  /**
-   * 手机号码
-   */
-  phoneNumber: string
-
-  /**
-   * 客户性别 true:男 false:女 null 未知
-   */
-  gender: boolean
-
-  /**
-   * 客户头像Url
-   */
-  avatarUrl: string
-
-  /**
-   * 是否是推广者
-   */
-  promoter: boolean
-
-  /**
-   * 开启推荐达人
-   */
-  enableRecommendExpert: boolean
-
-  /**
-   * 推荐达人渠道
-   */
-  recommendExpertChannel: number
-}
-
-/**
- * 更新客户信息请求参数
- */
-export interface UpdateCustomerInfoRequest {
-  /**
-   * 客户昵称
-   */
-  nickName?: string
-
+export interface UpdateUserInfoRequest {
   /**
    * 客户头像文件Key
    */
   avatarKey?: string
-
   /**
    * 客户性别
    */
   gender?: boolean
+  /**
+   * 客户昵称
+   */
+  nickName?: string
+}
+
+/**
+ * 客户基本信息
+ */
+export interface CustomerInfoVo {
+  /**
+   * 客户头像Url
+   */
+  avatarUrl?: string
+  /**
+   * 客户名称
+   */
+  customerName?: string
+  /**
+   * 开启推荐达人
+   */
+  enableRecommendExpert?: boolean
+  /**
+   * 客户性别 true:男 false:女 null 未知
+   */
+  gender?: boolean
+  /**
+   * 手机号码
+   */
+  phoneNumber?: string
+  /**
+   * 是否是推广者
+   */
+  promoter?: boolean
+  /**
+   * 推荐达人渠道
+   */
+  recommendExpertChannel?: number
 }
 
 /**

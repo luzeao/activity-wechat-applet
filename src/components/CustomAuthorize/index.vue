@@ -36,19 +36,11 @@
 <script setup lang="ts" name="CustomAuthorize">
 import { ref, reactive, watch } from 'vue'
 import { PageViewData } from './index.d'
-import { useAccountStore } from '@/stores'
-import { isEmpty, isNotEmpty, localProjectResources } from '@/utils/common'
+import { localProjectResources } from '@/utils/common'
 
-const isLoadAccountConfig = ref<boolean>(false)
 const isRefresh = ref<boolean>(false)
-const isVerifyAuthorize = ref<boolean>(false)
-
-const { signIn, authMobile, accountAuthorizeLogin } = useAccountStore()
 
 const emits = defineEmits<{
-  (e: 'onLogged', value: { openId: string; isAuthMobile: boolean }): void
-  (e: 'onCancelLogin'): void
-  (e: 'onLoginFailed', value: { errCode: number; errMsg: string }): void
   (e: 'onAuthorized'): void
   (e: 'onCancelAuthorize'): void
   (e: 'onAuthorizeFailed', value: { errCode: number; errMsg: string }): void
@@ -67,37 +59,17 @@ const navigateToPath = (title: string, src: string) => {
 /**
  * 页面显示数据
  */
-const viewData = reactive<PageViewData>({})
-
-/**
- * 切换页面显示数据
- * @param isSignIn 是否登录
- */
-const switchViewData = (isSignIn: boolean) => {
-  viewData.title = isSignIn ? '微信授权登录' : '手机号授权'
-  viewData.content = isSignIn
-    ? '欢迎使用茄子有课，为保障您账户安全并为您提供个性化服务我们需要获取您的微信授权登录信息'
-    : '为保障您账户安全并为您提供更优质的服务，我们需要获取您的手机号码完成身份验证'
-  viewData.btnText = isSignIn ? '授权登录' : '立即授权'
-  viewData.cancelTipsText = isSignIn ? '暂不登录' : '下次再说'
-  viewData.isSignIn = isSignIn
-}
-
-/**
- * 显示授权登录弹窗
- * @param verifyAuthorize 是否验证手机号码授权
- */
-const showLoginPopup = (verifyAuthorize: boolean = false) => {
-  switchViewData(true)
-  isVerifyAuthorize.value = verifyAuthorize
-  isRefresh.value = true
-}
+const viewData = reactive<PageViewData>({
+  title: '手机号授权',
+  content: '为保障您账户安全并为您提供更优质的服务，我们需要获取您的手机号码完成身份验证',
+  btnText: '立即授权',
+  cancelTipsText: '暂不授权',
+})
 
 /**
  * 显示授权手机号弹窗
  */
 const showAuthorizePopup = () => {
-  switchViewData(false)
   isRefresh.value = true
 }
 
@@ -106,7 +78,6 @@ const showAuthorizePopup = () => {
  */
 const closePopup = () => {
   isRefresh.value = false
-  switchViewData(true)
 }
 watch(isRefresh, (val) => {
   if (!val) {
@@ -115,62 +86,32 @@ watch(isRefresh, (val) => {
 })
 
 /**
- * 处理微信授权登录
- */
-const handleWxLogin = () => {
-  accountAuthorizeLogin().then(
-    (res) => {
-      const { openId, isAuthMobile } = res
-      isLoadAccountConfig.value = true
-      emits('onLogged', { openId, isAuthMobile })
-      // 是否进行绑定手机号码操作
-      if (isVerifyAuthorize.value) {
-        if (isAuthMobile) {
-          emits('onAuthorized')
-        } else {
-          switchViewData(false)
-        }
-      }
-    },
-    (err) => {
-      const { errCode, errMsg } = err
-      emits('onLoginFailed', { errCode, errMsg })
-    },
-  )
-}
-
-/**
  * 处理微信手机号授权
  */
 const handleGetPhoneNumber = async (e) => {
-  const {
-    detail: { code, errMsg, errno },
-  } = e
-  if (code) {
-    const { successful, msg } = await authMobile(code)
-    if (successful) {
-      emits('onAuthorized')
-    } else {
-      emits('onAuthorizeFailed', { errCode: -1, errMsg: msg })
-    }
-  } else {
-    emits('onAuthorizeFailed', { errCode: errno, errMsg })
-  }
+  // const {
+  //   detail: { code, errMsg, errno },
+  // } = e
+  // if (code) {
+  //   const { successful, msg } = await authMobile(code)
+  //   if (successful) {
+  //     emits('onAuthorized')
+  //   } else {
+  //     emits('onAuthorizeFailed', { errCode: -1, errMsg: msg })
+  //   }
+  // } else {
+  //   emits('onAuthorizeFailed', { errCode: errno, errMsg })
+  // }
 }
 
 /**
  * 取消操作
  */
 const handleCancel = () => {
-  if (viewData.isSignIn) {
-    emits('onCancelLogin')
-  } else {
-    emits('onCancelAuthorize')
-  }
+  emits('onCancelAuthorize')
 }
 
 defineExpose({
-  showLoginPopup,
   showAuthorizePopup,
   closePopup,
 })

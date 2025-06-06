@@ -36,8 +36,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useAccountStore } from '@/stores'
 import { localImageUrl, localProjectResources } from '@/utils/common'
 /**
  * 跳转页面
@@ -60,7 +58,7 @@ const handleClearCache = () => {
         // uni.clearStorageSync()
         const storageInfo = uni.getStorageInfoSync()
         const keys = storageInfo.keys
-        const keysToKeep = ['token']
+        const keysToKeep = ['account']
         // 过滤掉需要保留的键
         const keysToRemove = keys.filter((key) => !keysToKeep.includes(key))
 
@@ -82,13 +80,11 @@ const handleClearCache = () => {
  * 退出登录
  */
 const handleLogout = async () => {
-  const { signOut } = useAccountStore()
   uni.showModal({
     title: '提示',
     content: '确定要退出登录吗？',
     success: async (res: UniApp.ShowModalRes) => {
       if (res.confirm) {
-        signOut()
         // 跳转到登录页
         uni.reLaunch({ url: '/pages/index/index' })
       }

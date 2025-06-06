@@ -118,6 +118,21 @@ export interface ExecuteResult<T> {
 }
 
 /**
+ * 执行结果
+ */
+export interface ExecuteState {
+  /**
+   * 是否成功
+   */
+  successful: boolean
+
+  /**
+   * 返回消息
+   */
+  message: string
+}
+
+/**
  * 阿里云对象存储直传配置文件
  */
 export interface AliOSSUploadOption {

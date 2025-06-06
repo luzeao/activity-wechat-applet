@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onShow, onHide, onPageNotFound } from '@dcloudio/uni-app'
+import { onShow, onPageNotFound } from '@dcloudio/uni-app'
 import { checkVersion } from './utils/checkVersion'
 
 onShow(() => {
@@ -12,7 +12,6 @@ onPageNotFound(() => {
   //   url: '/pages/index/index',
   // })
 })
-onHide(() => {})
 </script>
 <style lang="scss">
 @use '@/uni_modules/uni-scss/variables.scss';

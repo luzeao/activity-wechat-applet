@@ -2,7 +2,7 @@ import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { ref } from 'vue'
 import { getFileSuffix } from '@/utils/common'
 import { generatePolicySignatureAPI } from '@/https/component'
-export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
+export const useUploadFile = (directory: ProjectFileDirectoryEnums) => {
   /**
    * 验证文件
    * @param fileName 文件名称
@@ -32,7 +32,7 @@ export const useUploadFile = (fileDirectory: ProjectFileDirectoryEnums) => {
       fileKey: key,
       host,
     } = await generatePolicySignatureAPI({
-      fileDirectory,
+      directory,
       fileSuffix,
     })
 

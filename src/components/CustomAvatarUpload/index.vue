@@ -1,7 +1,7 @@
 <template>
   <button class="avatar-container" hover-class="none" open-type="chooseAvatar" @chooseavatar="handleChooseAvatarUpload">
     <view class="image-box" v-if="avatarUrl">
-      <Limage :src="avatarUrl" mode="aspectFill" type="user" />
+      <image :src="avatarUrl" mode="aspectFill" />
     </view>
     <view class="default-avatar" v-else>
       <view class="text">{{ nameAvatar }}</view>
@@ -15,7 +15,6 @@ import { computed } from 'vue'
 import { ProjectFileDirectoryEnums } from '@/types/enums.d'
 import { useUploadFile } from '@/core/hooks/useUploadFile'
 import { localImageUrl } from '@/utils/common'
-import Limage from '../common/L-image.vue'
 
 const props = defineProps<{
   nickName: string
@@ -71,11 +70,16 @@ const handleChooseAvatarUpload = async (e) => {
       right: 0;
       width: 20 * 2rpx;
       height: 20 * 2rpx;
+      z-index: 10;
     }
   }
   .image-box {
-    width: 56 * 2rpx;
-    height: 56 * 2rpx;
+    width: 100%;
+    height: 100%;
+    image {
+      width: 100%;
+      height: 100%;
+    }
   }
 }
 </style>

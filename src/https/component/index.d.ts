@@ -77,7 +77,7 @@ export interface OssPolicySignatureRequest {
   /**
    * 保存文件夹
    */
-  fileDirectory: ProjectFileDirectoryEnums
+  directory: ProjectFileDirectoryEnums
 
   /**
    * 文件后缀

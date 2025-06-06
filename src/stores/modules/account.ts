@@ -1,230 +1,191 @@
 import { reactive } from 'vue'
 import { defineStore } from 'pinia'
-import { isEmpty, isNotEmpty } from '@/utils/common'
+import {} from '@/utils/common'
 import {
-  checkOnlineAPI,
-  wechatAppletSignInAPI,
-  wechatAppletBindMobileAPI,
-  getCustomerInfoAPI,
-  wechatAppletSignOutAPI,
-} from '@/https/customer/index'
+  authAuthorizeAPI,
+  authPhoneNumberAPI,
+  getUserInfoAPI,
+  getUserState,
+  signInAPI,
+  signOutAPI,
+} from '@/https/customer'
 
-export interface IAccountConfig {
+interface AccountInfoType {
   /**
-   * 请求令牌
+   * token
    */
-  token: string
-
+  accessToken: string | undefined
   /**
-   * 账户openId
+   * 是否在线
    */
-  openId: string
-
+  online: boolean | undefined
   /**
-   * 账户昵称
+   * 是否授权
    */
-  nickName: string
-
+  authorized: boolean | undefined
   /**
-   * 手机号码
+   * 是否绑定手机号
    */
-  phoneNumber: string
-
+  bindMobile: boolean | undefined
   /**
-   * 性别
+   * 用户openId
    */
-  gender: boolean
-
+  openId: string | undefined
   /**
-   * 客户头像URL
+   * 客户姓名
    */
-  avatarUrl: string
-
+  customerName: string | undefined
   /**
-   * 是否是活动达人
+   * 电话号码
    */
-  promoter: boolean
-
+  phoneNumber: string | undefined
   /**
-   * 是否查看金额
+   * 客户性别
    */
-  viewAmount: boolean
-
+  gender: boolean | undefined
+  /**
+   * 客户头像
+   */
+  avatarUrl: string | undefined
+  /**
+   * 是否达人
+   */
+  promoter: boolean | undefined
   /**
    * 开启推荐达人
    */
-  enableRecommendExpert: boolean
-
+  enableRecommendExpert: boolean | undefined
   /**
-   * 推荐达人渠道
+   * 达人推荐渠道
    */
-  recommendExpertChannel: number
+  recommendExpertChannel: number | undefined
+  /**
+   * 授权页面
+   */
+  authorizeUrl: string | undefined
 }
 
-export interface IAccountLoginState {
-  /**
-   * 是否登录
-   */
-  readonly isLogin: boolean
-
-  /**
-   * 是否绑定了手机号码
-   */
-  readonly isMobile: boolean
-
-  /**
-   * 是否是活动达人
-   */
-  readonly isPromoter: boolean
+const accountInfoOrigin = {
+  accessToken: undefined,
+  online: undefined,
+  authorized: undefined,
+  bindMobile: undefined,
+  openId: undefined,
+  customerName: undefined,
+  phoneNumber: undefined,
+  gender: undefined,
+  avatarUrl: undefined,
+  promoter: undefined,
+  enableRecommendExpert: undefined,
+  recommendExpertChannel: undefined,
+  authorizeUrl: undefined,
 }
 
 export const useAccountStore = defineStore(
   'account',
   () => {
-    /**
-     * 账户配置信息
-     */
-    const config = reactive<IAccountConfig>({
-      token: null,
-      openId: null,
-      nickName: null,
-      phoneNumber: null,
-      gender: null,
-      avatarUrl: null,
-      promoter: false,
-      viewAmount: true,
-      enableRecommendExpert: false,
-      recommendExpertChannel: null,
-    })
+    const accountInfo = reactive<AccountInfoType>({ ...accountInfoOrigin })
 
     /**
-     * 用户登录
-     * @param code 授权code
-     * @returns
+     * 获取用户信息
      */
-    const signIn = async (code: string): { openId: string; isAuthMobile: boolean } => {
-      const { openId, bindMobile, token } = await wechatAppletSignInAPI(code)
-      // 保存Token令牌和openId
-      config.openId = openId
-      config.token = token
-      setTimeout(() => {
-        getAccountConfig()
-      }, 300)
-      return { openId, isAuthMobile: bindMobile }
+    const getAccountInfo = async () => {
+      const { avatarUrl, customerName, enableRecommendExpert, gender, phoneNumber, promoter, recommendExpertChannel } =
+        await getUserInfoAPI()
+      accountInfo.avatarUrl = avatarUrl
+      accountInfo.customerName = customerName
+      accountInfo.enableRecommendExpert = enableRecommendExpert
+      accountInfo.gender = gender
+      accountInfo.phoneNumber = phoneNumber
+      accountInfo.promoter = promoter
+      accountInfo.recommendExpertChannel = recommendExpertChannel
+      return accountInfo
     }
 
     /**
-     * 授权手机号码
-     * @param code 授权code
+     * 获取用户状态
      */
-    const authMobile = async (code: string): { successful: boolean; msg: string } => {
+    const getAccountState = async () => {
       const {
-        data: { state },
-        msg,
-      } = await wechatAppletBindMobileAPI({ code, openId: config.openId })
-      setTimeout(() => {
-        getAccountConfig()
-      }, 300)
-      return { successful: state, msg }
-    }
-
-    /**
-     * 获取账户配置信息
-     * @returns
-     */
-    const getAccountConfig = async (): IAccountConfig => {
-      const { customerName, phoneNumber, gender, avatarUrl, promoter, enableRecommendExpert, recommendExpertChannel } =
-        await getCustomerInfoAPI()
-      config.nickName = customerName
-      config.phoneNumber = phoneNumber
-      config.avatarUrl = avatarUrl
-      config.gender = gender
-      config.promoter = promoter
-      config.enableRecommendExpert = enableRecommendExpert
-      config.recommendExpertChannel = recommendExpertChannel
-      return config
-    }
-
-    /**
-     * 检查用户登录状态
-     * @returns 登录状态
-     */
-    const checkLoginState = async (): IAccountLoginState => {
-      if (isEmpty(config.token)) {
-        return { isLogin: false, isMobile: false, isPromoter: false }
+        code,
+        data: { authorized, bindMobile, online },
+      } = await getUserState()
+      accountInfo.online = online
+      accountInfo.bindMobile = bindMobile
+      accountInfo.authorized = authorized
+      return {
+        online,
+        authorized,
+        bindMobile,
       }
-      const { online } = await checkOnlineAPI()
-      if (!online) {
-        return { isLogin: false, isMobile: false, isPromoter: false }
-      }
-      return { isLogin: true, isMobile: isNotEmpty(config.phoneNumber), isPromoter: config.promoter }
     }
 
     /**
-     * 用户授权登录
-     * @returns
+     * 登录获取authorized状态
      */
-    const accountAuthorizeLogin = (): Promise<{ openId: string; isAuthMobile: boolean }> => {
-      return new Promise((resolve, reject) => {
+    const signIn = async () => {
+      const res = await new Promise((reslove) => {
         wx.login({
-          async success({ code }) {
-            if (code) {
-              const { openId, isAuthMobile } = await signIn(code)
-              return resolve({ openId, isAuthMobile })
-            } else {
-              return reject({ errCode: -1, errMsg: 'wx.login获取code失败!' })
-            }
-          },
-          fail({ errMsg, errno }) {
-            return reject({ errCode: errno, errMsg })
+          success: async ({ code }) => {
+            const {
+              data: {
+                accessToken,
+                openId,
+                userState: { authorized, online, bindMobile },
+              },
+            } = await signInAPI(code)
+            accountInfo.authorized = authorized
+            accountInfo.online = online
+            accountInfo.bindMobile = bindMobile
+            accountInfo.openId = openId
+            accountInfo.accessToken = accessToken
+            reslove({ online, authorized, bindMobile })
           },
         })
       })
+      return res
     }
 
     /**
-     * 用户退出登录
+     * 获取webview页面
+     */
+    const getAuthUrl = async () => {
+      const {
+        data: { authorizeUrl },
+      } = await authAuthorizeAPI('pageInfo')
+      accountInfo.authorizeUrl = authorizeUrl
+      return {
+        authorizeUrl,
+      }
+    }
+    /**
+     * 退出登录
      */
     const signOut = async () => {
-      const { state } = await wechatAppletSignOutAPI()
-      if (state) {
-        clearConfig()
+      const {
+        code,
+        data: { message, successful },
+      } = signOutAPI()
+      if (successful) {
+        reset()
+        uni.switchTab({ url: '/pages/index/index' })
       }
     }
 
     /**
-     * 设置是否查看金额
-     * @param isView 是否查看
+     * 清除所有accountInfo
      */
-    const setViewAmount = (isView: boolean) => {
-      config.viewAmount = isView
-    }
-
-    /**
-     * 清除配置
-     */
-    const clearConfig = () => {
-      config.token = null
-      config.openId = null
-      config.nickName = null
-      config.phoneNumber = null
-      config.avatarUrl = null
-      config.gender = null
-      config.promoter = false
-      config.viewAmount = true
-      config.enableRecommendExpert = false
-      config.recommendExpertChannel = null
+    const reset = () => {
+      Object.assign(accountInfo, { ...accountInfoOrigin })
     }
 
     return {
-      config,
+      accountInfo,
+      getAccountInfo,
+      getAccountState,
+      getAuthUrl,
       signIn,
-      authMobile,
-      getAccountConfig,
-      checkLoginState,
-      accountAuthorizeLogin,
-      setViewAmount,
-      clearConfig,
+      reset,
       signOut,
     }
   },

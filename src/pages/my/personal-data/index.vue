@@ -5,8 +5,8 @@
         <view class="item-title"> 头像 </view>
         <view class="avatar-box">
           <CustomAvatar
-            :nickName="accountInfo.nickName"
-            :avatarUrl="accountInfo.avatarUrl"
+            :customerName="userInfo.customerName"
+            :avatarUrl="userInfo.avatarUrl"
             @uploaded="avatarUploaded"
           />
         </view>
@@ -15,12 +15,12 @@
         <view class="item-title"> 基本信息 </view>
         <view class="item-box">
           <view> 昵称 </view>
-          <input class="input-box" type="nickname" v-model="accountInfo.nickName" @blur="handleChangeCustomerName" />
+          <input class="input-box" type="nickname" v-model="userInfo.customerName" @blur="handleChangeCustomerName" />
         </view>
         <view class="item-box" @click="showGenderPopop">
           <view> 性别 </view>
           <view class="text-box">
-            {{ handlerGenderText(accountInfo.gender) }}
+            {{ handlerGenderText(userInfo.gender) }}
             <uni-icons type="right" size="15" color="#c0c4cc"></uni-icons>
           </view>
         </view>
@@ -28,7 +28,7 @@
           <view> 手机号码 </view>
           <view class="phone-box">
             <view style="font-size: 28rpx; color: #606266" @click="handleAuthPhoneNumber">{{
-              formatPhoneNumber(accountInfo.phoneNumber)
+              formatPhoneNumber(userInfo.phoneNumber)
             }}</view>
           </view>
         </view>
@@ -40,96 +40,87 @@
     <view class="popup-wrapper">
       <view class="header-box">
         <view class="title">选择性别</view>
-        <image class="close" :src="localImageUrl('images/close.svg')" mode="widthFix" />
+        <image class="close" @click="closeGenderPopup" :src="localImageUrl('images/close.svg')" mode="widthFix" />
       </view>
       <view class="body-box">
         <view class="item-box bottom-solid" @click="changeGender(true)">
           <view class="label"> 男 </view>
-          <image
-            class="selected"
-            v-if="accountInfo.gender"
-            :src="localImageUrl('images/selected.svg')"
-            mode="widthFix"
-          />
+          <image class="selected" v-if="userInfo.gender" :src="localImageUrl('images/selected.svg')" mode="widthFix" />
         </view>
         <view class="item-box" @click="changeGender(false)">
           <view class="label"> 女 </view>
-          <image
-            class="selected"
-            v-if="!accountInfo.gender"
-            :src="localImageUrl('images/selected.svg')"
-            mode="widthFix"
-          />
+          <image class="selected" v-if="!userInfo.gender" :src="localImageUrl('images/selected.svg')" mode="widthFix" />
         </view>
       </view>
     </view>
   </uni-popup>
-  <!--授权手机号码组件-->
-  <CustomAuth
-    ref="customAuthorizeRef"
-    @on-authorized="handleOnAuthorized"
-    @on-cancel-login="handleOnCancelAuth"
-    @on-cancel-authorize="handleOnCancelAuth"
-    @on-authorize-failed="handleOnAuthFailed"
-  />
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { isEmpty, isEquals, localImageUrl } from '@/utils/common'
-import { useAccountStore } from '@/stores'
-import { updateCustomerInfoAPI } from '@/https/customer/index'
+import { isEmpty, localImageUrl } from '@/utils/common'
 import CustomAvatar from '@/components/CustomAvatarUpload/index.vue'
+import { useAccountStore } from '@/stores/index'
+import { updateUserInfoAPI } from '@/https/customer'
 
-const accountStore = useAccountStore()
+const { getAccountInfo, accountInfo } = useAccountStore()
 
 interface IAccountInfo {
   /**
    * 客户名称
    */
-  nickName: string
-
-  /**
-   * 客户头像
-   */
-  avatarUrl: string
-
-  /**
-   * 客户性别
-   */
-  gender: boolean
-
+  customerName: string | undefined
   /**
    * 手机号码
    */
-  phoneNumber: string
+  phoneNumber: string | undefined
+  /**
+   * 性别 true：男 false：女
+   */
+  gender: boolean | undefined
+  /**
+   * 头像
+   */
+  avatarUrl: string | undefined
+  /**
+   * 是否达人
+   */
+  promoter: true | undefined
+  /**
+   * 开启推荐达人
+   */
+  enableRecommendExpert: true | undefined
+  /**
+   * 推荐达人渠道
+   */
+  recommendExpertChannel: number | undefined
 }
-const accountInfo = reactive<IAccountInfo>({})
+const userInfo = reactive<IAccountInfo>({} as IAccountInfo)
 onLoad(() => {
-  const { nickName, avatarUrl, gender, phoneNumber } = accountStore.config
-  accountInfo.nickName = nickName
-  accountInfo.avatarUrl = avatarUrl
-  accountInfo.gender = gender
-  accountInfo.phoneNumber = phoneNumber
+  const { customerName, avatarUrl, gender, phoneNumber } = accountInfo
+  userInfo.customerName = customerName
+  userInfo.avatarUrl = avatarUrl
+  userInfo.gender = gender
+  userInfo.phoneNumber = phoneNumber
 })
 
 /**
  * 头像上传成功
  * @param avatarKey 头像文件Key
  */
-const avatarUploaded = async (avatarKey) => {
+const avatarUploaded = async (avatarKey: any) => {
   try {
     uni.showLoading({ title: '上传头像中....' })
     const {
-      data: { state },
       msg,
-    } = await updateCustomerInfoAPI({ avatarKey })
-    if (!state) {
-      accountInfo.avatarUrl = accountStore.config.avatarUrl
+      data: { successful, message },
+    } = await updateUserInfoAPI({ avatarKey })
+    if (!successful) {
+      userInfo.avatarUrl = accountInfo.avatarUrl
     } else {
-      const { avatarUrl: avatar } = await accountStore.getAccountConfig()
-      accountInfo.avatarUrl = avatar
+      const { avatarUrl: avatar } = await getAccountInfo()
+      userInfo.avatarUrl = avatar
     }
     uni.hideLoading()
     uni.showToast({ title: msg, icon: 'none' })
@@ -142,25 +133,24 @@ const avatarUploaded = async (avatarKey) => {
  * 处理客户昵称变更
  */
 const handleChangeCustomerName = async () => {
-  const { config } = accountStore
-  const { nickName } = accountInfo
-  if (isEmpty(nickName)) {
-    uni.showToast({ title: '昵称不能为空', icon: 'none' })
-    accountInfo.nickName = config.nickName
-    return Promise.resolve()
+  const { customerName } = userInfo
+  try {
+    uni.showLoading({ title: '上传头像中....' })
+    const {
+      msg,
+      data: { successful, message },
+    } = await updateUserInfoAPI({ nickName: customerName })
+    if (!successful) {
+      userInfo.customerName = accountInfo.customerName
+    } else {
+      const { customerName: customer } = await getAccountInfo()
+      userInfo.customerName = customer
+    }
+    uni.hideLoading()
+    uni.showToast({ title: msg, icon: 'none' })
+  } catch (e) {
+    uni.hideLoading()
   }
-  if (isEquals(config.nickName, nickName)) {
-    return Promise.resolve()
-  }
-  const {
-    data: { state },
-    msg,
-  } = await updateCustomerInfoAPI({ nickName })
-  if (!state) {
-    accountInfo.nickName = config.nickName
-  }
-  accountStore.getAccountConfig()
-  uni.showToast({ title: msg, icon: 'none' })
 }
 
 /**
@@ -191,6 +181,8 @@ const showGenderPopop = () => {
  * 关闭性别选择弹窗
  */
 const closeGenderPopup = async () => {
+  console.log(genderPopupRef)
+
   genderPopupRef.value?.close()
 }
 
@@ -199,25 +191,22 @@ const closeGenderPopup = async () => {
  * @param gender 性别
  */
 const changeGender = async (gender: boolean) => {
-  accountInfo.gender = gender
-  const { config } = accountStore
+  userInfo.gender = gender
   if (isEmpty(gender)) {
-    uni.showToast({ title: '请选择性别', icon: 'none' })
-    accountInfo.gender = config.gender
-    return Promise.resolve()
-  }
-  if (isEquals(config.gender, gender)) {
     return Promise.resolve()
   }
   const {
-    data: { state },
     msg,
-  } = await updateCustomerInfoAPI({ gender })
-  if (!state) {
-    accountInfo.gender = config.gender
+    data: { successful, message },
+  } = await updateUserInfoAPI({ gender })
+  if (successful) {
+    userInfo.gender = accountInfo.gender
+    closeGenderPopup()
+  } else {
+    const { gender: gender } = await getAccountInfo()
+    userInfo.gender = gender
   }
-  closeGenderPopup()
-  accountStore.getAccountConfig()
+
   uni.showToast({ title: msg, icon: 'none' })
 }
 
@@ -234,47 +223,9 @@ const formatPhoneNumber = (phoneNumber: string): string => {
 }
 
 /**
- * 自定义授权组件
- */
-const customAuthorizeRef = ref<InstanceType<typeof CustomAuth>>()
-
-/**
  * 处理授权手机号码
  */
-const handleAuthPhoneNumber = () => {
-  const { phoneNumber } = accountInfo
-  if (isEmpty(phoneNumber)) {
-    customAuthorizeRef.value?.showAuthorizePopup()
-  }
-}
-
-/**
- * 处理授权手机号成功回调
- */
-const handleOnAuthorized = async () => {
-  customAuthorizeRef.value?.closePopup()
-  const { getAccountConfig } = accountStore
-  const { nickName, gender, phoneNumber } = await getAccountConfig()
-  accountInfo.nickName = nickName
-  accountInfo.gender = gender
-  accountInfo.phoneNumber = phoneNumber
-}
-
-/**
- * 处理取消事件
- */
-const handleOnCancelAuth = () => {
-  customAuthorizeRef.value?.closePopup()
-  // TODO 弹窗提示处理取消授权
-}
-
-/**
- * 处理授权失败
- */
-const handleOnAuthFailed = () => {
-  customAuthorizeRef.value?.closePopup()
-  // TODO 弹窗提示处理授权失败
-}
+const handleAuthPhoneNumber = () => {}
 </script>
 
 <style scoped lang="scss">

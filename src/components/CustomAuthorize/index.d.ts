@@ -18,9 +18,4 @@ export interface PageViewData {
    * 取消tips文本
    */
   cancelTipsText: string
-
-  /**
-   * 是否是登录操作
-   */
-  isSignIn: boolean
 }

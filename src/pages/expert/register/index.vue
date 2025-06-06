@@ -6,7 +6,7 @@
       </view>
     </div>
     <view class="operate-box" v-if="isShowRegisterBtn">
-      <view class="operate-btn" @click="handleExpertRegister">立即入驻</view>
+      <view class="operate-btn" @click="handleOnAuthorized">立即入驻</view>
     </view>
   </view>
 
@@ -15,27 +15,14 @@
       <view class="btn" @click="handleConfirm">知道了</view>
     </view>
   </uni-popup>
-
-  <CustomAuth
-    ref="customAuthorizeRef"
-    @on-authorized="handleOnAuthorized"
-    @on-cancel-login="hanldeOnClosed"
-    @on-cancel-authorize="hanldeOnClosed"
-    @on-login-failed="hanldeOnClosed"
-    @on-authorize-failed="hanldeOnClosed"
-    @onClosed="hanldeOnClosed"
-  />
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { useAccountStore } from '@/stores'
-import { isNotEmpty, navigateToPage } from '@/utils/common'
+import { isNotEmpty } from '@/utils/common'
 import { ExpertJoinChannelEnums } from '@/types/enums.d'
 import { getExpertApplyJoinBackgroundAPI, applyJoinMpExpertAPI } from '@/https/expert'
-
-const { checkLoginState } = useAccountStore()
 const successPopupRef = ref(null)
 const pageBackgroudImage = ref<string>('')
 
@@ -69,37 +56,15 @@ onLoad(async (options: any) => {
     registerChannel.value = channel
   }
   loadPageBackgound()
-  const { isPromoter } = await checkLoginState()
-  isShowRegisterBtn.value = !isPromoter
+  // const { isPromoter } = await checkLoginState()
+  // isShowRegisterBtn.value = !isPromoter
   wx.hideLoading()
 })
-
-/**
- * 处理入驻流程
- */
-const handleExpertRegister = async () => {
-  const { isLogin, isMobile } = await checkLoginState()
-  if (!isLogin) {
-    customAuthorizeRef.value.showLoginPopup(true)
-    return Promise.resolve()
-  }
-  if (!isMobile) {
-    customAuthorizeRef.value.showAuthorizePopup()
-    return Promise.resolve()
-  }
-  handleOnAuthorized()
-}
-
-/**
- * 自定义授权组件
- */
-const customAuthorizeRef = ref<InstanceType<typeof CustomAuth>>()
 
 /**
  * 授权认证成功
  */
 const handleOnAuthorized = async () => {
-  hanldeOnClosed()
   try {
     uni.showLoading({ title: '入驻信息提交中....' })
     const {
@@ -123,13 +88,6 @@ const handleConfirm = () => {
   uni.switchTab({
     url: '/pages/index/index',
   })
-}
-
-/**
- * 处理授权弹窗关闭
- */
-const hanldeOnClosed = () => {
-  customAuthorizeRef.value.closePopup()
 }
 </script>
 

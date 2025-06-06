@@ -36,10 +36,10 @@ const httpInterceptor = {
       })
       options.data = data
     }
-    const { config } = useAccountStore()
+    const { accountInfo } = useAccountStore()
     // 添加 token 请求头标识
-    if (isNotEmpty(config.token)) {
-      options.header.Authorization = `Bearer ${config.token}`
+    if (isNotEmpty(accountInfo.accessToken)) {
+      options.header.Authorization = `Bearer ${accountInfo.accessToken}`
     }
   },
 }
@@ -65,14 +65,8 @@ export const httpData = <T>(options: UniApp.RequestOptions): T => {
       ...options,
       // 响应成功
       async success(response) {
-        const accountStore = useAccountStore()
         const res: HttpResult<T> = response.data
         const { code, msg, data } = res
-        const outCode = [3003, 3004, 3005, 4004]
-        if (outCode.includes(code)) {
-          accountStore.clearConfig()
-          return reject(res)
-        }
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []
         }
@@ -126,14 +120,8 @@ export const http = <T>(options: UniApp.RequestOptions): HttpResult<T> => {
       ...options,
       // 响应成功
       async success(response) {
-        const accountStore = useAccountStore()
         const res: HttpResult<T> = response.data
         const { code, msg, data } = res
-        const outCode = [3003, 3004, 3005, 4004]
-        if (outCode.includes(code)) {
-          accountStore.clearConfig()
-          return reject(res)
-        }
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []
         }

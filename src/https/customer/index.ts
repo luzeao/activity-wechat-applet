@@ -1,73 +1,61 @@
 import { http, httpData } from '@/https'
 
-import { OperateResult, SetsResult, HttpResult, PaymentRequest } from '@/https/index.d'
+import { OperateResult, SetsResult, HttpResult, PaymentRequest, ExecuteResult, ExecuteState } from '@/https/index.d'
 import {
-  BindMobileRequest,
-  CheckOnlineResultResponse,
-  CustomerInfoResponse,
   CustomerSelectedActivityMerchantRecordResponse,
   CustomerTransactionOrderRecordResponse,
   SearchCustomerTransactionOrderRecordRequest,
-  SignInResponse,
-  UpdateCustomerInfoRequest,
+  AuthorizationUrlVo,
+  UserStateVo,
+  SignInVo,
+  UpdateUserInfoRequest,
+  CustomerInfoVo,
 } from './index.d'
 
 /**
- * 检查客户在线状态
- * @returns 在线状态
+ * 生成授权OAuth2路径
+ * @param state 请求参数
+ * @returns
  */
-export const checkOnlineAPI = (): CheckOnlineResultResponse => {
-  return httpData<CheckOnlineResultResponse>({
-    url: '/api/customer/online/check',
+export const authAuthorizeAPI = (state: string): HttpResult<AuthorizationUrlVo> => {
+  return http<AuthorizationUrlVo>({
+    url: `/api/auth/authorize/url/${state}`,
     method: 'GET',
   })
 }
 
 /**
- * 微信小程序授权登录
+ * 获取当前用户状态
+ * @returns
+ */
+export const getUserState = (): HttpResult<UserStateVo> => {
+  return http<UserStateVo>({
+    url: `/api/auth/user/state`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 小程序授权手机号码
+ * @param code 通过微信小程序bindgetphonenumber获取的code
+ * @returns
+ */
+export const authPhoneNumberAPI = (code: string): HttpResult<UserStateVo> => {
+  return http<UserStateVo>({
+    url: `/api/auth/authorized/phoneNumber/${code}`,
+    method: 'POST',
+  })
+}
+
+/**
+ * 静默登录
  * @param code wx.login接口获得的临时登录凭证
  * @returns
  */
-export const wechatAppletSignInAPI = (code: string): SignInResponse => {
-  return httpData<SignInResponse>({
-    url: '/api/customer/authorized/signIn',
+export const signInAPI = (code: string): HttpResult<SignInVo> => {
+  return http<SignInVo>({
+    url: `/api/auth/silent/signIn/${code}`,
     method: 'POST',
-    data: { code },
-  })
-}
-
-/**
- * 微信小程序绑定手机号码
- * @param data 绑定参数
- * @returns
- */
-export const wechatAppletBindMobileAPI = (data: BindMobileRequest): HttpResult<OperateResult> => {
-  return http<OperateResult>({
-    url: '/api/customer/bind/authorized/phoneNumber',
-    method: 'POST',
-    data,
-  })
-}
-
-/**
- * 微信小程序退出登录
- * @returns
- */
-export const wechatAppletSignOutAPI = (): OperateResult => {
-  return httpData<OperateResult>({
-    url: '/api/customer/signOut',
-    method: 'PUT',
-  })
-}
-
-/**
- * 获取客户基本信息
- * @returns
- */
-export const getCustomerInfoAPI = (): CustomerInfoResponse => {
-  return httpData<CustomerInfoResponse>({
-    url: '/api/customer/info',
-    method: 'GET',
   })
 }
 
@@ -76,11 +64,34 @@ export const getCustomerInfoAPI = (): CustomerInfoResponse => {
  * @param data 请求参数
  * @returns
  */
-export const updateCustomerInfoAPI = (data: UpdateCustomerInfoRequest): HttpResult<OperateResult> => {
-  return http<OperateResult>({
-    url: '/api/customer/info',
+export const updateUserInfoAPI = (data: UpdateUserInfoRequest): HttpResult<ExecuteState> => {
+  return http<ExecuteState>({
+    url: `/api/auth/customer/info`,
     method: 'PUT',
     data,
+  })
+}
+
+/**
+ * 获取当前客户基本信息
+ * @returns
+ */
+export const getUserInfoAPI = (): CustomerInfoVo => {
+  return httpData<CustomerInfoVo>({
+    url: `/api/auth/customer/info`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 退出登录
+ * @param data 请求参数
+ * @returns
+ */
+export const signOutAPI = (): HttpResult<ExecuteState> => {
+  return http<ExecuteState>({
+    url: `/api/auth/signOut`,
+    method: 'PUT',
   })
 }
 

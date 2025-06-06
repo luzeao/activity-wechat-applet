@@ -29,15 +29,17 @@
       }
     },
     {
-      "path": "pages/class-table/index",
+      "path": "pages/webViewLogin/index",
       "style": {
-        "navigationBarTitleText": "课程表"
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
       }
     },
     {
-      "path": "pages/class-table/class-record",
+      "path": "pages/webViewLogin/loginSuccess",
       "style": {
-        "navigationBarTitleText": "上课记录"
+        "navigationBarTitleText": "",
+        "navigationStyle": "custom"
       }
     }
   ],
@@ -117,18 +119,6 @@
       "root": "pages/my",
       "pages": [
         {
-          "path": "group-details/index",
-          "style": {
-            "navigationBarTitleText": "拼团记录"
-          }
-        },
-        {
-          "path": "voting-details/index",
-          "style": {
-            "navigationBarTitleText": "报名记录"
-          }
-        },
-        {
           "path": "winning-details/index",
           "style": {
             "navigationBarTitleText": "中奖记录"
@@ -171,25 +161,6 @@
           "style": {
             "navigationBarTitleText": ""
           }
-        },
-        {
-          "path": "scan-list/index",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
-        {
-          "path": "scan-list/orderConfirm",
-          "style": {
-            "navigationBarTitleText": "",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "scan-list/payStatus",
-          "style": {
-            "navigationBarTitleText": ""
-          }
         }
       ]
     },
@@ -213,74 +184,6 @@
           "path": "activityDetail/components/selectStore/organizationDetail",
           "style": {
             "navigationBarTitleText": ""
-          }
-        },
-        {
-          "path": "enroll/index",
-          "style": {
-            "navigationBarTitleText": "报名活动详情"
-          }
-        },
-        {
-          "path": "enroll/selectOrganization",
-          "style": {
-            "navigationBarTitleText": "商家列表"
-          }
-        },
-        {
-          "path": "enroll/organizationDetail",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
-        {
-          "path": "enroll/successful",
-          "style": {
-            "navigationBarTitleText": "支付成功"
-          }
-        },
-        {
-          "path": "group/index",
-          "style": {
-            "navigationBarTitleText": "拼团活动详情"
-          }
-        },
-        {
-          "path": "prize/index",
-          "style": {
-            "navigationBarTitleText": "活动详情",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "vote/index",
-          "style": {
-            "navigationBarTitleText": "活动详情"
-          }
-        },
-        {
-          "path": "vote/detail",
-          "style": {
-            "navigationBarTitleText": "投票详情"
-          }
-        },
-        {
-          "path": "vote/successful",
-          "style": {
-            "navigationBarTitleText": "投票成功"
-          }
-        },
-        {
-          "path": "orderConfirm/index",
-          "style": {
-            "navigationBarTitleText": "订单确认"
-          }
-        },
-        {
-          "path": "activityPaySuccess/index",
-          "style": {
-            "navigationBarTitleText": "支付结果",
-            "navigationStyle": "custom"
           }
         }
       ]
