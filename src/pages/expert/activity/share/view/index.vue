@@ -55,22 +55,17 @@
 </template>
 
 <script lang="ts" setup>
-import { getExpertShareViewRecordAPI } from '@/https/expert'
+import { getExpertShareViewRecordAPI, getExpertShareViewSummary } from '@/https/expert'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { ExpertShareViewRecordRequest, ExpertShareViewRecordResponse } from '@/https/expert/index.d'
+import {
+  ExpertShareViewRecordRequest,
+  ExpertShareViewRecordResponse,
+  MpPromotionActivityShareSummaryVo,
+} from '@/https/expert/index.d'
 import { debounce, isEmpty, localImageUrl } from '@/utils/common'
 
-interface IShareSummaryItem {
-  shareQuantity: number
-  dealQuantity: number
-  shareRebateAmount: number
-}
-const shareSummaryItem = ref<IShareSummaryItem>({
-  shareQuantity: 0, // 分享次数
-  dealQuantity: 0, //成交次数
-  shareRebateAmount: 0, // 成交金额
-})
+const shareSummaryItem = ref<MpPromotionActivityShareSummaryVo>({} as MpPromotionActivityShareSummaryVo)
 const shareRecordItems = ref<ExpertShareViewRecordResponse[]>([]) // 列表数据
 const finished = ref<boolean>(false) // 是否加载完毕
 // 查询条件
@@ -136,14 +131,22 @@ const getShareRecord = async (flag: boolean = false) => {
   }
 }
 
-onLoad((options: any) => {
-  shareSummaryItem.value = {
-    shareQuantity: options.shareQuantity || 0,
-    dealQuantity: options.dealQuantity || 0,
-    shareRebateAmount: options.shareRebateAmount || 0,
+/**
+ * 获取顶部统计记录
+ */
+const getExpertShareSummary = async () => {
+  try {
+    const res = await getExpertShareViewSummary(searchParams.value.activityId as unknown as string)
+    shareSummaryItem.value = res
+  } catch (err) {
+    console.log(err)
   }
+}
+
+onLoad((options: any) => {
   searchParams.value.activityId = options.activityId!
   getShareRecord(true)
+  getExpertShareSummary()
 })
 </script>
 

@@ -72,7 +72,6 @@ import { navigateToPage, toActivityInfo, localImageUrl } from '@/utils/common'
 import { useLocationStore } from '@/stores'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { getMpActivityRecordAPI } from '@/https/expert'
-import { getActivityShareRecordResultAPI } from '@/https/activity'
 import { onLoad, onPullDownRefresh, onReachBottom, onShow, onShareAppMessage } from '@dcloudio/uni-app'
 import { SearchMpActivityRecordRequest, MpActivityRecordResponse } from '@/https/expert/index.d'
 

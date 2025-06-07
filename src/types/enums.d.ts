@@ -65,6 +65,9 @@ export enum ProjectFileDirectoryEnums {
    * 用户头像
    */
   MpCustomerAvatar = 20000,
+  /**
+   * 达人身份证
+   */
   MpExpertIDCard = 103,
 }
 

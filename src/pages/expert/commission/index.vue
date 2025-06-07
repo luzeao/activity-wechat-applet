@@ -1,5 +1,15 @@
 <template>
   <view class="page-container">
+    <view class="tab-container">
+      <view
+        v-for="(tab, index) in tabs"
+        :key="index"
+        :class="['tab-item', currentTab === index ? 'active' : '']"
+        @tap="switchTab(index)"
+      >
+        {{ tab }}
+      </view>
+    </view>
     <view class="search-wrapper">
       <image :src="localImageUrl('images/searchIndex.svg')" class="icon"></image>
       <input type="text" placeholder="活动名称" confirm-type="search" @input="onKeyInput" />
@@ -60,10 +70,15 @@
 <script setup lang="ts">
 import { computed, ref, reactive } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { isEmpty, formatterAmount, handleFirstCharacter, localImageUrl, debounce } from '@/utils/common'
+import { isEmpty, formatterAmount, localImageUrl, debounce } from '@/utils/common'
 import { getMpExpertCommissionRecordAPI } from '@/https/expert'
 import { SearchMpExpertCommissionRecordRequest, MpExpertCommissionRecordResponse } from '@/https/expert/index.d'
 
+const verifiedMap = {
+  0: null,
+  1: false,
+  2: true,
+}
 const emptyText = ref<string>('暂无分佣记录~')
 /**
  * 记录查询条件
@@ -72,7 +87,12 @@ const recordQuery = reactive<SearchMpExpertCommissionRecordRequest>({
   pageIndex: 0,
   pageSize: 10,
   keyword: '',
+  verified: null,
 })
+
+// 状态定义
+const currentTab = ref(0)
+const tabs = ['全部', '待提现', '可提现']
 
 /**
  * 记录数据
@@ -95,6 +115,16 @@ const onKeyInput = (e: any) => {
   if (recordQuery.keyword === e.detail.value) return
   recordQuery.keyword = e.detail.value
   newFunc()
+}
+
+/**
+ * tab切换
+ * @param index
+ */
+const switchTab = (index: any) => {
+  currentTab.value = index
+  recordQuery.verified = verifiedMap[currentTab.value]
+  loadExpertCommissionRecord(true)
 }
 
 /**
@@ -168,6 +198,36 @@ view {
   height: 100vh;
   background-color: #f8f7fa;
   overflow-y: auto;
+  .tab-container {
+    width: 100vw;
+    display: flex;
+    height: 88rpx;
+    background: #fff;
+    padding: 20rpx 0;
+
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      font-size: 28rpx;
+      color: #333;
+      position: relative;
+
+      &.active {
+        color: #8b6ef9;
+
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -20rpx;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 40rpx;
+          height: 4rpx;
+          background: #8b6ef9;
+        }
+      }
+    }
+  }
   .search-wrapper {
     background-color: #fff;
     width: 95%;

@@ -17,6 +17,7 @@ import {
   MpExpertCommissionRecordResponse,
   MpExpertDailyRewardItemResponse,
   MpExpertWalletInfoResponse,
+  MpPromotionActivityShareSummaryVo,
   SearchMpActivityRecordRequest,
   SearchMpExpertCommissionRecordRequest,
 } from './index.d'
@@ -27,7 +28,7 @@ import {
  */
 export const getExpertApplyJoinBackgroundAPI = (): ExecuteResult<string> => {
   return httpData<ExecuteResult<string>>({
-    url: '/api/expert/apply/join/background',
+    url: '/api/promoter/apply/join/background',
     method: 'GET',
   })
 }
@@ -39,7 +40,7 @@ export const getExpertApplyJoinBackgroundAPI = (): ExecuteResult<string> => {
  */
 export const applyJoinMpExpertAPI = (data: ApplyJoinMpExpertRequest): HttpResult<OperateResult> => {
   return http<HttpResult<OperateResult>>({
-    url: '/api/expert/apply/join/mp/expert',
+    url: '/api/promoter/apply/join/promoter',
     method: 'POST',
     data,
   })
@@ -52,7 +53,7 @@ export const applyJoinMpExpertAPI = (data: ApplyJoinMpExpertRequest): HttpResult
  */
 export const getMpActivityRecordAPI = (data: SearchMpActivityRecordRequest): SetsResult<MpActivityRecordResponse> => {
   return httpData<SetsResult<MpActivityRecordResponse>>({
-    url: '/api/expert/rebate/activity/records',
+    url: '/api/promoter/activity/records',
     method: 'GET',
     data,
   })
@@ -67,21 +68,9 @@ export const getShareMpActivityRecordAPI = (
   data: SearchMpActivityRecordRequest,
 ): SetsResult<MpActivityRecordResponse> => {
   return httpData<SetsResult<MpActivityRecordResponse>>({
-    url: '/api/expert/share/rebate/activity/records',
+    url: '/api/promoter/share/activity/records',
     method: 'GET',
     data,
-  })
-}
-
-/**
- * 获取平台分销活动分享记录
- * @param activityId 活动编号
- * @returns
- */
-export const getMpActivityShareRecordAPI = (activityId: number): SetsResult<MpActivityShareRecordResponse> => {
-  return httpData<SetsResult<MpActivityShareRecordResponse>>({
-    url: `/api/expert/rebate/activity/share/records/${activityId}`,
-    method: 'GET',
   })
 }
 
@@ -91,7 +80,7 @@ export const getMpActivityShareRecordAPI = (activityId: number): SetsResult<MpAc
  */
 export const getMpExpertWalletInfoAPI = (): MpExpertWalletInfoResponse => {
   return httpData<MpExpertWalletInfoResponse>({
-    url: '/api/expert/wallet/info',
+    url: '/api/promoter/wallet/info',
     method: 'GET',
   })
 }
@@ -103,7 +92,7 @@ export const getMpExpertWalletInfoAPI = (): MpExpertWalletInfoResponse => {
  */
 export const getMpExpertDailyRewardRecordAPI = (days?: number): SetsResult<MpExpertDailyRewardItemResponse> => {
   return httpData<SetsResult<MpExpertDailyRewardItemResponse>>({
-    url: '/api/expert/daily/reward/records',
+    url: '/api/promoter/daily/reward/records',
     method: 'GET',
     data: { days },
   })
@@ -118,21 +107,8 @@ export const getMpExpertCommissionRecordAPI = (
   data: SearchMpExpertCommissionRecordRequest,
 ): SetsResult<MpExpertCommissionRecordResponse> => {
   return httpData<SetsResult<MpExpertCommissionRecordResponse>>({
-    url: '/api/expert/recommended/order/records',
+    url: '/api/promoter/recommended/order/records',
     method: 'GET',
-    data,
-  })
-}
-
-/**
- * 达人信息实名操作
- * @param data 请求参数
- * @returns
- */
-export const expertFullNameAPI = (data: ExpertFullNameRequest): HttpResult<OperateResult> => {
-  return http<HttpResult<OperateResult>>({
-    url: '/api/expert/fullName',
-    method: 'PUT',
     data,
   })
 }
@@ -146,7 +122,7 @@ export const applyWalletWithdrawRewardAPI = (
   data: ApplyWalletWithdrawRewardRequest,
 ): MerchantTransferResultResponse => {
   return httpData<MerchantTransferResultResponse>({
-    url: '/api/expert/apply/wallet/extract',
+    url: '/api/promoter/apply/wallet/extract',
     method: 'POST',
     data,
   })
@@ -159,7 +135,7 @@ export const applyWalletWithdrawRewardAPI = (
  */
 export const getExpertRewardSettlementRecordAPI = (data: Paging): SetsResult<ExpertRewardSettlementRecordResponse> => {
   return httpData<SetsResult<ExpertRewardSettlementRecordResponse>>({
-    url: '/api/expert/settlement/records',
+    url: '/api/promoter/settlement/records',
     method: 'GET',
     data,
   })
@@ -172,7 +148,7 @@ export const getExpertRewardSettlementRecordAPI = (data: Paging): SetsResult<Exp
  */
 export const confirmRewardSettlementReceiveAPI = (recordId: number): MerchantTransferResultResponse => {
   return httpData<MerchantTransferResultResponse>({
-    url: `/api/expert/confirm/receive/${recordId}`,
+    url: `/api/promoter/confirm/receive/${recordId}`,
     method: 'POST',
   })
 }
@@ -184,7 +160,7 @@ export const confirmRewardSettlementReceiveAPI = (recordId: number): MerchantTra
  */
 export const cancelRewardSettlementReceiveAPI = (recordId: number): HttpResult<OperateResult> => {
   return http<HttpResult<OperateResult>>({
-    url: `/api/expert/cancel/receive/${recordId}`,
+    url: `/api/promoter/cancel/receive/${recordId}`,
     method: 'POST',
   })
 }
@@ -198,9 +174,21 @@ export const getExpertShareViewRecordAPI = (
   data: ExpertShareViewRecordRequest,
 ): SetsResult<ExpertShareViewRecordResponse> => {
   return httpData<SetsResult<ExpertShareViewRecordResponse>>({
-    url: '/api/expert/rebate/activity/share/records',
+    url: '/api/promoter/activity/share/records',
     method: 'GET',
     data,
+  })
+}
+
+/**
+ * 获取平台推广活动分享统计概述信息
+ * @param activityId 活动id
+ * @returns
+ */
+export const getExpertShareViewSummary = (activityId: string): MpPromotionActivityShareSummaryVo => {
+  return httpData<MpPromotionActivityShareSummaryVo>({
+    url: `/api/promoter/share/activity/summary/${activityId}`,
+    method: 'GET',
   })
 }
 
@@ -211,7 +199,7 @@ export const getExpertShareViewRecordAPI = (
  */
 export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardFaceIdentifyResponse => {
   return httpData<expertIdCardFaceIdentifyResponse>({
-    url: '/api/expert/id/card/face/identify',
+    url: '/api/promoter/id/card/face/identify',
     method: 'POST',
     data,
   })
@@ -224,7 +212,7 @@ export const expertIdCardFaceIdentifyAPI = (data: expertIdCardIdentifyRequest): 
  */
 export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest): expertIdCardBadgeIdentifyResponse => {
   return httpData<expertIdCardBadgeIdentifyResponse>({
-    url: '/api/expert/id/card/badge/identify',
+    url: '/api/promoter/id/card/badge/identify',
     method: 'POST',
     data,
   })
@@ -237,7 +225,7 @@ export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest):
  */
 export const expertIdCardCertifiedAPI = (data: expertIdCardCertifiedRequest): HttpResult<OperateResult> => {
   return http<HttpResult<OperateResult>>({
-    url: '/api/expert/id/card/certified',
+    url: '/api/promoter/id/card/certified',
     method: 'POST',
     data,
   })

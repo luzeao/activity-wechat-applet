@@ -33,6 +33,11 @@
             <view class="label">已提现金额(元)</view>
             <view class="value">{{ walletInfo.extractedAmount }}</view>
           </view>
+          <view class="split-line"></view>
+          <view class="withdrawn item">
+            <view class="label">待提现金额(元)</view>
+            <view class="value">{{ walletInfo.pendingAmount }}</view>
+          </view>
         </view>
         <view class="record-btn">
           <view class="btn" @click="navigateToPage('/pages/expert/commission/index')"> 分佣记录 </view>
@@ -118,12 +123,13 @@ const toggleViewAmount = () => {
 const isLoading = ref<boolean>(false)
 const _walletInfo = ref<MpExpertWalletInfoResponse>({} as MpExpertWalletInfoResponse)
 const walletInfo = computed((): MpExpertWalletInfoResponse => {
-  const { usableAmount, yesterdayAmount, extractedAmount } = _walletInfo.value
+  const { usableAmount, yesterdayAmount, extractedAmount, pendingAmount } = _walletInfo.value
   if (isViewAmount.value) {
     return {
       usableAmount: `¥${formatterAmount(usableAmount)}` as unknown as number,
       yesterdayAmount: `+¥${formatterAmount(yesterdayAmount)}` as unknown as number,
       extractedAmount: `¥${formatterAmount(extractedAmount)}` as unknown as number,
+      pendingAmount: `¥${formatterAmount(pendingAmount)}` as unknown as number,
       fullName: _walletInfo.value.fullName,
       idCardVerifyStateCode: _walletInfo.value.idCardVerifyStateCode,
       idCardVerifyStateDesc: _walletInfo.value.idCardVerifyStateDesc,
@@ -131,8 +137,9 @@ const walletInfo = computed((): MpExpertWalletInfoResponse => {
   } else {
     return {
       usableAmount: '********' as unknown as number,
-      yesterdayAmount: '****' as unknown as number,
-      extractedAmount: '****' as unknown as number,
+      yesterdayAmount: '********' as unknown as number,
+      extractedAmount: '********' as unknown as number,
+      pendingAmount: '********' as unknown as number,
       fullName: _walletInfo.value.fullName,
       idCardVerifyStateCode: _walletInfo.value.idCardVerifyStateCode,
       idCardVerifyStateDesc: _walletInfo.value.idCardVerifyStateDesc,

@@ -8,7 +8,7 @@ import { HomeBannerRecordRequest, HomeBannerRecordResponse } from './index.d'
  */
 export const getHomeBannerRecordAPI = (data: HomeBannerRecordRequest): SetsResult<HomeBannerRecordResponse> => {
   return httpData<SetsResult<HomeBannerRecordResponse>>({
-    url: '/api/home/banner/records',
+    url: '/api/component/banner/records',
     method: 'GET',
     data,
   })

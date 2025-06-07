@@ -128,27 +128,31 @@ export interface MpExpertWalletInfoResponse {
   /**
    * 已提现金额
    */
-  extractedAmount: number
+  extractedAmount?: number
   /**
-   * 实名名称
+   * 实名账户
    */
-  fullName: string
+  fullName?: string
   /**
-   * 实名状态Code
+   * 达人身份认证状态码
    */
-  idCardVerifyStateCode: number
+  idCardVerifyStateCode?: number
   /**
-   * 实名状态描述
+   * 达人身份认证状态说明
    */
-  idCardVerifyStateDesc: string
+  idCardVerifyStateDesc?: string
   /**
-   * 可用金额
+   * 待提现余额
    */
-  usableAmount: number
+  pendingAmount?: number
   /**
-   * 昨日佣金金额
+   * 可提现余额
    */
-  yesterdayAmount: number
+  usableAmount?: number
+  /**
+   * 昨日回报
+   */
+  yesterdayAmount?: number
 }
 
 /**
@@ -169,7 +173,12 @@ export interface MpExpertDailyRewardItemResponse {
 /**
  * 查询达人分佣记录请求参数
  */
-export interface SearchMpExpertCommissionRecordRequest extends Paging {}
+export interface SearchMpExpertCommissionRecordRequest extends Paging {
+  /**
+   * 是否核销
+   */
+  verified: boolean | null
+}
 
 /**
  * 达人分佣记录
@@ -447,4 +456,22 @@ export interface expertIdCardCertifiedRequest {
    * 有效期结束时间
    */
   validToDate: string
+}
+
+/**
+ * 平台推广活动分享统计概述信息
+ */
+export interface MpPromotionActivityShareSummaryVo {
+  /**
+   * 成交次数
+   */
+  dealQuantity?: number
+  /**
+   * 分享次数
+   */
+  shareQuantity?: number
+  /**
+   * 分享佣金
+   */
+  shareRebateAmount?: number
 }

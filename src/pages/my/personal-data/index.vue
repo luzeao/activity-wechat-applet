@@ -200,7 +200,6 @@ const changeGender = async (gender: boolean) => {
     data: { successful, message },
   } = await updateUserInfoAPI({ gender })
   if (successful) {
-    userInfo.gender = accountInfo.gender
     closeGenderPopup()
   } else {
     const { gender: gender } = await getAccountInfo()
