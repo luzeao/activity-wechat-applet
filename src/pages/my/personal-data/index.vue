@@ -181,8 +181,6 @@ const showGenderPopop = () => {
  * 关闭性别选择弹窗
  */
 const closeGenderPopup = async () => {
-  console.log(genderPopupRef)
-
   genderPopupRef.value?.close()
 }
 

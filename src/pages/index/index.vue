@@ -45,10 +45,9 @@
       </view>
     </view>
 
-    <view class="cityActive"> 当前城市 </view>
     <view :class="listMode === 'list' ? 'list' : 'masonry'" v-if="recordItems.length && recordItems.length > 0">
       <template v-for="item in listMode === 'list' ? recordItems : masonryRecordList" :key="item.activityId">
-        <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
+        <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityId)">
           <view class="group-left">
             <view style="width: 100%; height: 100%" v-if="item.activityCoverPictureUrl">
               <Limage :src="item.activityCoverPictureUrl" class="img"></Limage>
@@ -60,28 +59,28 @@
             </view>
           </view>
           <view class="info">
-            <view class="title">{{ item.activityTitle }}</view>
+            <view class="title">
+              <image src="@/assets/index/plantActivity.png" v-if="item.plantform" />
+              <image src="@/assets/index/storeActivity.png" v-else />
+              {{ item.activityTitle }}
+            </view>
             <view class="tagGroup">
               <view class="tagItem" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
             </view>
+            <view class="address">
+              {{ item.storeName }}
+            </view>
             <view class="priceAndAddress">
               <view class="price">
+                <view class="distance">{{ item.distance }}</view>
                 <view class="new">
-                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+                  {{ '￥' + item.activityPrice }}
                 </view>
-                <view class="old">
-                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
-                </view>
-              </view>
-
-              <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
-                <view>{{ item.distance }}</view>
-                <view>{{ item.storeName }}</view>
               </view>
             </view>
           </view>
         </view>
-        <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
+        <view v-else class="masonry-item" @click="onClick(item.activityId)">
           <view v-if="item.activityCoverPictureUrl" class="storeImg">
             <Limage :src="item.activityCoverPictureUrl"></Limage>
           </view>
@@ -90,107 +89,37 @@
             <view class="queshengText">暂无活动图</view>
           </view>
           <view class="title">
-            {{ item.activityTitle }}
+            <image src="@/assets/index/plantActivity.png" v-if="item.plantform" />
+            <image src="@/assets/index/storeActivity.png" v-else />
+            <text>{{
+              item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle
+            }}</text>
           </view>
-          <view class="tags" v-if="item.activityTags">
-            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
-          </view>
+
           <view class="price">
             <view class="new">
-              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
+              {{ '￥' + item.activityPrice }}
             </view>
-            <view class="old">
-              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
+            <view class="distance">
+              {{ item.distance }}
             </view>
           </view>
           <view class="address">
             <view class="text">{{ item.storeName }}</view>
-            <view class="distance">
-              {{ item.distance }}
-            </view>
+          </view>
+          <view class="tags" v-if="item.activityTags">
+            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
           </view>
         </view>
       </template>
     </view>
     <view class="cityEmpty" v-else>
       <image :src="localImageUrl('my/group-active-empty.png')" style="width: 106rpx; height: 82rpx" />
-      <view style="margin-top: 8rpx">您的城市暂时无活动，敬请期待</view>
-    </view>
-
-    <view class="cityActive" v-if="recordItems.length <= 0"> 推荐活动 </view>
-    <view
-      :class="listMode === 'list' ? 'list' : 'masonry'"
-      v-if="recommendList.length && recommendList.length > 0 && recordItems.length <= 0"
-    >
-      <template v-for="item in listMode === 'list' ? recommendList : masonryRecommendList" :key="item.activityId">
-        <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityTypeCode, item.activityId)">
-          <view class="group-left">
-            <view style="width: 100%; height: 100%" v-if="item.activityCoverPictureUrl" class="img">
-              <Limage :src="item.activityCoverPictureUrl"></Limage>
-            </view>
-            <view v-else class="quesheng">
-              <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
-              <view class="queshengText">暂无活动图</view>
-            </view>
-          </view>
-          <view class="info">
-            <view class="title">{{ item.activityTitle }}</view>
-            <view class="tagGroup">
-              <view class="tagItem" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
-            </view>
-            <view class="priceAndAddress">
-              <view class="price">
-                <view class="new">
-                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
-                </view>
-                <view class="old">
-                  {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
-                </view>
-              </view>
-
-              <view class="address" style="font-size: 10px; text-align: right; color: #5c5869; font-weight: 400">
-                <view>{{ item.distance }}</view>
-                <view>{{ item.storeName }}</view>
-              </view>
-            </view>
-          </view>
-        </view>
-        <view v-else class="masonry-item" @click="onClick(item.activityTypeCode, item.activityId)">
-          <view class="storeImg" v-if="item.activityCoverPictureUrl">
-            <Limage :src="item.activityCoverPictureUrl"></Limage>
-          </view>
-          <view v-else class="quesheng">
-            <image :src="localImageUrl('images/activequesheng.png')" class="activequesheng" />
-            <view class="queshengText">暂无活动图</view>
-          </view>
-
-          <view class="title">
-            {{ item.activityTitle }}
-          </view>
-          <view class="tags" v-if="item.activityTags">
-            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
-          </view>
-          <view class="price">
-            <view class="new">
-              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.activityPrice : '' }}
-            </view>
-            <view class="old">
-              {{ item.activityTypeCode != 3 && item.activityTypeCode != 4 ? '￥' + item.originalPrice : '' }}
-            </view>
-          </view>
-          <view class="address">
-            <view class="text">{{ item.storeName }}</view>
-            <view class="distance">
-              {{ item.distance }}
-            </view>
-          </view>
-        </view>
-      </template>
+      <view style="margin-top: 8rpx">还没有活动~</view>
     </view>
 
     <view style="text-align: center; padding: 8px; width: 100%" v-if="isLoad">已加载全部内容</view>
   </view>
-  <!-- <Loading :loading="isLoading" /> -->
 </template>
 
 <script setup lang="ts">
@@ -200,61 +129,90 @@ import { useLocationStore } from '@/stores'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
 import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
 import { debounce, localImageUrl } from '@/utils/common'
-const navBarHeight = ref(0)
-const swiperCurrentIndex = ref(0)
-const recommendList = ref<any>([]) //推荐活动列表
-const listMode = ref('masonry')
-const bannerList = ref<any[]>([])
-const masonryRecordList = ref<any[]>([]) // 城市活动瀑布流列表
-const masonryRecommendList = ref<any[]>([]) // 推荐活动瀑布流列表
+import { AgencyActivityRecordResponse } from '@/https/activity/index.d'
+
 const { getLocation, userLocation } = useLocationStore()
-const changIndex = (e: any) => {
-  swiperCurrentIndex.value = e.detail.current
-}
-
-const onClickCity = () => {
-  uni.navigateTo({
-    url: '/pages/index/city-select',
-  })
-}
-const onClick = (type: number, activityId: string) => {
-  switch (type) {
-    case 1:
-      // 拼团
-      uni.navigateTo({ url: `/pages/activity/group/index?activityId=${activityId}` })
-      break
-    case 2:
-      // 报名
-      uni.navigateTo({ url: `/pages/activity/enroll/index?activityId=${activityId}` })
-      break
-    case 3:
-      // 抽奖
-      uni.navigateTo({
-        url: `/pages/activity/prize/index?activityId=${activityId}`,
-      })
-      break
-    case 4:
-      // 投票
-      uni.navigateTo({ url: `/pages/activity/vote/index?activityId=${activityId}` })
-      break
-    default:
-      break
-  }
-}
-
-const keyword = ref('')
-const recordItems = ref<any[]>([]) // 活动列表
-const currentCityId = ref<number>(userLocation.cityId as number)
-const pageIndex = ref(1)
-const pageSize = ref(16)
-const isLoad = ref(false)
-const currentName = ref<any>('')
-const isRecommend = ref(false)
+const navBarHeight = ref(0) // 导航栏高度
+const swiperCurrentIndex = ref(0) // 轮播图当前索引
+const listMode = ref('masonry') // 列表模式
+const bannerList = ref<any[]>([]) // 轮播图列表
+const masonryRecordList = ref<AgencyActivityRecordResponse[]>([
+  {
+    activityId: 1,
+    activityTitle: '活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题',
+    activityDateTime: '2021-01-01',
+    activityAddress: '活动地址',
+    activityTypeCode: 1,
+    activityTypeDesc: '活动类型',
+    activityCoverPictureUrl: '活动封面图',
+    activityTags: ['活动标签1', '活动标签2'],
+    agencyName: '机构名称',
+    storeName: '店铺名称',
+    activityPrice: 100,
+    originalPrice: 100,
+    distance: '100m',
+  },
+]) // 城市活动瀑布流列表
+const keyword = ref('') // 搜索关键字
+const recordItems = ref<AgencyActivityRecordResponse[]>([
+  {
+    activityId: 1,
+    activityTitle:
+      '活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题',
+    activityDateTime: '2021-01-01',
+    activityAddress: '活动地址',
+    activityTypeCode: 1,
+    activityTypeDesc: '活动类型',
+    activityCoverPictureUrl: '活动封面图',
+    activityTags: ['活动标签1', '活动标签2'],
+    agencyName: '机构名称',
+    storeName: '店铺名称',
+    activityPrice: 100,
+    originalPrice: 100,
+    distance: '100m',
+  },
+]) // 活动列表
+const currentCityId = ref<number>(userLocation.cityId as number) // 当前城市id
+const pageIndex = ref(1) // 当前页码
+const pageSize = ref(16) // 每页条数
+const isLoad = ref(false) // 是否加载完成
+const currentName = ref<any>('') // 当前城市名称
 const Fixedparameters = reactive<{ lng: number; lat: number }>({
   lng: userLocation.longitude as number,
   lat: userLocation.latitude as number,
 })
 
+/**
+ * 轮播图切换
+ * @param e 事件
+ */
+const changIndex = (e: any) => {
+  swiperCurrentIndex.value = e.detail.current
+}
+
+/**
+ * 点击城市
+ */
+const onClickCity = () => {
+  uni.navigateTo({
+    url: '/pages/index/city-select',
+  })
+}
+
+/**
+ * 点击活动
+ * @param activityId 活动id
+ */
+const onClick = (activityId: number) => {
+  uni.navigateTo({
+    url: `/pages/activityDetail/index?activityId=${activityId}`,
+  })
+}
+
+/**
+ * 获取活动列表
+ * @param flag 是否刷新
+ */
 const getRecordItems = async (flag = false) => {
   // isLoading.value = true
   // TODO:后期更换为自定义loading
@@ -265,7 +223,6 @@ const getRecordItems = async (flag = false) => {
     recordItems.value = []
     masonryRecordList.value = []
   }
-  isRecommend.value = false
   isLoad.value = false
   const { items, total, finished } = await getAgencyActivityRecordAPI({
     ...Fixedparameters,
@@ -276,9 +233,7 @@ const getRecordItems = async (flag = false) => {
   })
   uni.hideLoading()
   if (total <= 0) {
-    isRecommend.value = true
     isLoad.value = false
-    getRecommendList(true)
   } else {
     recordItems.value.push(...items)
     if (listMode.value === 'masonry') {
@@ -288,37 +243,33 @@ const getRecordItems = async (flag = false) => {
   }
 }
 
-const getRecommendList = async (flag = false) => {
-  uni.showLoading()
-  if (flag) {
-    pageIndex.value = 1
-    recommendList.value = []
-    masonryRecommendList.value = []
-    isLoad.value = false
-  }
-  const { items, finished } = await getRecommendActivityRecordAPI({
-    pageIndex: pageIndex.value,
-    pageSize: pageSize.value,
-  })
-  uni.hideLoading()
-  recommendList.value.push(...items)
-  if (listMode.value === 'masonry') {
-    masonryRecommendList.value = handleArr(recommendList.value)
-  }
-  isLoad.value = finished
-}
-// 使用防抖方法，返回一个新的防抖函数
+/**
+ * 防抖
+ */
 const newFunc = debounce(() => getRecordItems(true), 200)
+
+/**
+ * 输入框输入
+ * @param e 事件
+ */
 const onKeyInput = (e: any) => {
   if (keyword.value === e.detail.value) return
   keyword.value = e.detail.value
   newFunc()
 }
 
+/**
+ * 获取轮播图
+ */
 const getBanner = async () => {
   const { items } = await getHomeBannerRecordAPI({ cityId: currentCityId.value })
   bannerList.value = items
 }
+
+/**
+ * 跳转页面
+ * @param item 活动
+ */
 const nextPage = (item: any) => {
   if (item.isJump) {
     uni.navigateTo({
@@ -327,6 +278,11 @@ const nextPage = (item: any) => {
   }
 }
 
+/**
+ * 处理数组
+ * @param arr 数组
+ * @returns 处理后的数组
+ */
 const handleArr = (arr: any) => {
   const newArr: any = []
   arr.forEach((item: any, index: number) => {
@@ -343,26 +299,28 @@ const handleArr = (arr: any) => {
   return newArr
 }
 
+/**
+ * 触底
+ */
 onReachBottom(() => {
-  if (isRecommend.value) {
-    if (!isLoad.value) {
-      pageIndex.value++
-      getRecommendList()
-    }
-  } else if (!isRecommend.value) {
-    if (!isLoad.value) {
-      pageIndex.value++
-      getRecordItems()
-    }
+  if (!isLoad.value) {
+    pageIndex.value++
+    getRecordItems()
   }
 })
 
+/**
+ * 分享
+ */
 const shareData = reactive({
   title: '',
   path: '/pages/index/index',
   imageUrl: '',
 })
 
+/**
+ * 分享
+ */
 onShareAppMessage((res: any) => {
   return {
     title: shareData.title,
@@ -370,6 +328,10 @@ onShareAppMessage((res: any) => {
     imageUrl: shareData.imageUrl,
   }
 })
+
+/**
+ * 分享朋友圈
+ */
 onShareTimeline(() => {
   return {
     title: shareData.title,
@@ -377,17 +339,21 @@ onShareTimeline(() => {
     imageUrl: shareData.imageUrl || '',
   }
 })
+
+/**
+ * 下拉刷新
+ */
 onPullDownRefresh(() => {
   getBanner()
-  if (isRecommend.value) {
-    getRecommendList(true)
-  } else {
-    getRecordItems(true)
-  }
+  getRecordItems(true)
   setTimeout(() => {
     uni.stopPullDownRefresh()
   }, 500)
 })
+
+/**
+ * 显示
+ */
 onShow(async () => {
   const { longitude, latitude, cityId, cityName } = await getLocation()
 
@@ -395,8 +361,8 @@ onShow(async () => {
   Fixedparameters.lng = longitude as number
   Fixedparameters.lat = latitude as number
   currentCityId.value = cityId as number
-  getRecordItems(true)
-  getBanner()
+  // getRecordItems(true)
+  // getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
 })
 </script>
@@ -510,6 +476,7 @@ onShow(async () => {
     align-items: center;
     font-size: 16rpx;
     color: #4d4b53;
+    margin-top: 50rpx;
   }
 
   .list {
@@ -528,8 +495,8 @@ onShow(async () => {
       .group-left {
         background-color: #f9f5ff;
         border-radius: 8rpx;
-        width: 232rpx;
-        height: 174rpx;
+        width: 239rpx;
+        height: 235rpx;
         flex-shrink: 0;
 
         .img {
@@ -562,18 +529,25 @@ onShow(async () => {
         justify-content: space-between;
 
         .title {
-          font-size: 28rpx;
+          width: 100%;
+          font-weight: bold;
+          font-size: 32rpx;
           color: #0d0919;
           display: -webkit-box;
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 2;
           overflow: hidden;
           text-overflow: ellipsis;
-          width: 100%;
+
+          image {
+            width: 119rpx;
+            height: 36rpx;
+            float: left;
+            margin-right: 5rpx;
+          }
         }
 
         .tagGroup {
-          padding: 20rpx 0;
           display: flex;
           flex-wrap: wrap;
           gap: 8rpx;
@@ -587,46 +561,39 @@ onShow(async () => {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            font-size: 20rpx;
+            font-size: 24rpx;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 14rpx;
+            border-radius: 4rpx;
             height: 36rpx;
           }
         }
 
         .priceAndAddress {
           width: 100%;
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
 
           .price {
             display: flex;
             align-items: flex-end;
-            gap: 11rpx;
+            justify-content: space-between;
 
             .new {
               color: #8041e6;
               font-size: 36rpx;
               line-height: 1;
             }
-
-            .old {
-              font-size: 20rpx;
-              color: #ff5858;
-              line-height: 1;
-              text-decoration: line-through;
-              margin-bottom: 6rpx;
+            .distance {
+              font-size: 28rpx;
+              color: #928f94;
             }
           }
 
           .address {
             display: flex;
             flex-direction: column;
-            font-size: 20rpx;
-            color: #928f94;
+            font-size: 24rpx;
+            color: #0d0919;
           }
         }
       }
@@ -634,20 +601,21 @@ onShow(async () => {
   }
   .masonry {
     column-count: 2;
-    column-gap: 20rpx;
+    column-gap: 19rpx;
 
     .masonry-item {
+      width: 345rpx;
       margin-bottom: 20rpx;
       background-color: #fff;
       border-radius: 16rpx;
-      padding: 20rpx;
       break-inside: avoid; /* 防止内容跨列 */
       clear: both; /* 防止内容跨列 */
       vertical-align: top; /* 顶部对齐 */
+
       .storeImg {
-        width: 306rpx;
-        height: 228rpx;
-        border-radius: 8rpx;
+        width: 100%;
+        height: 345rpx;
+        border-radius: 16rpx;
         overflow: hidden;
         image {
           width: 100%;
@@ -655,8 +623,8 @@ onShow(async () => {
         }
       }
       .quesheng {
-        width: 306rpx;
-        height: 228rpx;
+        width: 100%;
+        height: 345rpx;
         border-radius: 8rpx;
         background-color: #f9f5ff;
         display: flex;
@@ -674,15 +642,22 @@ onShow(async () => {
         }
       }
       .title {
-        font-size: 28rpx;
-        font-weight: 500;
+        padding: 0 10rpx;
+        width: 100%;
+        font-weight: bold;
+        font-size: 32rpx;
         color: #0d0919;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
         overflow: hidden;
         text-overflow: ellipsis;
-        margin-top: 8rpx;
+        box-sizing: border-box;
+        margin-top: 10rpx;
+
+        image {
+          width: 119rpx;
+          height: 36rpx;
+          float: left;
+          margin-right: 5rpx;
+        }
       }
       .tags {
         width: 100%;
@@ -690,43 +665,41 @@ onShow(async () => {
         flex-wrap: wrap;
         gap: 4rpx;
         margin-top: 8rpx;
-        margin-bottom: 8rpx;
+        padding: 0 10rpx 10rpx 10rpx;
         .tag {
           height: 28rpx;
           padding: 3rpx 12rpx;
-          font-size: 16rpx;
+          font-size: 24rpx;
           color: #4cabfe;
           background-color: #f6fbff;
-          border-radius: 20rpx;
+          border-radius: 4rpx;
           line-height: 22rpx;
         }
       }
       .price {
         display: flex;
         align-items: flex-end;
-        gap: 7rpx;
+        justify-content: space-between;
         margin-top: 8rpx;
         margin-bottom: 8rpx;
+        padding: 0 10rpx;
         .new {
           font-size: 36rpx;
           color: #8041e6;
         }
-        .old {
-          font-size: 24rpx;
-          color: #ff5858;
-          text-decoration: line-through;
-          margin-bottom: 6rpx;
+        .distance {
+          font-size: 28rpx;
+          color: #928f94;
         }
       }
       .address {
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        color: #928f94;
-        font-size: 20rpx;
+        padding: 0 10rpx;
         .text {
-        }
-        .distance {
+          font-size: 24rpx;
+          color: #0d0919;
         }
       }
     }

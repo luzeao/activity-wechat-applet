@@ -15,7 +15,7 @@ import Limage from '@/components/common/L-image.vue'
 /**
  * @description: 自定义头像组件
  */
-const props = defineProps({
+defineProps({
   src: {
     type: String,
     default: '',

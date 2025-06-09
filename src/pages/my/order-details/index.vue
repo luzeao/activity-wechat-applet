@@ -105,6 +105,10 @@ const toDetail = (item: CustomerTransactionOrderRecordResponse) => {
     url: '/pages/my/order-details/detail?orderId=' + item.orderId,
   })
 }
+
+/**
+ * 支付订单
+ */
 const payOrder = async (item: CustomerTransactionOrderRecordResponse) => {
   const result = await getCustomerPrePayOrderAPI(item.orderId)
   payment(result, '支付成功', '支付已取消', (isPaid) => {
@@ -121,6 +125,10 @@ const payOrder = async (item: CustomerTransactionOrderRecordResponse) => {
   })
 }
 
+/**
+ * 删除订单
+ * @param item 列表项
+ */
 const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
   uni.showModal({
     title: '提示',
@@ -146,6 +154,9 @@ const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
   })
 }
 
+/**
+ * 取消订单回调
+ */
 const cancelOrder = (item: CustomerTransactionOrderRecordResponse) => {
   uni.showModal({
     title: '提示',
@@ -188,18 +199,6 @@ const STATE_MAP: any = {
   3: 2, // 已过期
   4: 3, // 已取消
 }
-const switchTab = (index: any) => {
-  formModel.pageIndex = 1
-  currentTab.value = index
-  const orderState = STATE_MAP[index]
-  if (orderState === null) {
-    delete formModel.orderState
-  } else {
-    formModel.orderState = orderState
-  }
-
-  loadGroupList()
-}
 
 // 修改表单模型
 const formModel = reactive<any>({
@@ -223,6 +222,22 @@ const loadMore = async () => {
   formModel.pageIndex++
   await loadGroupList(true)
   isLoading.value = false
+}
+
+/**
+ * tab切换回调
+ * @param index
+ */
+const switchTab = (index: any) => {
+  formModel.pageIndex = 1
+  currentTab.value = index
+  const orderState = STATE_MAP[index]
+  if (orderState === null) {
+    delete formModel.orderState
+  } else {
+    formModel.orderState = orderState
+  }
+  loadGroupList()
 }
 
 const reFetch = ref(false)
