@@ -21,5 +21,5 @@ interface HomeBannerRecordRequest {
   /**
    * 城市id
    */
-  cityId?: number
+  cityId?: string
 }

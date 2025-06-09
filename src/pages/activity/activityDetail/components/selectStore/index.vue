@@ -151,7 +151,6 @@ import { onLoad } from '@dcloudio/uni-app'
 import EtalyaMerchantCard, { MerchantItem } from './components/merchantCard.vue'
 import selectMerchantCardList from './components/selectMerchantCardList.vue'
 import { isNotEmpty, localImageUrl } from '@/utils/common'
-import { getActivityMerchantRecordAPI } from '@/https/activity'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { SelectorTypeEnums } from '@/types/enums.d'
 import { formatClassifications } from '@/utils/select'
@@ -371,24 +370,24 @@ const getMerchantList = async (flag: boolean = false) => {
     return
   }
   loadMoreState.value = LoadMoreState.LOADING_MORE
-  const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
-  uni.hideLoading()
-  merchantList.value = merchantList.value.concat(...items)
-  merchantList.value = merchantList.value.map((item) => {
-    return {
-      ...item,
-      latitude: Math.random() + 32,
-      longitude: Math.random() + 112,
-    }
-  })
-  currentIndex.value = 0
-  finished.value = finish
-  if (total <= 0) {
-    merchantList.value = []
-  }
-  if (finish) {
-    loadMoreState.value = LoadMoreState.NO_MORE_DATA
-  }
+  // const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
+  // uni.hideLoading()
+  // merchantList.value = merchantList.value.concat(...items)
+  // merchantList.value = merchantList.value.map((item) => {
+  //   return {
+  //     ...item,
+  //     latitude: Math.random() + 32,
+  //     longitude: Math.random() + 112,
+  //   }
+  // })
+  // currentIndex.value = 0
+  // finished.value = finish
+  // if (total <= 0) {
+  //   merchantList.value = []
+  // }
+  // if (finish) {
+  //   loadMoreState.value = LoadMoreState.NO_MORE_DATA
+  // }
 }
 
 /**

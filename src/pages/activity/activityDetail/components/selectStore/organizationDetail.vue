@@ -39,7 +39,6 @@
 </template>
 
 <script setup lang="ts">
-import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
 import { isNotEmpty, parseBoolean, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
@@ -62,16 +61,15 @@ const callMerchant = () => {
  * 初始化
  */
 const init = async () => {
-  const infoData = await getActivityMerchantInfoAPI(merchantId.value)
-  organizationDetailInfo.value = infoData
-  uni.setNavigationBarTitle({
-    title: organizationDetailInfo.value.agencyName,
-  })
-
-  const { items } = await getActivityMerchantStoreRecordAPI({
-    agencyId: merchantId.value,
-  })
-  storeList.value = items
+  // const infoData = await getActivityMerchantInfoAPI(merchantId.value)
+  // organizationDetailInfo.value = infoData
+  // uni.setNavigationBarTitle({
+  //   title: organizationDetailInfo.value.agencyName,
+  // })
+  // const { items } = await getActivityMerchantStoreRecordAPI({
+  //   agencyId: merchantId.value,
+  // })
+  // storeList.value = items
 }
 
 onLoad((options: any) => {

@@ -60,12 +60,12 @@
           </view>
           <view class="info">
             <view class="title">
-              <image src="@/assets/index/plantActivity.png" v-if="item.plantform" />
+              <image src="@/assets/index/plantActivity.png" v-if="item.platformed == 1" />
               <image src="@/assets/index/storeActivity.png" v-else />
               {{ item.activityTitle }}
             </view>
-            <view class="tagGroup">
-              <view class="tagItem" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+            <view class="tagGroup" v-if="item.cityNames">
+              <view class="tagItem" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
             </view>
             <view class="address">
               {{ item.storeName }}
@@ -89,7 +89,7 @@
             <view class="queshengText">暂无活动图</view>
           </view>
           <view class="title">
-            <image src="@/assets/index/plantActivity.png" v-if="item.plantform" />
+            <image src="@/assets/index/plantActivity.png" v-if="item.platformed == 1" />
             <image src="@/assets/index/storeActivity.png" v-else />
             <text>{{
               item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle
@@ -107,8 +107,8 @@
           <view class="address">
             <view class="text">{{ item.storeName }}</view>
           </view>
-          <view class="tags" v-if="item.activityTags">
-            <view class="tag" v-for="(s, v) in item.activityTags" :key="v">{{ s }}</view>
+          <view class="tags" v-if="item.cityNames">
+            <view class="tag" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
           </view>
         </view>
       </template>
@@ -127,7 +127,7 @@ import { ref, reactive } from 'vue'
 import { onShareAppMessage, onShareTimeline, onReachBottom, onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { useLocationStore } from '@/stores'
 import { getHomeBannerRecordAPI } from '@/https/home/index'
-import { getAgencyActivityRecordAPI, getRecommendActivityRecordAPI } from '@/https/activity'
+import { getAgencyActivityRecordAPI } from '@/https/activity'
 import { debounce, localImageUrl } from '@/utils/common'
 import { AgencyActivityRecordResponse } from '@/https/activity/index.d'
 
@@ -138,41 +138,32 @@ const listMode = ref('masonry') // 列表模式
 const bannerList = ref<any[]>([]) // 轮播图列表
 const masonryRecordList = ref<AgencyActivityRecordResponse[]>([
   {
-    activityId: 1,
-    activityTitle: '活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题',
-    activityDateTime: '2021-01-01',
-    activityAddress: '活动地址',
-    activityTypeCode: 1,
-    activityTypeDesc: '活动类型',
-    activityCoverPictureUrl: '活动封面图',
-    activityTags: ['活动标签1', '活动标签2'],
-    agencyName: '机构名称',
-    storeName: '店铺名称',
-    activityPrice: 100,
-    originalPrice: 100,
-    distance: '100m',
+    activityCoverPictureUrl: '123',
+    activityId: '123',
+    activityPrice: 111,
+    activityTitle: '123',
+    cityNames: ['123'],
+    distance: '123',
+    merchantName: '123',
+    platformed: 1,
+    storeName: '123',
   },
 ]) // 城市活动瀑布流列表
 const keyword = ref('') // 搜索关键字
 const recordItems = ref<AgencyActivityRecordResponse[]>([
   {
-    activityId: 1,
-    activityTitle:
-      '活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题活动标题',
-    activityDateTime: '2021-01-01',
-    activityAddress: '活动地址',
-    activityTypeCode: 1,
-    activityTypeDesc: '活动类型',
-    activityCoverPictureUrl: '活动封面图',
-    activityTags: ['活动标签1', '活动标签2'],
-    agencyName: '机构名称',
-    storeName: '店铺名称',
-    activityPrice: 100,
-    originalPrice: 100,
-    distance: '100m',
+    activityCoverPictureUrl: '123',
+    activityId: '123',
+    activityPrice: 111,
+    activityTitle: '123',
+    cityNames: ['123'],
+    distance: '123',
+    merchantName: '123',
+    platformed: 1,
+    storeName: '123',
   },
 ]) // 活动列表
-const currentCityId = ref<number>(userLocation.cityId as number) // 当前城市id
+const currentCityId = ref<string>(userLocation.cityId as unknown as string) // 当前城市id
 const pageIndex = ref(1) // 当前页码
 const pageSize = ref(16) // 每页条数
 const isLoad = ref(false) // 是否加载完成
@@ -203,7 +194,7 @@ const onClickCity = () => {
  * 点击活动
  * @param activityId 活动id
  */
-const onClick = (activityId: number) => {
+const onClick = (activityId: string) => {
   uni.navigateTo({
     url: `/pages/activityDetail/index?activityId=${activityId}`,
   })
@@ -360,7 +351,7 @@ onShow(async () => {
   currentName.value = cityName
   Fixedparameters.lng = longitude as number
   Fixedparameters.lat = latitude as number
-  currentCityId.value = cityId as number
+  currentCityId.value = cityId as unknown as string
   // getRecordItems(true)
   // getBanner()
   navBarHeight.value = uni.getStorageSync('navBarHeight')
