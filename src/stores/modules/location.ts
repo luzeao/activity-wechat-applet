@@ -24,17 +24,21 @@ export const useLocationStore = defineStore(
         uni.getLocation({
           type: 'wgs84',
           success: async ({ longitude: lng, latitude: lat }) => {
-            const { cityId: id, cityName: name } = await getCityInfoByPointAPI({
-              lng,
-              lat,
-            })
-            const result: LocationState = {
-              longitude: lng,
-              latitude: lat,
-              cityName: name,
-              cityId: id,
+            try {
+              const { cityId: id, cityName: name } = await getCityInfoByPointAPI({
+                lng,
+                lat,
+              })
+              const result: LocationState = {
+                longitude: lng,
+                latitude: lat,
+                cityName: name,
+                cityId: id,
+              }
+              resolve(result)
+            } catch (err) {
+              resolve(userLocation)
             }
-            resolve(result)
           },
         })
       })
@@ -45,6 +49,7 @@ export const useLocationStore = defineStore(
       if (userLocation.cityId) {
         return userLocation
       }
+
       const { cityId, cityName, longitude, latitude } = await getWxLocation()
       userLocation.cityId = cityId
       userLocation.cityName = cityName

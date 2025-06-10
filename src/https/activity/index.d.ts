@@ -98,6 +98,28 @@ export interface ActivityPurchaseRecordVo {
 }
 
 /**
+ * 活动商品阶梯拼团记录
+ */
+export interface ActivityProductStagedGroupRecordVo {
+  /**
+   * 拼团价格
+   */
+  groupPrice?: number
+  /**
+   * 满团人数
+   */
+  requiredQuantity?: number
+  /**
+   * 阶梯说明
+   */
+  stagedDescription?: string
+  /**
+   * 阶梯编号
+   */
+  stagedId?: string
+}
+
+/**
  * 活动商品记录数据
  */
 export interface ActivityProductRecordVo {
@@ -152,7 +174,7 @@ export interface ActivityProductRecordVo {
   /**
    * 单独购买金额
    */
-  separatePurchasePrice?: boolean
+  separatePurchasePrice?: number
   /**
    * 是否开启阶梯拼团
    */
@@ -161,6 +183,10 @@ export interface ActivityProductRecordVo {
    * 是否开启阶梯拼团
    */
   stagedGroupEnabled?: boolean
+  /**
+   * 阶梯拼团记录
+   */
+  stagedGroupRecords?: ActivityProductStagedGroupRecordVo[]
 }
 
 /**
@@ -569,6 +595,14 @@ export interface ActivityBasicInfoVo {
    * 活动浏览记录编号
    */
   activityBrowseId: string
+  /**
+   * 活动状态码
+   */
+  activityStateCode: number
+  /**
+   * 活动状态描述
+   */
+  activityStateDesc: string
 }
 
 /**
@@ -643,4 +677,126 @@ export interface ActivityBannerRecordVo {
    * 排序号
    */
   sort?: number
+}
+
+/**
+ * 活动分享数据
+ */
+export interface ActivityShareInfoVo {
+  /**
+   * 分享活动编号
+   */
+  shareActivityId?: string
+  /**
+   * 分享封面图URL
+   */
+  shareCoverPictureUrl?: string
+  /**
+   * 分享标题
+   */
+  shareTitle?: string
+}
+
+/**
+ * 活动海报数据
+ */
+export interface ActivityPosterInfoVo {
+  /**
+   * 海报图片URL
+   */
+  posterUrl?: string
+}
+
+/**
+ * 活动信息表单记录
+ */
+export interface ActivityInformationFormRecordVo {
+  /**
+   * 字段编号
+   */
+  fieldId?: string
+  /**
+   * 字段名称
+   */
+  fieldName?: string
+  /**
+   * 选项值
+   */
+  formItems?: ActivityInformationFormItemRecordVo[]
+  /**
+   * 表单类型码
+   */
+  formTypeCode?: number
+  /**
+   * 表单类型说明
+   */
+  formTypeDesc?: string
+  /**
+   * 是否必填
+   */
+  required?: boolean
+  /**
+   * 排序号
+   */
+  sort?: number
+}
+
+/**
+ * 活动信息表单选项记录
+ */
+export interface ActivityInformationFormItemRecordVo {
+  /**
+   * 选项编号
+   */
+  itemId?: string
+  /**
+   * 选项值
+   */
+  itemValue?: string
+  /**
+   * 排序号
+   */
+  sort?: number
+}
+
+/**
+ * 活动拼团分享信息
+ */
+export interface ActivityGroupShareInfoVo {
+  /**
+   * 活动编号
+   */
+  activityId?: string
+  /**
+   * 活动价格
+   */
+  activityPrice?: number
+  /**
+   * 分享者头像
+   */
+  avatarUrl?: string
+  /**
+   * 分享者昵称
+   */
+  customerName?: string
+  /**
+   * 分享团编号
+   */
+  groupRecordId?: number
+  /**
+   * 原始价格
+   */
+  originalPrice?: number
+  /**
+   * 是否显示原始价格
+   */
+  originPriceVisible?: boolean
+  /**
+   * 分享图片
+   */
+  shareCoverPictureUrl?: string
+  /**
+   * 分享标题
+   */
+  shareTitle?: string
 }

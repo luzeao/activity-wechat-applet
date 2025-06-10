@@ -136,33 +136,9 @@ const navBarHeight = ref(0) // 导航栏高度
 const swiperCurrentIndex = ref(0) // 轮播图当前索引
 const listMode = ref('masonry') // 列表模式
 const bannerList = ref<any[]>([]) // 轮播图列表
-const masonryRecordList = ref<AgencyActivityRecordResponse[]>([
-  {
-    activityCoverPictureUrl: '123',
-    activityId: '123',
-    activityPrice: 111,
-    activityTitle: '123',
-    cityNames: ['123'],
-    distance: '123',
-    merchantName: '123',
-    platformed: 1,
-    storeName: '123',
-  },
-]) // 城市活动瀑布流列表
+const masonryRecordList = ref<AgencyActivityRecordResponse[]>([]) // 城市活动瀑布流列表
 const keyword = ref('') // 搜索关键字
-const recordItems = ref<AgencyActivityRecordResponse[]>([
-  {
-    activityCoverPictureUrl: '123',
-    activityId: '123',
-    activityPrice: 111,
-    activityTitle: '123',
-    cityNames: ['123'],
-    distance: '123',
-    merchantName: '123',
-    platformed: 1,
-    storeName: '123',
-  },
-]) // 活动列表
+const recordItems = ref<AgencyActivityRecordResponse[]>([]) // 活动列表
 const currentCityId = ref<string>(userLocation.cityId as unknown as string) // 当前城市id
 const pageIndex = ref(1) // 当前页码
 const pageSize = ref(16) // 每页条数
@@ -196,7 +172,7 @@ const onClickCity = () => {
  */
 const onClick = (activityId: string) => {
   uni.navigateTo({
-    url: `/pages/activityDetail/index?activityId=${activityId}`,
+    url: `/pages/activity/activityDetail/index?activityId=${activityId}`,
   })
 }
 
@@ -206,7 +182,6 @@ const onClick = (activityId: string) => {
  */
 const getRecordItems = async (flag = false) => {
   // isLoading.value = true
-  // TODO:后期更换为自定义loading
   uni.showLoading()
   if (flag) {
     pageIndex.value = 1
@@ -220,7 +195,8 @@ const getRecordItems = async (flag = false) => {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     keyword: keyword.value,
-    cityId: currentCityId.value,
+    // TODO:后期打开
+    // cityId: currentCityId.value,
   })
   uni.hideLoading()
   if (total <= 0) {
@@ -346,14 +322,20 @@ onPullDownRefresh(() => {
  * 显示
  */
 onShow(async () => {
-  const { longitude, latitude, cityId, cityName } = await getLocation()
+  try {
+    const { longitude, latitude, cityId, cityName } = await getLocation()
 
-  currentName.value = cityName
-  Fixedparameters.lng = longitude as number
-  Fixedparameters.lat = latitude as number
-  currentCityId.value = cityId as unknown as string
-  // getRecordItems(true)
-  // getBanner()
+    currentName.value = cityName
+    Fixedparameters.lng = longitude as number
+    Fixedparameters.lat = latitude as number
+    currentCityId.value = cityId as unknown as string
+    getRecordItems(true)
+    getBanner()
+  } catch (err) {
+    console.log(err)
+    getRecordItems(true)
+    getBanner()
+  }
   navBarHeight.value = uni.getStorageSync('navBarHeight')
 })
 </script>

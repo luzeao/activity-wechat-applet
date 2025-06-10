@@ -81,10 +81,6 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
 import UQRCode from 'uqrcodejs'
-import {
-  getCustomerActivityRaffleWinningRecordAPI,
-  getCustomerActivityRaffleWinningRecordInfoAPI,
-} from '@/https/activity/raffle'
 import { localImageUrl } from '@/utils/common'
 // 状态定义
 const currentTab = ref(0)
@@ -136,8 +132,8 @@ const orderItemClick = (item) => {
   // poolPopup.value?.open('center');
 }
 const showPopup = async (item) => {
-  recordDetail.value = await getCustomerActivityRaffleWinningRecordInfoAPI(item.recordId)
-  orderItemClick(recordDetail.value.verificationCode)
+  // recordDetail.value = await getCustomerActivityRaffleWinningRecordInfoAPI(item.recordId)
+  // orderItemClick(recordDetail.value.verificationCode)
 }
 const isRefreshing = ref(false)
 const isLoading = ref(false)
@@ -184,23 +180,23 @@ const loadMore = async () => {
 
 // 修改加载列表方法
 const loadGroupList = async (isLoadMore = false) => {
-  try {
-    loading.value = true
-    const { items, finished } = await getCustomerActivityRaffleWinningRecordAPI(formModel)
-    if (!isLoadMore) {
-      groupList.value = items || []
-    } else {
-      groupList.value = groupList.value.concat(items || [])
-    }
-    hasMore.value = !finished
-  } catch (error) {
-    uni.showToast({
-      title: '加载失败',
-      icon: 'none',
-    })
-  } finally {
-    loading.value = false
-  }
+  // try {
+  //   loading.value = true
+  //   const { items, finished } = await getCustomerActivityRaffleWinningRecordAPI(formModel)
+  //   if (!isLoadMore) {
+  //     groupList.value = items || []
+  //   } else {
+  //     groupList.value = groupList.value.concat(items || [])
+  //   }
+  //   hasMore.value = !finished
+  // } catch (error) {
+  //   uni.showToast({
+  //     title: '加载失败',
+  //     icon: 'none',
+  //   })
+  // } finally {
+  //   loading.value = false
+  // }
 }
 
 // 生命周期

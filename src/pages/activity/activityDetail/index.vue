@@ -1,5 +1,5 @@
 <template>
-  <view class="activity-container" style="background-color: pink">
+  <view class="activity-container" style="background-color: #f5f5f5">
     <navigationBar :background="''">
       <template>
         <Header :activityModule="activityModule" />
@@ -24,29 +24,29 @@
       <span>商家</span>
     </view>
     <!-- 弹幕区域 -->
-    <!-- <DanmuBox :activityModule="activityModule" /> -->
+    <DanmuBox :activityModule="activityModule" />
     <!-- 头图区域 -->
-    <!-- <ImageSwiper :activityModule="activityModule" /> -->
+    <ImageSwiper :activityModule="activityModule" />
     <!-- 活动标题模块 -->
-    <!-- <TitleModule :activityModule="activityModule" /> -->
+    <TitleModule :activityModule="activityModule" />
     <!-- 倒计时区域 -->
-    <!-- <CountDown :activityModule="activityModule" /> -->
+    <CountDown :activityModule="activityModule" />
     <!-- 活动标题区域 -->
-    <!-- <ActivityTitle :activityModule="activityModule" /> -->
+    <ActivityTitle :activityModule="activityModule" />
     <!-- 围观区域 -->
-    <!-- <ActivityWatching :activityModule="activityModule" /> -->
+    <ActivityWatching :activityModule="activityModule" />
     <!-- 满团榜区域 -->
-    <!-- <FullGroup :activityModule="activityModule" /> -->
+    <FullGroup :activityModule="activityModule" />
     <!-- 商品区域 -->
-    <!-- <GoodsList :activityModule="activityModule" /> -->
+    <GoodsList :activityModule="activityModule" />
     <!-- 抽奖区域 -->
-    <!-- <Prize :activityModule="activityModule" /> -->
+    <Prize :activityModule="activityModule" />
     <!-- 活动详情图片区域 -->
-    <!-- <ActivityDetail :activityModule="activityModule" /> -->
+    <ActivityDetail :activityModule="activityModule" />
     <!-- 门店信息区域 -->
-    <!-- <StoreInfo :activityModule="activityModule" /> -->
+    <StoreInfo :activityModule="activityModule" />
     <!-- 购买记录区域 -->
-    <!-- <PurchaseRecord :activityModule="activityModule" /> -->
+    <PurchaseRecord :activityModule="activityModule" />
     <!-- 底部按钮 -->
     <ActivityButton :activityModule="activityModule" />
   </view>
@@ -216,6 +216,8 @@ const goodsList = ref([
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   },
 ])
+// 活动浏览编号
+const activityBrowseId = ref('')
 
 /**
  * 购买回调

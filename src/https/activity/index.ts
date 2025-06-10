@@ -1,20 +1,23 @@
 import { http, httpData } from '@/https'
-import { SetsResult, HttpResult, ExecuteResult, OperateResult } from '@/https/index.d'
+import { SetsResult, HttpResult, ExecuteResult, OperateResult, ExecuteState } from '@/https/index.d'
 
 import {
   ActivityBannerRecordVo,
   ActivityBasicInfoVo,
   ActivityContentRecordVo,
-  ActivityGroupMemberItem,
   ActivityGroupRecordVo,
+  ActivityGroupShareInfoVo,
+  ActivityInformationFormRecordVo,
   ActivityLotteryPrizeRecordVo,
   ActivityLotteryWinningRecordVo,
   ActivityMerchantStoreRecordVo,
   ActivityNavigationBarInfoVo,
+  ActivityPosterInfoVo,
   ActivityProcessInfoVo,
   ActivityProductDetailPictureVo,
   ActivityProductRecordVo,
   ActivityPurchaseRecordVo,
+  ActivityShareInfoVo,
   AgencyActivityRecordResponse,
   SearchAgencyActivityRecordRequest,
   SetInfoActivityBarrageRecordVo,
@@ -144,7 +147,7 @@ export const getActivityGroupRecordAPI = (activityId: string): SetsResult<Activi
 }
 
 /**
- * 获取活动开团记录
+ * 获取活动内容记录
  * @param activityId 活动编号
  * @returns
  */
@@ -188,5 +191,72 @@ export const getActivityBannerRecordAPI = (activityId: string): SetsResult<Activ
   return httpData<SetsResult<ActivityBannerRecordVo>>({
     url: `/api/activity/banners/${activityId}`,
     method: 'GET',
+  })
+}
+
+/**
+ * 获取活动分享信息
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityShareInfoAPI = (activityId: string): ActivityShareInfoVo => {
+  return httpData<ActivityShareInfoVo>({
+    url: `/api/activity/share/info/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动海报
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityPosterAPI = (activityId: string): HttpResult<ActivityPosterInfoVo> => {
+  return httpData<HttpResult<ActivityPosterInfoVo>>({
+    url: `/api/activity/poster/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动自定义信息表单
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityInformationFormAPI = (activityId: string): SetsResult<ActivityInformationFormRecordVo> => {
+  return httpData<SetsResult<ActivityInformationFormRecordVo>>({
+    url: `/api/activity/information/forms/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动拼团分享信息
+ * @param activityId 活动编号
+ * @param groupId 拼团编号
+ * @returns
+ */
+export const getActivityGroupShareAPI = ({
+  activityId,
+  groupId,
+}: {
+  activityId: string
+  groupId: string
+}): HttpResult<ActivityGroupShareInfoVo> => {
+  return httpData<HttpResult<ActivityGroupShareInfoVo>>({
+    url: `/api/activity/group/share/${activityId}/${groupId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 退出活动浏览
+ * @param activityBrowseId 活动浏览编号
+ * @returns
+ */
+export const exitActivityBrowseAPI = (activityBrowseId: string): ExecuteState => {
+  return httpData<ExecuteState>({
+    url: `/api/activity/exit/browse/${activityBrowseId}`,
+    method: 'PUT',
   })
 }
