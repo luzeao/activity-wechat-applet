@@ -119,6 +119,7 @@ const activityModule = ref({
   goodsPopup: true, // 是否有商品选择
   selectStorePopup: true, // 是否有门店选择
   multiMerchant: true, // 是否有多个商家
+  activityBrowseId: '', // 活动浏览编号
 })
 
 // 信息弹窗
@@ -216,8 +217,6 @@ const goodsList = ref([
     image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   },
 ])
-// 活动浏览编号
-const activityBrowseId = ref('')
 
 /**
  * 购买回调
