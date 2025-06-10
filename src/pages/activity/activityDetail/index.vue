@@ -1,12 +1,23 @@
 <template>
-  <view class="activity-container" style="background-color: #f5f5f5">
+  <view class="activity-container" :style="{ backgroundColor: activityModule.backgroundColor }">
     <navigationBar :background="''">
-      <template>
+      <template v-if="activityModule.navigationBarEnabled">
         <Header :activityModule="activityModule" />
+      </template>
+      <template v-else>
+        <view class="custom-navigation-bar">
+          <image
+            class="left_icon_back"
+            mode="widthFix"
+            :src="localImageUrl('images/back-icon-black.png')"
+            @click="prevPage"
+          ></image>
+          <view class="title"> 活动详情 </view>
+        </view>
       </template>
     </navigationBar>
     <!-- 自定义音频模块 -->
-    <CostomVideo src="123123" />
+    <CostomVideo v-if="!activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
     <!-- 生成海报 -->
     <view class="poster-container fixed-item" @click="handlePoster">
       <image
@@ -23,32 +34,38 @@
       <span>联系</span>
       <span>商家</span>
     </view>
-    <!-- 弹幕区域 -->
-    <DanmuBox :activityModule="activityModule" />
-    <!-- 头图区域 -->
-    <ImageSwiper :activityModule="activityModule" />
-    <!-- 活动标题模块 -->
-    <TitleModule :activityModule="activityModule" />
-    <!-- 倒计时区域 -->
-    <CountDown :activityModule="activityModule" />
-    <!-- 活动标题区域 -->
-    <ActivityTitle :activityModule="activityModule" />
-    <!-- 围观区域 -->
-    <ActivityWatching :activityModule="activityModule" />
+    <!-- 弹幕区域 :已联调-->
+    <!-- <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" /> -->
+    <!-- 头图区域 :已联调-->
+    <!-- <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" /> -->
+    <!-- 活动标题模块 :已联调-->
+    <!-- <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" /> -->
+    <!-- 倒计时区域 :已联调 -->
+    <!-- <CountDown
+      v-if="
+        (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
+        !activityModule.titleBarEnabled
+      "
+      :activityModule="activityModule"
+    /> -->
+    <!-- 活动标题区域 :已联调 -->
+    <!-- <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" /> -->
+    <!-- 围观区域  :接口数据过少 -->
+    <!-- <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" /> -->
     <!-- 满团榜区域 -->
-    <FullGroup :activityModule="activityModule" />
+    <!-- <FullGroup :activityModule="activityModule" /> -->
     <!-- 商品区域 -->
-    <GoodsList :activityModule="activityModule" />
+    <!-- <GoodsList :activityModule="activityModule" /> -->
     <!-- 抽奖区域 -->
-    <Prize :activityModule="activityModule" />
+    <!-- <Prize :activityModule="activityModule" /> -->
     <!-- 活动详情图片区域 -->
-    <ActivityDetail :activityModule="activityModule" />
+    <!-- <ActivityDetail :activityModule="activityModule" /> -->
     <!-- 门店信息区域 -->
-    <StoreInfo :activityModule="activityModule" />
+    <!-- <StoreInfo :activityModule="activityModule" /> -->
     <!-- 购买记录区域 -->
-    <PurchaseRecord :activityModule="activityModule" />
+    <!-- <PurchaseRecord :activityModule="activityModule" /> -->
     <!-- 底部按钮 -->
-    <ActivityButton :activityModule="activityModule" />
+    <!-- <ActivityButton :activityModule="activityModule" /> -->
   </view>
   <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
@@ -77,50 +94,15 @@ import PurchaseRecord from './components/purchaseRecord/index.vue' // 购买记�
 import ActivityButton from './components/activityButton/index.vue' // 底部按钮模块
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
-import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { getActivityBasicInfoAPI } from '@/https/activity'
+import { loginFunc } from '@/pages/account'
+import { useAccountStore } from '@/stores'
+import { ActivityBasicInfoVo } from '@/https/activity/index.d'
+import { localImageUrl } from '@/utils/common'
 
 // 主配置数据
-const activityModule = ref({
-  activityId: '123', // 活动id
-  showHeader: true, // 是否展示自定义头
-  headerModule: 'headerModuleOne', // 自定义头模块ID
-  showDanmu: true, // 是否展示弹幕
-  danmuModule: 'danmuModuleOne', // 弹幕模块ID
-  showImageSwiper: true, // 是否展示轮播图
-  imageSwiperModule: 'imageSwiperModuleOne', // 轮播图模块ID
-  showTitle: true, // 是否展示标题
-  titleModule: 'titleModuleOne', // 标题模块ID
-  backgroundId: 'titleBackgroundId', // 标题背景ID
-  showActivityTitle: true, // 是否展示活动标题
-  activityTitleModule: 'activityTitleModuleOne', // 活动标题模块ID
-  showCountdown: true, // 是否展示倒计时
-  countdownModule: 'countdownModuleOne', // 倒计时模块ID
-  showWatch: true, // 是否展示围观
-  watchModule: 'watchModuleOne', // 围观模块ID
-  showFullGroup: true, // 是否展示满团榜
-  fullGroupModule: 'fullGroupModuleOne', // 满团榜模块ID
-  showGoods: true, // 是否展示商品
-  goodsType: 'sign', // 商品类型
-  goodsModule: 'goodsModuleOne', // 商品模块ID
-  showPrize: true, // 是否展示抽奖
-  prizeModule: 'BlindBox', // 抽奖模块ID
-  showStoreInfo: true, // 是否展示门店信息
-  storeInfoModule: 'storeInfoModuleOne', // 门店信息模块ID
-  showImageList: true, // 是否展示活动详情图片
-  imageListModule: 'imageListModuleOne', // 活动详情图片模块ID
-  showPurchaseRecord: true, // 是否展示购买记录
-  purchaseRecordModule: 'purchaseRecordModuleOne', // 购买记录模块ID
-  showActivityButton: true, // 是否展示底部按钮
-  activityButtonModule: 'activityButtonModuleOne', // 底部按钮模块ID
-  showActivityDetail: true, // 是否展示活动详情
-  activityDetailModule: 'activityDetailModuleOne', // 活动详情模块ID
-  showMusic: true, // 是否展示音乐
-  informationPopup: true, // 是否有自定义表单
-  goodsPopup: true, // 是否有商品选择
-  selectStorePopup: true, // 是否有门店选择
-  multiMerchant: true, // 是否有多个商家
-  activityBrowseId: '', // 活动浏览编号
-})
+const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
 
 // 信息弹窗
 const informationPopup = ref()
@@ -361,6 +343,33 @@ const handleContact = () => {
 }
 
 /**
+ * 获取活动基本配置
+ */
+const getBaseConfig = async () => {
+  try {
+    const res = await getActivityBasicInfoAPI(activityModule.value.activityId)
+    activityModule.value = res
+  } catch (err) {
+    uni.switchTab({
+      url: '/pages/index/index',
+      success: () => {
+        uni.showToast({
+          title: '当前活动不存在',
+          icon: 'none',
+        })
+      },
+    })
+  }
+}
+
+/**
+ * 返回上一页
+ */
+const prevPage = () => {
+  uni.switchTab({ url: '/pages/index/index' })
+}
+
+/**
  * 分享好友
  */
 onShareAppMessage(() => {
@@ -381,6 +390,19 @@ onShareTimeline(() => {
     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   }
 })
+const { getAccountInfo } = useAccountStore()
+onLoad(async (options: any) => {
+  const res = await loginFunc()
+  if (res) {
+    const page = getCurrentPages()
+    uni.setStorageSync('pageInfo', page[page.length - 1].$page.fullPath)
+    uni.navigateTo({ url: `/pages/webViewLogin/index` })
+  } else {
+    getAccountInfo()
+  }
+  activityModule.value.activityId = options.activityId
+  getBaseConfig()
+})
 </script>
 
 <style lang="scss">
@@ -393,6 +415,22 @@ onShareTimeline(() => {
   flex-direction: column;
   align-items: center;
   padding-bottom: 166rpx;
+}
+.custom-navigation-bar {
+  width: 100%;
+  display: flex;
+  padding: 15 * 2rpx;
+  .left_icon_back {
+    width: 12 * 2rpx;
+    height: 24 * 2rpx;
+  }
+
+  .title {
+    // 12 * 2rpx + 17 * 2rpx;
+    margin-left: calc(50% - 90rpx);
+    font-size: 17 * 2rpx;
+    color: #000;
+  }
 }
 
 .fixed-item {

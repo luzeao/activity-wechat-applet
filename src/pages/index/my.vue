@@ -223,7 +223,7 @@ onShow(async () => {
   const res = await loginFunc()
   if (res) {
     const page = getCurrentPages()
-    uni.setStorageSync('pageInfo', page[0].$page.fullPath)
+    uni.setStorageSync('pageInfo', page[page.length - 1].$page.fullPath)
     uni.navigateTo({ url: `/pages/webViewLogin/index` })
   } else {
     getAccountInfo()

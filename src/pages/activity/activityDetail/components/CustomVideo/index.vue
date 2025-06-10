@@ -60,11 +60,18 @@ onUnmounted(() => {
   disposeAudio()
 })
 
-watch(props, (val) => {
-  if (isNotEmpty(val.src)) {
-    initAudio(val.src)
-  }
-})
+watch(
+  props,
+  (val) => {
+    if (isNotEmpty(val.src)) {
+      initAudio(val.src)
+    }
+  },
+  {
+    immediate: true,
+    deep: true,
+  },
+)
 </script>
 <style lang="scss" scoped>
 .video {

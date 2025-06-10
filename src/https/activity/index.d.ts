@@ -7,22 +7,22 @@ export interface SearchAgencyActivityRecordRequest extends Paging {
   /**
    * 搜索关键字
    */
-  keyword?: string
+  keyword: string
 
   /**
    * 所属城市编号
    */
-  cityId?: string
+  cityId: string
 
   /**
    * 客户地理位置经度
    */
-  lng?: number
+  lng: number
 
   /**
    * 客户地理位置纬度
    */
-  lat?: number
+  lat: number
 }
 
 /**
@@ -104,19 +104,19 @@ export interface ActivityProductStagedGroupRecordVo {
   /**
    * 拼团价格
    */
-  groupPrice?: number
+  groupPrice: number
   /**
    * 满团人数
    */
-  requiredQuantity?: number
+  requiredQuantity: number
   /**
    * 阶梯说明
    */
-  stagedDescription?: string
+  stagedDescription: string
   /**
    * 阶梯编号
    */
-  stagedId?: string
+  stagedId: string
 }
 
 /**
@@ -126,67 +126,67 @@ export interface ActivityProductRecordVo {
   /**
    * 活动价
    */
-  activityPrice?: number
+  activityPrice: number
   /**
    * 按钮文案
    */
-  buttonText?: string
+  buttonText: string
   /**
    * 是否开启普通拼团
    */
-  generalGroupEnabled?: boolean
+  generalGroupEnabled: boolean
   /**
    * 普通拼团价格
    */
-  generalGroupPrice?: number
+  generalGroupPrice: number
   /**
    * 普通拼团成团人数
    */
-  generalGroupRequiredQuantity?: number
+  generalGroupRequiredQuantity: number
   /**
    * 原价
    */
-  originPrice?: number
+  originPrice: number
   /**
    * 是否显示原价
    */
-  originPriceVisible?: boolean
+  originPriceVisible: boolean
   /**
    * 商品封面图
    */
-  productCoverPicture?: string
+  productCoverPicture: string
   /**
    * 是否启用商品详情图
    */
-  productDetailPictureEnabled?: boolean
+  productDetailPictureEnabled: boolean
   /**
    * 商品编号
    */
-  productId?: string
+  productId: string
   /**
    * 商品名称
    */
-  productName?: string
+  productName: string
   /**
    * 是否开启单独购买
    */
-  separatePurchaseEnabled?: boolean
+  separatePurchaseEnabled: boolean
   /**
    * 单独购买金额
    */
-  separatePurchasePrice?: number
+  separatePurchasePrice: number
   /**
    * 是否开启阶梯拼团
    */
-  stagedDescriptionEnabled?: boolean
+  stagedDescriptionEnabled: boolean
   /**
    * 是否开启阶梯拼团
    */
-  stagedGroupEnabled?: boolean
+  stagedGroupEnabled: boolean
   /**
    * 阶梯拼团记录
    */
-  stagedGroupRecords?: ActivityProductStagedGroupRecordVo[]
+  stagedGroupRecords: ActivityProductStagedGroupRecordVo[]
 }
 
 /**
@@ -196,15 +196,15 @@ export interface ActivityProductDetailPictureVo {
   /**
    * 图片编号
    */
-  pictureId?: string
+  pictureId: string
   /**
    * 图片文件
    */
-  pictureUrl?: string
+  pictureUrl: string
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 /**
@@ -214,23 +214,23 @@ export interface ActivityProcessInfoVo {
   /**
    * 浏览数量
    */
-  browseQuantity?: number
+  browseQuantity: number
   /**
    * 已抽奖数量
    */
-  lotteryQuantity?: string
+  lotteryQuantity: string
   /**
    * 围观客户头像URL
    */
-  processAvatarUrls?: string[]
+  processAvatarUrls: string[]
   /**
    * 已报名数量
    */
-  registeredQuantity?: number
+  registeredQuantity: number
   /**
    * 分享数量
    */
-  shareQuantity?: string
+  shareQuantity: string
 }
 
 /**
@@ -240,11 +240,11 @@ export interface ActivityNavigationBarInfoVo {
   /**
    * 浏览客户头像
    */
-  browseCustomerAvatarUrls?: string[]
+  browseCustomerAvatarUrls: string[]
   /**
    * 浏览数量
    */
-  browseQuantity?: number
+  browseQuantity: number
 }
 
 /**
@@ -254,55 +254,55 @@ export interface ActivityMerchantStoreRecordVo {
   /**
    * 中国行政区域名称
    */
-  chinaRegionName?: string
+  chinaRegionName: string
   /**
    * 地理距离
    */
-  distance?: string
+  distance: string
   /**
    * 商户编号
    */
-  merchantId?: string
+  merchantId: string
   /**
    * 商户Logo
    */
-  merchantLogo?: string
+  merchantLogo: string
   /**
    * 商户名称
    */
-  merchantName?: string
+  merchantName: string
   /**
    * 门店地址
    */
-  storeAddress?: string
+  storeAddress: string
   /**
    * 门店编号
    */
-  storeId?: string
+  storeId: string
   /**
    * 门店地址纬度
    */
-  storeLat?: number
+  storeLat: number
   /**
    * 门店地址经度
    */
-  storeLng?: number
+  storeLng: number
   /**
    * 门店名称
    */
-  storeName?: string
+  storeName: string
   /**
    * 门店客服联系电话
    */
-  storeServiceMobile?: string
+  storeServiceMobile: string
   /**
    * 门店客服名称
    */
-  storeServiceName?: string
+  storeServiceName: string
   /**
    * 门店客服二维码
    */
-  storeServiceQRCode?: string
+  storeServiceQRCode: string
 }
 
 /**
@@ -312,27 +312,27 @@ export interface ActivityLotteryWinningRecordVo {
   /**
    * 中奖客户编号
    */
-  customerId?: string
+  customerId: string
   /**
    * 中奖客户名称
    */
-  customerName?: string
+  customerName: string
   /**
    * 中奖奖品编号
    */
-  prizeId?: string
+  prizeId: string
   /**
    * 中奖奖品名称
    */
-  prizeName?: string
+  prizeName: string
   /**
    * 中奖记录编号
    */
-  recordId?: string
+  recordId: string
   /**
    * 中奖时间
    */
-  winningTime?: string
+  winningTime: string
 }
 
 /**
@@ -342,19 +342,19 @@ export interface ActivityLotteryPrizeRecordVo {
   /**
    * 奖品主图
    */
-  prizeCoverPicture?: string
+  prizeCoverPicture: string
   /**
    * 奖品编号
    */
-  prizeId?: string
+  prizeId: string
   /**
    * 奖品名称
    */
-  prizeName?: string
+  prizeName: string
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 /**
@@ -364,27 +364,27 @@ export interface ActivityGroupRecordVo {
   /**
    * 当前人数
    */
-  currentQuantity?: number
+  currentQuantity: number
   /**
    * 团记录编号
    */
-  groupId?: string
+  groupId: string
   /**
    * 团成员记录
    */
-  groupMembers?: ActivityGroupMemberItem[]
+  groupMembers: ActivityGroupMemberItem[]
   /**
    * 团状态码
    */
-  groupStateCode?: number
+  groupStateCode: number
   /**
    * 团状态说明
    */
-  groupStateDesc?: string
+  groupStateDesc: string
   /**
    * 满团人数
    */
-  requiredQuantity?: number
+  requiredQuantity: number
 }
 
 /**
@@ -394,15 +394,15 @@ export interface ActivityGroupMemberItem {
   /**
    * 成员客户头像
    */
-  avatarUrl?: string
+  avatarUrl: string
   /**
    * 成员客户编号
    */
-  customerId?: string
+  customerId: string
   /**
    * 成员客户名称
    */
-  customerName?: string
+  customerName: string
 }
 
 /**
@@ -412,39 +412,39 @@ export interface ActivityContentRecordVo {
   /**
    * 内容文本
    */
-  content?: string
+  content: string
   /**
    * 内容类型码
    */
-  contentTypeCode?: number
+  contentTypeCode: number
   /**
    * 内容类型说明
    */
-  contentTypeDesc?: string
+  contentTypeDesc: string
   /**
    * 主图URL
    */
-  mainPictureUrl?: string
+  mainPictureUrl: string
   /**
    * 内容记录编号
    */
-  recordId?: string
+  recordId: string
   /**
    * 次图URL
    */
-  secondaryPictureUrl?: string
+  secondaryPictureUrl: string
   /**
    * 标题内容
    */
-  titleContent?: string
+  titleContent: string
   /**
    * 标题字体大小
    */
-  titleFontSize?: number
+  titleFontSize: number
   /**
    * 标题模版背景图
    */
-  titleModulePictureUrl?: string
+  titleModulePictureUrl: string
 }
 
 /**
@@ -454,143 +454,143 @@ export interface ActivityBasicInfoVo {
   /**
    * 是否启用活动结束倒计时
    */
-  activityEndCountdownEnabled?: boolean
+  activityEndCountdownEnabled: boolean
   /**
    * 活动编号
    */
-  activityId?: string
+  activityId: string
   /**
    * 是否启用活动开始倒计时
    */
-  activityStartCountdownEnabled?: boolean
+  activityStartCountdownEnabled: boolean
   /**
    * 活动标题
    */
-  activityTitle?: string
+  activityTitle: string
   /**
    * 是否启用活动标题
    */
-  activityTitleEnabled?: boolean
+  activityTitleEnabled: boolean
   /**
    * 活动标题字体颜色
    */
-  activityTitleFontColor?: string
+  activityTitleFontColor: string
   /**
    * 活动标题字体大小
    */
-  activityTitleFontSize?: number
+  activityTitleFontSize: number
   /**
    * 活动背景颜色
    */
-  backgroundColor?: string
+  backgroundColor: string
   /**
    * 活动背景音乐URL
    */
-  backgroundMusicUrl?: number
+  backgroundMusicUrl: string
   /**
    * 是否启用头图配置
    */
-  bannerEnabled?: boolean
+  bannerEnabled: boolean
   /**
    * 是否启用弹幕
    */
-  barrageEnabled?: boolean
+  barrageEnabled: boolean
   /**
    * 是否启用活动内容配置
    */
-  contentEnabled?: boolean
+  contentEnabled: boolean
   /**
    * 活动倒计时背景颜色
    */
-  countdownBackgroundColor?: string
+  countdownBackgroundColor: string
   /**
    * 活动倒计时字体颜色
    */
-  countdownFontColor?: string
+  countdownFontColor: string
   /**
    * 活动结束时间
    */
-  endActivityDate?: string
+  endActivityDate: string
   /**
    * 是否显示开团记录
    */
-  groupRecordEnabled?: boolean
+  groupRecordEnabled: boolean
   /**
    * 是否启用信息收集配置
    */
-  informationEnabled?: boolean
+  informationEnabled: boolean
   /**
    * 是否启用抽奖配置
    */
-  lotteryEnabled?: boolean
+  lotteryEnabled: boolean
   /**
    * 抽奖模块编号
    */
-  lotteryModuleId?: string
+  lotteryModuleId: string
   /**
    * 是否启用页面主按钮
    */
-  mainButtonEnabled?: boolean
+  mainButtonEnabled: boolean
   /**
    * 页面主按钮文案
    */
-  mainButtonText?: string
+  mainButtonText: string
   /**
    * 商户编号
    */
-  merchantId?: string
+  merchantId: string
   /**
    * 是否启用商户门店
    */
-  merchantStoreEnabled?: boolean
+  merchantStoreEnabled: boolean
   /**
    * 是否启用导航栏
    */
-  navigationBarEnabled?: boolean
+  navigationBarEnabled: boolean
   /**
    * 导航栏模块编号
    */
-  navigationBarModuleId?: string
+  navigationBarModuleId: string
   /**
    * 是否启用围观区
    */
-  onlookersEnabled?: boolean
+  onlookersEnabled: boolean
   /**
    * 是否是平台活动
    */
-  platformed?: boolean
+  platformed: boolean
   /**
    * 是否启用商品配置
    */
-  productConfigEnabled?: boolean
+  productConfigEnabled: boolean
   /**
    * 商品模块编号
    */
-  productModuleId?: string
+  productModuleId: string
   /**
    * 是否显示活动购买记录
    */
-  purchaseRecordEnabled?: boolean
+  purchaseRecordEnabled: boolean
   /**
    * 是否启用分享配置
    */
-  shareEnabled?: boolean
+  shareEnabled: boolean
   /**
    * 活动开始时间
    */
-  startActivityDate?: string
+  startActivityDate: string
   /**
    * 是否启用标题栏
    */
-  titleBarEnabled?: boolean
+  titleBarEnabled: boolean
   /**
    * 标题栏模块编号
    */
-  titleBarModuleId?: string
+  titleBarModuleId: string
   /**
    * 标题栏风格图片
    */
-  titleBarStylePicture?: string
+  titleBarStylePicture: string
   /**
    * 活动浏览记录编号
    */
@@ -612,27 +612,27 @@ export interface SetInfoActivityBarrageRecordVo {
   /**
    * 当前页码
    */
-  current?: number
+  current: number
   /**
    * 是否结束
    */
-  finished?: boolean
+  finished: boolean
   /**
    * 记录数据
    */
-  items?: ActivityBarrageRecordVo[]
+  items: ActivityBarrageRecordVo[]
   /**
    * 页码数量
    */
-  pages?: number
+  pages: number
   /**
    * 每页显示记录数量
    */
-  size?: number
+  size: number
   /**
    * 总记录数量
    */
-  total?: number
+  total: number
 }
 
 /**
@@ -642,15 +642,15 @@ export interface ActivityBarrageRecordVo {
   /**
    * 客户头像
    */
-  avatarUrl?: string
+  avatarUrl: string
   /**
    * 客户名称
    */
-  customerName?: string
+  customerName: string
   /**
    * 是否已购买
    */
-  purchased?: boolean
+  purchased: boolean
 }
 
 /**
@@ -660,23 +660,23 @@ export interface ActivityBannerRecordVo {
   /**
    * Banner文件路径
    */
-  bannerFileUrl?: string
+  bannerFileUrl: string
   /**
    * Banner编号
    */
-  bannerId?: string
+  bannerId: string
   /**
    * Banner文件类型Code
    */
-  bannerTypeCode?: number
+  bannerTypeCode: number
   /**
    * Banner文件类型说明
    */
-  bannerTypeDesc?: string
+  bannerTypeDesc: string
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 /**
@@ -686,15 +686,15 @@ export interface ActivityShareInfoVo {
   /**
    * 分享活动编号
    */
-  shareActivityId?: string
+  shareActivityId: string
   /**
    * 分享封面图URL
    */
-  shareCoverPictureUrl?: string
+  shareCoverPictureUrl: string
   /**
    * 分享标题
    */
-  shareTitle?: string
+  shareTitle: string
 }
 
 /**
@@ -704,7 +704,7 @@ export interface ActivityPosterInfoVo {
   /**
    * 海报图片URL
    */
-  posterUrl?: string
+  posterUrl: string
 }
 
 /**
@@ -714,31 +714,31 @@ export interface ActivityInformationFormRecordVo {
   /**
    * 字段编号
    */
-  fieldId?: string
+  fieldId: string
   /**
    * 字段名称
    */
-  fieldName?: string
+  fieldName: string
   /**
    * 选项值
    */
-  formItems?: ActivityInformationFormItemRecordVo[]
+  formItems: ActivityInformationFormItemRecordVo[]
   /**
    * 表单类型码
    */
-  formTypeCode?: number
+  formTypeCode: number
   /**
    * 表单类型说明
    */
-  formTypeDesc?: string
+  formTypeDesc: string
   /**
    * 是否必填
    */
-  required?: boolean
+  required: boolean
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 /**
@@ -748,15 +748,15 @@ export interface ActivityInformationFormItemRecordVo {
   /**
    * 选项编号
    */
-  itemId?: string
+  itemId: string
   /**
    * 选项值
    */
-  itemValue?: string
+  itemValue: string
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 /**
@@ -766,37 +766,37 @@ export interface ActivityGroupShareInfoVo {
   /**
    * 活动编号
    */
-  activityId?: string
+  activityId: string
   /**
    * 活动价格
    */
-  activityPrice?: number
+  activityPrice: number
   /**
    * 分享者头像
    */
-  avatarUrl?: string
+  avatarUrl: string
   /**
    * 分享者昵称
    */
-  customerName?: string
+  customerName: string
   /**
    * 分享团编号
    */
-  groupRecordId?: number
+  groupRecordId: number
   /**
    * 原始价格
    */
-  originalPrice?: number
+  originalPrice: number
   /**
    * 是否显示原始价格
    */
-  originPriceVisible?: boolean
+  originPriceVisible: boolean
   /**
    * 分享图片
    */
-  shareCoverPictureUrl?: string
+  shareCoverPictureUrl: string
   /**
    * 分享标题
    */
-  shareTitle?: string
+  shareTitle: string
 }

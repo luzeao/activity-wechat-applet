@@ -12,24 +12,21 @@
       @animationend="onAnimationEnd(index)"
     >
       <view class="danmu-content">
-        <view class="danmu-avatar" v-if="item.avatar">
-          <Limage :src="item.avatar" mode="aspectFill" type="user" />
+        <view class="danmu-avatar" v-if="item.avatarUrl">
+          <Limage :src="item.avatarUrl" mode="aspectFill" type="user" />
         </view>
-        <text>{{ item.text }}</text>
+        <text>{{ item.customerName }} &emsp;{{ item.purchased ? '已购买' : '未购买' }}</text>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ActivityBarrageRecordVo } from '@/https/activity/index.d'
+import { getActivityBarrageRecordAPI } from '@/https/activity'
+import { ref, onUnmounted, computed, watch } from 'vue'
 
-interface DanmuItem {
-  text: string
-  avatar?: string
-}
-
-interface VisibleDanmuItem extends DanmuItem {
+interface VisibleDanmuItem extends ActivityBarrageRecordVo {
   id: number
   top: number
   duration: number
@@ -57,17 +54,15 @@ const props = defineProps({
     type: Number,
     default: 30,
   },
+  // 活动ID
+  activityId: {
+    type: String,
+    require: true,
+  },
 })
 
 // 定义弹幕数据
-const danmus = ref([
-  { text: '这个活动太棒了！', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-  { text: '已经报名参加了，超期待', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-  { text: '这个活动值得推荐给朋友', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-  { text: '价格很实惠，体验非常好', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-  { text: '组织得很专业，点赞', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-  { text: '老师讲得很好，收获满满', avatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg' },
-])
+const danmus = ref<ActivityBarrageRecordVo[]>([])
 
 // 计算每个轨道的高度
 const trackHeight = computed(() => props.height / props.rows)
@@ -173,24 +168,23 @@ const startDanmu = () => {
   }, 2000)
 }
 
+const getDanmu = async () => {
+  const { items } = await getActivityBarrageRecordAPI(props.activityId)
+  danmus.value = items
+  startDanmu()
+}
+
 // 监听弹幕数据变化
 watch(
-  () => danmus.value,
+  () => props.activityId,
   (newVal) => {
-    if (newVal.length > 0) {
+    if (newVal) {
       // 重新启动弹幕
-      startDanmu()
+      getDanmu()
     }
   },
-  { immediate: true },
+  { immediate: true, deep: true },
 )
-
-// 生命周期
-onMounted(() => {
-  if (danmus.value.length > 0) {
-    startDanmu()
-  }
-})
 
 onUnmounted(() => {
   if (timer) {

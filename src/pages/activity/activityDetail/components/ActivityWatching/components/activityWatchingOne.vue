@@ -4,19 +4,19 @@
       <!-- 数据统计部分 -->
       <view class="stats-container">
         <view class="stat-item">
-          <view class="stat-value">{{ watchData.watchNum }}</view>
+          <view class="stat-value">{{ watchData.browseQuantity }}</view>
           <view class="stat-label">已浏览</view>
         </view>
         <view class="stat-item">
-          <view class="stat-value">{{ watchData.purchasedNum }}</view>
+          <view class="stat-value">{{ watchData.registeredQuantity }}</view>
           <view class="stat-label">已报名</view>
         </view>
         <view class="stat-item">
-          <view class="stat-value">{{ watchData.shareNum }}</view>
+          <view class="stat-value">{{ watchData.shareQuantity }}</view>
           <view class="stat-label">已分享</view>
         </view>
         <view class="stat-item">
-          <view class="stat-value">{{ watchData.prizeDrawNum }}</view>
+          <view class="stat-value">{{ watchData.lotteryQuantity }}</view>
           <view class="stat-label">已抽奖</view>
         </view>
       </view>
@@ -25,9 +25,9 @@
       <view class="purchased-avatar">
         <view
           class="avatar-item"
-          v-for="(item, index) in watchData.purchased.length > 6
-            ? watchData.purchased.slice(0, 6)
-            : watchData.purchased"
+          v-for="(item, index) in watchData.processAvatarUrls.length > 6
+            ? watchData.processAvatarUrls.slice(0, 6)
+            : watchData.processAvatarUrls"
           :key="index"
         >
           <Limage :src="item" type="user" />
@@ -70,10 +70,11 @@
 </template>
 
 <script setup lang="ts">
+import { getActivityProcessRecordAPI } from '@/https/activity'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 // 定义组件接收的属性
-defineProps({
+const props = defineProps({
   activityId: {
     type: String,
     required: true,
@@ -81,55 +82,12 @@ defineProps({
 })
 
 // 围观区域数据
-const watchData = ref({
-  purchased: [
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  ],
-  watching: [
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/cy.png',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/gr.png',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/kcb.png',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/xt.png',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/scan.png',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/dd.svg',
-  ],
-
-  watchNum: 2589,
-  purchasedNum: 1589,
-  shareNum: 989,
-  prizeDrawNum: 1222,
-})
-
+const watchData = ref()
 const scrollAvatar = ref<any[]>([])
 const moveFlag = ref(false)
 const animateFlag = ref(false)
 const displayAvatars = ref<any[]>([]) // 新增用于显示的数组
-
-watch(
-  watchData,
-  (newVal) => {
-    scrollAvatar.value = newVal.watching.map((item: any, index: number) => {
-      return {
-        id: index + 1,
-        src: item,
-      }
-    })
-    // 初始化显示数组
-    displayAvatars.value = [...scrollAvatar.value]
-  },
-  {
-    immediate: true,
-    deep: true,
-  },
-)
+const timer = ref<any>(null)
 
 const visibleAvatars: any = computed(() => {
   return displayAvatars.value.slice(0, 5)
@@ -153,8 +111,22 @@ const handleAnimationEnd = (e: any) => {
   })
 }
 
-onMounted(() => {
-  setInterval(() => {
+const getWatchData = async () => {
+  const res = await getActivityProcessRecordAPI(props.activityId)
+  watchData.value = res
+  scrollAvatar.value = res.processAvatarUrls.map((item: any, index: number) => {
+    return {
+      id: index + 1,
+      src: item,
+    }
+  })
+  // 初始化显示数组
+  displayAvatars.value = [...scrollAvatar.value]
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
+  }
+  timer.value = setInterval(() => {
     if (displayAvatars.value.length <= 6) return
     // 确保上一次动画完全结束
     if (!moveFlag.value && !animateFlag.value) {
@@ -162,7 +134,18 @@ onMounted(() => {
       animateFlag.value = true
     }
   }, 3000)
-})
+}
+
+watch(
+  () => props.activityId,
+  () => {
+    getWatchData()
+  },
+  {
+    deep: true,
+    immediate: true,
+  },
+)
 </script>
 
 <style lang="scss" scoped>

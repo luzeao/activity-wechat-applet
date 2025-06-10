@@ -15,25 +15,28 @@
           </view>
         </view>
       </view>
-      <view
-        class="goods-button"
-        v-if="item.showOriginBuy && !item.showOpenGroup"
-        @click="clickHanlder({ goodsId: item.goodId, type: 'original' })"
-      >
-        原价购买
-      </view>
-      <view class="goods-button-group" v-if="item.showOriginBuy && item.showOpenGroup">
-        <view class="goods-button" @click="clickHanlder({ goodsId: item.goodId, type: 'original' })">原价购买</view>
-        <view class="goods-button" @click="clickHanlder({ goodsId: item.goodId, type: 'group' })">
+
+      <view class="goods-button-group" v-if="item.showDetail || item.showOriginBuy || item.showOpenGroup">
+        <view class="detail" @click="showDetail(item.goodId)" v-if="item.showDetail">
+          <image
+            src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/pic-icon.png"
+            class="detail-img"
+          ></image>
+          查看详情
+        </view>
+        <view
+          class="goods-button"
+          v-if="item.showOriginBuy"
+          @click="clickHanlder({ goodsId: item.goodId, type: 'original' })"
+          >原价购买</view
+        >
+        <view
+          class="goods-button"
+          v-if="item.showOpenGroup"
+          @click="clickHanlder({ goodsId: item.goodId, type: 'group' })"
+        >
           {{ item.buttonText }}
         </view>
-      </view>
-      <view
-        v-if="!item.showOriginBuy && item.showOpenGroup"
-        class="goods-button"
-        @click="clickHanlder({ goodsId: item.goodId, type: 'group' })"
-      >
-        {{ item.buttonText }}
       </view>
       <view class="goods-group-buying" v-if="item.stairsInfo">
         <view class="goods-group-buying-stairs-info">
@@ -48,20 +51,23 @@
             <view class="stairs-info-item-right">{{ info.remark || '' }}</view>
           </view>
         </view>
-        <!-- <view class="goods-group-buying-stairs">
-            <view class="goods-group-buying-stairs-item group-buying-stairs-item-price">￥{{ item.originalPrice }}</view>
-            <view>→</view>
-            <view v-for="(info, index) in item.stairsInfo" :key="index" class="goods-group-buying-stairs-item-group">
-              <view class="goods-group-buying-stairs-item">
-                <view class="group-buying-stairs-item-price">￥{{ info.price }}</view>
-                <view class="group-buying-stairs-item-num">{{ info.num }}人团</view>
-              </view>
-              <view v-if="index !== item.stairsInfo.length - 1">→</view>
-            </view>
-          </view> -->
       </view>
     </view>
   </view>
+  <uni-popup ref="popup" type="bottom" :safe-area="false">
+    <view class="popup-container">
+      <view class="popup-title">
+        商品详情
+        <image
+          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          @click="popup.close()"
+        />
+      </view>
+      <view class="image-list">
+        <image v-for="(item, index) in goodsDetail" :key="index" :src="item" mode="widthFix" />
+      </view>
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -69,6 +75,21 @@ import { ref, inject } from 'vue'
 defineProps<{
   activityId: string
 }>()
+
+// 弹窗ref
+const popup = ref()
+
+// 商品详情图
+const goodsDetail = ref([
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+])
 
 const buyHandler: any = inject('buyHandler')
 
@@ -85,6 +106,7 @@ const goodsList = ref([
     showOriginalPrice: true, // 是否展示原价
     showOpenGroup: true, // 是否展示团单买按钮
     showOriginBuy: false, // 是否展示原价购买按钮
+    showDetail: true, // 是否展示详情按钮
     price: 100,
     originalPrice: 1000,
     maxNum: 5,
@@ -98,6 +120,7 @@ const goodsList = ref([
     showOriginalPrice: true, // 是否展示原价
     showOpenGroup: true, // 是否展示团单买按钮
     showOriginBuy: true, // 是否展示原价购买按钮
+    showDetail: false, // 是否展示详情按钮
     price: 100,
     originalPrice: 1000,
     maxNum: 5,
@@ -111,6 +134,7 @@ const goodsList = ref([
     showOriginalPrice: true,
     showOpenGroup: false,
     showOriginBuy: true,
+    showDetail: false, // 是否展示详情按钮
     price: 100,
     originalPrice: 1000,
     maxNum: 3,
@@ -141,6 +165,7 @@ const goodsList = ref([
     showOriginalPrice: true,
     showOpenGroup: false,
     showOriginBuy: false,
+    showDetail: false, // 是否展示详情按钮
     price: 100,
     originalPrice: 1000,
     maxNum: 3,
@@ -162,6 +187,15 @@ const goodsList = ref([
     ],
   },
 ])
+
+/**
+ * 显示商品详情
+ * @param goodId 商品id
+ */
+const showDetail = (goodId: string) => {
+  // TODO：获取商品详情
+  popup.value?.open()
+}
 </script>
 
 <style lang="scss" scoped>
@@ -364,18 +398,6 @@ const goodsList = ref([
       }
     }
 
-    .goods-button {
-      width: 670rpx;
-      height: 64rpx;
-      border-radius: 32rpx;
-      background-color: #8041e6;
-      color: #fff;
-      font-size: 28rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto;
-    }
     .goods-button-group {
       width: 670rpx;
       height: 64rpx;
@@ -385,7 +407,6 @@ const goodsList = ref([
       gap: 10rpx;
       margin: 0 auto;
       .goods-button {
-        width: 330rpx;
         height: 64rpx;
         border-radius: 32rpx;
         background-color: #8041e6;
@@ -394,6 +415,24 @@ const goodsList = ref([
         display: flex;
         align-items: center;
         justify-content: center;
+        flex: 1;
+      }
+      .detail {
+        display: flex;
+        align-items: center;
+        gap: 10rpx;
+        font-weight: 400;
+        font-size: 28rpx;
+        color: #8041e6;
+        height: 64rpx;
+        background: #f2ebfd;
+        border-radius: 32rpx 32rpx 32rpx 32rpx;
+        padding: 0 32rpx;
+        flex-shrink: 0;
+        .detail-img {
+          width: 36rpx;
+          height: 36rpx;
+        }
       }
     }
 
@@ -483,6 +522,39 @@ const goodsList = ref([
           }
         }
       }
+    }
+  }
+}
+.popup-container {
+  width: 750rpx;
+  height: 1140rpx;
+  background-color: #fff;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .popup-title {
+    width: 100%;
+    height: 110rpx;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30rpx 20rpx;
+    font-weight: 600;
+    font-size: 36rpx;
+    color: #121212;
+    image {
+      width: 50rpx;
+      height: 50rpx;
+    }
+  }
+  .image-list {
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
+    image {
+      width: 100%;
     }
   }
 }

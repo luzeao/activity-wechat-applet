@@ -1,8 +1,5 @@
 <template>
-  <CountDownOne
-    v-if="activityModule.countdownModule === 'countdownModuleOne'"
-    :activityId="activityModule.activityId"
-  />
+  <CountDownOne :activityModule="activityModule" />
 </template>
 
 <script setup lang="ts">

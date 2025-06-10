@@ -1,8 +1,5 @@
 <template>
-  <ActivityTitleOne
-    v-if="activityModule.activityTitleModule === 'activityTitleModuleOne'"
-    :activityModule="activityModule"
-  />
+  <ActivityTitleOne :activityModule="activityModule" />
 </template>
 
 <script setup lang="ts">

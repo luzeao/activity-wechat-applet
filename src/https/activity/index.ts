@@ -81,7 +81,7 @@ export const getActivityGoodsDetailRecordAPI = (productId: string): SetsResult<A
  */
 export const getActivityProcessRecordAPI = (activityId: string): ActivityProcessInfoVo => {
   return httpData<ActivityProcessInfoVo>({
-    url: `/api/activity/processes/${activityId}`,
+    url: `/api/activity/process/${activityId}`,
     method: 'GET',
   })
 }

@@ -1,11 +1,16 @@
 <template>
   <swiper indicator-dots autoplay circular class="swiper" :style="{ height: getHeight }" @change="change">
     <swiper-item v-for="(item, index) in headerImage" :key="item.id">
-      <image :src="item.src" mode="widthFix" @load="(e) => getswiperImgH(e, index)" v-if="item.type === 'image'" />
+      <image
+        :src="item.bannerFileUrl"
+        mode="widthFix"
+        @load="(e) => getswiperImgH(e, index)"
+        v-if="item.bannerTypeCode == 1"
+      />
       <video
-        :src="item.src"
+        :src="item.bannerFileUrl"
         :autoplay="index === swiperCurrent"
-        v-if="item.type === 'video'"
+        v-if="item.bannerTypeCode === 2"
         object-fit="cover"
         loop
         muted
@@ -16,32 +21,17 @@
 </template>
 
 <script lang="ts" setup>
+import { getActivityBannerRecordAPI } from '@/https/activity'
 import { computed, ref, watch } from 'vue'
 
-defineProps({
+const props = defineProps({
   activityId: {
     type: String,
     required: true,
   },
 })
 // 头图数据
-const headerImage = ref([
-  {
-    src: 'https://globalimg.sucai999.com/preimg/DBC456/1000/DBC456/98/651f62e0e58b64f99655f24b117c956e.png',
-    type: 'image',
-    id: 1,
-  },
-  {
-    src: 'http://gips2.baidu.com/it/u=3093819921,829322739&fm=3028&app=3028&f=JPEG&fmt=auto?w=1024&h=1024',
-    type: 'image',
-    id: 2,
-  },
-  {
-    type: 'image',
-    src: 'https://img3.doubanio.com/view/photo/l/public/p2494946035.webp',
-    id: 4,
-  },
-])
+const headerImage = ref()
 
 const imgheights = ref<Array<{ index: number; height: string }>>([])
 const swiperCurrent = ref<number>(0)
@@ -86,6 +76,19 @@ const getHeight = computed(() => {
   }
   return '400rpx'
 })
+
+const getHeaderImage = async () => {
+  const { items } = await getActivityBannerRecordAPI(props.activityId)
+  headerImage.value = items
+}
+
+watch(
+  () => props.activityId,
+  (newVal) => {
+    if (newVal) getHeaderImage()
+  },
+  { immediate: true, deep: true },
+)
 
 const getswiperImgH = (e: any, index: number) => {
   //获取当前屏幕的宽度

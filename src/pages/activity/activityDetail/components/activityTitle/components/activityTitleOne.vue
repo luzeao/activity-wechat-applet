@@ -1,5 +1,14 @@
 <template>
-  <view class="activity-title">活动标题</view>
+  <view
+    class="activity-title"
+    :style="{
+      color: activityModule.activityTitleFontColor,
+      fontSize: activityModule.activityTitleFontSize * 2 + 'rpx',
+      fontWeight: activityModule.activityTitleFontWeight,
+    }"
+  >
+    {{ activityModule.activityTitle }}
+  </view>
 </template>
 
 <script setup lang="ts">

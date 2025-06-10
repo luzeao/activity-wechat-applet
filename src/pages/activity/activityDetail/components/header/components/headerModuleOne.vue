@@ -1,59 +1,83 @@
 <template>
-  <view class="header-container" v-if="isCustomHeader">
+  <view class="header-container" v-if="isNotEmpty(browse)">
     <button open-type="share" class="share">
-      <image class="share-icon" src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/share-icon.png" />
+      <image
+        class="share-icon"
+        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/share-icon.png"
+      />
       分享给好友
     </button>
     <view class="browse">
       <view class="avatar-container">
         <image
-          v-for="(item, index) in browse.imageList"
+          v-for="(item, index) in browse.browseCustomerAvatarUrls"
           :key="index"
           :src="item"
           class="avatar"
           :style="{ transform: `translateX(${index * -30}rpx)` }"
         />
       </view>
-      <view class="browse-num" :style="{ transform: `translateX(${browse.imageList.length * -20}rpx)` }">
-        已浏览<span style="color: #ff5858; margin-left: 10rpx">{{ browse.num }}</span>
+      <view
+        class="browse-num"
+        :style="{
+          transform: `translateX(${
+            browse.browseCustomerAvatarUrls.length > 1 ? browse.browseCustomerAvatarUrls.length * -20 : 0
+          }rpx)`,
+        }"
+      >
+        已浏览<span style="color: #ff5858; margin-left: 10rpx">{{ browse.browseQuantity }}</span>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { ActivityNavigationBarInfoVo } from '@/https/activity/index.d'
+import { getActivityNavigationBarInfoAPI } from '@/https/activity'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
 
-defineProps({
+const props = defineProps({
   activityId: {
     type: String,
-    default: '',
+    required: true,
   },
 })
+const browse = ref<ActivityNavigationBarInfoVo>({} as ActivityNavigationBarInfoVo)
 
-const isCustomHeader = ref(true)
+/**
+ * 获取导航栏数据
+ */
+const getBrowse = async () => {
+  const res = await getActivityNavigationBarInfoAPI(props.activityId)
+  browse.value = res
+}
 
-const browse = ref({
-  imageList: [
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  ],
-  num: 123,
-})
+watch(
+  () => props.activityId,
+  (newVal) => {
+    if (newVal) {
+      getBrowse()
+    }
+  },
+  {
+    immediate: true,
+    deep: true,
+  },
+)
 
 onShareAppMessage(() => {
   return {
     title: '分享',
-    path: '/pages/activity/activityDetail/index',
+    path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   }
 })
 onShareTimeline(() => {
   return {
     title: '分享',
-    path: '/pages/activity/activityDetail/index',
+    path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   }
 })
@@ -91,7 +115,7 @@ onShareTimeline(() => {
     align-items: center;
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 32rpx;
-    padding-left: 20rpx;
+    padding: 4rpx 20rpx 4rpx 4rpx;
     .avatar-container {
       display: flex;
       align-items: center;
@@ -104,6 +128,7 @@ onShareTimeline(() => {
     .browse-num {
       color: #fff;
       font-size: 24rpx;
+      margin-left: 10rpx;
     }
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <ActivityWatchingOne v-if="activityModule.watchModule === 'watchModuleOne'" :activityId="activityModule.activityId" />
+  <ActivityWatchingOne :activityId="activityModule.activityId" />
 </template>
 
 <script setup lang="ts">
