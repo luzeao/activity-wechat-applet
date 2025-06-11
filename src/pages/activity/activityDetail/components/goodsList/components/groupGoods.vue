@@ -1,78 +1,89 @@
 <template>
-  <view class="goods-list">
+  <view class="goods-list" v-if="isNotEmpty(goodsList)">
     <view class="goods-item" v-for="(item, index) in goodsList" :key="index">
       <view class="goods-info">
         <view class="goods-top-left">
-          <Limage :src="item.image"></Limage>
+          <Limage :src="item.productCoverPicture"></Limage>
         </view>
         <view class="goods-top-right">
-          <view class="goods-title">{{ item.title }}</view>
+          <view class="goods-title">{{ item.productName }}</view>
           <view class="goods-price">
-            <view class="goods-price-text">￥{{ item.price }}</view>
+            <view class="goods-price-text">￥{{ item.activityPrice }}</view>
 
-            <view class="goods-price-original" v-if="item.showOriginalPrice">原价￥{{ item.originalPrice }}</view>
-            <view class="goods-price-tag">{{ item.maxNum }}人团</view>
+            <view class="goods-price-original" v-if="item.originPriceVisible">原价￥{{ item.originPrice }}</view>
           </view>
+          <span class="goods-price-tag" v-if="item.generalGroupEnabled">
+            {{ item.generalGroupRequiredQuantity }}人团/{{ item.generalGroupPrice }}元
+          </span>
         </view>
       </view>
 
-      <view class="goods-button-group" v-if="item.showDetail || item.showOriginBuy || item.showOpenGroup">
-        <view class="detail" @click="showDetail(item.goodId)" v-if="item.showDetail">
+      <view
+        class="goods-button-group"
+        v-if="item.productDetailPictureEnabled || item.separatePurchaseEnabled || item.generalGroupEnabled"
+      >
+        <view class="detail" @click="showDetail(item.productId)" v-if="item.productDetailPictureEnabled">
           <image
-            src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/pic-icon.png"
+            src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/pic-icon.png"
             class="detail-img"
           ></image>
           查看详情
         </view>
         <view
           class="goods-button"
-          v-if="item.showOriginBuy"
-          @click="clickHanlder({ goodsId: item.goodId, type: 'original' })"
+          v-if="item.separatePurchaseEnabled"
+          @click="clickHanlder({ goodsId: item.productId, type: 'original' })"
           >原价购买</view
         >
         <view
           class="goods-button"
-          v-if="item.showOpenGroup"
-          @click="clickHanlder({ goodsId: item.goodId, type: 'group' })"
+          v-if="item.generalGroupEnabled"
+          @click="clickHanlder({ goodsId: item.productId, type: 'generalGroup' })"
         >
           {{ item.buttonText }}
         </view>
       </view>
-      <view class="goods-group-buying" v-if="item.stairsInfo">
+      <view class="goods-group-buying" v-if="item.stagedGroupEnabled">
         <view class="goods-group-buying-stairs-info">
-          <view class="group-buying-stairs-info-title" v-if="item.showStairsInfo"> 阶梯福利明细 </view>
-          <view class="stairs-info-item" v-for="(info, index) in item.stairsInfo" :key="index">
+          <view class="group-buying-stairs-info-title" v-if="item.stagedDescriptionEnabled"> 阶梯福利明细 </view>
+          <view class="stairs-info-item" v-for="(info, index) in item.stagedGroupRecords" :key="index">
             <view class="stairs-info-item-group">
-              <view class="stairs-info-item-left">{{ info.num }}人团/{{ info.price }}元</view>
-              <view class="button" @click="clickHanlder({ goodsId: item.goodId, type: 'group', num: info.num })">
+              <view class="stairs-info-item-left">{{ info.requiredQuantity }}人团/{{ info.groupPrice }}元</view>
+              <view
+                class="button"
+                @click="clickHanlder({ goodsId: item.productId, type: 'opengroup', num: info.requiredQuantity })"
+              >
                 开团
               </view>
             </view>
-            <view class="stairs-info-item-right">{{ info.remark || '' }}</view>
+            <view class="stairs-info-item-right">{{ info.stagedDescription || '' }}</view>
           </view>
         </view>
       </view>
     </view>
   </view>
   <uni-popup ref="popup" type="bottom" :safe-area="false">
-    <view class="popup-container">
+    <view class="popup-container" v-if="isNotEmpty(goodsDetail)">
       <view class="popup-title">
         商品详情
         <image
-          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
           @click="popup.close()"
         />
       </view>
       <view class="image-list">
-        <image v-for="(item, index) in goodsDetail" :key="index" :src="item" mode="widthFix" />
+        <image v-for="item in goodsDetail" :key="item.pictureId" :src="item.pictureUrl" mode="widthFix" />
       </view>
     </view>
   </uni-popup>
 </template>
 
 <script setup lang="ts">
-import { ref, inject } from 'vue'
-defineProps<{
+import { ActivityProductRecordVo } from '@/https/activity/index.d'
+import { getActivityGoodsDetailRecordAPI, getActivityGoodsRecordAPI } from '@/https/activity'
+import { isNotEmpty } from '@/utils/common'
+import { ref, inject, watch } from 'vue'
+const props = defineProps<{
   activityId: string
 }>()
 
@@ -80,16 +91,7 @@ defineProps<{
 const popup = ref()
 
 // 商品详情图
-const goodsDetail = ref([
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-])
+const goodsDetail = ref()
 
 const buyHandler: any = inject('buyHandler')
 
@@ -98,104 +100,31 @@ const clickHanlder = (params: any) => {
 }
 
 // 商品列表数据
-const goodsList = ref([
-  {
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
-    showStairsInfo: false, // 是否展示阶梯拼团明细
-    showOriginalPrice: true, // 是否展示原价
-    showOpenGroup: true, // 是否展示团单买按钮
-    showOriginBuy: false, // 是否展示原价购买按钮
-    showDetail: true, // 是否展示详情按钮
-    price: 100,
-    originalPrice: 1000,
-    maxNum: 5,
-    goodId: '123123',
-    buttonText: '立即拼团',
-  },
-  {
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
-    showStairsInfo: false, // 是否展示阶梯拼团明细
-    showOriginalPrice: true, // 是否展示原价
-    showOpenGroup: true, // 是否展示团单买按钮
-    showOriginBuy: true, // 是否展示原价购买按钮
-    showDetail: false, // 是否展示详情按钮
-    price: 100,
-    originalPrice: 1000,
-    maxNum: 5,
-    goodId: '123123',
-    buttonText: '立即拼团',
-  },
-  {
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
-    showStairsInfo: true,
-    showOriginalPrice: true,
-    showOpenGroup: false,
-    showOriginBuy: true,
-    showDetail: false, // 是否展示详情按钮
-    price: 100,
-    originalPrice: 1000,
-    maxNum: 3,
-    buttonText: '立即拼团',
-    goodId: '123123',
-    stairsInfo: [
-      {
-        num: 1,
-        price: 100,
-        remark: '1人成团',
-      },
-      {
-        num: 2,
-        price: 90,
-        remark: '2人成团',
-      },
-      {
-        num: 3,
-        price: 80,
-        remark: '3人成团',
-      },
-    ],
-  },
-  {
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    title: '300抢价值1000元课程啊实打实的阿斯顿阿三打算大圣代阿斯顿',
-    showStairsInfo: false,
-    showOriginalPrice: true,
-    showOpenGroup: false,
-    showOriginBuy: false,
-    showDetail: false, // 是否展示详情按钮
-    price: 100,
-    originalPrice: 1000,
-    maxNum: 3,
-    buttonText: '立即拼团',
-    goodId: '123123',
-    stairsInfo: [
-      {
-        num: 1,
-        price: 100,
-      },
-      {
-        num: 2,
-        price: 90,
-      },
-      {
-        num: 3,
-        price: 80,
-      },
-    ],
-  },
-])
+const goodsList = ref<ActivityProductRecordVo[]>()
 
 /**
  * 显示商品详情
- * @param goodId 商品id
+ * @param productId 商品id
  */
-const showDetail = (goodId: string) => {
-  // TODO：获取商品详情
+const showDetail = async (productId: string) => {
+  const { items } = await getActivityGoodsDetailRecordAPI(productId)
+  goodsDetail.value = items
   popup.value?.open()
 }
+
+const getGoodsList = async () => {
+  const { items } = await getActivityGoodsRecordAPI(props.activityId)
+  goodsList.value = items
+  uni.setStorageSync('goodsList', items)
+}
+
+watch(
+  () => props.activityId,
+  (newVal) => {
+    if (newVal) getGoodsList()
+  },
+  { deep: true, immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>
@@ -246,9 +175,6 @@ const showDetail = (goodId: string) => {
         flex: 1;
         margin-left: 20rpx;
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
 
         .goods-title {
           font-weight: 600;
@@ -259,11 +185,13 @@ const showDetail = (goodId: string) => {
           text-overflow: ellipsis;
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 2;
+          margin-bottom: 10rpx;
         }
 
         .goods-price {
           display: flex;
           align-items: flex-end;
+          margin-bottom: 10rpx;
 
           .goods-price-text {
             color: #8041e6;
@@ -277,19 +205,15 @@ const showDetail = (goodId: string) => {
             text-decoration: line-through;
             margin-left: 27rpx;
           }
-
-          .goods-price-tag {
-            height: 40rpx;
-            background: rgba(255, 88, 88, 0.1);
-            border-radius: 8rpx 8rpx 8rpx 8rpx;
-            padding: 0 15rpx;
-            font-size: 24rpx;
-            color: #ff5858;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-left: 20rpx;
-          }
+        }
+        .goods-price-tag {
+          display: inline-block;
+          height: 40rpx;
+          background: rgba(255, 88, 88, 0.1);
+          border-radius: 8rpx 8rpx 8rpx 8rpx;
+          padding: 0 15rpx;
+          font-size: 24rpx;
+          color: #ff5858;
         }
       }
     }
@@ -420,6 +344,7 @@ const showDetail = (goodId: string) => {
       .detail {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 10rpx;
         font-weight: 400;
         font-size: 28rpx;
@@ -429,6 +354,7 @@ const showDetail = (goodId: string) => {
         border-radius: 32rpx 32rpx 32rpx 32rpx;
         padding: 0 32rpx;
         flex-shrink: 0;
+        flex: 1;
         .detail-img {
           width: 36rpx;
           height: 36rpx;

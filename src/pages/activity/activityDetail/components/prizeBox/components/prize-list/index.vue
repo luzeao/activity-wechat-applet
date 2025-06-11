@@ -6,12 +6,12 @@
     </view>
     <view class="prize-list-swiper">
       <swiper :indicator-dots="false" autoplay circular display-multiple-items="4" :interval="2000" :duration="500">
-        <swiper-item v-for="prize in prizeRecord" :key="prize.name">
+        <swiper-item v-for="prize in prizeRecord" :key="prize.prizeName">
           <view class="prize-list-swiper-item-box">
             <view class="prize-list-swiper-item-image">
-              <Limage :src="prize.image"></Limage>
+              <Limage :src="prize.prizeCoverPicture"></Limage>
             </view>
-            <view class="prize-list-swiper-item-text">{{ prize.name }}</view>
+            <view class="prize-list-swiper-item-text">{{ prize.prizeName }}</view>
           </view>
         </swiper-item>
       </swiper>
@@ -23,7 +23,7 @@
 import { inject } from 'vue'
 
 defineProps<{
-  prizeRecord: { name: string; image: string }[]
+  prizeRecord: { prizeName: string; prizeCoverPicture: string }[]
 }>()
 
 const showMyPrizePopup: any = inject('showMyPrizePopup')
@@ -68,9 +68,10 @@ const showprizeRecord = () => {
       align-items: center;
       justify-content: center;
       .prize-list-swiper-item-image {
-        width: 152rpx;
-        height: 166rpx;
+        width: 138rpx;
+        height: 150rpx;
         border-radius: 8rpx;
+        overflow: hidden;
       }
       .prize-list-swiper-item-text {
         margin-top: 16rpx;

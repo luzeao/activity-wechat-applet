@@ -1,14 +1,14 @@
 <template>
   <view class="prize-content">
     <image
-      src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/capsule-toys-bg.png"
+      src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/capsule-toys-bg.png"
       class="back"
     />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
-      <TextSwiper :list="prizeData.prizeInfo" jc="center">
+      <TextSwiper :list="prizeData.ruleList" jc="center">
         <template #item="{ item: prize }">
-          <view class="prize-text">{{ prize }}</view>
+          <view class="prize-text">{{ prize.ruleName }}</view>
         </template>
       </TextSwiper>
     </view>
@@ -24,24 +24,19 @@
     </view>
     <!-- 中奖记录 -->
     <view class="prize-winning-record-box">
-      <PrizeWinningRecord
-        style="height: 100%"
-        width="400rpx"
-        fontSize="30rpx"
-        :winningRecord="prizeData.winningRecord"
-      />
+      <PrizeWinningRecord style="height: 100%" width="400rpx" fontSize="30rpx" :winningRecord="prizeData.winningList" />
     </view>
     <view class="winning-box">
       <view :class="showResult ? 'move' : ''">
         <image
-          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png"
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png"
         />
       </view>
     </view>
     <view class="start" @click="clickHanllder"></view>
     <!-- 中奖记录 -->
     <view class="winning-record">
-      <TextSwiper :list="prizeData.winningRecord" :multiple="4">
+      <TextSwiper :list="prizeData.winningList" :multiple="4">
         <template #item="{ item: prizeinfo }">
           <view class="prize-winning-record-text">{{ prizeinfo.customerName }} 抽中 {{ prizeinfo.prizeName }}</view>
         </template>
@@ -57,82 +52,36 @@ import { ref, watch } from 'vue'
 
 const props = defineProps<{
   clickFlag: boolean
+  prizeData: any
 }>()
-
-// 抽奖数据
-const prizeData = ref({
-  showPrize: true,
-  type: 'BlindBox',
-  winningRecord: [
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张四四四四四四',
-      prizeName: '300元代金券',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张五五五五五五',
-      prizeName: 'iphone15ProMax',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-  ],
-  prizeRecord: [
-    {
-      name: '手机阿三大苏打阿斯顿',
-      image: 'https://bkimg.cdn.bcebos.com/pic/3801213fb80e7bec54e7d237ad7eae389b504ec23d9e',
-    },
-    { name: '手表', image: 'https://img1.baidu.com/it/u=2631716577,1296460670&fm=253&fmt=auto&app=120&f=JPEG' },
-    { name: '苹果', image: 'https://img2.baidu.com/it/u=2611478896,137965957&fm=253&fmt=auto&app=138&f=JPEG' },
-    { name: '棒棒糖', image: 'https://img2.baidu.com/it/u=576980037,1655121105&fm=253&fmt=auto&app=138&f=PNG' },
-    { name: '娃娃', image: 'https://img2.baidu.com/it/u=4075390137,3967712457&fm=253&fmt=auto&app=138&f=PNG' },
-  ],
-  prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
-})
 
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
 const ballImages = [
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-2.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-3.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-4.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-5.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-6.png',
-  'https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/capsule-toys/ball-7.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-2.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-3.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-4.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-5.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-6.png',
+  'https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-7.png',
 ]
 const showResult = ref(false)
 const startPrize = ref(false)
 
 // 点击抽奖按钮
 const clickHanllder = () => {
-  startPrize.value = true
-  setTimeout(() => {
-    startPrize.value = false
-  }, 3000)
+  if (props.prizeData.chanceQuantityId > 0) {
+    startPrize.value = true
+    setTimeout(() => {
+      startPrize.value = false
+    }, 3000)
+  } else {
+    uni.showToast({
+      title: '您还没有抽奖机会哦~',
+      icon: 'none',
+    })
+  }
 }
 
 watch(startPrize, (newVal) => {

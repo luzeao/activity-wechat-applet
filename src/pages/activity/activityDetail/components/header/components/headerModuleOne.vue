@@ -3,28 +3,21 @@
     <button open-type="share" class="share">
       <image
         class="share-icon"
-        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/share-icon.png"
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/share-icon.png"
       />
       分享给好友
     </button>
     <view class="browse">
       <view class="avatar-container">
         <image
-          v-for="(item, index) in browse.browseCustomerAvatarUrls"
+          v-for="(item, index) in browse.browseCustomerAvatarUrls.slice(0, 3)"
           :key="index"
           :src="item"
           class="avatar"
           :style="{ transform: `translateX(${index * -30}rpx)` }"
         />
       </view>
-      <view
-        class="browse-num"
-        :style="{
-          transform: `translateX(${
-            browse.browseCustomerAvatarUrls.length > 1 ? browse.browseCustomerAvatarUrls.length * -20 : 0
-          }rpx)`,
-        }"
-      >
+      <view class="browse-num">
         已浏览<span style="color: #ff5858; margin-left: 10rpx">{{ browse.browseQuantity }}</span>
       </view>
     </view>
@@ -110,15 +103,19 @@ onShareTimeline(() => {
     }
   }
   .browse {
+    width: 270rpx;
     height: 64rpx;
     display: flex;
     align-items: center;
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 32rpx;
-    padding: 4rpx 20rpx 4rpx 4rpx;
+    position: relative;
     .avatar-container {
       display: flex;
       align-items: center;
+      position: absolute;
+      left: 4rpx;
+      top: 4rpx;
       .avatar {
         width: 56rpx;
         height: 56rpx;
@@ -129,6 +126,10 @@ onShareTimeline(() => {
       color: #fff;
       font-size: 24rpx;
       margin-left: 10rpx;
+      position: absolute;
+      right: 20rpx;
+      top: 50%;
+      transform: translateY(-50%);
     }
   }
 }

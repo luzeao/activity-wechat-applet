@@ -1,11 +1,14 @@
 <template>
   <view class="prize-content">
-    <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/rotary-table/rotary-table-bg.png" class="back" />
+    <image
+      src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/rotary-table/rotar-table-bg.png"
+      class="back"
+    />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box">
-      <TextSwiper :list="prizeData.prizeInfo" jc="center">
+      <TextSwiper :list="prizeData.ruleList" jc="center">
         <template #item="{ item: prize }">
-          <view class="prize-text">{{ prize }}</view>
+          <view class="prize-text">{{ prize.ruleName }}</view>
         </template>
       </TextSwiper>
     </view>
@@ -13,13 +16,13 @@
       <view class="prize-winning-record-icon">
         <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
       </view>
-      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningRecord" />
+      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" />
     </view>
     <!-- 抽奖区域 -->
     <view class="prize-content-box">
       <mosowe-rotary-table-compatible
         ref="rotaryTableRef"
-        :list="prizeData.prizeRecord"
+        :list="prizeData.prizeList"
         :radius="238"
         @start="start"
         @end="end"
@@ -29,7 +32,7 @@
     <view class="winning-record-title">- 中奖名单 -</view>
     <!-- 中奖记录 -->
     <view class="winning-record">
-      <TextSwiper :list="prizeData.winningRecord" :multiple="3">
+      <TextSwiper :list="prizeData.winningList" :multiple="3">
         <template #item="{ item: prizeinfo }">
           <view class="prize-winning-record-text">
             <view class="avatar">
@@ -54,61 +57,8 @@ import mosoweRotaryTableCompatible from './components/mosowe-rotary-table-compat
 
 const props = defineProps<{
   clickFlag: boolean
+  prizeData: any
 }>()
-
-// 抽奖数据
-const prizeData = ref({
-  showPrize: true,
-  type: 'BlindBox',
-  winningRecord: [
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张四四四四四四',
-      prizeName: '300元代金券',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张五五五五五五',
-      prizeName: 'iphone15ProMax',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-    {
-      customerName: '张三三三三三三',
-      prizeName: '床上四件套',
-      customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    },
-  ],
-  prizeRecord: [
-    {
-      name: '手机阿三大苏打阿斯顿',
-      image: 'https://bkimg.cdn.bcebos.com/pic/3801213fb80e7bec54e7d237ad7eae389b504ec23d9e',
-    },
-    { name: '手表', image: 'https://img1.baidu.com/it/u=2631716577,1296460670&fm=253&fmt=auto&app=120&f=JPEG' },
-    { name: '苹果', image: 'https://img2.baidu.com/it/u=2611478896,137965957&fm=253&fmt=auto&app=138&f=JPEG' },
-    { name: '棒棒糖', image: 'https://img2.baidu.com/it/u=576980037,1655121105&fm=253&fmt=auto&app=138&f=PNG' },
-    { name: '娃娃', image: 'https://img2.baidu.com/it/u=4075390137,3967712457&fm=253&fmt=auto&app=138&f=PNG' },
-  ],
-  prizeInfo: ['下单可抽奖1次', '满团团长可抽奖1次', '满团团员可抽奖1次', '成长团团长可抽奖一次'],
-})
 
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
@@ -117,13 +67,20 @@ const speed = ref(999999999)
 const isPrize = ref(false)
 
 const start = () => {
-  if (isPrize.value) return
-  isPrize.value = true
-  rotaryTableRef.value?.begin() // 开始转
-  setTimeout(() => {
-    emit('update:clickFlag', true)
-    emit('handlerPrize', false)
-  }, 2000)
+  if (props.prizeData.chanceQuantityId > 0) {
+    if (isPrize.value) return
+    isPrize.value = true
+    rotaryTableRef.value?.begin() // 开始转
+    setTimeout(() => {
+      emit('update:clickFlag', true)
+      emit('handlerPrize', false)
+    }, 2000)
+  } else {
+    uni.showToast({
+      title: '您还没有抽奖机会哦~',
+      icon: 'none',
+    })
+  }
 }
 
 watch(
@@ -154,7 +111,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   position: relative;
-  margin-bottom:26rpx;
+  margin-bottom: 26rpx;
   .back {
     width: 100%;
     height: 100%;

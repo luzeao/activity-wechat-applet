@@ -1,35 +1,35 @@
 <template>
   <view class="store-container">
-    <view class="top-container">
+    <view class="top-container" v-if="activityModule.platformed">
       <view class="top-container-title">共有3家门店，看看哪家离你更近</view>
       <view class="view-all-store" @click="viewAllStore">查看全部门店 ></view>
     </view>
     <view class="bottom-container">
       <view class="store-info-item">
         <view class="store-info-name">
-          <image class="store-info-icon" :src="storeInfo.icon" />
-          <view class="store-info-name-text">{{ storeInfo.name }}</view>
+          <image class="store-info-icon" :src="storeList[0].icon" />
+          <view class="store-info-name-text">{{ storeList[0].name }}</view>
         </view>
-        <view class="store-info-phone">
+        <view class="store-info-phone" @click="contactStore(storeList[0])">
           联系门店
-          <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
+          <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
         </view>
       </view>
       <view class="tags-list">
-        <view class="tags" v-for="(item, index) in storeInfo.tags" :key="index">
+        <view class="tags" v-for="(item, index) in storeList[1].tags" :key="index">
           {{ item }}
         </view>
       </view>
       <view class="store-info-item">
-        {{ storeInfo.storeName }}
+        {{ storeList[0].storeName }}
       </view>
       <view class="store-info-item">
         <view class="store-info-address">
-          <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/store/location-icon.png" />
-          {{ storeInfo.address }}
+          <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/location-icon.png" />
+          {{ storeList[0].address }}
         </view>
         <view class="store-info-distance">
-          {{ storeInfo.distance }}
+          {{ storeList[0].distance }}
         </view>
       </view>
       <map
@@ -37,7 +37,7 @@
         class="map"
         :latitude="currentLocation.latitude"
         :longitude="currentLocation.longitude"
-        :markers="storeInfo.markers"
+        :markers="storeList[0].markers"
         :enable-zoom="false"
         :enable-scroll="false"
         :scale="14"
@@ -48,7 +48,10 @@
     <view class="popup-container">
       <view class="popup-title">
         联系商家
-        <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png" @click="popup.close()" />
+        <image
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          @click="popup.close()"
+        />
       </view>
       <view class="popup-content">
         <view class="store-contianer">
@@ -58,9 +61,11 @@
                 <image class="store-info-icon" :src="item.icon" />
                 <view class="store-info-name-text">{{ item.name }}</view>
               </view>
-              <view class="store-info-phone">
+              <view class="store-info-phone" @click="contactStore(item)">
                 联系门店
-                <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
+                <image
+                  src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png"
+                />
               </view>
             </view>
             <view class="tags-list">
@@ -73,7 +78,9 @@
             </view>
             <view class="store-info-item">
               <view class="store-info-address">
-                <image src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/store/location-icon.png" />
+                <image
+                  src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/location-icon.png"
+                />
                 {{ item.address }}
               </view>
               <view class="store-info-distance">
@@ -98,11 +105,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { getActivityMerchantStoreRecordAPI } from '@/https/activity'
+import { inject, onMounted, reactive, ref, watch } from 'vue'
 
-defineProps<{
-  activityId: string
+const props = defineProps<{
+  activityModule: any
 }>()
+const contactStore: any = inject('contactStore')
 // 联系商家弹窗
 const popup = ref<any>()
 
@@ -112,147 +121,8 @@ const currentLocation = reactive<any>({
   longitude: 114.0406, // 经度
 })
 
-// 展示出来的门店信息数据
-const storeInfo = ref<any>({
-  name: '门店名称',
-  phone: '门店电话',
-  icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  tags: ['标签1', '标签2', '标签3'],
-  address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-  storeName: '安徽省淮北市濉溪县恒大名都店',
-  distance: '1.2km',
-  storeId: '1234567890',
-  latitude: 32.04487,
-  longitude: 112.13555,
-  markers: [
-    {
-      id: '1234567890',
-      latitude: 32.04487,
-      longitude: 112.13555,
-      iconPath: '/static/map-location.png',
-      width: 30,
-      height: 30,
-      callout: {
-        content: '门店名称',
-        color: '#333333',
-        fontSize: 14,
-        borderWidth: 0,
-        borderRadius: 5,
-        borderColor: '#000000',
-        bgColor: '#fff',
-        padding: 5,
-        display: 'ALWAYS',
-        textAlign: 'center',
-      },
-    },
-  ],
-})
-
 // 门店列表
-const storeList = ref<any[]>([
-  {
-    name: '门店名称',
-    phone: '门店电话',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    tags: ['标签1', '标签2', '标签3'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-    storeName: '安徽省淮北市濉溪县恒大名都店',
-    distance: '1.2km',
-    storeId: '1234567890',
-    latitude: 32.04487,
-    longitude: 112.13555,
-    markers: [
-      {
-        id: '1234567890',
-        latitude: 32.04487,
-        longitude: 112.13555,
-        iconPath: '/static/map-location.png',
-        width: 30,
-        height: 30,
-        callout: {
-          content: '门店名称',
-          color: '#333333',
-          fontSize: 14,
-          borderWidth: 0,
-          borderRadius: 5,
-          borderColor: '#000000',
-          bgColor: '#fff',
-          padding: 5,
-          display: 'ALWAYS',
-          textAlign: 'center',
-        },
-      },
-    ],
-  },
-  {
-    name: '门店名称',
-    phone: '门店电话',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    tags: ['标签1', '标签2', '标签3'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-    storeName: '安徽省淮北市濉溪县恒大名都店',
-    distance: '1.2km',
-    storeId: '1234567890',
-    latitude: 32.04487,
-    longitude: 112.13555,
-    markers: [
-      {
-        id: '1234567890',
-        latitude: 32.04487,
-        longitude: 112.13555,
-        iconPath: '/static/map-location.png',
-        width: 30,
-        height: 30,
-        callout: {
-          content: '门店名称',
-          color: '#333333',
-          fontSize: 14,
-          borderWidth: 0,
-          borderRadius: 5,
-          borderColor: '#000000',
-          bgColor: '#fff',
-          padding: 5,
-          display: 'ALWAYS',
-          textAlign: 'center',
-        },
-      },
-    ],
-  },
-  {
-    name: '门店名称',
-    phone: '门店电话',
-    icon: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    tags: ['标签1', '标签2', '标签3'],
-    address: '安徽省淮北市濉溪县恒大名都江汉篮球馆',
-    storeName: '安徽省淮北市濉溪县恒大名都店',
-    distance: '1.2km',
-    storeId: '1234567890',
-    latitude: 32.04487,
-    longitude: 112.13555,
-    markers: [
-      {
-        id: '1234567890',
-        latitude: 32.04487,
-        longitude: 112.13555,
-        iconPath: '/static/map-location.png',
-        width: 30,
-        height: 30,
-        callout: {
-          content: '门店名称',
-          color: '#333333',
-          fontSize: 14,
-          borderWidth: 0,
-          borderRadius: 5,
-          borderColor: '#000000',
-          bgColor: '#fff',
-          padding: 5,
-          display: 'ALWAYS',
-          textAlign: 'center',
-        },
-      },
-    ],
-  },
-])
+const storeList = ref<any>()
 
 /**
  * 查看全部门店
@@ -260,6 +130,54 @@ const storeList = ref<any[]>([
 const viewAllStore = () => {
   popup.value?.open()
 }
+
+/**
+ * 获取活动商户门店记录
+ */
+const getActivityMerchantStoreRecord = async () => {
+  const { items } = await getActivityMerchantStoreRecordAPI(props.activityModule.activityId)
+  storeList.value = items.map((item: any) => {
+    return {
+      ...item,
+      markers: [
+        {
+          id: item.storeId,
+          latitude: item.latitude,
+          longitude: item.longitude,
+          iconPath: '/static/map-location.png',
+          width: 30,
+          height: 30,
+          callout: {
+            content: item.storeName,
+            color: '#333333',
+            fontSize: 14,
+            borderWidth: 0,
+            borderRadius: 5,
+            borderColor: '#000000',
+            bgColor: '#fff',
+            padding: 5,
+            display: 'ALWAYS',
+            textAlign: 'center',
+          },
+        },
+      ],
+    }
+  })
+  uni.setStorageSync('storeInfo', storeList.value[0])
+}
+
+/**
+ * 监听活动ID
+ */
+watch(
+  () => props.activityModule.activityId,
+  (newVal) => {
+    if (newVal) {
+      getActivityMerchantStoreRecord()
+    }
+  },
+  { deep: true, immediate: true },
+)
 
 onMounted(() => {
   // 获取当前经纬度
@@ -342,8 +260,8 @@ onMounted(() => {
       color: #048aff;
       gap: 12rpx;
       image {
-        width: 20rpx;
-        height: 20rpx;
+        width: 30rpx;
+        height: 30rpx;
       }
     }
 
@@ -459,8 +377,8 @@ onMounted(() => {
             color: #048aff;
             gap: 12rpx;
             image {
-              width: 20rpx;
-              height: 20rpx;
+              width: 30rpx;
+              height: 30rpx;
             }
           }
 

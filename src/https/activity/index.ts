@@ -5,6 +5,9 @@ import {
   ActivityBannerRecordVo,
   ActivityBasicInfoVo,
   ActivityContentRecordVo,
+  ActivityCustomerLotteryRecordVo,
+  ActivityCustomerLotteryResultVo,
+  ActivityCustomerLotteryWinningRecordInfoVo,
   ActivityGroupRecordVo,
   ActivityGroupShareInfoVo,
   ActivityInformationFormRecordVo,
@@ -19,8 +22,10 @@ import {
   ActivityPurchaseRecordVo,
   ActivityShareInfoVo,
   AgencyActivityRecordResponse,
+  SearchActivityCustomerLotteryRecordRequest,
   SearchAgencyActivityRecordRequest,
   SetInfoActivityBarrageRecordVo,
+  ActivityLotteryRuleRecordVo,
 } from './index.d'
 
 /**
@@ -258,5 +263,80 @@ export const exitActivityBrowseAPI = (activityBrowseId: string): ExecuteState =>
   return httpData<ExecuteState>({
     url: `/api/activity/exit/browse/${activityBrowseId}`,
     method: 'PUT',
+  })
+}
+
+/**
+ * 活动客户自助核销抽奖中奖记录
+ * @param recordId 中奖记录编号
+ * @returns
+ */
+export const activityCustomerLotteryWinningSelfVerifyAPI = (recordId: string): ExecuteState => {
+  return httpData<ExecuteState>({
+    url: `/api/activity/customer/lottery/winning/self/verify/${recordId}`,
+    method: 'PUT',
+  })
+}
+
+/**
+ * 参与抽奖
+ * @param activityId 活动编号
+ * @returns
+ */
+export const activityCustomerLotteryInvolvedAPI = (activityId: string): ActivityCustomerLotteryResultVo => {
+  return httpData<ActivityCustomerLotteryResultVo>({
+    url: `/api/activity/customer/lottery/involved/${activityId}`,
+    method: 'POST',
+  })
+}
+
+/**
+ * 获取活动客户抽奖中奖记录详情
+ * @param recordId 中奖记录编号
+ * @returns
+ */
+export const getActivityCustomerLotteryWinningAPI = (recordId: string): ActivityCustomerLotteryWinningRecordInfoVo => {
+  return httpData<ActivityCustomerLotteryWinningRecordInfoVo>({
+    url: `/api/activity/customer/lottery/winning/${recordId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动客户抽奖记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getActivityCustomerLotteryRecordAPI = (
+  data: SearchActivityCustomerLotteryRecordRequest,
+): SetsResult<ActivityCustomerLotteryRecordVo> => {
+  return httpData<SetsResult<ActivityCustomerLotteryRecordVo>>({
+    url: `/api/activity/customer/lottery/records`,
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取活动客户抽奖机会
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityCustomerLotteryChanceAPI = (activityId: string): { chanceQuantityId: string } => {
+  return httpData<{ chanceQuantityId: string }>({
+    url: `/api/activity/customer/lottery/chances/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动抽奖规则记录
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityLotteryRuleAPI = (activityId: string): SetsResult<ActivityLotteryRuleRecordVo> => {
+  return httpData<SetsResult<ActivityLotteryRuleRecordVo>>({
+    url: `/api/activity/lottery/rules/${activityId}`,
+    method: 'GET',
   })
 }

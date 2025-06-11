@@ -3,60 +3,60 @@
     <view class="information-title">
       请填写报名信息
       <image
-        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon-white.png"
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon-white.png"
         @click="closePopup"
       />
     </view>
-    <view class="information-content">
-      <view class="information-content-item" v-for="item in form" :key="item.id">
-        <view v-if="item.type === 'text'" class="input">
+    <view class="information-content" v-if="isNotEmpty(form)">
+      <view class="information-content-item" v-for="item in form" :key="item.fieldId">
+        <view v-if="item.formTypeCode === InformationTypeEnums.Text" class="input">
           <view class="label">
             <span class="required">{{ item.required ? ' * ' : '' }}</span>
-            {{ item.label }}
+            {{ item.fieldName }}
           </view>
-          <input type="text" v-model="item.value" :placeholder="`请输入${item.label}`" :maxlength="11" />
+          <input type="text" v-model="item.value" :placeholder="`请输入${item.fieldName}`" :maxlength="11" />
         </view>
-        <view v-if="item.type === 'number'" class="input">
+        <view v-if="item.formTypeCode === InformationTypeEnums.NumberInput" class="input">
           <view class="label">
             <span class="required">{{ item.required ? ' * ' : '' }}</span>
-            {{ item.label }}
+            {{ item.fieldName }}
           </view>
-          <input type="number" v-model="item.value" :placeholder="`请输入${item.label}`" :maxlength="11" />
+          <input type="number" v-model="item.value" :placeholder="`请输入${item.fieldName}`" :maxlength="11" />
         </view>
-        <view v-if="item.type === 'time'" class="input">
+        <view v-if="item.formTypeCode === InformationTypeEnums.DatePicker" class="input">
           <view class="label">
             <span class="required">{{ item.required ? ' * ' : '' }}</span>
-            {{ item.label }}
+            {{ item.fieldName }}
           </view>
           <uni-datetime-picker class="time-picker" type="date" :clear-icon="false" v-model="item.value" />
         </view>
-        <view v-if="item.type === 'radio'" class="radio">
+        <view v-if="item.formTypeCode === InformationTypeEnums.SingleChoice" class="radio">
           <view class="label">
             <span class="required">{{ item.required ? ' * ' : '' }}</span>
-            {{ item.label }}
+            {{ item.fieldName }}
           </view>
           <uv-radio-group v-model="item.value" placement="row" activeColor="#8041e6">
             <uv-radio
-              v-for="info in item.options"
-              :key="info.value"
-              :label="info.label"
-              :name="info.value"
+              v-for="info in item.formItems"
+              :key="info.itemId"
+              :label="info.itemValue"
+              :name="info.itemValue"
               style="margin-right: 20rpx"
             >
             </uv-radio>
           </uv-radio-group>
         </view>
-        <view v-if="item.type === 'checkbox'" class="radio">
+        <view v-if="item.formTypeCode === InformationTypeEnums.MultiChoice" class="radio">
           <view class="label">
             <span class="required">{{ item.required ? ' * ' : '' }}</span>
-            {{ item.label }}
+            {{ item.fieldName }}
           </view>
           <uv-checkbox-group v-model="item.value" placement="row" activeColor="#8041e6">
             <uv-checkbox
-              v-for="info in item.options"
-              :key="info.value"
-              :label="info.label"
-              :name="info.value"
+              v-for="info in item.formItems"
+              :key="info.itemId"
+              :label="info.itemValue"
+              :name="info.itemValue"
               style="margin-right: 20rpx"
             >
             </uv-checkbox>
@@ -69,26 +69,28 @@
 </template>
 
 <script lang="ts" setup>
-import { isEmpty } from '@/utils/common'
-import { ref, watch, PropType } from 'vue'
-const props = defineProps({
-  formValue: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
-})
-// 当前页面表单对象
-const form = ref<any>([])
+import { ActivityInformationFormRecordVo } from '@/https/activity/index.d'
+import { InformationTypeEnums } from '@/types/enums.d'
+import { isEmpty, isNotEmpty } from '@/utils/common'
+import { ref, watch } from 'vue'
 
-// 监听传入的表单对象
+interface InformationItem extends ActivityInformationFormRecordVo {
+  fieldValue?: any
+}
+
+const props = defineProps<{
+  formValue: ActivityInformationFormRecordVo[]
+}>()
+// 当前页面表单对象
+const form = ref<InformationItem[]>([])
+
 watch(
   () => props.formValue,
   (newVal) => {
     if (newVal) {
-      form.value = newVal
+      form.value = props.formValue
     }
   },
-  { deep: true, immediate: true },
 )
 
 const emit = defineEmits(['closePopup', 'confirm'])

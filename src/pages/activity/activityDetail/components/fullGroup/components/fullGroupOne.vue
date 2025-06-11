@@ -4,28 +4,29 @@
       <span>这些人已购买，快快参与吧~</span>
       <span class="full-group-title-more" @click="handleFullGroup">查看全部 ></span>
     </view>
-    <view class="swiper-container">
+    <view class="swiper-container" v-if="fullGroup.length > 0">
       <TextSwiper :list="fullGroup" :multiple="3" jc="space-between">
         <template #item="{ item }">
           <view class="swiper-item">
             <view class="swiper-item-avatar-container">
               <view
                 class="swiper-item-avatar"
-                v-for="(info, index) in item.groupItem"
+                v-for="(info, index) in item.groupMembers"
                 :key="index"
                 :style="{
                   transform: `translateX(${index * -22}rpx)`,
                 }"
               >
-                <Limage :src="info.customerAvatar" />
+                <Limage :src="info.avatarUrl" v-if="isNotEmpty(info.avatarUrl)" />
+                <view v-else>{{ info.customerName.slice(0, 1) }}</view>
               </view>
             </view>
             <view class="swiper-item-name">
               <view class="swiper-item-name-view">{{
-                item.groupItem.map((item: any) => item.customerName).join('、')
+                item.groupMembers.map((item: any) => item.customerName).join('、')
               }}</view>
             </view>
-            <view class="swiper-item-name-text" v-if="!item.canJoin">满团啦!</view>
+            <view class="swiper-item-name-text" v-if="item.groupStateCode === 2">满团啦!</view>
             <view class="join-group" v-else @click="handleJoinGroup(item.groupId)">直接拼</view>
           </view>
         </template>
@@ -37,7 +38,7 @@
       <view class="popup-title">
         开团列表
         <image
-          src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
           @click="popup.close()"
         />
       </view>
@@ -46,24 +47,26 @@
           <view class="group-item-avatar-list">
             <view
               class="group-item-avatar"
-              v-for="(info, index) in item.groupItem"
+              v-for="(info, index) in item.groupMembers"
               :key="index"
               :style="{ transform: `translateX(${index * -32}rpx)` }"
             >
-              <image :src="info.customerAvatar" />
+              <image :src="info.avatarUrl" v-if="isNotEmpty(info.avatarUrl)" />
+              <view v-else>{{ info.customerName.slice(0, 1) }}</view>
             </view>
           </view>
           <view class="group-item-name-info">
-            <view class="group-good-name">{{ item.groupGoodName }}</view>
-            <view class="group-people" v-if="item.canJoin">
+            <view class="group-people" v-if="item.groupStateCode === 1">
               当前
-              <span style="color: #ff5858">{{ item.groupPeople }}</span>
+              <span style="color: #ff5858">{{ item.currentQuantity }}</span>
               人,还差
-              <span style="color: #ff5858">{{ item.short }}</span> 人
+              <span style="color: #ff5858">{{ item.requiredQuantity - item.currentQuantity }}</span> 人
             </view>
             <view class="group-people" v-else>当前团人数已满</view>
           </view>
-          <view class="group-button" v-if="item.canJoin" @click="handleJoinGroup(item.groupId)"> 直接拼 </view>
+          <view class="group-button" v-if="item.groupStateCode === 1" @click="handleJoinGroup(item.groupId)">
+            直接拼
+          </view>
           <view class="group-button-full" v-else> 已满团 </view>
         </view>
       </view>
@@ -73,130 +76,20 @@
 
 <script lang="ts" setup>
 import TextSwiper from '../../text-swiper/index.vue'
-import { inject, ref } from 'vue'
+import { inject, ref, watch } from 'vue'
+import { ActivityGroupRecordVo } from '@/https/activity/index.d'
+import { getActivityGroupRecordAPI } from '@/https/activity'
+import { isNotEmpty } from '@/utils/common'
+
+const props = defineProps({
+  activityId: {
+    type: String,
+    required: true,
+  },
+})
 const buyHandler: any = inject('buyHandler')
 // 满团榜数据
-const fullGroup = ref([
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张啊实打实的三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张啊实打实的阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: true,
-    groupPeople: 2,
-    short: 1,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: true,
-    groupPeople: 2,
-    short: 1,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: false,
-    groupPeople: 3,
-    short: 0,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: false,
-    groupPeople: 3,
-    short: 0,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: false,
-    groupPeople: 3,
-    short: 0,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: false,
-    groupPeople: 3,
-    short: 0,
-    groupGoodName: '拼团商品1',
-  },
-  {
-    groupItem: [
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-      {
-        customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-        customerName: '张阿斯顿阿斯顿三',
-      },
-    ],
-    groupId: '123123',
-    canJoin: false,
-    groupPeople: 3,
-    short: 0,
-    groupGoodName: '拼团商品1',
-  },
-])
+const fullGroup = ref<ActivityGroupRecordVo[]>([])
 
 const popup = ref()
 
@@ -213,6 +106,22 @@ const handleFullGroup = () => {
 const handleJoinGroup = (groupId: string) => {
   buyHandler({ type: 'joinGroup', groupId })
 }
+
+/**
+ * 获取开团记录列表
+ */
+const getActivityGroupRecord = async () => {
+  const { items } = await getActivityGroupRecordAPI(props.activityId)
+  fullGroup.value = items
+}
+
+watch(
+  () => props.activityId,
+  (newVal) => {
+    if (newVal) getActivityGroupRecord()
+  },
+  { deep: true, immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>
@@ -267,6 +176,16 @@ const handleJoinGroup = (groupId: string) => {
           border-radius: 50%;
           overflow: hidden;
           flex-shrink: 0;
+          view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28rpx;
+            color: #fff;
+            background-color: #8041e6;
+          }
         }
       }
 
@@ -282,6 +201,7 @@ const handleJoinGroup = (groupId: string) => {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+          text-align: right;
         }
       }
 
@@ -298,6 +218,7 @@ const handleJoinGroup = (groupId: string) => {
         color: #fff;
         font-size: 24rpx;
         flex-shrink: 0;
+        margin-left: 20rpx;
       }
     }
   }
@@ -358,6 +279,16 @@ const handleJoinGroup = (groupId: string) => {
           height: 64rpx;
           border-radius: 50%;
           overflow: hidden;
+          view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28rpx;
+            color: #fff;
+            background-color: #8041e6;
+          }
 
           image {
             width: 100%;
@@ -370,7 +301,6 @@ const handleJoinGroup = (groupId: string) => {
         flex: 1;
         display: flex;
         flex-direction: column;
-        margin-left: 20rpx;
 
         .group-good-name {
           font-weight: bold;
@@ -379,8 +309,10 @@ const handleJoinGroup = (groupId: string) => {
         }
 
         .group-people {
+          flex: 1;
           font-size: 28rpx;
           color: #666666;
+          text-align: right;
         }
       }
 
@@ -393,6 +325,7 @@ const handleJoinGroup = (groupId: string) => {
         font-size: 24rpx;
         color: #ffffff;
         padding: 12rpx 30rpx;
+        margin-left: 20rpx;
       }
 
       .group-button-full {

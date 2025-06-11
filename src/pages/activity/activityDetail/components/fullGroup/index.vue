@@ -1,8 +1,5 @@
 <template>
-  <FullGroupOne
-    v-if="activityModule.fullGroupModule === 'fullGroupModuleOne'"
-    :activityId="activityModule.activityId"
-  />
+  <FullGroupOne :activityId="activityModule.activityId" />
 </template>
 
 <script setup lang="ts">

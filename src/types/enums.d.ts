@@ -231,3 +231,48 @@ export enum CertificationStateEnums {
    */
   IdentityInfoExpired = 3,
 }
+
+/**
+ * 活动内容类型枚举
+ */
+export enum ActivityContentTypeEnums {
+  /**
+   * 单图
+   */
+  SingleImage = 1,
+  /**
+   * 多图
+   */
+  MultiImage = 2,
+  /**
+   * 标题
+   */
+  Title = 3,
+  /**
+   * 富文本
+   */
+  RichText = 4,
+}
+
+export enum InformationTypeEnums {
+  /**
+   * 文本
+   */
+  Text = 1,
+  /**
+   * 数值输入框
+   */
+  NumberInput = 2,
+  /**
+   * 日期选择框
+   */
+  DatePicker = 3,
+  /**
+   * 单选
+   */
+  SingleChoice = 4,
+  /**
+   * 多选
+   */
+  MultiChoice = 5,
+}

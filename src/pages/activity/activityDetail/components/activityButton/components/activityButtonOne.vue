@@ -1,6 +1,6 @@
 <template>
   <view class="activity-button">
-    <view class="button" @click="handleBuy">立即购买</view>
+    <view class="button" @click="handleBuy">{{ activityModule.mainButtonText }}</view>
   </view>
 </template>
 
@@ -8,7 +8,7 @@
 import { inject } from 'vue'
 
 defineProps<{
-  activityId: string
+  activityModule: any
 }>()
 
 const buyHandler: any = inject('buyHandler')

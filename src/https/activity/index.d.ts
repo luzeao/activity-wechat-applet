@@ -800,3 +800,186 @@ export interface ActivityGroupShareInfoVo {
    */
   shareTitle: string
 }
+
+/**
+ * 活动客户抽奖结果
+ */
+export interface ActivityCustomerLotteryResultVo {
+  /**
+   * 返回消息
+   */
+  message?: string
+  /**
+   * 未中奖提示
+   */
+  noWinningPrompt?: string
+  /**
+   * 中奖奖品编号
+   */
+  prizeId?: string
+  /**
+   * 中奖奖品名称
+   */
+  prizeName?: string
+  /**
+   * 中奖奖品图片Url
+   */
+  prizePictureUrl?: string
+  /**
+   * 是否成功
+   */
+  successful?: boolean
+  /**
+   * 是否中奖
+   */
+  winning?: boolean
+}
+
+/**
+ * 活动客户抽奖中奖记录详情
+ */
+export interface ActivityCustomerLotteryWinningRecordInfoVo {
+  /**
+   * 废弃时间
+   */
+  abandonmentTime?: Date
+  /**
+   * 活动标题
+   */
+  activityTitle?: string
+  /**
+   * 是否废弃
+   */
+  discard?: boolean
+  /**
+   * 中奖奖品编号
+   */
+  prizeId?: string
+  /**
+   * 中奖奖品名称
+   */
+  prizeName?: string
+  /**
+   * 中奖奖品图片
+   */
+  prizePictureUrl?: string
+  /**
+   * 抽奖记录编号
+   */
+  recordId?: string
+  /**
+   * 核销码
+   */
+  verificationCode?: string
+  /**
+   * 核销时间
+   */
+  verificationTime?: string
+  /**
+   * 是否核销
+   */
+  verified?: boolean
+  /**
+   * 核销者名称
+   */
+  verifierName?: string
+  /**
+   * 是否中奖
+   */
+  winning?: boolean
+  /**
+   * 中奖时间
+   */
+  winningTime?: string
+}
+
+/**
+ * 活动客户抽奖记录
+ */
+export interface ActivityCustomerLotteryRecordVo {
+  /**
+   * 废弃时间
+   */
+  abandonmentTime?: string
+  /**
+   * 活动编号
+   */
+  activityId?: string
+  /**
+   * 活动标题
+   */
+  activityTitle?: string
+  /**
+   * 是否废弃
+   */
+  discard?: boolean
+  /**
+   * 中奖奖品编号
+   */
+  prizeId?: string
+  /**
+   * 中奖奖品名称
+   */
+  prizeName?: string
+  /**
+   * 中奖奖品图片
+   */
+  prizePictureUrl?: string
+  /**
+   * 抽奖记录编号
+   */
+  recordId?: string
+  /**
+   * 核销时间
+   */
+  verificationTime?: string
+  /**
+   * 是否核销
+   */
+  verified?: boolean
+  /**
+   * 核销者名称
+   */
+  verifierName?: string
+  /**
+   * 是否中奖
+   */
+  winning?: boolean
+  /**
+   * 中奖时间
+   */
+  winningTime?: string
+}
+
+export interface SearchActivityCustomerLotteryRecordRequest extends Paging {
+  /**
+   * 活动编号
+   */
+  activityId?: string
+  /**
+   * 是否核销
+   */
+  verified?: boolean
+  /**
+   * 是否中奖
+   */
+  winning?: boolean
+}
+
+/**
+ * 活动抽奖规则记录
+ */
+export interface ActivityLotteryRuleRecordVo {
+  /**
+   * 规则编号
+   */
+  ruleId?: string
+  /**
+   * 规则名称
+   */
+  ruleName?: string
+  /**
+   * 排序号
+   */
+  sort?: number
+}

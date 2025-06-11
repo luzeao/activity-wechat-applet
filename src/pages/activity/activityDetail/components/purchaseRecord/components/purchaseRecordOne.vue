@@ -8,13 +8,14 @@
         <template #item="{ item }">
           <view class="purchase-record-item">
             <view class="purchase-record-item-avatar">
-              <Limage :src="item.customerAvatar"></Limage>
+              <Limage :src="item.avatarUrl" v-if="item.avatarUrl"></Limage>
+              <view v-else>{{ item.customerName[0] }}</view>
             </view>
             <view class="purchase-record-item-info">
               <view class="purchase-record-item-info-name">{{ item.customerName }}</view>
-              <view class="purchase-record-item-info-time">{{ item.time }}</view>
+              <view class="purchase-record-item-info-time">{{ item.orderTime }}</view>
             </view>
-            <view class="purchase-record-item-price">已支付{{ item.price }}元</view>
+            <view class="purchase-record-item-price">已支付{{ item.orderAmount }}元</view>
           </view>
         </template>
       </TextSwiper>
@@ -23,54 +24,31 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import TextSwiper from '../../text-swiper/index.vue'
-
+import { getActivityPurchaseRecordAPI } from '@/https/activity'
+import { ActivityPurchaseRecordVo } from '@/https/activity/index.d'
+const props = defineProps<{
+  activityId: string
+}>()
 // 购买记录数据
-const purchaseRecord = ref([
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
+const purchaseRecord = ref<ActivityPurchaseRecordVo[]>([] as ActivityPurchaseRecordVo[])
+
+/**
+ * 获取购买记录
+ */
+const getActivityPurchaseRecord = async () => {
+  const { items } = await getActivityPurchaseRecordAPI(props.activityId)
+  purchaseRecord.value = items
+}
+
+watch(
+  () => props.activityId,
+  (newVal) => {
+    if (newVal) getActivityPurchaseRecord()
   },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-  {
-    customerAvatar: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    customerName: '张三三三三三三',
-    price: 100,
-    time: '2021-01-01 12:00:00',
-  },
-])
+  { deep: true, immediate: true },
+)
 </script>
 
 <style lang="scss" scoped>
@@ -100,6 +78,15 @@ const purchaseRecord = ref([
         border-radius: 50%;
         overflow: hidden;
         margin-right: 24rpx;
+        view {
+          width: 100%;
+          height: 100%;
+          color: #fff;
+          background-color: #8041e6;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
       }
 
       .purchase-record-item-info {

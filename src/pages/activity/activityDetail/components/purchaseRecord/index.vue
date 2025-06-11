@@ -1,8 +1,5 @@
 <template>
-  <PurchaseRecordOne
-    v-if="activityModule.purchaseRecordModule === 'purchaseRecordModuleOne'"
-    :activityId="activityModule.activityId"
-  />
+  <PurchaseRecordOne :activityId="activityModule.activityId" />
 </template>
 
 <script setup lang="ts">

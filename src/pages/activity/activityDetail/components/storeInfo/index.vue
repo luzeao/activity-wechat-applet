@@ -1,8 +1,6 @@
 <template>
-  <StoreInfoOne
-    v-if="activityModule.storeInfoModule === 'storeInfoModuleOne'"
-    :activityId="activityModule.activityId"
-  />
+  <!-- v-if="activityModule.storeInfoModule === 'storeInfoModuleOne'" -->
+  <StoreInfoOne :activityModule="activityModule" />
 </template>
 
 <script setup lang="ts">

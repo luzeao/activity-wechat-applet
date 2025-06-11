@@ -22,7 +22,7 @@
       </view>
 
       <!-- 已购买头像 -->
-      <view class="purchased-avatar">
+      <view class="purchased-avatar" v-if="isNotEmpty(watchData.processAvatarUrls)">
         <view
           class="avatar-item"
           v-for="(item, index) in watchData.processAvatarUrls.length > 6
@@ -70,8 +70,10 @@
 </template>
 
 <script setup lang="ts">
+import { ActivityProcessInfoVo } from '@/https/activity/index.d'
 import { getActivityProcessRecordAPI } from '@/https/activity'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
 
 // 定义组件接收的属性
 const props = defineProps({
@@ -82,7 +84,7 @@ const props = defineProps({
 })
 
 // 围观区域数据
-const watchData = ref()
+const watchData = ref<ActivityProcessInfoVo>({} as ActivityProcessInfoVo)
 const scrollAvatar = ref<any[]>([])
 const moveFlag = ref(false)
 const animateFlag = ref(false)
@@ -114,7 +116,7 @@ const handleAnimationEnd = (e: any) => {
 const getWatchData = async () => {
   const res = await getActivityProcessRecordAPI(props.activityId)
   watchData.value = res
-  scrollAvatar.value = res.processAvatarUrls.map((item: any, index: number) => {
+  scrollAvatar.value = res.processAvatarUrls.slice(6, -1).map((item: any, index: number) => {
     return {
       id: index + 1,
       src: item,
@@ -257,6 +259,7 @@ watch(
     display: flex;
     justify-content: center;
     align-items: center;
+    vertical-align: top;
   }
   .avatar-item-scroll-container {
     flex: 1;

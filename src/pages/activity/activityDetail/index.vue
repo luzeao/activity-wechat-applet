@@ -20,52 +20,48 @@
     <CostomVideo v-if="!activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
     <!-- 生成海报 -->
     <view class="poster-container fixed-item" @click="handlePoster">
-      <image
-        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/poster-icon.png"
-      />
+      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/poster-icon.png" />
       <span>生成</span>
       <span>海报</span>
     </view>
     <!-- 联系商家 -->
-    <view class="contact-container fixed-item" @click="handleContact">
-      <image
-        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/contact-icon.png"
-      />
+    <view class="contact-container fixed-item" @click="contactStore(false)" v-if="!activityModule.platformed">
+      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/contact-icon.png" />
       <span>联系</span>
       <span>商家</span>
     </view>
     <!-- 弹幕区域 :已联调-->
-    <!-- <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" /> -->
+    <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" />
     <!-- 头图区域 :已联调-->
-    <!-- <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" /> -->
+    <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" />
     <!-- 活动标题模块 :已联调-->
-    <!-- <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" /> -->
+    <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" />
     <!-- 倒计时区域 :已联调 -->
-    <!-- <CountDown
+    <CountDown
       v-if="
         (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
         !activityModule.titleBarEnabled
       "
       :activityModule="activityModule"
-    /> -->
+    />
     <!-- 活动标题区域 :已联调 -->
-    <!-- <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" /> -->
-    <!-- 围观区域  :接口数据过少 -->
-    <!-- <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" /> -->
-    <!-- 满团榜区域 -->
-    <!-- <FullGroup :activityModule="activityModule" /> -->
-    <!-- 商品区域 -->
-    <!-- <GoodsList :activityModule="activityModule" /> -->
-    <!-- 抽奖区域 -->
-    <!-- <Prize :activityModule="activityModule" /> -->
-    <!-- 活动详情图片区域 -->
-    <!-- <ActivityDetail :activityModule="activityModule" /> -->
-    <!-- 门店信息区域 -->
-    <!-- <StoreInfo :activityModule="activityModule" /> -->
-    <!-- 购买记录区域 -->
-    <!-- <PurchaseRecord :activityModule="activityModule" /> -->
-    <!-- 底部按钮 -->
-    <!-- <ActivityButton :activityModule="activityModule" /> -->
+    <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" />
+    <!-- 围观区域  :已联调 -->
+    <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" />
+    <!-- 满团榜区域 :已联调-->
+    <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" />
+    <!-- 商品区域 :已联调 -->
+    <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" />
+    <!-- 抽奖区域 :已联调 -->
+    <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
+    <!-- 活动详情图片区域 :已联调 -->
+    <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
+    <!-- 门店信息区域 :已联调(无数据) -->
+    <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
+    <!-- 购买记录区域 :已联调 -->
+    <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
+    <!-- 页面主按钮 -->
+    <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" />
   </view>
   <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
@@ -73,10 +69,21 @@
   <uni-popup ref="goodsPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <GoodsPopup :goodsList="goodsList" @closePopup="closeGoodsPopup" @confirm="confirmGoods" />
   </uni-popup>
+  <uni-popup ref="concatPopup" type="dialog">
+    <view class="concatStore" v-if="isNotEmpty(storeInfo)">
+      <image :src="storeInfo.storeServiceQRCode" class="store-service-qr-code" />
+      <view class="store-service-title">扫码联系客服</view>
+      <view class="store-service-phone" @click="callPhone(storeInfo.storeServiceMobile)">
+        手机号：{{ mobile(storeInfo.storeServiceMobile) }}
+        <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
+      </view>
+      <image @click="concatPopup.close()" src="@/assets/activity/icons/close-white.png" class="close-icon" />
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
-import { provide, ref } from 'vue'
+import { computed, onUnmounted, provide, ref } from 'vue'
 import CostomVideo from './components/CustomVideo/index.vue' // 自定义音频模块
 import DanmuBox from './components/DanmuBox/index.vue' // 弹幕模块
 import Header from './components/header/index.vue' // 头部模块
@@ -95,11 +102,11 @@ import ActivityButton from './components/activityButton/index.vue' // 底部按�
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { getActivityBasicInfoAPI } from '@/https/activity'
+import { getActivityBasicInfoAPI, getActivityInformationFormAPI } from '@/https/activity'
 import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
-import { ActivityBasicInfoVo } from '@/https/activity/index.d'
-import { localImageUrl } from '@/utils/common'
+import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
+import { isNotEmpty, localImageUrl, navigateToPage } from '@/utils/common'
 
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
@@ -108,156 +115,97 @@ const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
 const informationPopup = ref()
 // 商品弹窗
 const goodsPopup = ref()
+// 联系商家弹窗
+const concatPopup = ref()
 // 选中的商品id
 const selectGoodsId = ref('')
 // 提交的表单信息
-const submitForm = ref([])
+const submitForm = ref<ActivityInformationFormRecordVo[]>([])
 // 信息收集表单
-const formValue = ref([
-  {
-    label: '姓名',
-    type: 'text',
-    value: null,
-    id: '1',
-    required: true,
-  },
-  {
-    label: '手机号',
-    type: 'number',
-    value: null,
-    id: '2',
-    required: true,
-  },
-  {
-    label: '报名日期',
-    type: 'time',
-    value: null,
-    id: '3',
-    required: true,
-    placeholder: '请选择报名日期',
-  },
-  {
-    label: '您本次参加活动是为了?',
-    type: 'radio',
-    value: null,
-    id: '4',
-    required: true,
-    options: [
-      {
-        label: '孩子喜欢',
-        value: '186',
-      },
-      {
-        label: '有钱没地方花',
-        value: '187',
-      },
-    ],
-  },
-  {
-    label: '您希望孩子通过本次活动获得什么?',
-    type: 'checkbox',
-    value: [],
-    id: '5',
-    required: true,
-    options: [
-      {
-        label: '得到老婆',
-        value: '188',
-      },
-      {
-        label: '得到二胎',
-        value: '189',
-      },
-      {
-        label: '得到钱',
-        value: '190',
-      },
-    ],
-  },
-])
+const formValue = ref<ActivityInformationFormRecordVo[]>([])
 // 可选商品列表
-const goodsList = ref([
-  {
-    id: '1',
-    name: '商品1',
-    price: 100,
-    originPrice: 100,
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  },
-  {
-    id: '2',
-    name: '商品2',
-    price: 200,
-    originPrice: 200,
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  },
-  {
-    id: '3',
-    name: '商品3',
-    price: 200,
-    originPrice: 200,
-    image: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  },
-])
+const goodsList = ref<ActivityProductRecordVo[]>([])
+// 联系商家信息
+const storeInfo = ref<any>()
+
+// 手机号脱敏
+const mobile = (val: string) => {
+  return val.replace(/(\d{3})\d{4}(\d(4))/, '$1****$2')
+}
 
 /**
  * 购买回调
  * @param params type: buy:点击最下面的购买；original:点击原价购买；group:点击拼团购买；sign:点击商品立即报名
  */
 const buyHandler = (params: any) => {
+  console.log(params)
+
+  goodsList.value = uni.getStorageSync('goodsList')
+  const multiGoods = goodsList.value.length > 1
+  if (!multiGoods) {
+    // 如果只有一个商品，直接走支付流程
+    selectGoodsId.value = goodsList.value[0].productId
+  }
+  if (activityModule.value.informationEnabled) {
+    getInformation()
+  }
   if (params.type === 'buy') {
     // 如果是点击最下面的直接购买
-    if (activityModule.value.goodsPopup) {
+    if (multiGoods) {
       // 1. 如果有多选商品弹出选择商品的弹窗
       goodsPopup.value?.open()
       return
     }
     // 2. 如果没有多选商品并且有多选商家的情况下，跳转到多选商家的页面
-    if (!activityModule.value.goodsPopup && activityModule.value.multiMerchant) {
+    if (!multiGoods && activityModule.value.platformed) {
       // 跳转到多选商家页面
-      uni.navigateTo({
-        url: '/pages/activity/activityDetail/components/selectStore/index',
+      navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
+        productId: selectGoodsId.value,
+        informationEnabled: activityModule.value.informationEnabled,
       })
       return
     }
     // 3. 如果没有多选商品并且也没有多选商家且有表单的情况下，弹出信息收集表单
-    if (
-      !activityModule.value.goodsPopup &&
-      !activityModule.value.multiMerchant &&
-      activityModule.value.informationPopup
-    ) {
+    if (!multiGoods && !activityModule.value.platformed && activityModule.value.informationEnabled) {
       informationPopup.value?.open()
       return
     }
     // 4. 如果没有多选商品且没有多选商家且没有表单的情况下，直接走支付流程
-    if (
-      !activityModule.value.goodsPopup &&
-      !activityModule.value.multiMerchant &&
-      !activityModule.value.informationPopup
-    ) {
+    if (!multiGoods && !activityModule.value.platformed && !activityModule.value.informationEnabled) {
       payHandler({})
       return
     }
   } else {
-    // 点击商品上的拼团，或者原价或者报名购买
+    // 点击商品上的拼团，或者原价或者普通拼团
     // 1. 如果有多选商家，跳转到多选商家的页面
-    if (activityModule.value.multiMerchant) {
-      uni.navigateTo({
-        url: '/pages/activity/activityDetail/components/selectStore/index',
+    if (activityModule.value.platformed) {
+      navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
+        productId: params.goodsId,
+        type: params.type,
+        groupId: params.groupId,
+        informationEnabled: activityModule.value.informationEnabled,
       })
       return
     }
     // 2. 如果没有多选商家且有表单，弹出信息收集表单
-    if (!activityModule.value.multiMerchant && activityModule.value.informationPopup) {
+    if (!activityModule.value.platformed && activityModule.value.informationEnabled) {
       informationPopup.value?.open()
       return
     }
     // 3. 如果没有多选商家且没有表单，直接走支付流程
-    if (!activityModule.value.multiMerchant && !activityModule.value.informationPopup) {
+    if (!activityModule.value.platformed && !activityModule.value.informationEnabled) {
       payHandler({})
       return
     }
   }
+}
+
+/**
+ * 获取信息收集表单
+ */
+const getInformation = async () => {
+  const { items } = await getActivityInformationFormAPI(activityModule.value.activityId)
+  formValue.value = items
 }
 
 /**
@@ -280,8 +228,8 @@ const closeInformationPopup = () => {
 const confirmInformation = (res: any) => {
   submitForm.value = res.map((item: any) => {
     return {
-      id: item.id,
-      value: item.value,
+      fieldId: item.fieldId,
+      fieldValue: item.fieldValue,
     }
   })
   closeInformationPopup()
@@ -301,16 +249,14 @@ const closeGoodsPopup = () => {
  */
 const confirmGoods = (res: any) => {
   selectGoodsId.value = res
-
   goodsPopup.value.close()
-
   // 选择完商品后的逻辑
-  if (activityModule.value.multiMerchant) {
+  if (activityModule.value.platformed) {
     // 如果有多选商家，跳转到多选商家页面
-    uni.navigateTo({
-      url: '/pages/activity/activityDetail/components/selectStore/index',
+    navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
+      productId: selectGoodsId.value,
     })
-  } else if (activityModule.value.informationPopup) {
+  } else if (activityModule.value.informationEnabled) {
     // 如果有信息收集弹窗，打开信息收集弹窗
     informationPopup.value?.open()
   } else {
@@ -320,26 +266,37 @@ const confirmGoods = (res: any) => {
 }
 
 /**
+ * 联系弹窗
+ */
+const contactStore = (item: any) => {
+  if (item) {
+    storeInfo.value = item
+  } else {
+    storeInfo.value = uni.getStorageSync('storeInfo')
+  }
+  concatPopup.value.open()
+}
+
+/**
+ * 打电话
+ */
+const callPhone = (phone: string) => {
+  uni.makePhoneCall({
+    phoneNumber: phone,
+  })
+}
+
+/**
  * 提供购买回调
  */
 provide('buyHandler', buyHandler)
+provide('contactStore', contactStore)
 
 /**
  * 点击生成海报
  */
 const handlePoster = () => {
   console.log('生成海报')
-}
-
-/**
- * 点击联系商家
- */
-const handleContact = () => {
-  console.log('联系商家')
-  // TODO：拨打电话，后续替换成真实的电话
-  uni.makePhoneCall({
-    phoneNumber: '18600000000',
-  })
 }
 
 /**
@@ -390,8 +347,11 @@ onShareTimeline(() => {
     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
   }
 })
+
 const { getAccountInfo } = useAccountStore()
 onLoad(async (options: any) => {
+  uni.removeStorageSync('storeInfo')
+  uni.removeStorageSync('goodsList')
   const res = await loginFunc()
   if (res) {
     const page = getCurrentPages()
@@ -402,6 +362,11 @@ onLoad(async (options: any) => {
   }
   activityModule.value.activityId = options.activityId
   getBaseConfig()
+})
+
+onUnmounted(() => {
+  uni.removeStorageSync('storeInfo')
+  uni.removeStorageSync('goodsList')
 })
 </script>
 
@@ -461,6 +426,46 @@ onLoad(async (options: any) => {
 
   &.contact-container {
     top: calc(443rpx + 88rpx);
+  }
+}
+.concatStore {
+  width: 640rpx;
+  height: 780rpx;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 24rpx 24rpx;
+  border: 1rpx solid #707070;
+  padding: 40rpx;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  .store-service-qr-code {
+    width: 560rpx;
+    height: 560rpx;
+  }
+  .store-service-title {
+    font-weight: normal;
+    font-size: 32rpx;
+    color: #8041e6;
+  }
+  .store-service-phone {
+    display: flex;
+    align-items: center;
+    font-weight: normal;
+    font-size: 32rpx;
+    color: #0d0919;
+    image {
+      width: 30rpx;
+      height: 30rpx;
+    }
+  }
+  .close-icon {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -120rpx;
+    width: 60rpx;
+    height: 60rpx;
   }
 }
 </style>

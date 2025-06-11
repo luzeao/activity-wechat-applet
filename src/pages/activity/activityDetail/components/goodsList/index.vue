@@ -1,5 +1,8 @@
 <template>
-  <GroupGoodsList :activityId="activityModule.activityId" />
+  <GroupGoodsList
+    v-if="activityModule.productModuleId === '1925847218042015745'"
+    :activityId="activityModule.activityId"
+  />
 </template>
 
 <script setup lang="ts">

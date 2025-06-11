@@ -3,31 +3,35 @@
     <view class="goods-title">
       购买活动
       <image
-        src="https://qiezi-yk-test.oss-cn-shanghai.aliyuncs.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
         @click="closePopup"
       />
     </view>
 
     <view class="goods-content">
-      <view class="select-goods">
-        <image :src="selectItem.image" class="select-image" />
+      <view class="select-goods" v-if="isNotEmpty(selectItem)">
+        <image v-if="selectItem.productCoverPicture" :src="selectItem.productCoverPicture" class="select-image" />
         <view class="slect-goods-info">
-          <view class="goods-name">{{ selectItem.name }}</view>
+          <view class="goods-name">{{ selectItem.productName }}</view>
           <view class="goods-price">
-            <view class="goods-price-now">￥{{ selectItem.price }}</view>
+            <view class="goods-price-now">￥{{ selectItem.activityPrice }}</view>
             <view class="goods-price-old">￥{{ selectItem.originPrice }}</view>
           </view>
+          <span class="goods-group" v-if="selectItem.generalGroupEnabled">
+            {{ selectItem.generalGroupRequiredQuantity }}人团/{{ selectItem.generalGroupPrice }}元
+          </span>
         </view>
       </view>
       <view class="goods-list">
         <view
           class="goods-list-item"
-          :class="{ active: item.id == selectItem.id }"
-          v-for="(item, index) in list"
+          :class="{ active: item.productId == selectItem.productId }"
+          v-for="(item, index) in goodsList"
           :key="index"
           @click="selectGoods(item)"
-          >{{ item.name }}</view
         >
+          {{ item.productName }}
+        </view>
       </view>
     </view>
 
@@ -36,23 +40,18 @@
 </template>
 
 <script lang="ts" setup>
-import { isEmpty } from '@/utils/common'
-import { ref, watch, PropType } from 'vue'
-const props = defineProps({
-  goodsList: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
-})
-// 当前页面表单对象
-const list = ref<any>([])
-const selectItem = ref<any>({})
-// 监听传入的表单对象
+import { ActivityProductRecordVo } from '@/https/activity/index.d'
+import { isEmpty, isNotEmpty } from '@/utils/common'
+import { ref, watch } from 'vue'
+const props = defineProps<{
+  goodsList: ActivityProductRecordVo[]
+}>()
+const selectItem = ref<ActivityProductRecordVo>({} as ActivityProductRecordVo)
+
 watch(
   () => props.goodsList,
   (newVal) => {
     if (newVal) {
-      list.value = newVal
       selectItem.value = newVal[0]
     }
   },
@@ -78,13 +77,13 @@ const confirm = () => {
       icon: 'none',
     })
   }
-  emit('confirm', selectItem.value.id)
+  emit('confirm', selectItem.value.productId)
 }
 
 /**
  * 选择商品回调
  */
-const selectGoods = (item: any) => {
+const selectGoods = (item: ActivityProductRecordVo) => {
   selectItem.value = item
 }
 </script>
@@ -149,9 +148,6 @@ const selectGoods = (item: any) => {
       .slect-goods-info {
         flex: 1;
         height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
         .goods-name {
           font-weight: bold;
           font-size: 32rpx;
@@ -161,11 +157,13 @@ const selectGoods = (item: any) => {
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
+          margin-bottom: 10rpx;
         }
         .goods-price {
           display: flex;
           align-items: center;
           gap: 27rpx;
+          margin-bottom: 10rpx;
           .goods-price-now {
             font-weight: bold;
             font-size: 40rpx;
@@ -177,6 +175,13 @@ const selectGoods = (item: any) => {
             color: #ff5858;
             text-decoration: line-through;
           }
+        }
+        .goods-group {
+          display: inline-block;
+          padding: 4rpx 15rpx;
+          background: rgba(255, 88, 88, 0.1);
+          border-radius: 8rpx 8rpx 8rpx 8rpx;
+          color: #ff5858;
         }
       }
     }
