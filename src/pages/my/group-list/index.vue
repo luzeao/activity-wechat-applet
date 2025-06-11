@@ -1,0 +1,542 @@
+<template>
+  <view class="group-records">
+    <!-- 标签页 -->
+    <view class="tabs">
+      <view
+        v-for="(tab, index) in tabs"
+        :key="index"
+        :class="['tab-item', currentTab === index ? 'active' : '']"
+        @tap="switchTab(index)"
+      >
+        {{ tab }}
+      </view>
+    </view>
+    <!-- 添加下拉刷新组件 -->
+    <scroll-view
+      scroll-y
+      class="group-list-container"
+      @scrolltolower="loadMore"
+      @refresherrefresh="onRefresh"
+      :refresher-enabled="true"
+      :refresher-triggered="isRefreshing"
+    >
+      <!-- 添加空状态展示 -->
+      <view v-if="!loading && groupList.length === 0" class="empty-state">
+        <image class="empty-image" :src="localImageUrl('my/group-empty.png')" />
+        <text class="empty-text">暂无拼团记录~</text>
+      </view>
+
+      <!-- 拼团列表 -->
+      <view v-else class="group-list">
+        <view class="group-item" v-for="(item, index) in groupList" :key="index">
+          <text :class="['status', `type_${item.groupRecordStateCode}`]">
+            {{ item.groupRecordStateDesc }}
+          </text>
+          <view class="store-info">
+            <text class="storeName">{{ item.agencyName }}</text>
+          </view>
+
+          <view class="group-content body" @click="goDetail(item)">
+            <view class="storeImg">
+              <view v-if="item.activityCoverPictureUrl" class="img">
+                <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+              </view>
+              <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
+            </view>
+            <view class="goods-info">
+              <view class="goods-title">{{ item.activityTitle }}</view>
+              <view class="price"> ¥ {{ item.activityPrice }} </view>
+              <view class="location">
+                <image :src="localImageUrl('images/address_icon.svg')" mode="widthFix" class="icon" />
+                <view class="text"> {{ item.activityAddress }}</view>
+              </view>
+            </view>
+          </view>
+          <view class="footer">
+            <view class="avatarList">
+              <view
+                class="avatarItem"
+                v-for="(src, index) in item.groupMemberAvatarUrls"
+                :style="{ transform: `translateX(${-17 * index}rpx)` }"
+                :key="src"
+              >
+                <CostomAvatar :src="src" :fontSize="'20rpx'" :showAvatar="src?.includes('http')" />
+              </view>
+            </view>
+            <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
+          </view>
+          <button
+            class="share other"
+            open-type="share"
+            :data-recordid="item.recordId"
+            :data-activityid="item.activityId"
+            v-if="item.groupRecordStateCode === 1"
+            hover-class="none"
+          >
+            <view class="icon">
+              <image class="img" :src="localImageUrl('images/share.svg')" mode="widthFix" />
+            </view>
+            <view class="text">立刻分享好友,一起成团</view>
+          </button>
+          <view class="findMore other" v-if="item.groupRecordStateCode === 3">
+            <view class="icon">
+              <image class="img" :src="localImageUrl('images/findMore.svg')" mode="widthFix" />
+            </view>
+            <view class="text">查看更多活动</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, reactive } from 'vue'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
+import { localImageUrl } from '@/utils/common'
+// 状态定义
+const currentTab = ref(0)
+const tabs = ['全部', '待成团', '已成团', '未成团']
+const groupList = ref<any[]>([])
+const goDetail = (item: any) => {
+  uni.navigateTo({
+    url: `/pages/activity/activityDetail/index?activityId=${item.activityId}`,
+  })
+}
+const isRefreshing = ref(false)
+const isLoading = ref(false)
+const hasMore = ref(true)
+
+// 添加loading状态
+const loading = ref(false)
+const switchTab = (index: any) => {
+  formModel.pageIndex = 1
+  formModel.pageSize = 10
+  currentTab.value = index
+  if (index === 0) {
+    formModel.groupRecordState = ''
+  } else {
+    formModel.groupRecordState = index
+  }
+  // 这里可以根据tab切换加载不同的数据
+  loadGroupList()
+}
+
+// 修改表单模型
+const formModel = reactive({
+  groupRecordState: '',
+  pageIndex: 1,
+  pageSize: 10,
+})
+
+// 刷新方法
+const onRefresh = async () => {
+  isRefreshing.value = true
+  formModel.pageIndex = 1
+  await loadGroupList()
+  isRefreshing.value = false
+}
+
+// 加载更多
+const loadMore = async () => {
+  if (isLoading.value || !hasMore.value) return
+  isLoading.value = true
+  formModel.pageIndex++
+  await loadGroupList(true)
+  isLoading.value = false
+}
+
+// 修改加载列表方法
+const loadGroupList = async (isLoadMore = false) => {
+  // try {
+  //   loading.value = true
+  //   const { items, finished } = await getCustomerGroupBuyingActivityRecordAPI(formModel)
+  //   if (!isLoadMore) {
+  //     groupList.value = items || []
+  //   } else {
+  //     groupList.value = groupList.value.concat(items || [])
+  //   }
+  //   hasMore.value = !finished
+  // } catch (error) {
+  //   uni.showToast({
+  //     title: '加载失败',
+  //     icon: 'none',
+  //   })
+  // } finally {
+  //   loading.value = false
+  // }
+}
+
+const { generateGroupShareAppMessage } = useActivityShare()
+
+/**
+ * 处理分享给朋友
+ */
+onShareAppMessage(async (res) => {
+  const { activityid, recordid } = res.target.dataset
+  const { title, path, imageUrl } = await generateGroupShareAppMessage(activityid, recordid)
+  return {
+    title,
+    path,
+    imageUrl,
+  }
+})
+
+onLoad((options: any) => {
+  if (options.activityId) {
+    uni.navigateTo({
+      url: `/pages/activity/activityDetail/index?activityId=${options.activityId}`,
+    })
+  }
+})
+// 生命周期
+onMounted(() => {
+  loadGroupList()
+})
+</script>
+
+<style lang="scss" scoped>
+.group-records {
+  background: #f5f5f5;
+  min-height: 100%;
+
+  .group-list-container {
+    height: 93vh;
+    box-sizing: border-box;
+  }
+
+  .nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20rpx 30rpx;
+    background: #fff;
+
+    .page-title {
+      font-size: 32rpx;
+      font-weight: 500;
+    }
+  }
+
+  .tabs {
+    display: flex;
+    background: #fff;
+
+    .tab-item {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28rpx;
+      color: #333;
+      position: relative;
+      height: 88rpx;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 8rpx;
+        background: #8b6ef9;
+        transition: all 0.3s ease;
+      }
+
+      &.active {
+        color: #8b6ef9;
+
+        &::after {
+          width: 48rpx;
+        }
+      }
+    }
+  }
+
+  .group-list {
+    padding: 20rpx;
+    display: flex;
+    flex-direction: column;
+    gap: 22rpx;
+
+    .group-item {
+      background: #fff;
+      border-radius: 12rpx;
+      position: relative;
+      border-radius: 16rpx;
+      overflow: hidden;
+
+      .status {
+        top: 0;
+        right: 20rpx;
+        font-size: 24rpx;
+        position: absolute;
+        height: 52rpx;
+        min-width: 112rpx;
+        padding: 0 16rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0 0 8rpx 8rpx;
+
+        &.type_1 {
+          color: #8041e6;
+          background-color: #f2ecfd;
+        }
+
+        &.type_2 {
+          color: #58bf39;
+          background-color: #eef8eb;
+        }
+
+        &.type_3 {
+          color: #fea347;
+          background-color: #fff6ec;
+        }
+      }
+
+      .store-info {
+        display: flex;
+        align-items: center;
+        gap: 8rpx;
+        padding: 20rpx 20rpx 0;
+
+        .logo {
+          width: 36rpx;
+          height: 36rpx;
+          border-radius: 50%;
+        }
+
+        .empty {
+          width: 36rpx;
+          height: 36rpx;
+          border-radius: 50%;
+          background-color: #8b6ef9;
+          color: #fff;
+          font-size: 20rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .storeName {
+          font-size: 24rpx;
+          color: #4d4b53;
+        }
+      }
+
+      .group-content {
+        display: flex;
+        padding: 20rpx 20rpx 24rpx;
+        gap: 16rpx;
+        border-bottom: 2rpx solid #f5f5f5;
+
+        .storeImg {
+          width: 232rpx;
+          height: 174rpx;
+          background-color: #f4f3f4;
+
+          .img {
+            width: 100%;
+            height: 100%;
+          }
+        }
+
+        .goods-info {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 16rpx;
+
+          .goods-title {
+            font-size: 28rpx;
+            color: #0d0919;
+          }
+
+          .price {
+            color: #8041e6;
+            font-size: 36rpx;
+          }
+
+          .location {
+            display: flex;
+            gap: 6rpx;
+            align-items: center;
+
+            .icon {
+              width: 16rpx;
+            }
+
+            .text {
+              color: #999999;
+              font-size: 20rpx;
+              display: -webkit-box;
+              -webkit-box-orient: vertical;
+              -webkit-line-clamp: 2;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+          }
+        }
+      }
+
+      .footer {
+        padding: 24rpx 20rpx;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2rpx solid #f5f5f5;
+
+        .avatarList {
+          display: flex;
+
+          .avatarItem {
+            width: 44rpx;
+            height: 44rpx;
+            border-radius: 50%;
+            overflow: hidden;
+          }
+
+          .footerPrice {
+            font-size: 28rpx;
+            color: #4d4b53;
+          }
+        }
+      }
+
+      .other {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 30rpx 20rpx;
+        gap: 12rpx;
+
+        .icon {
+          width: 28rpx;
+
+          .img {
+            display: block;
+            width: 100%;
+          }
+        }
+
+        .text {
+          color: #8041e6;
+          font-size: 24rpx;
+        }
+
+        &.findMore {
+          .icon {
+            width: 24rpx;
+          }
+        }
+      }
+    }
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 200rpx 0;
+
+    .empty-image {
+      width: 230rpx;
+      height: 186rpx;
+      margin-bottom: 40rpx;
+    }
+
+    .empty-text {
+      font-size: 28rpx;
+      color: #0d0919;
+    }
+  }
+}
+
+.goods-image-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.sharePopup {
+  background-color: #fff;
+  margin: auto;
+  width: 640rpx;
+  box-sizing: border-box;
+  padding: 36rpx 64rpx 64rpx;
+  position: relative;
+  border-radius: 32rpx;
+
+  .close {
+    width: 32rpx;
+    position: absolute;
+    top: 40rpx;
+    right: 30rpx;
+
+    .img {
+      width: 100%;
+    }
+  }
+
+  .title {
+    font-size: 34rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+
+  .list {
+    padding: 64rpx 0 80rpx;
+    display: flex;
+    gap: 70rpx;
+
+    .item {
+      flex: 1;
+      padding: 16rpx 0;
+      border-radius: 4rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .icon {
+        width: 60rpx;
+
+        .img {
+          width: 100%;
+        }
+      }
+
+      .text {
+        font-size: 24rpx;
+        color: #4d4b53;
+        line-height: 1;
+      }
+
+      &:nth-child(1) {
+        background-color: #f7fcf5;
+      }
+
+      &:nth-child(2) {
+        background-color: #fffaf6;
+      }
+    }
+  }
+
+  .cancel {
+    width: 100%;
+    background-color: #edebf2;
+    border-radius: 36rpx;
+    height: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34rpx;
+    color: #4d4b53;
+  }
+}
+</style>

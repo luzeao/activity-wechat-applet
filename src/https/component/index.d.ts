@@ -114,3 +114,55 @@ export interface OSSPolicySignatureResponse {
    */
   fileKey: string
 }
+
+/**
+ * 入驻城市客服记录
+ */
+export interface SettledCityServiceRecordVo {
+  /**
+   * 城市编号
+   */
+  cityId?: string
+  /**
+   * 城市名称
+   */
+  cityName?: string
+  /**
+   * 是否存在客服二维码
+   */
+  existedQrCode?: boolean
+  /**
+   * 手机号码
+   */
+  phoneNumber?: string
+  /**
+   * 客服姓名
+   */
+  serviceName?: string
+}
+
+/**
+ * 个人中心统计概述信息
+ */
+export interface AccountSummaryInfoVo {
+  /**
+   * 待兑换奖品数量
+   */
+  pendingExchangeQuantity?: number
+  /**
+   * 待支付订单数量
+   */
+  pendingPaymentQuantity?: number
+  /**
+   * 待核销订单数量
+   */
+  pendingVerifyQuantity?: number
+  /**
+   * 退款中订单数量
+   */
+  refundingQuantity?: number
+  /**
+   * 待成团数量
+   */
+  unformedGroupQuantity?: number
+}

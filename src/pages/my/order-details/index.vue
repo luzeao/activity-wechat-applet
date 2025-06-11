@@ -28,7 +28,7 @@
       @refresherrefresh="onRefresh"
     >
       <view class="record-list">
-        <template v-if="!loading && groupList.length === 0">
+        <template v-if="!loading && orderList.length === 0">
           <view class="empty-state">
             <image class="empty-image" :src="localImageUrl('my/order-empty.png')" />
             <text class="empty-text">还没有订单</text>
@@ -36,7 +36,7 @@
         </template>
         <template v-else>
           <view
-            v-for="(item, index) in groupList"
+            v-for="(item, index) in orderList"
             :key="index"
             :class="['record-item', item.orderStateCode]"
             @click="toDetail(item)"
@@ -181,8 +181,8 @@ const cancelOrder = (item: CustomerTransactionOrderRecordResponse) => {
 
 // 状态定义
 const currentTab = ref(0)
-const tabs = ['全部', '待支付', '已支付', '已超时', '已取消']
-const groupList = ref<CustomerTransactionOrderRecordResponse[]>([])
+const tabs = ['全部', '待支付', '已支付', '已核销', '已超时', '已取消', '售后']
+const orderList = ref<CustomerTransactionOrderRecordResponse[]>([])
 
 const isRefreshing = ref(false)
 const isLoading = ref(false)
@@ -247,9 +247,9 @@ const loadGroupList = async (isLoadMore = false) => {
     loading.value = true
     const { items, finished } = await getCustomerTransactionOrderRecordAPI(formModel)
     if (!isLoadMore) {
-      groupList.value = items || []
+      orderList.value = items || []
     } else {
-      groupList.value = [...groupList.value, ...(items || [])]
+      orderList.value = [...orderList.value, ...(items || [])]
     }
     hasMore.value = !finished
   } catch (error) {
@@ -259,7 +259,7 @@ const loadGroupList = async (isLoadMore = false) => {
   }
 }
 
-const timer = ref(null)
+const timer = ref<number | null>(null)
 const getCountdownTime = (expireTime: string) => {
   // 将日期字符串转换为 ISO 8601 格式
   const formattedExpireTime = expireTime.replace(' ', 'T')
@@ -279,11 +279,10 @@ const getCountdownTime = (expireTime: string) => {
 // 生命周期
 onShow(() => {
   loadGroupList()
-
   // 每秒更新倒计时
   timer.value = setInterval(() => {
     // 强制更新组件
-    groupList.value = [...groupList.value]
+    orderList.value = [...orderList.value]
   }, 1000)
 })
 

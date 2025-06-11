@@ -125,6 +125,18 @@
           }
         },
         {
+          "path": "server-list/index",
+          "style": {
+            "navigationBarTitleText": "联系客服"
+          }
+        },
+        {
+          "path": "group-list/index",
+          "style": {
+            "navigationBarTitleText": "拼团记录"
+          }
+        },
+        {
           "path": "order-details/index",
           "style": {
             "navigationBarTitleText": "订单记录",

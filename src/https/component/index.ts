@@ -1,13 +1,15 @@
 import { httpData } from '@/https'
 
-import { SetsResult, HttpResult } from '@/https/index.d'
+import { SetsResult, HttpResult, ExecuteResult } from '@/https/index.d'
 import {
+  AccountSummaryInfoVo,
   CityInfoResponse,
   OssPolicySignatureRequest,
   OSSPolicySignatureResponse,
   PointInfoRequest,
   SearchSelectorOptionRequest,
   SelectorOptionItemResponse,
+  SettledCityServiceRecordVo,
 } from './index.d'
 
 /**
@@ -46,5 +48,41 @@ export const generatePolicySignatureAPI = (data: OssPolicySignatureRequest): OSS
     url: '/api/component/oss/generate/policy/signature',
     method: 'POST',
     data,
+  })
+}
+
+/**
+ * 获取入驻城市客服记录
+ * @param data 请求参数
+ * @returns
+ */
+export const getSettledCityServicesAPI = (data: { cityId: string }): SetsResult<SettledCityServiceRecordVo> => {
+  return httpData<SetsResult<SettledCityServiceRecordVo>>({
+    url: '/api/component/settled/city/services',
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取入驻城市客服二维码
+ * @param data 请求参数
+ * @returns
+ */
+export const getSettledCityServiceQrcodeAPI = (cityId: string): HttpResult<string> => {
+  return httpData<HttpResult<string>>({
+    url: `/api/component/settled/city/service/qrcode/${cityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取个人中心统计概述信息
+ * @returns
+ */
+export const getAccountSummaryInfoAPI = (): AccountSummaryInfoVo => {
+  return httpData<AccountSummaryInfoVo>({
+    url: `/api/component/account/summary/info`,
+    method: 'GET',
   })
 }

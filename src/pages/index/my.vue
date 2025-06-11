@@ -52,11 +52,14 @@
             <text>{{ item.name }}</text>
           </view>
         </template>
-
+      </view>
+      <view class="record-section common-record">
         <view class="record-item" v-for="(item, index) in commonMenuItems" :key="index" @click="toNextPage(item.path)">
           <image :src="item.icon" mode="aspectFill"></image>
           <text>{{ item.name }}</text>
-          <span class="num">{{ item.num }}</span>
+
+          <span class="num" v-if="Number(item.num) > 99 && item.showNum">{{ '99+' }}</span>
+          <span class="num" v-else-if="item.showNum">{{ item.num }}</span>
         </view>
       </view>
 
@@ -82,7 +85,7 @@ import { onLoad, onShow } from '@dcloudio/uni-app'
 import { navigateToPage, localImageUrl } from '@/utils/common'
 import { useAccountStore } from '@/stores/index'
 import { loginFunc } from '@/pages/account'
-import ddjl from '@/assets/index/ddjl.png'
+import qbdd from '@/assets/index/qbdd.png'
 import cjjl from '@/assets/index/cjjl.png'
 import dfw from '@/assets/index/dfw.png'
 import tksh from '@/assets/index/tksh.png'
@@ -90,6 +93,10 @@ import pthd from '@/assets/index/pthd.png'
 import fxjl from '@/assets/index/fxjl.png'
 import wdqb from '@/assets/index/wdqb.png'
 import bzwd from '@/assets/index/bzwd.png'
+import ptjl from '@/assets/index/ptjl.png'
+import lxkf from '@/assets/index/lxkf.png'
+import { getAccountSummaryInfoAPI } from '@/https/component'
+import { AccountSummaryInfoVo } from '@/https/component/index.d'
 
 const { accountInfo, getAccountInfo } = useAccountStore()
 
@@ -127,7 +134,17 @@ interface IPageMenu {
   /**
    * 数量
    */
-  num?: number
+  num?: string
+
+  /**
+   * 类型
+   */
+  readonly type?: string
+
+  /**
+   * 是否显示数量
+   */
+  showNum?: boolean
 }
 
 /**
@@ -159,32 +176,48 @@ const expertMenuItems: IPageMenu[] = [
 /**
  * 公共菜单
  */
-const commonMenuItems: IPageMenu[] = [
+const commonMenuItems = ref<IPageMenu[]>([
   {
-    name: '订单记录',
-    icon: ddjl,
+    name: '拼团记录',
+    icon: ptjl,
+    path: '/pages/my/group-list/index',
+    num: '0',
+    type: 'unformedGroupQuantity',
+    showNum: false,
+  },
+  {
+    name: '全部订单',
+    icon: qbdd,
     path: '/pages/my/order-details/index',
-    num: 11,
+    num: '0',
+    type: 'pendingPaymentQuantity',
+    showNum: false,
   },
   {
     name: '待服务',
     icon: dfw,
     path: '/pages/my/order-details/index',
-    num: 22,
+    num: '0',
+    type: 'pendingVerifyQuantity',
+    showNum: false,
   },
   {
     name: '抽奖记录',
     icon: cjjl,
     path: '/pages/my/winning-details/index',
-    num: 33,
+    num: '0',
+    type: 'pendingExchangeQuantity',
+    showNum: false,
   },
   {
     name: '退款/售后',
     icon: tksh,
     path: '/pages/my/order-details/index',
-    num: 44,
+    num: '0',
+    type: 'refundingQuantity',
+    showNum: false,
   },
-]
+])
 
 /**
  * 基础菜单
@@ -197,8 +230,8 @@ const basicMenuItems: IPageMenu[] = [
   },
   {
     name: '联系客服',
-    icon: localImageUrl('index/xt.png'),
-    path: '/pages/my/systemsetting/index',
+    icon: lxkf,
+    path: '/pages/my/server-list/index',
     isAuth: false,
   },
   {
@@ -210,14 +243,25 @@ const basicMenuItems: IPageMenu[] = [
 ]
 
 /**
+ * 获取个人中心统计数据
+ */
+const getAccountSummaryInfo = async () => {
+  const res = await getAccountSummaryInfoAPI()
+  commonMenuItems.value.forEach((item) => {
+    if (res && item.type) {
+      item.num = res[item.type as keyof AccountSummaryInfoVo]?.toString() || '0'
+      item.showNum = item.num !== '0'
+    }
+  })
+}
+
+/**
  * 跳转下级页面
  * @param path 页面地址
  */
 const toNextPage = async (path: string) => {
   navigateToPage(path)
 }
-
-onLoad(async () => {})
 
 onShow(async () => {
   const res = await loginFunc()
@@ -227,6 +271,7 @@ onShow(async () => {
     uni.navigateTo({ url: `/pages/webViewLogin/index` })
   } else {
     getAccountInfo()
+    getAccountSummaryInfo()
   }
 })
 </script>
@@ -353,9 +398,16 @@ onShow(async () => {
   flex-wrap: wrap;
   padding: 40rpx 30rpx;
   background: #fff;
-  // margin-top: 20rpx;
+
   border-radius: 24rpx;
   gap: 20rpx 0;
+
+  &.common-record {
+    margin-top: 20rpx;
+    .record-item {
+      width: 20%;
+    }
+  }
 
   .record-item {
     width: 25%;
