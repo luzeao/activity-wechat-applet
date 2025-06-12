@@ -7,11 +7,13 @@
           {{ item.titleContent }}
         </view>
       </view>
-      <div
-        class="activity-detail-item-richText"
-        v-if="item.contentTypeCode === ActivityContentTypeEnums.RichText"
-        v-html="item.content"
-      ></div>
+      <view style="padding: 0 20rpx">
+        <div
+          class="activity-detail-item-richText"
+          v-if="item.contentTypeCode === ActivityContentTypeEnums.RichText"
+          v-html="item.content"
+        ></div>
+      </view>
       <view
         class="activity-detail-item-singleImage"
         v-if="item.contentTypeCode === ActivityContentTypeEnums.SingleImage"

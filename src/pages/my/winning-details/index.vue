@@ -31,7 +31,15 @@
             <view class="time"><span class="label">中奖时间：</span>2024-12-15 10:12:28</view>
             <view :class="`status_${item.orderState} status`">已核销</view>
           </view>
-          <view class="title">淮北宝妈福利，99元限时抢8节羽毛球课程</view>
+          <view class="title">
+            <image
+              src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+              v-if="item.platformed"
+            />
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
+            <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
+            活动名称活动名称活动名称活动名称活动名称活动
+          </view>
           <view class="prize-content">
             <view class="prize-image"></view>
             <view class="prize-name-num">
@@ -235,13 +243,18 @@ onMounted(() => {
       font-weight: 800;
       font-size: 32rpx;
       color: #0d0919;
-      text-overflow: ellipsis;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      display: flex;
+      align-items: flex-start;
+      image {
+        width: 119rpx;
+        height: 36rpx;
+        margin-right: 24rpx;
+        margin-top: 5rpx;
+        flex-shrink: 0;
+      }
     }
     .prize-content {
+      height: 150rpx;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -258,6 +271,7 @@ onMounted(() => {
         }
       }
       .prize-name-num {
+        height: 100%;
         display: flex;
         flex-direction: column;
         justify-content: space-between;

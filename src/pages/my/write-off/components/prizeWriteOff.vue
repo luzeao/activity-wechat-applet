@@ -6,7 +6,20 @@
           <image :src="writeInfo.prizePictureUrl" />
         </view>
         <view class="info-data">
-          <view class="info-title">{{ writeInfo.prizeName }}</view>
+          <view class="info-title">
+            <image
+              src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+              v-if="writeInfo.platformed"
+            />
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
+            <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
+            活动名称活动名称
+          </view>
+          <view class="info-price">
+            <text class="good-name">{{ writeInfo.goodsName }}</text>
+            <text class="price-unit">x{{ writeInfo.num }}</text>
+            <text class="price-text">￥{{ writeInfo.price }}</text>
+          </view>
         </view>
       </view>
       <view class="create-time">中奖时间: {{ writeInfo.winningTime }}</view>
@@ -137,7 +150,6 @@ const copy = () => {
     .content {
       display: flex;
       align-items: flex-start;
-      font-size: 32rpx;
 
       .label {
         color: #999999;
@@ -181,15 +193,48 @@ const copy = () => {
     margin-left: 6rpx;
     display: flex;
     flex-direction: column;
-
+    justify-content: space-between;
+    flex: 1;
     .info-title {
       font-weight: 800;
       font-size: 32rpx;
       color: #0d0919;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      image {
+        width: 119rpx;
+        height: 36rpx;
+        margin-right: 24rpx;
+        margin-top: 5rpx;
+        flex-shrink: 0;
+      }
+    }
+    .info-price {
+      display: flex;
+      align-items: center;
+      .good-name {
+        flex: 1;
+        font-weight: 800;
+        font-size: 32rpx;
+        color: #0d0919;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: keep-all;
+      }
+
+      .price-text {
+        font-weight: 800;
+        font-size: 32rpx;
+        color: #8041e6;
+        line-height: 45rpx;
+      }
+      .price-unit {
+        font-weight: normal;
+        font-size: 28rpx;
+        color: #0d0919;
+        line-height: 45rpx;
+        margin-right: 41rpx;
+      }
     }
   }
 }

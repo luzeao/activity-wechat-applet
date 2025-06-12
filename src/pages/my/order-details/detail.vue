@@ -14,7 +14,7 @@
         小篮球大梦想：青少年篮，小篮球大梦想：青少年篮小篮球大青少年篮小篮球大青少年篮小篮球大小篮球大梦想：青少年篮
         <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
       </view>
-      <view class="goods-info" v-for="(info, i) in 2" :key="i">
+      <view class="goods-info">
         <view class="good-image"></view>
         <view class="good-title">商品名称商品名称商品名称商品名称</view>
         <view class="good-num-price">
@@ -22,12 +22,15 @@
           <view class="good-num">x1</view>
         </view>
       </view>
+      <view><span style="color: #999">核销时间: </span>2025-05-12 14:20:20</view>
+      <view><span style="color: #999">核销人: </span>管理员</view>
       <view class="expire-time">剩余支付时间：{{ getCountdownTime('2025-06-12 10:58:00') }}</view>
       <view class="button-info">
         <view class="delete-order" @click="deleteOrder">删除</view>
         <view class="right-button">
           <view class="cancel-pay" @click="cancelOrder">取消支付</view>
           <view class="pay-now" @click="payOrder">立即支付</view>
+          <view class="cancel-pay" @click="afterSale">申请售后</view>
           <view class="verify" @click="goWrite">核销</view>
         </view>
       </view>
@@ -172,6 +175,12 @@ const deleteOrder = async () => {
   //   },
   // })
 }
+
+/**
+ * 申请售后
+ */
+const afterSale = () => {}
+
 onLoad((options: any) => {
   orderId.value = options.orderId
   getOrderDetail()

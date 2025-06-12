@@ -349,20 +349,20 @@ onShow(async () => {
       gap: 13rpx;
 
       .title {
-        font-size: 32rpx;
-        font-weight: 500;
-        color: #13111a;
+        font-weight: 800;
+        font-size: 36rpx;
+        color: #0d0919;
       }
 
       .desc {
-        font-size: 24rpx;
-        color: #999;
+        font-size: 28rpx;
+        color: #666666;
       }
 
       .descs {
         display: flex;
         align-items: center;
-        font-size: 24rpx;
+        font-size: 28rpx;
         color: #999;
       }
     }
@@ -400,7 +400,7 @@ onShow(async () => {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20rpx;
+      font-size: 28rpx;
 
       &:active {
         opacity: 0.8;
@@ -414,7 +414,6 @@ onShow(async () => {
   flex-wrap: wrap;
   padding: 40rpx 30rpx;
   background: #fff;
-
   border-radius: 24rpx;
   gap: 20rpx 0;
 
@@ -455,7 +454,7 @@ onShow(async () => {
     }
 
     text {
-      font-size: 24rpx;
+      font-size: 28rpx;
       color: #0d0919;
     }
   }
@@ -498,7 +497,7 @@ onShow(async () => {
     .menu-name {
       flex: 1;
       font-size: 28rpx;
-      color: #333;
+      color: #0d0919;
     }
 
     .arrow {
@@ -509,106 +508,6 @@ onShow(async () => {
         width: 100%;
         height: 100%;
       }
-    }
-  }
-}
-
-.tab-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 100rpx;
-  background: #fff;
-  display: flex;
-  border-top: 1rpx solid #f5f5f5;
-
-  .tab-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    image {
-      width: 48rpx;
-      height: 48rpx;
-      margin-bottom: 6rpx;
-    }
-
-    text {
-      font-size: 20rpx;
-      color: #999;
-    }
-
-    &.active {
-      text {
-        color: #8749f5;
-      }
-    }
-  }
-}
-
-.auth-popup {
-  // width: 600rpx;
-  background: #fff;
-  border-radius: 24rpx;
-  padding: 40rpx 30rpx;
-
-  .auth-header {
-    display: flex;
-    align-items: center;
-    // justify-content: center;
-    margin-bottom: 30rpx;
-
-    image {
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: 10rpx;
-    }
-
-    text {
-      font-size: 32rpx;
-      color: #333;
-    }
-  }
-
-  .auth-content {
-    // text-align: center;
-    font-size: 32rpx;
-    color: #333;
-    margin-bottom: 20rpx;
-    font-weight: 600;
-  }
-
-  .auth-desc {
-    // text-align: center;
-    font-size: 26rpx;
-    color: #999;
-    margin-bottom: 40rpx;
-  }
-
-  .auth-btns {
-    display: flex;
-    justify-content: space-between;
-
-    button {
-      width: 240rpx;
-      height: 80rpx;
-      line-height: 80rpx;
-      text-align: center;
-      border-radius: 8rpx;
-      font-size: 28rpx;
-    }
-
-    .btn-refuse {
-      background: #f5f5f5;
-      color: #07c160;
-    }
-
-    .btn-allow {
-      background: #07c160;
-      color: #fff;
     }
   }
 }

@@ -49,7 +49,7 @@
               小篮球大梦想：青少年篮，小篮球大梦想：青少年篮小篮球大青少年篮小篮球大青少年篮小篮球大小篮球大梦想：青少年篮
               <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
             </view>
-            <view class="goods-info" v-for="(info, i) in 2" :key="i">
+            <view class="goods-info">
               <view class="good-image"></view>
               <view class="good-title">商品名称商品名称商品名称商品名称</view>
               <view class="good-num-price">
