@@ -276,3 +276,23 @@ export enum InformationTypeEnums {
    */
   MultiChoice = 5,
 }
+
+/**
+ * 订单状态枚举
+ */
+export enum OrderStateEnums {
+  // 待支付
+  WaitingPayment = 1,
+  // 已超时
+  TimeOut = 2,
+  // 已取消
+  Canceled = 3,
+  // 已支付
+  Paid = 4,
+  // 已核销
+  Verified = 5,
+  // 售后中
+  AfterSale = 6,
+  // 已退款
+  Refunded = 7,
+}
