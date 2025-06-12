@@ -41,13 +41,10 @@
               <view :class="`status_${item.orderState} status`">已支付</view>
             </view>
             <view class="title">
-              <image
-                src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
-                v-if="item.plantformed"
-              />
-              <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
-              小篮球大梦想：青少年篮，小篮球大梦想：青少年篮小篮球大青少年篮小篮球大青少年篮小篮球大小篮球大梦想：青少年篮
-              <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
+              <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
+                item.platformed ? '平台活动' : '商家活动'
+              }}</span>
+              活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
             </view>
             <view class="goods-info">
               <view class="good-image"></view>
@@ -372,19 +369,32 @@ onUnmounted(() => {
       }
     }
     .title {
-      width: 100%;
       font-weight: 800;
       font-size: 32rpx;
       color: #0d0919;
-      display: flex;
-      align-items: flex-start;
+      line-height: 45rpx;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2; /* 限制在一个块元素显示的文本的行数 */
+      overflow: hidden; /* 隐藏溢出的内容 */
+      text-overflow: ellipsis; /* 显示省略符号来代表被修剪的文本 */
+      vertical-align: top;
 
-      image {
-        width: 119rpx;
+      .tag {
+        width: 112rpx;
         height: 36rpx;
-        margin-right: 24rpx;
+        padding: 1rpx 4rpx;
+        border-radius: 5rpx;
+        vertical-align: top;
+        font-family: YouSheBiaoTiHei, YouSheBiaoTiHei;
+        margin-right: 10rpx;
+        font-weight: 800;
+        font-size: 26rpx;
+        color: #ffffff;
+        display: inline-block;
+        text-align: center;
+        line-height: 36rpx;
         margin-top: 5rpx;
-        flex-shrink: 0;
       }
     }
     .goods-info {

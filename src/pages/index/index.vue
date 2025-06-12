@@ -60,12 +60,10 @@
           </view>
           <view class="info">
             <view class="title">
-              <image
-                src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
-                v-if="item.platformed == 1"
-              />
-              <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
-              {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }}
+              <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
+                item.platformed ? '平台活动' : '商家活动'
+              }}</span>
+              {{ item.activityTitle }}
             </view>
             <view class="tagGroup" v-if="item.cityNames">
               <view class="tagItem" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
@@ -92,14 +90,10 @@
             <view class="queshengText">暂无活动图</view>
           </view>
           <view class="title">
-            <image
-              src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
-              v-if="item.platformed == 1"
-            />
-            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
-            <text>{{
-              item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle
-            }}</text>
+            <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
+              item.platformed ? '平台活动' : '商家活动'
+            }}</span>
+            {{ item.activityTitle }}
           </view>
 
           <view class="price">
@@ -508,19 +502,32 @@ onShow(async () => {
         justify-content: space-between;
 
         .title {
-          width: 100%;
-          font-weight: bold;
+          font-weight: 800;
           font-size: 32rpx;
           color: #0d0919;
-          display: flex;
-          align-items: flex-start;
+          line-height: 45rpx;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2; /* 限制在一个块元素显示的文本的行数 */
+          overflow: hidden; /* 隐藏溢出的内容 */
+          text-overflow: ellipsis; /* 显示省略符号来代表被修剪的文本 */
+          vertical-align: top;
 
-          image {
-            width: 119rpx;
+          .tag {
+            width: 112rpx;
             height: 36rpx;
-            margin-right: 24rpx;
+            padding: 1rpx 4rpx;
+            border-radius: 5rpx;
+            vertical-align: top;
+            font-family: YouSheBiaoTiHei, YouSheBiaoTiHei;
+            margin-right: 10rpx;
+            font-weight: 800;
+            font-size: 26rpx;
+            color: #ffffff;
+            display: inline-block;
+            text-align: center;
+            line-height: 36rpx;
             margin-top: 5rpx;
-            flex-shrink: 0;
           }
         }
 
@@ -619,21 +626,33 @@ onShow(async () => {
         }
       }
       .title {
-        width: 100%;
-        font-weight: bold;
+        margin-top: 10rpx;
+        font-weight: 800;
         font-size: 32rpx;
         color: #0d0919;
-        box-sizing: border-box;
-        margin-top: 10rpx;
-        display: flex;
-        align-items: flex-start;
+        line-height: 45rpx;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2; /* 限制在一个块元素显示的文本的行数 */
+        overflow: hidden; /* 隐藏溢出的内容 */
+        text-overflow: ellipsis; /* 显示省略符号来代表被修剪的文本 */
+        vertical-align: top;
 
-        image {
-          width: 119rpx;
+        .tag {
+          width: 112rpx;
           height: 36rpx;
-          margin-right: 24rpx;
+          padding: 1rpx 4rpx;
+          border-radius: 5rpx;
+          vertical-align: top;
+          font-family: YouSheBiaoTiHei, YouSheBiaoTiHei;
+          margin-right: 10rpx;
+          font-weight: 800;
+          font-size: 26rpx;
+          color: #ffffff;
+          display: inline-block;
+          text-align: center;
+          line-height: 36rpx;
           margin-top: 5rpx;
-          flex-shrink: 0;
         }
       }
       .tags {
