@@ -13,7 +13,9 @@
         <view class="item">城市名：{{ item.cityName }}</view>
       </view>
       <view class="right" v-if="item.existedQrCode" @click="showQrCode(item.cityId)">
-        <view class="qr-code"></view>
+        <view class="qr-code">
+          <image src="@/assets/index/qrcode-empty.png" mode="scaleToFill" />
+        </view>
         点击查看二维码
       </view>
     </view>
@@ -121,8 +123,10 @@ onLoad(() => {
     .qr-code {
       width: 120rpx;
       height: 120rpx;
-      background: #dac3ff;
-      border-radius: 0rpx 0rpx 0rpx 0rpx;
+      image {
+        width: 100%;
+        height: 100%;
+      }
     }
   }
 }

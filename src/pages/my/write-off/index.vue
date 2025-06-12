@@ -9,8 +9,20 @@
   </navigationBar>
   <view class="content">
     <view class="background"></view>
-    <GoodsWriteOff class="goods-write-off" v-if="true" @writeOff="writeOff" />
-    <prizeWriteOff class="prize-write-off" v-if="false" @writeOff="writeOff" />
+    <GoodsWriteOff
+      class="goods-write-off"
+      v-if="type === 'order'"
+      @writeOff="writeOff"
+      :id="id"
+      :writeFlag="writeFlag"
+    />
+    <prizeWriteOff
+      class="prize-write-off"
+      v-if="type === 'prize'"
+      @writeOff="writeOff"
+      :id="id"
+      :writeFlag="writeFlag"
+    />
   </view>
 </template>
 
@@ -19,7 +31,12 @@ import { ref } from 'vue'
 import GoodsWriteOff from './components/goodsWriteOff.vue'
 import prizeWriteOff from './components/prizeWriteOff.vue'
 import { localImageUrl } from '@/utils/common'
+import { onLoad } from '@dcloudio/uni-app'
+import { activityCustomerLotteryWinningSelfVerifyAPI } from '@/https/activity'
 
+const type = ref('order')
+const id = ref('')
+const writeFlag = ref(false)
 /**
  * 返回上一页
  */
@@ -30,9 +47,46 @@ const prevPage = () => {
 /**
  * 核销
  */
-const writeOff = (data: any) => {
-  console.log('核销', data)
+const writeOff = async (data: any) => {
+  const { writeInfo, type } = data
+  if (type === 'order') {
+    try {
+      // TODO:后续换成核销订单接口
+      const { successful, message } = await activityCustomerLotteryWinningSelfVerifyAPI(writeInfo.recordId)
+      if (successful) {
+        writeFlag.value = true
+      } else {
+        uni.showToast({
+          title: message,
+          icon: 'none',
+        })
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  } else if (type === 'prize') {
+    try {
+      const { successful, message } = await activityCustomerLotteryWinningSelfVerifyAPI(writeInfo.recordId)
+      if (successful) {
+        writeFlag.value = true
+      } else {
+        uni.showToast({
+          title: message,
+          icon: 'none',
+        })
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
 }
+
+onLoad((options: any) => {
+  console.log('options', options)
+
+  type.value = options.type
+  id.value = options.id
+})
 </script>
 
 <style lang="scss" scoped>
@@ -41,6 +95,7 @@ const writeOff = (data: any) => {
   display: flex;
   padding: 15 * 2rpx;
   position: relative;
+
   .left_icon_back {
     width: 12 * 2rpx;
     height: 24 * 2rpx;
@@ -52,10 +107,12 @@ const writeOff = (data: any) => {
     color: #fff;
   }
 }
+
 .content {
   position: relative;
   width: 100vw;
   padding: 20rpx;
+
   .background {
     width: 100vw;
     height: 600rpx;
@@ -67,11 +124,13 @@ const writeOff = (data: any) => {
     height: 600rpx;
     background: #8041e6;
   }
+
   .goods-write-off {
     position: relative;
     z-index: 1;
     margin-top: 20rpx;
   }
+
   .prize-write-off {
     position: relative;
     z-index: 1;

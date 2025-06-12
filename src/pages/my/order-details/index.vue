@@ -35,50 +35,31 @@
           </view>
         </template>
         <template v-else>
-          <view
-            v-for="(item, index) in orderList"
-            :key="index"
-            :class="['record-item', item.orderStateCode]"
-            @click="toDetail(item)"
-          >
-            <text :class="['status', `type_${item.orderStateCode}`]">
-              {{ item.orderStateDesc }}
-            </text>
-
-            <view class="venue-tag">
-              <text class="text">{{ item.agencyName }}</text>
+          <view v-for="(item, index) in orderList" :key="index" class="record-item" @click="toDetail(item)">
+            <view class="time-status">
+              <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
+              <view :class="`status_${item.orderState} status`">已支付</view>
             </view>
-            <view class="body">
-              <view class="storeImg" v-if="item.coverPictureUrl">
-                <Limage :src="item.coverPictureUrl" mode="aspectFill" />
-              </view>
-              <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" class="storeImg" />
-              <view class="goods-info">
-                <view class="goods-title">{{ item.orderSubjectName }}</view>
-                <view class="price"> ¥ {{ item.orderAmount }} </view>
-                <view class="time"> 订单时间：{{ item.orderTime }} </view>
+            <view class="title">
+              <image src="@/assets/index/plantActivity.png" v-if="item.plantformed" />
+              <image src="@/assets/index/storeActivity.png" v-else />
+              小篮球大梦想：青少年篮，小篮球大梦想：青少年篮小篮球大青少年篮小篮球大青少年篮小篮球大小篮球大梦想：青少年篮
+            </view>
+            <view class="goods-info" v-for="(info, i) in 2" :key="i">
+              <view class="good-image"></view>
+              <view class="good-title">商品名称商品名称商品名称商品名称</view>
+              <view class="good-num-price">
+                <view class="good-price">￥99.99</view>
+                <view class="good-num">x1</view>
               </view>
             </view>
-            <view class="other" v-if="item.orderStateCode === 1">
-              <view class="time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
-              <view class="actions">
-                <view class="delete" @click.stop="deleteOrder(item)">
-                  <image :src="localImageUrl('icons/del-icon.png')" />
-                  删除
-                </view>
-                <view class="cancel" @click.stop="cancelOrder(item)"> 取消支付 </view>
-                <view class="pay" @click.stop="payOrder(item)"> 立即支付 </view>
-              </view>
-            </view>
-            <view
-              class="bottom-action"
-              :style="{ justifyContent: item.orderStateCode === 4 ? 'space-between' : 'flex-end' }"
-              v-if="item.orderStateCode !== 1"
-            >
-              <view class="payed" v-if="item.orderStateCode === 4"> 支付时间{{ item.transactionTime }} </view>
-              <view class="cancel" @click.stop="deleteOrder(item)">
-                <image :src="localImageUrl('icons/del-icon.png')" class="icon" />
-                删除
+            <view class="expire-time">剩余支付时间：{{ getCountdownTime('2025-06-12 10:58:00') }}</view>
+            <view class="button-info">
+              <view class="delete-order" @click="deleteOrder(item)">删除</view>
+              <view class="right-button">
+                <view class="cancel-pay" @click="cancelOrder(item)">取消支付</view>
+                <view class="pay-now" @click="payOrder(item)">立即支付</view>
+                <view class="verify" @click="goWrite(item)">核销</view>
               </view>
             </view>
           </view>
@@ -89,123 +70,125 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onUnmounted } from 'vue'
-import { payment, localImageUrl } from '@/utils/common'
-import {
-  cancelCustomerPendingOrderAPI,
-  deleteOrderAPI,
-  getCustomerPrePayOrderAPI,
-  getCustomerTransactionOrderRecordAPI,
-} from '@/https/customer'
-import { CustomerTransactionOrderRecordResponse } from '@/https/customer/index.d'
-import { onBackPress, onLoad, onShow } from '@dcloudio/uni-app'
-const toDetail = (item: CustomerTransactionOrderRecordResponse) => {
-  if (!item.existedDetails) return
-  uni.navigateTo({
-    url: '/pages/my/order-details/detail?orderId=' + item.orderId,
-  })
-}
-
-/**
- * 支付订单
- */
-const payOrder = async (item: CustomerTransactionOrderRecordResponse) => {
-  const result = await getCustomerPrePayOrderAPI(item.orderId)
-  payment(result, '支付成功', '支付已取消', (isPaid) => {
-    if (isPaid) {
-      // 订单记录页支付成功不需要跳转页面
-      loadGroupList()
-    } else {
-      // 支付失败只提示，不刷新页面
-      uni.showToast({
-        title: '支付未完成',
-        icon: 'none',
-      })
-    }
-  })
-}
-
-/**
- * 删除订单
- * @param item 列表项
- */
-const deleteOrder = async (item: CustomerTransactionOrderRecordResponse) => {
-  uni.showModal({
-    title: '提示',
-    content: '确定要删除订单吗？',
-    success: async (res) => {
-      if (res.confirm) {
-        uni.showLoading({ title: '删除中...' })
-        const {
-          data: { state },
-          msg,
-        } = await deleteOrderAPI(item.orderId)
-        uni.hideLoading()
-        if (state) {
-          uni.showToast({ title: '删除成功', icon: 'none' })
-          loadGroupList()
-        } else {
-          uni.showToast({ title: msg, icon: 'none' })
-        }
-      } else if (res.cancel) {
-        uni.showToast({ title: '取消删除', icon: 'none' })
-      }
-    },
-  })
-}
-
-/**
- * 取消订单回调
- */
-const cancelOrder = (item: CustomerTransactionOrderRecordResponse) => {
-  uni.showModal({
-    title: '提示',
-    content: '确定要取消订单吗？',
-    success: async (res) => {
-      if (res.confirm) {
-        uni.showLoading({ title: '取消中...' })
-        const {
-          data: { state },
-          msg,
-        } = await cancelCustomerPendingOrderAPI(item.orderId)
-        if (state) {
-          uni.showToast({ title: '取消成功' })
-          loadGroupList()
-        } else {
-          uni.showToast({ title: msg })
-        }
-      }
-    },
-  })
-}
+import { ref, reactive, onUnmounted, watch } from 'vue'
+import { payment, localImageUrl, navigateToPage } from '@/utils/common'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 
 // 状态定义
 const currentTab = ref(0)
+// tabs
 const tabs = ['全部', '待支付', '已支付', '已核销', '已超时', '已取消', '售后']
-const orderList = ref<CustomerTransactionOrderRecordResponse[]>([])
-
+// 订单列表
+const orderList = ref<any[]>([1])
+// 是否刷新
 const isRefreshing = ref(false)
+// 是否加载
 const isLoading = ref(false)
+// 是否还有更多
 const hasMore = ref(false)
-
 // 添加loading状态
 const loading = ref(false)
-
 // 定义状态映射
 const STATE_MAP: any = {
   0: null, // 全部
-  1: 1, // 待支付
-  2: 4, // 已支付
-  3: 2, // 已过期
-  4: 3, // 已取消
 }
-
 // 修改表单模型
 const formModel = reactive<any>({
   orderState: 0,
   pageIndex: 1,
   pageSize: 10,
 })
+// 是否重新加载
+const reFetch = ref(false)
+// 定时器
+const timer = ref<number | null>(null)
+
+/**
+ * 跳转订单详情
+ * @param item 订单
+ */
+const toDetail = (item: any) => {
+  // if (!item.existedDetails) return
+  navigateToPage('/pages/my/order-details/detail', { orderId: item.orderId })
+}
+/**
+ * 跳转到核销页面
+ */
+const goWrite = (item: any) => {
+  navigateToPage('/pages/my/write-off/index', { id: item.orderId, type: 'order' })
+}
+/**
+ * 支付订单
+ */
+const payOrder = async (item: any) => {
+  // const result = await getCustomerPrePayOrderAPI(item.orderId)
+  // payment(result, '支付成功', '支付已取消', (isPaid) => {
+  //   if (isPaid) {
+  //     // 订单记录页支付成功不需要跳转页面
+  //     loadGroupList()
+  //   } else {
+  //     // 支付失败只提示，不刷新页面
+  //     uni.showToast({
+  //       title: '支付未完成',
+  //       icon: 'none',
+  //     })
+  //   }
+  // })
+}
+
+/**
+ * 删除订单
+ * @param item 列表项
+ */
+const deleteOrder = async (item: any) => {
+  // uni.showModal({
+  //   title: '提示',
+  //   content: '确定要删除订单吗？',
+  //   success: async (res) => {
+  //     if (res.confirm) {
+  //       uni.showLoading({ title: '删除中...' })
+  //       const {
+  //         data: { state },
+  //         msg,
+  //       } = await deleteOrderAPI(item.orderId)
+  //       uni.hideLoading()
+  //       if (state) {
+  //         uni.showToast({ title: '删除成功', icon: 'none' })
+  //         loadGroupList()
+  //       } else {
+  //         uni.showToast({ title: msg, icon: 'none' })
+  //       }
+  //     } else if (res.cancel) {
+  //       uni.showToast({ title: '取消删除', icon: 'none' })
+  //     }
+  //   },
+  // })
+}
+
+/**
+ * 取消订单回调
+ */
+const cancelOrder = (item: any) => {
+  // uni.showModal({
+  //   title: '提示',
+  //   content: '确定要取消订单吗？',
+  //   success: async (res) => {
+  //     if (res.confirm) {
+  //       uni.showLoading({ title: '取消中...' })
+  //       const {
+  //         data: { state },
+  //         msg,
+  //       } = await cancelCustomerPendingOrderAPI(item.orderId)
+  //       if (state) {
+  //         uni.showToast({ title: '取消成功' })
+  //         loadGroupList()
+  //       } else {
+  //         uni.showToast({ title: msg })
+  //       }
+  //     }
+  //   },
+  // })
+}
 
 // 刷新方法
 const onRefresh = async () => {
@@ -240,29 +223,28 @@ const switchTab = (index: any) => {
   loadGroupList()
 }
 
-const reFetch = ref(false)
 // 修改加载列表方法
 const loadGroupList = async (isLoadMore = false) => {
-  try {
-    loading.value = true
-    const { items, finished } = await getCustomerTransactionOrderRecordAPI(formModel)
-    if (!isLoadMore) {
-      orderList.value = items || []
-    } else {
-      orderList.value = [...orderList.value, ...(items || [])]
-    }
-    hasMore.value = !finished
-  } catch (error) {
-    reFetch.value = true
-  } finally {
-    loading.value = false
-  }
+  // try {
+  //   loading.value = true
+  //   const { items, finished } = await getCustomerTransactionOrderRecordAPI(formModel)
+  //   if (!isLoadMore) {
+  //     orderList.value = items || []
+  //   } else {
+  //     orderList.value = [...orderList.value, ...(items || [])]
+  //   }
+  //   hasMore.value = !finished
+  // } catch (error) {
+  //   reFetch.value = true
+  // } finally {
+  //   loading.value = false
+  // }
 }
 
-const timer = ref<number | null>(null)
 const getCountdownTime = (expireTime: string) => {
   // 将日期字符串转换为 ISO 8601 格式
   const formattedExpireTime = expireTime.replace(' ', 'T')
+
   const end = new Date(formattedExpireTime).getTime()
   const now = new Date().getTime()
   const diff = end - now
@@ -276,14 +258,21 @@ const getCountdownTime = (expireTime: string) => {
   return `${minutes}分${seconds}秒`
 }
 
-// 生命周期
-onShow(() => {
+onLoad((options) => {
+  console.log(options)
+
+  currentTab.value = Number(options?.currentTab) || 0
+})
+
+watch(currentTab, (newVal) => {
   loadGroupList()
   // 每秒更新倒计时
-  timer.value = setInterval(() => {
-    // 强制更新组件
-    orderList.value = [...orderList.value]
-  }, 1000)
+  if (currentTab.value == 0 || currentTab.value == 2) {
+    timer.value = setInterval(() => {
+      // 强制更新组件
+      orderList.value = [...orderList.value]
+    }, 1000)
+  }
 })
 
 const goBack = () => {
@@ -301,74 +290,16 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.emptyLogo {
-  width: 30rpx;
-  height: 30rpx;
-  font-size: 18rpx;
-  color: #fff;
-  background-color: #8b6ef9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 12rpx;
-}
-.bottom-action {
-  width: 100%;
-  border-top: 1px solid #f5f5f5;
-  display: flex;
-  align-items: center;
-  height: 88rpx;
-  padding-right: 20rpx;
-  .payed {
-    color: #5c5869;
-    padding: 24rpx 20rpx;
-    font-size: 20rpx;
-  }
-  .cancel {
-    height: 64rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #f8f7fa;
-    border-radius: 40rpx;
-    padding: 12rpx 32rpx;
-    image {
-      width: 30rpx;
-      height: 30rpx;
-      display: block;
-    }
-  }
-}
-
 .voting-details {
   background: #f5f5f5;
-  overflow: hidden;
+  overflow: auto;
 }
-
-.nav-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 30rpx;
-  background: #fff;
-
-  .title {
-    font-size: 34rpx;
-  }
-
-  .more-icon {
-    font-size: 32rpx;
-  }
-}
-.order-list {
-  height: 83vh;
-}
-
 .tab-container {
   display: flex;
   height: 88rpx;
   background: #fff;
   padding: 20rpx 0;
+  overflow-x: auto;
 
   .tab-item {
     flex: 1;
@@ -376,6 +307,7 @@ onUnmounted(() => {
     font-size: 28rpx;
     color: #333;
     position: relative;
+    flex-shrink: 0;
 
     &.active {
       color: #8b6ef9;
@@ -393,262 +325,172 @@ onUnmounted(() => {
     }
   }
 }
-
+.order-list {
+  height: 83vh;
+}
 .record-list {
   padding: 20rpx;
-  height: 100%; // 减去顶部tab的高度
+  height: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 20rpx;
 
   .record-item {
     background: #fff;
-    border-radius: 16rpx;
-    overflow: hidden;
-    position: relative;
+    border-radius: 24rpx;
     flex-shrink: 0;
-
-    .other {
-      padding: 30rpx 20rpx;
-
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20rpx;
+    gap: 20rpx;
+    .time-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       .time {
-        font-size: 25rpx;
-        color: #f34129;
-        margin-bottom: 12rpx;
-      }
-
-      .actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 20rpx;
-        .delete {
-          height: 64rpx;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: #f8f7fa;
-          border-radius: 40rpx;
-          padding: 12rpx 32rpx;
-          image {
-            width: 30rpx;
-            height: 30rpx;
-            display: block;
-          }
-        }
-        .cancel {
-          font-size: 28rpx;
-          color: #8041e6;
-          background-color: #f2ecfc;
-          border-radius: 40rpx;
-          padding: 12rpx 32rpx;
-        }
-
-        .pay {
-          font-size: 28rpx;
-          color: #fff;
-          background-color: #8041e6;
-          border-radius: 40rpx;
-          padding: 12rpx 32rpx;
-        }
-      }
-    }
-
-    .status {
-      top: 0;
-      right: 20rpx;
-      font-size: 24rpx;
-      position: absolute;
-      height: 52rpx;
-      min-width: 112rpx;
-      padding: 0 16rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0 0 8rpx 8rpx;
-      color: #c7c2ca;
-      background-color: #efeff0;
-
-      &.type_1 {
-        color: #8041e6;
-        background-color: #f2ecfd;
-      }
-
-      &.type_4 {
-        color: #58bf39;
-        background-color: rgb(238, 248, 235);
-      }
-    }
-
-    .venue-tag {
-      display: flex;
-      align-items: center;
-      padding: 20rpx 20rpx 16rpx;
-      gap: 8rpx;
-
-      .empty {
-        width: 36rpx;
-        height: 36rpx;
-        border-radius: 50%;
-        background-color: #8b6ef9;
-        color: #fff;
-        font-size: 24rpx;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .logo {
-        width: 36rpx;
-        height: 36rpx;
-        border-radius: 50%;
-      }
-
-      .text {
-        font-size: 24rpx;
-        color: #4d4b53;
-      }
-    }
-
-    .body {
-      display: flex;
-      padding: 20rpx 20rpx 24rpx;
-      gap: 16rpx;
-      border-bottom: 2rpx solid #f5f5f5;
-
-      .storeImg {
-        width: 232rpx;
-        height: 174rpx;
-        background-color: #f4f3f4;
-
-        .img {
-          width: 100%;
-          height: 100%;
-        }
-      }
-
-      .goods-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 16rpx;
-
-        .goods-title {
-          font-size: 28rpx;
-          color: #0d0919;
-        }
-
-        .price {
-          color: #8041e6;
-          font-size: 36rpx;
-        }
-
-        .location {
-          display: flex;
-          gap: 6rpx;
-          align-items: center;
-
-          .icon {
-            width: 16rpx;
-          }
-
-          .text {
-            color: #999999;
-            font-size: 20rpx;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-        }
-
-        .time {
-          font-size: 20rpx;
+        font-size: 32rpx;
+        color: #0d0919;
+        .label {
+          font-size: 32rpx;
           color: #999999;
         }
       }
+      .status {
+        height: 40rpx;
+        padding: 5rpx 15rpx;
+        border-radius: 8rpx;
+        font-weight: 400;
+        font-size: 24rpx;
+        background-color: red;
+      }
+    }
+    .title {
+      width: 100%;
+      font-weight: 800;
+      font-size: 32rpx;
+      color: #0d0919;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      image {
+        width: 119rpx;
+        height: 36rpx;
+        float: left;
+        margin-right: 24rpx;
+      }
+    }
+    .goods-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .good-image {
+        width: 200rpx;
+        height: 150rpx;
+        background: #eaeaea;
+        margin-right: 20rpx;
+      }
+      .good-title {
+        flex: 1;
+        font-weight: 800;
+        font-size: 32rpx;
+        color: #0d0919;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .good-num-price {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        .good-price {
+          font-weight: 800;
+          font-size: 32rpx;
+          color: #8041e6;
+          line-height: 45rpx;
+        }
+        .good-num {
+          font-weight: normal;
+          font-size: 32rpx;
+          color: #0d0919;
+          line-height: 45rpx;
+        }
+      }
+    }
+    .expire-time {
+      font-size: 32rpx;
+      color: #ff5858;
+      line-height: 45rpx;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .button-info {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      .delete-order {
+        width: 136rpx;
+        height: 72rpx;
+        background: #f8f7fa;
+        border-radius: 36rpx 36rpx 36rpx 36rpx;
+        font-weight: normal;
+        font-size: 32rpx;
+        color: #ff5858;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .right-button {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        flex: 1;
+        gap: 10rpx;
+        .cancel-pay {
+          width: 200rpx;
+          height: 72rpx;
+          background: #f8f7fa;
+          font-size: 32rpx;
+          color: #0d0919;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 36rpx;
+        }
+        .pay-now {
+          width: 200rpx;
+          height: 72rpx;
+          background: #f2ebfd;
+          border-radius: 36rpx;
+          font-size: 32rpx;
+          color: #8041e6;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .verify {
+          width: 200rpx;
+          height: 72rpx;
+          background: #f2ebfd;
+          border-radius: 36rpx;
+          font-size: 32rpx;
+          color: #8041e6;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
     }
   }
-}
-
-.bottom-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12rpx;
-
-  .price {
-    font-size: 32rpx;
-    color: #8b6ef9;
-    font-weight: 600;
-  }
-
-  .actual-price {
-    font-size: 24rpx;
-    color: #999;
-  }
-}
-
-.activity-time {
-  font-size: 24rpx;
-  color: #ff4141;
-  margin-bottom: 20rpx;
-}
-
-.more-btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #999;
-  font-size: 24rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #f5f5f5;
-
-  .btns-group {
-    display: flex;
-    gap: 20rpx;
-  }
-
-  .cancel-btn,
-  .pay-btn {
-    padding: 10rpx 30rpx;
-    border-radius: 30rpx;
-    font-size: 24rpx;
-  }
-
-  // .cancel-btn {
-  //   border: 1rpx solid #999;
-  //   color: #666;
-  // }
-
-  .pay-btn {
-    background: #8b6ef9;
-    color: #fff;
-  }
-}
-
-.goods-inimg {
-  max-width: 340rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.loading-status {
-  text-align: center;
-  padding: 20rpx 0;
-  color: #999;
-  font-size: 24rpx;
-}
-
-.empty-status {
-  text-align: center;
-  padding: 40rpx 0;
-  color: #999;
-  font-size: 28rpx;
 }
 
 .empty-state {

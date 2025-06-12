@@ -121,7 +121,7 @@
         {
           "path": "winning-details/index",
           "style": {
-            "navigationBarTitleText": "中奖记录"
+            "navigationBarTitleText": "抽奖记录"
           }
         },
         {

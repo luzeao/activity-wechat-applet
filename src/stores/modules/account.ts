@@ -165,10 +165,10 @@ export const useAccountStore = defineStore(
       const {
         code,
         data: { message, successful },
-      } = signOutAPI()
+      } = await signOutAPI()
       if (successful) {
         reset()
-        uni.switchTab({ url: '/pages/index/index' })
+        return successful
       }
     }
 
@@ -176,7 +176,19 @@ export const useAccountStore = defineStore(
      * 清除所有accountInfo
      */
     const reset = () => {
-      Object.assign(accountInfo, { ...accountInfoOrigin })
+      accountInfo.accessToken = undefined
+      accountInfo.authorizeUrl = undefined
+      accountInfo.authorized = undefined
+      accountInfo.avatarUrl = undefined
+      accountInfo.bindMobile = undefined
+      accountInfo.customerName = undefined
+      accountInfo.enableRecommendExpert = undefined
+      accountInfo.gender = undefined
+      accountInfo.online = undefined
+      accountInfo.openId = undefined
+      accountInfo.phoneNumber = undefined
+      accountInfo.promoter = undefined
+      accountInfo.recommendExpertChannel = undefined
     }
 
     return {

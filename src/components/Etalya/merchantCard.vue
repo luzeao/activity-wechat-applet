@@ -46,7 +46,6 @@
                 <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
                 <view class="text">{{ item.storeAddress }}</view>
               </view>
-
               <view class="callBtn" @click="handleCall(item.phoneNumber)" v-if="item.allowContact">
                 <view class="text">联系商家</view>
                 <image :src="localImageUrl('icons/call-icon.png')" class="icon" />

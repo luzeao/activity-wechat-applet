@@ -1,15 +1,15 @@
 <template>
-  <view class="write-conitanier">
+  <view class="write-conitanier" v-if="isNotEmpty(writeInfo)">
     <view class="top">
       <view class="write-info">
         <view class="info-image">
-          <image :src="writeInfo.imageUrl" />
+          <image :src="writeInfo.prizePictureUrl" />
         </view>
         <view class="info-data">
-          <view class="info-title">{{ writeInfo.title }}</view>
+          <view class="info-title">{{ writeInfo.prizeName }}</view>
         </view>
       </view>
-      <view class="create-time">中奖时间: {{ writeInfo.createTime }}</view>
+      <view class="create-time">中奖时间: {{ writeInfo.winningTime }}</view>
       <view class="scan-info">
         <view class="scan-title">
           请把核销码
@@ -18,51 +18,44 @@
           <span class="active-text">立即核销</span>
         </view>
         <!-- 二维码展示 -->
-        <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.writeCode"></uv-qrcode>
+        <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.verificationCode"></uv-qrcode>
         <view class="scan-code-text" @click="copy">
-          核销码: {{ writeInfo.writeCode }}
+          核销码: {{ writeInfo.verificationCode }}
           <image src="@/assets/activity/icons/copy-icon.png" />
         </view>
       </view>
-      <view class="scan-btn" :class="{ active: writeInfo.statusCode === 1 }" @click="writeOff"> 立即核销 </view>
+      <view class="scan-btn" :class="{ active: !writeInfo.verified }" @click="writeOff"> 立即核销 </view>
     </view>
     <view class="bottom">
       <view class="content">
         <view class="label">活动名称：</view>
-        <view class="activity-name">{{ writeInfo.title }}</view>
+        <view class="activity-name">{{ writeInfo.activityTitle }}</view>
       </view>
       <view class="content">
         <view class="label">核销时间：</view>
-        <view class="value">{{ writeInfo.writeTime }}</view>
+        <view class="value">{{ writeInfo.verificationTime || '--' }}</view>
       </view>
       <view class="content">
         <view class="label">核销人：</view>
-        <view class="value">{{ writeInfo.writeName }}</view>
+        <view class="value">{{ writeInfo.verifierName || '--' }}</view>
       </view>
     </view>
   </view>
 </template>
 
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { ActivityCustomerLotteryWinningRecordInfoVo } from '@/https/activity/index.d'
+import { getActivityCustomerLotteryWinningAPI } from '@/https/activity'
+import { ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
 
-const writeInfo = ref({
-  id: '1234567890',
-  title: '小篮球大梦想：青少年篮，小篮球大梦想：青少年篮,小篮球大梦想：青少年篮',
-  price: 100.89,
-  createTime: '2025-01-01 12:00:00',
-  num: 1,
-  imageUrl: 'http://gips3.baidu.com/it/u=4261102772,1669669862&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
-  statusCode: 1,
-  statusDesc: '未核销',
-  writeCode: '980988786128937',
-  writeTime: '2025-01-01 12:00:00',
-  writeName: '张三',
-  orderStatus: 1,
-  orderStatusDesc: '已完成',
-})
+const props = defineProps<{
+  id: string
+  writeFlag: boolean
+}>()
 
 const emit = defineEmits(['writeOff'])
+const writeInfo = ref<ActivityCustomerLotteryWinningRecordInfoVo>({})
 
 /**
  * 核销
@@ -72,11 +65,44 @@ const writeOff = () => {
 }
 
 /**
+ * 获取客户中奖详情
+ */
+const getWriteInfo = async () => {
+  const data = await getActivityCustomerLotteryWinningAPI(props.id)
+  writeInfo.value = data
+}
+
+/**
+ * 监听手动点击核销成功之后
+ */
+watch(
+  () => props.writeFlag,
+  (newVal) => {
+    if (newVal) {
+      getWriteInfo()
+    }
+  },
+)
+
+/**
+ * 监听id
+ */
+watch(
+  () => props.id,
+  (newVal) => {
+    if (newVal) {
+      getWriteInfo()
+    }
+  },
+  { deep: true, immediate: true },
+)
+
+/**
  * 复制
  */
 const copy = () => {
   uni.setClipboardData({
-    data: writeInfo.value.writeCode,
+    data: writeInfo.value.verificationCode || '',
   })
 }
 </script>
@@ -88,6 +114,7 @@ const copy = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   .top {
     width: 100%;
     height: 1107rpx;
@@ -95,6 +122,7 @@ const copy = () => {
     border-radius: 20rpx;
     padding: 30rpx;
   }
+
   .bottom {
     width: 100%;
     min-height: 235rpx;
@@ -105,18 +133,22 @@ const copy = () => {
     display: flex;
     flex-direction: column;
     gap: 20rpx;
+
     .content {
       display: flex;
       align-items: flex-start;
       font-size: 32rpx;
+
       .label {
         color: #999999;
         flex-shrink: 0;
       }
+
       .value {
         color: #0d0919;
         flex-shrink: 1;
       }
+
       .activity-name {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -126,25 +158,30 @@ const copy = () => {
     }
   }
 }
+
 .write-info {
   display: flex;
   align-items: center;
+
   .info-image {
     flex-shrink: 0;
     width: 194rpx;
     height: 150rpx;
     border-radius: 10rpx;
     overflow: hidden;
+
     image {
       width: 100%;
       height: 100%;
     }
   }
+
   .info-data {
     height: 150rpx;
     margin-left: 6rpx;
     display: flex;
     flex-direction: column;
+
     .info-title {
       font-weight: 800;
       font-size: 32rpx;
@@ -156,6 +193,7 @@ const copy = () => {
     }
   }
 }
+
 .create-time {
   font-weight: normal;
   font-size: 32rpx;
@@ -165,6 +203,7 @@ const copy = () => {
   border-bottom: 1px solid #eaeaea;
   margin: 30rpx auto;
 }
+
 .scan-info {
   width: 100%;
   height: 650rpx;
@@ -174,11 +213,13 @@ const copy = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   .scan-title {
     font-size: 32rpx;
     line-height: 45rpx;
     color: #0d0919;
     margin-bottom: 50rpx;
+
     .active-text {
       color: #8041e6;
     }
@@ -191,6 +232,7 @@ const copy = () => {
     font-size: 36rpx;
     color: #0d0919;
     margin-top: 45rpx;
+
     image {
       width: 48rpx;
       height: 48rpx;
@@ -198,6 +240,7 @@ const copy = () => {
     }
   }
 }
+
 .scan-btn {
   width: 100%;
   height: 80rpx;

@@ -1,5 +1,5 @@
 <template>
-  <view class="write-conitanier">
+  <view class="write-conitanier" v-if="isNotEmpty(writeInfo)">
     <view class="top">
       <view class="write-info">
         <view class="info-image">
@@ -51,40 +51,66 @@
   </view>
 </template>
 
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { ActivityCustomerLotteryWinningRecordInfoVo } from '@/https/activity/index.d'
+import { getActivityCustomerLotteryWinningAPI } from '@/https/activity'
+import { ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
+
+const props = defineProps<{
+  id: string
+  writeFlag: boolean
+}>()
 
 const emit = defineEmits(['writeOff'])
-
-const writeInfo = ref({
-  id: '1234567890',
-  title: '小篮球大梦想：青少年篮，小篮球大梦想：青少年篮,小篮球大梦想：青少年篮',
-  price: 100.89,
-  createTime: '2025-01-01 12:00:00',
-  num: 1,
-  imageUrl: 'http://gips3.baidu.com/it/u=4261102772,1669669862&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
-  statusCode: 1,
-  statusDesc: '未核销',
-  writeCode: '980988786128937',
-  writeTime: '2025-01-01 12:00:00',
-  writeName: '张三',
-  orderStatus: 1,
-  orderStatusDesc: '已完成',
-})
+const writeInfo = ref<ActivityCustomerLotteryWinningRecordInfoVo>({})
 
 /**
  * 核销
  */
 const writeOff = () => {
-  emit('writeOff', { type: 'order', writeInfo: writeInfo.value })
+  emit('writeOff', { type: 'prize', writeInfo: writeInfo.value })
 }
+
+/**
+ * 获取客户订单详情
+ */
+const getWriteInfo = async () => {
+  const data = await getActivityCustomerLotteryWinningAPI(props.id)
+  writeInfo.value = data
+}
+
+/**
+ * 监听手动点击核销成功之后
+ */
+watch(
+  () => props.writeFlag,
+  (newVal) => {
+    if (newVal) {
+      getWriteInfo()
+    }
+  },
+)
+
+/**
+ * 监听id
+ */
+watch(
+  () => props.id,
+  (newVal) => {
+    if (newVal) {
+      getWriteInfo()
+    }
+  },
+  { deep: true, immediate: true },
+)
 
 /**
  * 复制
  */
 const copy = () => {
   uni.setClipboardData({
-    data: writeInfo.value.writeCode,
+    data: writeInfo.value.verificationCode || '',
   })
 }
 </script>

@@ -36,7 +36,7 @@
             <text class="storeName">{{ item.agencyName }}</text>
           </view>
 
-          <view class="group-content body" @click="goDetail(item)">
+          <view class="group-content" @click="goDetail(item)">
             <view class="storeImg">
               <view v-if="item.activityCoverPictureUrl" class="img">
                 <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
@@ -47,7 +47,7 @@
               <view class="goods-title">{{ item.activityTitle }}</view>
               <view class="price"> ¥ {{ item.activityPrice }} </view>
               <view class="location">
-                <image :src="localImageUrl('images/address_icon.svg')" mode="widthFix" class="icon" />
+                <image :src="localImageUrl('images/address_icon.svg')" class="icon" />
                 <view class="text"> {{ item.activityAddress }}</view>
               </view>
             </view>
@@ -74,13 +74,13 @@
             hover-class="none"
           >
             <view class="icon">
-              <image class="img" :src="localImageUrl('images/share.svg')" mode="widthFix" />
+              <image class="img" :src="localImageUrl('images/share.svg')" />
             </view>
             <view class="text">立刻分享好友,一起成团</view>
           </button>
           <view class="findMore other" v-if="item.groupRecordStateCode === 3">
             <view class="icon">
-              <image class="img" :src="localImageUrl('images/findMore.svg')" mode="widthFix" />
+              <image class="img" :src="localImageUrl('images/findMore.svg')" />
             </view>
             <view class="text">查看更多活动</view>
           </view>
@@ -259,27 +259,25 @@ onMounted(() => {
     padding: 20rpx;
     display: flex;
     flex-direction: column;
-    gap: 22rpx;
+    gap: 20rpx;
 
     .group-item {
       background: #fff;
-      border-radius: 12rpx;
+      border-radius: 24rpx;
       position: relative;
-      border-radius: 16rpx;
       overflow: hidden;
 
       .status {
-        top: 0;
+        top: 23rpx;
         right: 20rpx;
         font-size: 24rpx;
         position: absolute;
-        height: 52rpx;
-        min-width: 112rpx;
-        padding: 0 16rpx;
+        height: 40rpx;
+        padding: 4rpx 16rpx;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 0 0 8rpx 8rpx;
+        border-radius: 8rpx;
 
         &.type_1 {
           color: #8041e6;
@@ -301,42 +299,25 @@ onMounted(() => {
         display: flex;
         align-items: center;
         gap: 8rpx;
-        padding: 20rpx 20rpx 0;
-
-        .logo {
-          width: 36rpx;
-          height: 36rpx;
-          border-radius: 50%;
-        }
-
-        .empty {
-          width: 36rpx;
-          height: 36rpx;
-          border-radius: 50%;
-          background-color: #8b6ef9;
-          color: #fff;
-          font-size: 20rpx;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
+        padding: 20rpx;
+        border-bottom: 2rpx solid #eaeaea;
 
         .storeName {
-          font-size: 24rpx;
-          color: #4d4b53;
+          font-weight: 800;
+          font-size: 32rpx;
+          color: #0d0919;
         }
       }
 
       .group-content {
         display: flex;
         padding: 20rpx 20rpx 24rpx;
-        gap: 16rpx;
-        border-bottom: 2rpx solid #f5f5f5;
+        gap: 20rpx;
+        border-bottom: 2rpx solid #eaeaea;
 
         .storeImg {
-          width: 232rpx;
-          height: 174rpx;
-          background-color: #f4f3f4;
+          width: 200rpx;
+          height: 150rpx;
 
           .img {
             width: 100%;
@@ -348,30 +329,33 @@ onMounted(() => {
           flex: 1;
           display: flex;
           flex-direction: column;
-          gap: 16rpx;
+          gap: 15rpx;
 
           .goods-title {
-            font-size: 28rpx;
+            font-weight: 800;
+            font-size: 32rpx;
             color: #0d0919;
           }
 
           .price {
+            font-weight: 800;
+            font-size: 32rpx;
             color: #8041e6;
-            font-size: 36rpx;
           }
 
           .location {
             display: flex;
-            gap: 6rpx;
+            gap: 10rpx;
             align-items: center;
 
             .icon {
-              width: 16rpx;
+              width: 28rpx;
+              height: 28rpx;
             }
 
             .text {
+              font-size: 28rpx;
               color: #999999;
-              font-size: 20rpx;
               display: -webkit-box;
               -webkit-box-orient: vertical;
               -webkit-line-clamp: 2;
@@ -383,7 +367,7 @@ onMounted(() => {
       }
 
       .footer {
-        padding: 24rpx 20rpx;
+        padding: 20rpx;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -400,8 +384,8 @@ onMounted(() => {
           }
 
           .footerPrice {
-            font-size: 28rpx;
-            color: #4d4b53;
+            font-size: 32rpx;
+            color: #0d0919;
           }
         }
       }
@@ -414,22 +398,24 @@ onMounted(() => {
         gap: 12rpx;
 
         .icon {
-          width: 28rpx;
+          width: 30rpx;
+          height: 30rpx;
 
           .img {
-            display: block;
             width: 100%;
+            height: 100%;
           }
         }
 
         .text {
+          font-size: 32rpx;
           color: #8041e6;
-          font-size: 24rpx;
         }
 
         &.findMore {
           .icon {
-            width: 24rpx;
+            width: 30rpx;
+            height: 30rpx;
           }
         }
       }
@@ -453,90 +439,6 @@ onMounted(() => {
       font-size: 28rpx;
       color: #0d0919;
     }
-  }
-}
-
-.goods-image-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-
-.sharePopup {
-  background-color: #fff;
-  margin: auto;
-  width: 640rpx;
-  box-sizing: border-box;
-  padding: 36rpx 64rpx 64rpx;
-  position: relative;
-  border-radius: 32rpx;
-
-  .close {
-    width: 32rpx;
-    position: absolute;
-    top: 40rpx;
-    right: 30rpx;
-
-    .img {
-      width: 100%;
-    }
-  }
-
-  .title {
-    font-size: 34rpx;
-    color: #0d0919;
-    text-align: center;
-  }
-
-  .list {
-    padding: 64rpx 0 80rpx;
-    display: flex;
-    gap: 70rpx;
-
-    .item {
-      flex: 1;
-      padding: 16rpx 0;
-      border-radius: 4rpx;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8rpx;
-
-      .icon {
-        width: 60rpx;
-
-        .img {
-          width: 100%;
-        }
-      }
-
-      .text {
-        font-size: 24rpx;
-        color: #4d4b53;
-        line-height: 1;
-      }
-
-      &:nth-child(1) {
-        background-color: #f7fcf5;
-      }
-
-      &:nth-child(2) {
-        background-color: #fffaf6;
-      }
-    }
-  }
-
-  .cancel {
-    width: 100%;
-    background-color: #edebf2;
-    border-radius: 36rpx;
-    height: 72rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34rpx;
-    color: #4d4b53;
   }
 }
 </style>

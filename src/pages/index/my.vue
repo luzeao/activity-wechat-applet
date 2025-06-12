@@ -40,8 +40,8 @@
     </view>
 
     <view class="container">
-      <view class="record-section">
-        <template v-if="accountInfo?.promoter">
+      <view class="record-section" v-if="accountInfo?.promoter">
+        <template>
           <view
             class="record-item"
             v-for="(item, index) in expertMenuItems"
@@ -54,7 +54,12 @@
         </template>
       </view>
       <view class="record-section common-record">
-        <view class="record-item" v-for="(item, index) in commonMenuItems" :key="index" @click="toNextPage(item.path)">
+        <view
+          class="record-item"
+          v-for="(item, index) in commonMenuItems"
+          :key="index"
+          @click="toNextPage(item.path, { currentTab: item.tab })"
+        >
           <image :src="item.icon" mode="aspectFill"></image>
           <text>{{ item.name }}</text>
 
@@ -145,6 +150,11 @@ interface IPageMenu {
    * 是否显示数量
    */
   showNum?: boolean
+
+  /**
+   * 当前tab
+   */
+  tab?: number
 }
 
 /**
@@ -200,6 +210,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'pendingVerifyQuantity',
     showNum: false,
+    tab: 2,
   },
   {
     name: '抽奖记录',
@@ -216,6 +227,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'refundingQuantity',
     showNum: false,
+    tab: 6,
   },
 ])
 
@@ -259,8 +271,12 @@ const getAccountSummaryInfo = async () => {
  * 跳转下级页面
  * @param path 页面地址
  */
-const toNextPage = async (path: string) => {
-  navigateToPage(path)
+const toNextPage = async (path: string, options?: any) => {
+  if (options?.currentTab) {
+    navigateToPage(path, options)
+  } else {
+    navigateToPage(path)
+  }
 }
 
 onShow(async () => {

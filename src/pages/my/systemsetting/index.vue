@@ -37,6 +37,9 @@
 
 <script setup lang="ts">
 import { localImageUrl, localProjectResources } from '@/utils/common'
+import { useAccountStore } from '@/stores'
+
+const { signOut } = useAccountStore()
 /**
  * 跳转页面
  * @param title 页面标题
@@ -86,7 +89,11 @@ const handleLogout = async () => {
     success: async (res: UniApp.ShowModalRes) => {
       if (res.confirm) {
         // 跳转到登录页
-        uni.reLaunch({ url: '/pages/index/index' })
+        const res = await signOut()
+        if (res) {
+          uni.removeStorageSync('account')
+          uni.switchTab({ url: '/pages/index/index' })
+        }
       }
     },
   })

@@ -842,7 +842,7 @@ export interface ActivityCustomerLotteryWinningRecordInfoVo {
   /**
    * 废弃时间
    */
-  abandonmentTime?: Date
+  abandonmentTime?: string
   /**
    * 活动标题
    */
