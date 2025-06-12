@@ -1,16 +1,18 @@
 <template>
   <view class="voting-details">
-    <!-- 订单卡片 -->
-
     <view class="record-item">
       <view class="time-status">
         <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
         <view :class="`status_${orderData?.orderState} status`">已支付</view>
       </view>
       <view class="title">
-        <image src="@/assets/index/plantActivity.png" v-if="orderData?.plantformed" />
-        <image src="@/assets/index/storeActivity.png" v-else />
+        <image
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+          v-if="orderData?.plantformed"
+        />
+        <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
         小篮球大梦想：青少年篮，小篮球大梦想：青少年篮小篮球大青少年篮小篮球大青少年篮小篮球大小篮球大梦想：青少年篮
+        <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
       </view>
       <view class="goods-info" v-for="(info, i) in 2" :key="i">
         <view class="good-image"></view>
@@ -231,17 +233,15 @@ onUnmounted(() => {
     font-weight: 800;
     font-size: 32rpx;
     color: #0d0919;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: flex;
+    align-items: flex-start;
 
     image {
       width: 119rpx;
       height: 36rpx;
-      float: left;
       margin-right: 24rpx;
+      margin-top: 5rpx;
+      flex-shrink: 0;
     }
   }
   .goods-info {

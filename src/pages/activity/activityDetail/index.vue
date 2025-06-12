@@ -77,7 +77,11 @@
         手机号：{{ mobile(storeInfo.storeServiceMobile) }}
         <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
       </view>
-      <image @click="concatPopup.close()" src="@/assets/activity/icons/close-white.png" class="close-icon" />
+      <image
+        @click="concatPopup.close()"
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
+        class="close-icon"
+      />
     </view>
   </uni-popup>
 </template>
@@ -107,6 +111,7 @@ import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
 import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
 import { isNotEmpty, localImageUrl, navigateToPage } from '@/utils/common'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
@@ -296,7 +301,7 @@ provide('contactStore', contactStore)
  * 点击生成海报
  */
 const handlePoster = () => {
-  console.log('生成海报')
+  useActivityShare().generateActivityPoster(activityModule.value.activityId)
 }
 
 /**

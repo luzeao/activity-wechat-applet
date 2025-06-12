@@ -5,11 +5,11 @@
         <view class="city">襄阳</view>
         <input type="text" placeholder="搜索商家" class="search-input" />
         <view class="change-icon" v-if="contentType === 'list'" @click="changeType('map')">
-          <image class="icon" src="@/assets/activity/icons/map-icon.png" />
+          <image class="icon" src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/map-icon.png" />
           地图
         </view>
         <view class="change-icon" v-else @click="changeType('list')">
-          <image class="icon" src="@/assets/activity/icons/list-icon.png" />
+          <image class="icon" src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/list-icon.png" />
           列表
         </view>
       </view>

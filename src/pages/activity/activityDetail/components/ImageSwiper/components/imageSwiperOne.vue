@@ -107,6 +107,7 @@ const getswiperImgH = (e: any, index: number) => {
 <style lang="scss" scoped>
 .swiper {
   width: 100vw;
+  margin-bottom: 20rpx;
   swiper-item {
     width: 100%;
     video {

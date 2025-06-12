@@ -25,7 +25,7 @@
         <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.writeCode"></uv-qrcode>
         <view class="scan-code-text" @click="copy">
           核销码: {{ writeInfo.writeCode }}
-          <image src="@/assets/activity/icons/copy-icon.png" />
+          <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/copy-icon.png" />
         </view>
       </view>
       <view class="scan-btn" :class="{ active: writeInfo.statusCode === 1 }" @click="writeOff"> 立即核销 </view>

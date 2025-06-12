@@ -217,7 +217,7 @@ export const getActivityShareInfoAPI = (activityId: string): ActivityShareInfoVo
  * @returns
  */
 export const getActivityPosterAPI = (activityId: string): HttpResult<ActivityPosterInfoVo> => {
-  return httpData<HttpResult<ActivityPosterInfoVo>>({
+  return http<HttpResult<ActivityPosterInfoVo>>({
     url: `/api/activity/poster/${activityId}`,
     method: 'GET',
   })

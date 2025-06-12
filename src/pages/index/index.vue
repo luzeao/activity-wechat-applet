@@ -60,9 +60,12 @@
           </view>
           <view class="info">
             <view class="title">
-              <image src="@/assets/index/plantActivity.png" v-if="item.platformed == 1" />
-              <image src="@/assets/index/storeActivity.png" v-else />
-              {{ item.activityTitle }}
+              <image
+                src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+                v-if="item.platformed == 1"
+              />
+              <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
+              {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }}
             </view>
             <view class="tagGroup" v-if="item.cityNames">
               <view class="tagItem" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
@@ -89,8 +92,11 @@
             <view class="queshengText">暂无活动图</view>
           </view>
           <view class="title">
-            <image src="@/assets/index/plantActivity.png" v-if="item.platformed == 1" />
-            <image src="@/assets/index/storeActivity.png" v-else />
+            <image
+              src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+              v-if="item.platformed == 1"
+            />
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png" v-else />
             <text>{{
               item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle
             }}</text>
@@ -506,17 +512,15 @@ onShow(async () => {
           font-weight: bold;
           font-size: 32rpx;
           color: #0d0919;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          display: flex;
+          align-items: flex-start;
 
           image {
             width: 119rpx;
             height: 36rpx;
-            float: left;
-            margin-right: 5rpx;
+            margin-right: 24rpx;
+            margin-top: 5rpx;
+            flex-shrink: 0;
           }
         }
 
@@ -615,21 +619,21 @@ onShow(async () => {
         }
       }
       .title {
-        padding: 0 10rpx;
         width: 100%;
         font-weight: bold;
         font-size: 32rpx;
         color: #0d0919;
-        overflow: hidden;
-        text-overflow: ellipsis;
         box-sizing: border-box;
         margin-top: 10rpx;
+        display: flex;
+        align-items: flex-start;
 
         image {
           width: 119rpx;
           height: 36rpx;
-          float: left;
-          margin-right: 5rpx;
+          margin-right: 24rpx;
+          margin-top: 5rpx;
+          flex-shrink: 0;
         }
       }
       .tags {

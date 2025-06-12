@@ -1,3 +1,4 @@
+import { getActivityPosterAPI } from '@/https/activity'
 import { generatePathQuery, objectToQueryString } from '@/utils/common'
 
 export const useActivityShare = () => {
@@ -50,27 +51,27 @@ export const useActivityShare = () => {
    * @param activityId 活动编号
    * @param canShared 能否分享 默认可以分享
    */
-  const generateActivityPoster = async (activityId: number, canShared?: boolean = true) => {
-    // if (!canShared) {
-    //   return uni.showToast({ title: '当前活动不可分享', icon: 'none' })
-    // }
-    // uni.showLoading()
-    // const { successful, data, message } = await generateActivitySharePosterFileAPI(activityId)
-    // if (!successful) {
-    //   uni.hideLoading()
-    //   return uni.showToast({ title: message, icon: 'none' })
-    // }
-    // uni.downloadFile({
-    //   url: data,
-    //   success: (res) => {
-    //     uni.hideLoading()
-    //     uni.showShareImageMenu({ path: res.tempFilePath, style: 'v2' })
-    //   },
-    //   fail: (e) => {
-    //     uni.hideLoading()
-    //     return uni.showToast({ title: '获取海报文件失败!', icon: 'none' })
-    //   },
-    // })
+  const generateActivityPoster = async (activityId: string, canShared: boolean = true) => {
+    if (!canShared) {
+      return uni.showToast({ title: '当前活动不可分享', icon: 'none' })
+    }
+    uni.showLoading()
+    const { data, msg, code } = await getActivityPosterAPI(activityId)
+    if (code !== 200) {
+      uni.hideLoading()
+      return uni.showToast({ title: msg, icon: 'none' })
+    }
+    uni.downloadFile({
+      url: data.posterUrl,
+      success: (res) => {
+        uni.hideLoading()
+        uni.showShareImageMenu({ path: res.tempFilePath, style: 'v2' })
+      },
+      fail: (e) => {
+        uni.hideLoading()
+        return uni.showToast({ title: '获取海报文件失败!', icon: 'none' })
+      },
+    })
   }
 
   /**

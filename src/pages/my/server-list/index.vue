@@ -14,7 +14,7 @@
       </view>
       <view class="right" v-if="item.existedQrCode" @click="showQrCode(item.cityId)">
         <view class="qr-code">
-          <image src="@/assets/index/qrcode-empty.png" mode="scaleToFill" />
+          <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/qrcode-empty.png" mode="scaleToFill" />
         </view>
         点击查看二维码
       </view>
@@ -22,7 +22,7 @@
   </view>
   <uni-popup ref="popup" type="dialog">
     <view class="qrcode-content">
-      <image src="@/assets/activity/icons/close-white.png" class="close-icon" @click="popup.close()" />
+      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png" class="close-icon" @click="popup.close()" />
       <image :src="qrCode" class="qr-code" />
       <view class="qr-code-text">扫码联系客服</view>
     </view>

@@ -37,9 +37,9 @@
   />
   <uni-popup ref="winningPopup" type="dialog">
     <view class="winning-popup-container">
-      <image src="@/assets/activity/my-winning/winning-popup-bg.png" class="winning-popup-bg" />
+      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/my-winning/winning-popup-bg.png" class="winning-popup-bg" />
       <image
-        src="@/assets/activity/icons/close-white.png"
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
         class="winning-popup-close-icon"
         @click="winningPopup.close()"
       />
