@@ -28,61 +28,64 @@
 
       <!-- 拼团列表 -->
       <view v-else class="group-list">
-        <view class="group-item" v-for="(item, index) in groupList" :key="index">
-          <text :class="['status', `type_${item.groupRecordStateCode}`]">
-            {{ item.groupRecordStateDesc }}
-          </text>
-          <view class="store-info">
-            <text class="storeName">{{ item.agencyName }}</text>
+        <view class="group-item" v-for="(item, index) in groupList" :key="index" @click="goDetail(item)">
+          <view class="group-name-status">
+            <view class="group-name">开心超人的团开心超人的团开心超人的团开心超人的团开心超人的团</view>
+            <view class="group-status" :class="`status_${item?.state}`">已成团</view>
           </view>
-
-          <view class="group-content" @click="goDetail(item)">
-            <view class="storeImg">
-              <view v-if="item.activityCoverPictureUrl" class="img">
-                <Limage :src="item.activityCoverPictureUrl" mode="aspectFill" />
+          <view class="good-info">
+            <view class="good-image"></view>
+            <view class="good-data">
+              <view class="title">
+                <image
+                  src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/plantActivity.png"
+                  v-if="item.platformed"
+                />
+                <image
+                  src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/storeActivity.png"
+                  v-else
+                />
+                <!-- {{ item.activityTitle.length > 16 ? item.activityTitle.slice(0, 15) + '...' : item.activityTitle }} -->
+                活动名称活动名称活动名称活动名称活动
               </view>
-              <image v-else :src="localImageUrl('images/hotquesheng.svg')" mode="aspectFill" />
-            </view>
-            <view class="goods-info">
-              <view class="goods-title">{{ item.activityTitle }}</view>
-              <view class="price"> ¥ {{ item.activityPrice }} </view>
-              <view class="location">
-                <image :src="localImageUrl('images/address_icon.svg')" class="icon" />
-                <view class="text"> {{ item.activityAddress }}</view>
+              <view class="good-name-price">
+                <view class="name">商品名称</view>
+                <view class="num">x1</view>
+                <view class="price">￥99.99</view>
               </view>
             </view>
           </view>
-          <view class="footer">
-            <view class="avatarList">
+          <view class="group-info">
+            <view class="avatar-list">
               <view
-                class="avatarItem"
-                v-for="(src, index) in item.groupMemberAvatarUrls"
-                :style="{ transform: `translateX(${-17 * index}rpx)` }"
-                :key="src"
-              >
-                <CostomAvatar :src="src" :fontSize="'20rpx'" :showAvatar="src?.includes('http')" />
-              </view>
+                v-for="(info, i) in 3"
+                class="avatar-item"
+                :key="i"
+                :style="{ transform: `translateX(${i * -22}rpx)` }"
+              ></view>
             </view>
-            <view class="footerPrice">实付：¥ {{ item.orderAmount }}</view>
+            <view class="price">实付:￥9.9</view>
           </view>
-          <button
-            class="share other"
-            open-type="share"
-            :data-recordid="item.recordId"
-            :data-activityid="item.activityId"
-            v-if="item.groupRecordStateCode === 1"
-            hover-class="none"
-          >
-            <view class="icon">
-              <image class="img" :src="localImageUrl('images/share.svg')" />
-            </view>
-            <view class="text">立刻分享好友,一起成团</view>
-          </button>
-          <view class="findMore other" v-if="item.groupRecordStateCode === 3">
-            <view class="icon">
+          <view class="button-info">
+            <button
+              class="share other"
+              open-type="share"
+              :data-recordid="item.recordId"
+              :data-activityid="item.activityId"
+              v-if="true"
+              hover-class="none"
+              @click.stop
+              @tap.stop
+            >
+              <view class="icon">
+                <image class="img" :src="localImageUrl('images/share.svg')" mode="widthFix" />
+              </view>
+              <view class="text">立刻分享好友,一起成团</view>
+            </button>
+            <view class="button" v-if="false" @click="goHome">
               <image class="img" :src="localImageUrl('images/findMore.svg')" />
+              查看更多活动
             </view>
-            <view class="text">查看更多活动</view>
           </view>
         </view>
       </view>
@@ -95,21 +98,50 @@ import { ref, onMounted, reactive } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { localImageUrl } from '@/utils/common'
-// 状态定义
+// 当前标签
 const currentTab = ref(0)
+// 标签
 const tabs = ['全部', '待成团', '已成团', '未成团']
-const groupList = ref<any[]>([])
+// 拼团列表
+const groupList = ref<any[]>([1])
+// 是否正在刷新
+const isRefreshing = ref(false)
+// 是否正在加载
+const isLoading = ref(false)
+// 是否还有更多数据
+const hasMore = ref(true)
+// 添加loading状态
+const loading = ref(false)
+// 修改表单模型
+const formModel = reactive({
+  groupRecordState: '',
+  pageIndex: 1,
+  pageSize: 10,
+})
+
+/**
+ * 跳转拼团详情
+ * @param item 团信息
+ */
 const goDetail = (item: any) => {
   uni.navigateTo({
     url: `/pages/activity/activityDetail/index?activityId=${item.activityId}`,
   })
 }
-const isRefreshing = ref(false)
-const isLoading = ref(false)
-const hasMore = ref(true)
 
-// 添加loading状态
-const loading = ref(false)
+/**
+ * 查看更多活动
+ */
+const goHome = () => {
+  uni.switchTab({
+    url: '/pages/index/index',
+  })
+}
+
+/**
+ * 切换标签
+ * @param index 标签索引
+ */
 const switchTab = (index: any) => {
   formModel.pageIndex = 1
   formModel.pageSize = 10
@@ -122,13 +154,6 @@ const switchTab = (index: any) => {
   // 这里可以根据tab切换加载不同的数据
   loadGroupList()
 }
-
-// 修改表单模型
-const formModel = reactive({
-  groupRecordState: '',
-  pageIndex: 1,
-  pageSize: 10,
-})
 
 // 刷新方法
 const onRefresh = async () => {
@@ -201,24 +226,6 @@ onMounted(() => {
   background: #f5f5f5;
   min-height: 100%;
 
-  .group-list-container {
-    height: 93vh;
-    box-sizing: border-box;
-  }
-
-  .nav-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20rpx 30rpx;
-    background: #fff;
-
-    .page-title {
-      font-size: 32rpx;
-      font-weight: 500;
-    }
-  }
-
   .tabs {
     display: flex;
     background: #fff;
@@ -254,168 +261,168 @@ onMounted(() => {
       }
     }
   }
-
+  .group-list-container {
+    height: 93vh;
+    box-sizing: border-box;
+  }
   .group-list {
     padding: 20rpx;
     display: flex;
     flex-direction: column;
     gap: 20rpx;
-
     .group-item {
-      background: #fff;
+      padding: 20rpx;
+      background-color: #fff;
       border-radius: 24rpx;
-      position: relative;
-      overflow: hidden;
-
-      .status {
-        top: 23rpx;
-        right: 20rpx;
-        font-size: 24rpx;
-        position: absolute;
-        height: 40rpx;
-        padding: 4rpx 16rpx;
+      display: flex;
+      flex-direction: column;
+      gap: 20rpx;
+      .group-name-status {
         display: flex;
         align-items: center;
-        justify-content: center;
-        border-radius: 8rpx;
-
-        &.type_1 {
-          color: #8041e6;
-          background-color: #f2ecfd;
-        }
-
-        &.type_2 {
-          color: #58bf39;
-          background-color: #eef8eb;
-        }
-
-        &.type_3 {
-          color: #fea347;
-          background-color: #fff6ec;
-        }
-      }
-
-      .store-info {
-        display: flex;
-        align-items: center;
-        gap: 8rpx;
-        padding: 20rpx;
-        border-bottom: 2rpx solid #eaeaea;
-
-        .storeName {
+        .group-name {
+          flex: 1;
           font-weight: 800;
           font-size: 32rpx;
           color: #0d0919;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          word-break: keep-all;
+        }
+        .group-status {
+          padding: 5rpx 15rpx;
+          border-radius: 8rpx 8rpx 8rpx 8rpx;
+          background-color: red;
         }
       }
-
-      .group-content {
+      .good-info {
+        height: 150rpx;
         display: flex;
-        padding: 20rpx 20rpx 24rpx;
+        align-items: center;
         gap: 20rpx;
-        border-bottom: 2rpx solid #eaeaea;
-
-        .storeImg {
+        .good-image {
           width: 200rpx;
           height: 150rpx;
-
-          .img {
+          background-color: red;
+          image {
             width: 100%;
             height: 100%;
           }
         }
-
-        .goods-info {
+        .good-data {
           flex: 1;
           display: flex;
           flex-direction: column;
-          gap: 15rpx;
-
-          .goods-title {
+          justify-content: space-between;
+          .title {
+            display: flex;
+            align-items: flex-start;
             font-weight: 800;
             font-size: 32rpx;
             color: #0d0919;
-          }
+            line-height: 45rpx;
 
-          .price {
-            font-weight: 800;
-            font-size: 32rpx;
-            color: #8041e6;
-          }
-
-          .location {
-            display: flex;
-            gap: 10rpx;
-            align-items: center;
-
-            .icon {
-              width: 28rpx;
-              height: 28rpx;
+            image {
+              width: 119rpx;
+              height: 36rpx;
+              margin-right: 24rpx;
+              margin-top: 5rpx;
+              flex-shrink: 0;
             }
-
-            .text {
-              font-size: 28rpx;
-              color: #999999;
-              display: -webkit-box;
-              -webkit-box-orient: vertical;
-              -webkit-line-clamp: 2;
+          }
+          .good-name-price {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            .name {
+              flex: 1;
+              font-weight: 800;
+              font-size: 32rpx;
+              color: #0d0919;
+              line-height: 45rpx;
               overflow: hidden;
               text-overflow: ellipsis;
+              word-break: keep-all;
+            }
+            .num {
+              margin-right: 41rpx;
+              font-size: 28rpx;
+            }
+            .price {
+              font-weight: 800;
+              font-size: 32rpx;
+              color: #8041e6;
             }
           }
         }
       }
-
-      .footer {
-        padding: 20rpx;
+      .group-info {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        border-bottom: 2rpx solid #f5f5f5;
-
-        .avatarList {
+        .avatar-list {
+          flex: 1;
           display: flex;
-
-          .avatarItem {
+          align-items: center;
+          .avatar-item {
             width: 44rpx;
             height: 44rpx;
-            border-radius: 50%;
+            border-radius: 44rpx;
             overflow: hidden;
+            background-color: red;
+            image {
+              width: 100%;
+              height: 100%;
+            }
           }
-
-          .footerPrice {
-            font-size: 32rpx;
-            color: #0d0919;
-          }
+        }
+        .price {
+          font-size: 32rpx;
+          color: #0d0919;
+          line-height: 45rpx;
         }
       }
-
-      .other {
+      .button-info {
         display: flex;
         justify-content: flex-end;
-        align-items: center;
-        padding: 30rpx 20rpx;
-        gap: 12rpx;
-
-        .icon {
-          width: 30rpx;
-          height: 30rpx;
-
-          .img {
-            width: 100%;
-            height: 100%;
-          }
-        }
-
-        .text {
+        .button {
+          padding: 14rpx 32rpx;
+          border-radius: 36rpx;
+          background-color: #f8f7fa;
+          display: flex;
+          align-items: center;
+          gap: 20rpx;
+          justify-content: center;
+          font-weight: normal;
           font-size: 32rpx;
           color: #8041e6;
-        }
-
-        &.findMore {
-          .icon {
+          .img {
             width: 30rpx;
             height: 30rpx;
+          }
+        }
+        .other {
+          height: 72rpx;
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          padding: 15rpx 32rpx;
+          gap: 20rpx;
+          background: #f8f7fa;
+          border-radius: 36rpx 36rpx 36rpx 36rpx;
+          box-sizing: border-box;
+          margin: 0 !important;
+          .icon {
+            width: 30rpx;
+
+            .img {
+              display: block;
+              width: 100%;
+            }
+          }
+
+          .text {
+            color: #8041e6;
+            font-size: 32rpx;
           }
         }
       }
