@@ -7,15 +7,15 @@
         </view>
         <view class="info-data">
           <view class="info-title">
-            <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
-              item.platformed ? '平台活动' : '商家活动'
+            <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">{{
+              writeInfo.platformed ? '平台活动' : '商家活动'
             }}</span>
             活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
           </view>
           <view class="info-price">
-            <text class="good-name">{{ writeInfo.goodsName }}</text>
-            <text class="price-unit">x{{ writeInfo.num }}</text>
-            <text class="price-text">￥{{ writeInfo.price }}</text>
+            <text class="good-name">{{ writeInfo.prizeName }}</text>
+            <text class="price-unit">x1</text>
+            <!-- <text class="price-text">￥{{ writeInfo.price }}</text> -->
           </view>
         </view>
       </view>
@@ -28,13 +28,20 @@
           <span class="active-text">立即核销</span>
         </view>
         <!-- 二维码展示 -->
-        <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.verificationCode"></uv-qrcode>
+        <uv-qrcode
+          ref="qrcode"
+          size="380rpx"
+          :value="writeInfo.verificationCode"
+          v-if="!writeInfo.verified && !writeInfo.discard"
+        ></uv-qrcode>
+        <view class="disabled-bg" v-else> 已核销 </view>
         <view class="scan-code-text" @click="copy">
           核销码: {{ writeInfo.verificationCode }}
           <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/copy-icon.png" />
         </view>
       </view>
-      <view class="scan-btn" :class="{ active: !writeInfo.verified }" @click="writeOff"> 立即核销 </view>
+      <view class="scan-btn" @click="writeOff" v-if="!writeInfo.verified && !writeInfo.discard"> 立即核销 </view>
+      <view class="disabled" v-else> 立即核销 </view>
     </view>
     <view class="bottom">
       <view class="content">
@@ -281,7 +288,18 @@ const copy = () => {
       color: #8041e6;
     }
   }
-
+  .disabled-bg {
+    width: 380rpx;
+    height: 380rpx;
+    background-color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 400;
+    font-size: 40rpx;
+    color: #ffffff;
+    line-height: 56rpx;
+  }
   .scan-code-text {
     display: flex;
     align-items: center;
@@ -302,6 +320,19 @@ const copy = () => {
   width: 100%;
   height: 80rpx;
   background: #8041e6;
+  border-radius: 40rpx 40rpx 40rpx 40rpx;
+  font-size: 32rpx;
+  color: #ffffff;
+  line-height: 45rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 48rpx;
+}
+.disabled {
+  width: 100%;
+  height: 80rpx;
+  background: #999;
   border-radius: 40rpx 40rpx 40rpx 40rpx;
   font-size: 32rpx;
   color: #ffffff;

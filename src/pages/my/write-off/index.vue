@@ -33,6 +33,7 @@ import prizeWriteOff from './components/prizeWriteOff.vue'
 import { localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
 import { activityCustomerLotteryWinningSelfVerifyAPI } from '@/https/activity'
+import { selfVerifyOrderAPI } from '@/https/order'
 
 const type = ref('order')
 const id = ref('')
@@ -52,7 +53,7 @@ const writeOff = async (data: any) => {
   if (type === 'order') {
     try {
       // TODO:后续换成核销订单接口
-      const { successful, message } = await activityCustomerLotteryWinningSelfVerifyAPI(writeInfo.recordId)
+      const { successful, message } = await selfVerifyOrderAPI(writeInfo.orderId)
       if (successful) {
         writeFlag.value = true
       } else {

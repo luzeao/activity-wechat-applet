@@ -37,30 +37,49 @@
         <template v-else>
           <view v-for="(item, index) in orderList" :key="index" class="record-item" @click="toDetail(item)">
             <view class="time-status">
-              <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
-              <view :class="`status_${item.orderState} status`">已支付</view>
+              <view class="time"
+                ><span class="label">{{ getTimeLabel(item.orderStateCode).label }}：</span
+                >{{ item[getTimeLabel(item.orderStateCode).key as keyof ActivityCustomerOrderRecordVo] }}</view
+              >
+              <view :class="`status_${item.orderStateCode} status`">{{ item.orderStateDesc }}</view>
             </view>
             <view class="title">
               <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
                 item.platformed ? '平台活动' : '商家活动'
               }}</span>
-              活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
+              {{ item.activityTitle }}
             </view>
             <view class="goods-info">
-              <view class="good-image"></view>
-              <view class="good-title">商品名称商品名称商品名称商品名称</view>
+              <view class="good-image">
+                <image :src="item.productCoverPicture" mode="scaleToFill" />
+              </view>
+              <view class="good-title">{{ item.productName }}</view>
               <view class="good-num-price">
-                <view class="good-price">￥99.99</view>
+                <view class="good-price">￥{{ item.orderAmount }}</view>
                 <view class="good-num">x1</view>
               </view>
             </view>
-            <view class="expire-time">剩余支付时间：{{ getCountdownTime('2025-06-12 10:58:00') }}</view>
+            <view class="expire-time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
             <view class="button-info">
               <view class="delete-order" @click="deleteOrder(item)">删除</view>
               <view class="right-button">
-                <view class="cancel-pay" @click="cancelOrder(item)">取消支付</view>
-                <view class="pay-now" @click="payOrder(item)">立即支付</view>
-                <view class="verify" @click="goWrite(item)">核销</view>
+                <view
+                  class="cancel-pay"
+                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click="cancelOrder(item)"
+                >
+                  取消支付
+                </view>
+                <view
+                  class="pay-now"
+                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click="payOrder(item)"
+                >
+                  立即支付
+                </view>
+                <view class="verify" v-if="item.orderStateCode === OrderStateEnums.Paid" @click="goWrite(item)">
+                  核销
+                </view>
               </view>
             </view>
           </view>
@@ -74,13 +93,16 @@
 import { ref, reactive, onUnmounted, watch } from 'vue'
 import { payment, localImageUrl, navigateToPage } from '@/utils/common'
 import { onLoad, onShow } from '@dcloudio/uni-app'
+import { OrderStateEnums } from '@/types/enums.d'
+import { closeOrderAPI, deleteOrderAPI, getOrderPrePayInfoAPI, getOrderRecordAPI } from '@/https/order'
+import { ActivityCustomerOrderRecordVo } from '@/https/order/index.d'
 
 // 状态定义
 const currentTab = ref(0)
 // tabs
 const tabs = ['全部', '待支付', '已支付', '已核销', '已超时', '已取消', '售后']
 // 订单列表
-const orderList = ref<any[]>([1])
+const orderList = ref<ActivityCustomerOrderRecordVo[]>([])
 // 是否刷新
 const isRefreshing = ref(false)
 // 是否加载
@@ -92,6 +114,12 @@ const loading = ref(false)
 // 定义状态映射
 const STATE_MAP: any = {
   0: null, // 全部
+  1: OrderStateEnums.WaitingPayment,
+  2: OrderStateEnums.Paid,
+  3: OrderStateEnums.Verified,
+  4: OrderStateEnums.TimeOut,
+  5: OrderStateEnums.Canceled,
+  6: OrderStateEnums.AfterSale,
 }
 // 修改表单模型
 const formModel = reactive<any>({
@@ -103,6 +131,25 @@ const formModel = reactive<any>({
 const reFetch = ref(false)
 // 定时器
 const timer = ref<number | null>(null)
+
+/**
+ * 获取时间标签
+ * @param orderStateCode 订单状态码
+ */
+const getTimeLabel = (orderStateCode: number) => {
+  switch (orderStateCode) {
+    case OrderStateEnums.WaitingPayment:
+      return { label: '下单时间', key: 'orderTime' }
+    case OrderStateEnums.Verified:
+      return { label: '核销时间', key: 'verificationTime' }
+    case OrderStateEnums.Paid:
+      return { label: '支付时间', key: 'transactionTime' }
+    case OrderStateEnums.Refunded:
+      return { label: '退款时间', key: 'refundTime' }
+    default:
+      return { label: '下单时间', key: 'orderTime' }
+  }
+}
 
 /**
  * 跳转订单详情
@@ -122,19 +169,19 @@ const goWrite = (item: any) => {
  * 支付订单
  */
 const payOrder = async (item: any) => {
-  // const result = await getCustomerPrePayOrderAPI(item.orderId)
-  // payment(result, '支付成功', '支付已取消', (isPaid) => {
-  //   if (isPaid) {
-  //     // 订单记录页支付成功不需要跳转页面
-  //     loadGroupList()
-  //   } else {
-  //     // 支付失败只提示，不刷新页面
-  //     uni.showToast({
-  //       title: '支付未完成',
-  //       icon: 'none',
-  //     })
-  //   }
-  // })
+  const result = await getOrderPrePayInfoAPI(item.orderId)
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 订单记录页支付成功不需要跳转页面
+      loadGroupList()
+    } else {
+      // 支付失败只提示，不刷新页面
+      uni.showToast({
+        title: '支付未完成',
+        icon: 'none',
+      })
+    }
+  })
 }
 
 /**
@@ -142,53 +189,47 @@ const payOrder = async (item: any) => {
  * @param item 列表项
  */
 const deleteOrder = async (item: any) => {
-  // uni.showModal({
-  //   title: '提示',
-  //   content: '确定要删除订单吗？',
-  //   success: async (res) => {
-  //     if (res.confirm) {
-  //       uni.showLoading({ title: '删除中...' })
-  //       const {
-  //         data: { state },
-  //         msg,
-  //       } = await deleteOrderAPI(item.orderId)
-  //       uni.hideLoading()
-  //       if (state) {
-  //         uni.showToast({ title: '删除成功', icon: 'none' })
-  //         loadGroupList()
-  //       } else {
-  //         uni.showToast({ title: msg, icon: 'none' })
-  //       }
-  //     } else if (res.cancel) {
-  //       uni.showToast({ title: '取消删除', icon: 'none' })
-  //     }
-  //   },
-  // })
+  uni.showModal({
+    title: '提示',
+    content: '确定要删除订单吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '删除中...' })
+        const { successful, message } = await deleteOrderAPI(item.orderId)
+        uni.hideLoading()
+        if (successful) {
+          uni.showToast({ title: '删除成功', icon: 'none' })
+          loadGroupList()
+        } else {
+          uni.showToast({ title: message, icon: 'none' })
+        }
+      } else if (res.cancel) {
+        uni.showToast({ title: '取消删除', icon: 'none' })
+      }
+    },
+  })
 }
 
 /**
  * 取消订单回调
  */
 const cancelOrder = (item: any) => {
-  // uni.showModal({
-  //   title: '提示',
-  //   content: '确定要取消订单吗？',
-  //   success: async (res) => {
-  //     if (res.confirm) {
-  //       uni.showLoading({ title: '取消中...' })
-  //       const {
-  //         data: { state },
-  //         msg,
-  //       } = await cancelCustomerPendingOrderAPI(item.orderId)
-  //       if (state) {
-  //         uni.showToast({ title: '取消成功' })
-  //         loadGroupList()
-  //       } else {
-  //         uni.showToast({ title: msg })
-  //       }
-  //     }
-  //   },
-  // })
+  uni.showModal({
+    title: '提示',
+    content: '确定要取消订单吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '取消中...' })
+        const { successful, message } = await closeOrderAPI(item.orderId)
+        if (successful) {
+          uni.showToast({ title: '取消成功' })
+          loadGroupList()
+        } else {
+          uni.showToast({ title: message })
+        }
+      }
+    },
+  })
 }
 
 // 刷新方法
@@ -216,7 +257,7 @@ const switchTab = (index: any) => {
   formModel.pageIndex = 1
   currentTab.value = index
   const orderState = STATE_MAP[index]
-  if (orderState === null) {
+  if (orderState == null) {
     delete formModel.orderState
   } else {
     formModel.orderState = orderState
@@ -226,20 +267,20 @@ const switchTab = (index: any) => {
 
 // 修改加载列表方法
 const loadGroupList = async (isLoadMore = false) => {
-  // try {
-  //   loading.value = true
-  //   const { items, finished } = await getCustomerTransactionOrderRecordAPI(formModel)
-  //   if (!isLoadMore) {
-  //     orderList.value = items || []
-  //   } else {
-  //     orderList.value = [...orderList.value, ...(items || [])]
-  //   }
-  //   hasMore.value = !finished
-  // } catch (error) {
-  //   reFetch.value = true
-  // } finally {
-  //   loading.value = false
-  // }
+  try {
+    loading.value = true
+    const { items, finished } = await getOrderRecordAPI(formModel)
+    if (!isLoadMore) {
+      orderList.value = items || []
+    } else {
+      orderList.value = [...orderList.value, ...(items || [])]
+    }
+    hasMore.value = !finished
+  } catch (error) {
+    reFetch.value = true
+  } finally {
+    loading.value = false
+  }
 }
 
 const getCountdownTime = (expireTime: string) => {

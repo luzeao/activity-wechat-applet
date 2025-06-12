@@ -3,23 +3,23 @@
     <view class="top">
       <view class="write-info">
         <view class="info-image">
-          <image :src="writeInfo.imageUrl" />
+          <image :src="writeInfo.productCoverPicture" />
         </view>
         <view class="info-data">
           <view class="info-title">
-            <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
-              item.platformed ? '平台活动' : '商家活动'
+            <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">{{
+              writeInfo.platformed ? '平台活动' : '商家活动'
             }}</span>
-            活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
+            {{ writeInfo.activityTitle }}
           </view>
           <view class="info-price">
-            <text class="good-name">{{ writeInfo.goodsName }}</text>
-            <text class="price-unit">x{{ writeInfo.num }}</text>
-            <text class="price-text">￥{{ writeInfo.price }}</text>
+            <text class="good-name">{{ writeInfo.productName }}</text>
+            <text class="price-unit">x1</text>
+            <text class="price-text">￥{{ writeInfo.orderAmount }}</text>
           </view>
         </view>
       </view>
-      <view class="create-time">下单时间: {{ writeInfo.createTime }}</view>
+      <view class="create-time">下单时间: {{ writeInfo.transactionTime }}</view>
       <view class="scan-info">
         <view class="scan-title">
           请把核销码
@@ -28,40 +28,51 @@
           <span class="active-text">立即核销</span>
         </view>
         <!-- 二维码展示 -->
-        <uv-qrcode ref="qrcode" size="380rpx" :value="writeInfo.writeCode"></uv-qrcode>
+        <uv-qrcode
+          ref="qrcode"
+          size="380rpx"
+          :value="writeInfo.verificationCode"
+          v-if="writeInfo.orderStateCode === OrderStateEnums.Paid"
+        ></uv-qrcode>
+        <view class="disabled-bg" v-else> 已核销 </view>
+
         <view class="scan-code-text" @click="copy">
-          核销码: {{ writeInfo.writeCode }}
+          核销码: {{ writeInfo.verificationCode }}
           <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/copy-icon.png" />
         </view>
       </view>
-      <view class="scan-btn" :class="{ active: writeInfo.statusCode === 1 }" @click="writeOff"> 立即核销 </view>
+      <view class="scan-btn" @click="writeOff" v-if="writeInfo.orderStateCode === OrderStateEnums.Paid">
+        立即核销
+      </view>
+      <view class="disabled" @click="writeOff" v-else> 已核销 </view>
     </view>
     <view class="bottom">
       <view class="content">
         <view class="label">订单状态：</view>
-        <view class="tag" :class="`type-${writeInfo.orderStatus}`">{{ writeInfo.orderStatusDesc }}</view>
+        <view class="tag" :class="`type-${writeInfo.orderStateDesc}`">{{ writeInfo.orderStateDesc }}</view>
       </view>
       <view class="content">
         <view class="label">订单编号：</view>
-        <view class="value">{{ writeInfo.id }}</view>
+        <view class="value">{{ writeInfo.orderId }}</view>
       </view>
       <view class="content">
         <view class="label">核销时间：</view>
-        <view class="value">{{ writeInfo.writeTime }}</view>
+        <view class="value">{{ writeInfo.verificationTime || '--' }}</view>
       </view>
       <view class="content">
         <view class="label">核销人：</view>
-        <view class="value">{{ writeInfo.writeName }}</view>
+        <view class="value">{{ writeInfo.verifierName || '--' }}</view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ActivityCustomerLotteryWinningRecordInfoVo } from '@/https/activity/index.d'
-import { getActivityCustomerLotteryWinningAPI } from '@/https/activity'
 import { ref, watch } from 'vue'
 import { isNotEmpty } from '@/utils/common'
+import { getOrderVerifierInfoAPI } from '@/https/order'
+import { ActivityCustomerOrderProductVerifierInfoVo } from '@/https/order/index.d'
+import { OrderStateEnums } from '@/types/enums.d'
 
 const props = defineProps<{
   id: string
@@ -69,20 +80,20 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['writeOff'])
-const writeInfo = ref<ActivityCustomerLotteryWinningRecordInfoVo>({})
+const writeInfo = ref<ActivityCustomerOrderProductVerifierInfoVo>({} as ActivityCustomerOrderProductVerifierInfoVo)
 
 /**
  * 核销
  */
 const writeOff = () => {
-  emit('writeOff', { type: 'prize', writeInfo: writeInfo.value })
+  emit('writeOff', { type: 'order', writeInfo: writeInfo.value })
 }
 
 /**
  * 获取客户订单详情
  */
 const getWriteInfo = async () => {
-  const data = await getActivityCustomerLotteryWinningAPI(props.id)
+  const data = await getOrderVerifierInfoAPI(props.id)
   writeInfo.value = data
 }
 
@@ -284,6 +295,18 @@ const copy = () => {
       color: #8041e6;
     }
   }
+  .disabled-bg {
+    width: 380rpx;
+    height: 380rpx;
+    background-color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 400;
+    font-size: 40rpx;
+    color: #ffffff;
+    line-height: 56rpx;
+  }
 
   .scan-code-text {
     display: flex;
@@ -303,6 +326,19 @@ const copy = () => {
   width: 100%;
   height: 80rpx;
   background: #8041e6;
+  border-radius: 40rpx 40rpx 40rpx 40rpx;
+  font-size: 32rpx;
+  color: #ffffff;
+  line-height: 45rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 48rpx;
+}
+.disabled {
+  width: 100%;
+  height: 80rpx;
+  background: #999;
   border-radius: 40rpx 40rpx 40rpx 40rpx;
   font-size: 32rpx;
   color: #ffffff;

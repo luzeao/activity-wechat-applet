@@ -42,7 +42,7 @@ export interface ActivityCustomerOrderRecordVo {
   /**
    * 订单状态码
    */
-  orderStateCode: number
+  orderStateCode: OrderStateEnums
   /**
    * 订单状态说明
    */
@@ -155,6 +155,10 @@ export interface ActivityCustomerOrderProductVerifierInfoVo {
    * 核销者名称
    */
   verifierName: string
+  /**
+   * 交易时间
+   */
+  transactionTime: string
 }
 
 /**

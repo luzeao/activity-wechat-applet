@@ -25,10 +25,26 @@
       <view class="button-info">
         <view class="delete-order" @click="deleteOrder">删除</view>
         <view class="right-button">
-          <view class="cancel-pay" @click="cancelOrder">取消支付</view>
-          <view class="pay-now" @click="payOrder">立即支付</view>
-          <view class="cancel-pay" @click="afterSale">申请售后</view>
-          <view class="verify" @click="goWrite">核销</view>
+          <view
+            class="cancel-pay"
+            v-if="orderData.orderStateCode === OrderStateEnums.WaitingPayment"
+            @click="cancelOrder"
+          >
+            取消支付
+          </view>
+          <view class="pay-now" v-if="orderData.orderStateCode === OrderStateEnums.WaitingPayment" @click="payOrder">
+            立即支付
+          </view>
+          <view
+            class="cancel-pay"
+            v-if="
+              orderData.orderStateCode === OrderStateEnums.Paid || orderData.orderStateCode === OrderStateEnums.Verified
+            "
+            @click="afterSale"
+          >
+            申请售后
+          </view>
+          <view class="verify" v-if="orderData.orderStateCode === OrderStateEnums.Paid" @click="goWrite"> 核销 </view>
         </view>
       </view>
     </view>
@@ -45,10 +61,19 @@ import { ref, onUnmounted } from 'vue'
 import { isEmpty, isNotEmpty, payment, navigateToPage, localImageUrl } from '@/utils/common'
 import EtalyaMerchantCard from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
+import {
+  closeOrderAPI,
+  deleteOrderAPI,
+  getOrderDetailAPI,
+  getOrderPrePayInfoAPI,
+  getOrderSelectedMerchantRecordAPI,
+} from '@/https/order'
+import { ActivityCustomerOrderInfoVo, ActivityCustomerOrderSelectedMerchantRecordVo } from '@/https/order/index.d'
+import { OrderStateEnums } from '@/types/enums.d'
 
 const orderId = ref<string>('')
-const orderData = ref<any>()
-const storeList = ref<any[]>([])
+const orderData = ref<ActivityCustomerOrderInfoVo>({} as ActivityCustomerOrderInfoVo)
+const storeList = ref<ActivityCustomerOrderSelectedMerchantRecordVo[]>([])
 /**
  * 跳转商家详情
  * @param item 商家
@@ -72,43 +97,41 @@ const goWrite = () => {
  * 支付订单
  */
 const payOrder = async () => {
-  // const result = await getCustomerPrePayOrderAPI(orderData.value.orderId)
-  // payment(result, '支付成功', '支付已取消', (isPaid) => {
-  //   if (isPaid) {
-  //     getOrderDetail()
-  //   } else {
-  //     // 支付失败只提示，不刷新页面
-  //     uni.showToast({
-  //       title: '支付未完成',
-  //       icon: 'none',
-  //     })
-  //   }
-  // })
+  const result = await getOrderPrePayInfoAPI(orderData.value.orderId)
+  payment(result, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 订单记录页支付成功不需要跳转页面
+      getOrderDetail()
+    } else {
+      // 支付失败只提示，不刷新页面
+      uni.showToast({
+        title: '支付未完成',
+        icon: 'none',
+      })
+    }
+  })
 }
 
 /**
- * 取消订单
+ * 取消订单回调
  */
 const cancelOrder = () => {
-  // uni.showModal({
-  //   title: '提示',
-  //   content: '确定要取消订单吗？',
-  //   success: async (res) => {
-  //     if (res.confirm) {
-  //       uni.showLoading({ title: '取消中...' })
-  //       const {
-  //         data: { state },
-  //         msg,
-  //       } = await cancelCustomerPendingOrderAPI(orderData.value.orderId)
-  //       if (state) {
-  //         uni.showToast({ title: '取消成功' })
-  //         getOrderDetail()
-  //       } else {
-  //         uni.showToast({ title: msg })
-  //       }
-  //     }
-  //   },
-  // })
+  uni.showModal({
+    title: '提示',
+    content: '确定要取消订单吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '取消中...' })
+        const { successful, message } = await closeOrderAPI(orderData.value.orderId)
+        if (successful) {
+          uni.showToast({ title: '取消成功' })
+          getOrderDetail()
+        } else {
+          uni.showToast({ title: message })
+        }
+      }
+    },
+  })
 }
 
 const timer = ref(null)
@@ -132,45 +155,42 @@ const getCountdownTime = (expireTime: string) => {
  * 获取订单详情
  */
 const getOrderDetail = async () => {
-  // const data = await getCustomerTransactionOrderInfoAPI(orderId.value)
-  // orderData.value = data
+  const data = await getOrderDetailAPI(orderId.value)
+  orderData.value = data
 }
 
 /**
  * 获取商家
  */
 const getStoreList = async () => {
-  // const { items } = await getCustomerTransactionOrderActivityMerchantRecordAPI(orderId.value)
-  // storeList.value = items
+  const { items } = await getOrderSelectedMerchantRecordAPI(orderId.value)
+  storeList.value = items
 }
 
 /**
  * 删除订单
+ * @param item 列表项
  */
 const deleteOrder = async () => {
-  // if (isEmpty(orderData.value)) return
-  // uni.showModal({
-  //   title: '提示',
-  //   content: '确定要删除订单吗？',
-  //   success: async (res) => {
-  //     if (res.confirm) {
-  //       uni.showLoading({ title: '删除中...' })
-  //       const {
-  //         data: { state },
-  //         msg,
-  //       } = await deleteOrderAPI(orderData.value.orderId)
-  //       uni.hideLoading()
-  //       if (state) {
-  //         uni.showToast({ title: '删除成功', icon: 'none' })
-  //         uni.navigateBack()
-  //       } else {
-  //         uni.showToast({ title: msg, icon: 'none' })
-  //       }
-  //     } else if (res.cancel) {
-  //       uni.showToast({ title: '取消删除', icon: 'none' })
-  //     }
-  //   },
-  // })
+  uni.showModal({
+    title: '提示',
+    content: '确定要删除订单吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: '删除中...' })
+        const { successful, message } = await deleteOrderAPI(orderData.value.orderId)
+        uni.hideLoading()
+        if (successful) {
+          uni.showToast({ title: '删除成功', icon: 'none' })
+          getOrderDetail()
+        } else {
+          uni.showToast({ title: message, icon: 'none' })
+        }
+      } else if (res.cancel) {
+        uni.showToast({ title: '取消删除', icon: 'none' })
+      }
+    },
+  })
 }
 
 /**

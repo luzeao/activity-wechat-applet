@@ -14,7 +14,7 @@
     </view>
     <view class="prize-winning-record-box">
       <view class="prize-winning-record-icon">
-        <Limage src="https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg"></Limage>
+        <image src="@/assets/activity/icons/icon-speaker.png"></image>
       </view>
       <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" />
     </view>
@@ -185,9 +185,12 @@ onMounted(() => {
     .prize-winning-record-icon {
       width: 40rpx;
       height: 40rpx;
-      border-radius: 50%;
       margin-right: 20rpx;
       flex-shrink: 0;
+      image {
+        width: 100%;
+        height: 100%;
+      }
     }
   }
   .winning-record-title {
