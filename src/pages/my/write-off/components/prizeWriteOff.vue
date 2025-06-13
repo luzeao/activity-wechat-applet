@@ -7,9 +7,9 @@
         </view>
         <view class="info-data">
           <view class="info-title">
-            <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">{{
-              writeInfo.platformed ? '平台活动' : '商家活动'
-            }}</span>
+            <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">
+              {{ writeInfo.platformed ? '平台活动' : '商家活动' }}
+            </span>
             活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
           </view>
           <view class="info-price">
@@ -34,14 +34,17 @@
           :value="writeInfo.verificationCode"
           v-if="!writeInfo.verified && !writeInfo.discard"
         ></uv-qrcode>
-        <view class="disabled-bg" v-else> 已核销 </view>
+        <view class="disabled-bg" v-else>
+          <image src="@/assets/index/write-code-empty.png" />
+          <text>已核销</text>
+        </view>
         <view class="scan-code-text" @click="copy">
           核销码: {{ writeInfo.verificationCode }}
           <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/copy-icon.png" />
         </view>
       </view>
       <view class="scan-btn" @click="writeOff" v-if="!writeInfo.verified && !writeInfo.discard"> 立即核销 </view>
-      <view class="disabled" v-else> 立即核销 </view>
+      <view class="disabled" v-else> 已核销 </view>
     </view>
     <view class="bottom">
       <view class="content">
@@ -99,6 +102,7 @@ watch(
       getWriteInfo()
     }
   },
+  { deep: true, immediate: true },
 )
 
 /**
@@ -295,10 +299,20 @@ const copy = () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 400;
-    font-size: 40rpx;
-    color: #ffffff;
-    line-height: 56rpx;
+    position: relative;
+    image {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      z-index: 0;
+    }
+    text {
+      font-weight: 400;
+      font-size: 40rpx;
+      color: #ffffff;
+      line-height: 56rpx;
+      position: relative;
+    }
   }
   .scan-code-text {
     display: flex;

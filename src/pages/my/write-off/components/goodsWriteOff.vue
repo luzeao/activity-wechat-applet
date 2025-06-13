@@ -34,7 +34,10 @@
           :value="writeInfo.verificationCode"
           v-if="writeInfo.orderStateCode === OrderStateEnums.Paid"
         ></uv-qrcode>
-        <view class="disabled-bg" v-else> 已核销 </view>
+        <view class="disabled-bg" v-else>
+          <image src="@/assets/index/write-code-empty.png" />
+          <text>已核销</text>
+        </view>
 
         <view class="scan-code-text" @click="copy">
           核销码: {{ writeInfo.verificationCode }}
@@ -302,10 +305,20 @@ const copy = () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 400;
-    font-size: 40rpx;
-    color: #ffffff;
-    line-height: 56rpx;
+    position: relative;
+    image {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      z-index: 0;
+    }
+    text {
+      font-weight: 400;
+      font-size: 40rpx;
+      color: #ffffff;
+      line-height: 56rpx;
+      position: relative;
+    }
   }
 
   .scan-code-text {
