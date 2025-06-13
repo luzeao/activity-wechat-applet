@@ -1,41 +1,73 @@
 <template>
-  <div>
-    <view class="banner" v-if="organizationDetailInfo.publicityCoverPictureUrl">
-      <view class="img">
-        <Limage :src="organizationDetailInfo.publicityCoverPictureUrl" />
+  <view class="organization-content">
+    <view class="bg"></view>
+    <navigationBar :background="'linear-gradient( 180deg, #8041E6 0%, #B592EF 100%);'">
+      <template>
+        <view class="custom-navigation-bar">
+          <image
+            class="left_icon_back"
+            mode="widthFix"
+            :src="localImageUrl('images/back-icon-black.png')"
+            @click="prevPage"
+          ></image>
+          <view class="title"> 商家信息 </view>
+        </view>
+      </template>
+    </navigationBar>
+    <view class="content">
+      <view class="logo"></view>
+      <view class="store-name">江翰篮球训练营</view>
+      <view class="store-info">
+        <view class="store-info-item title">
+          恒大名都店
+          <span class="store-info-item-more" @click="showPopop">共有3家门店 ></span>
+        </view>
+        <view class="store-info-item info">
+          襄阳市-襄州区 恒大商圈
+          <span class="distans">距您180m</span>
+        </view>
+        <view class="store-info-item info address">
+          <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
+          安徽省淮北市濉溪县恒大名都江汉篮球馆
+        </view>
+      </view>
+      <view class="image-list">
+        <image
+          v-for="item in 10"
+          :key="item"
+          src="https://picsum.photos/200/200?random=2"
+          mode="widthFix"
+          class="item"
+        />
       </view>
     </view>
-    <view class="store-box">
+  </view>
+  <uni-popup ref="popup" type="bottom" :safe-area="false" @touchmove.stop.prevent>
+    <view class="popup-content">
       <view class="title">
-        <view class="agencyName">{{ organizationDetailInfo.agencyName }}</view>
-        <view class="callBtn" v-if="isAllowContact" @click="callMerchant">
-          <image :src="localImageUrl('icons/call-icon-fff.png')" class="img" />
-          联系商家
-        </view>
+        全部门店（3）
+        <image
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          @click="popup.close()"
+        />
       </view>
-      <view class="agencyList">
-        <view class="agencyItem" v-for="item in storeList" :key="item.storeId">
-          <view class="name">{{ item.storeName }}</view>
-          <view class="address">
-            <view class="icon">
-              <image class="img" :src="localImageUrl('images/address_icon.svg')" />
-            </view>
 
-            <view class="area">
-              {{ item.storeAddress }}
-              <span class="distance" v-if="item.distance">距您{{ item.distance }}m</span>
-            </view>
-          </view>
+      <view class="store-info" v-for="item in 3" :key="item">
+        <view class="store-info-item title">
+          恒大名都店
+          <span class="store-info-item-more" @click="showPopop">共有3家门店 ></span>
+        </view>
+        <view class="store-info-item info">
+          襄阳市-襄州区 恒大商圈
+          <span class="distans">距您180m</span>
+        </view>
+        <view class="store-info-item info address">
+          <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
+          安徽省淮北市濉溪县恒大名都江汉篮球馆
         </view>
       </view>
     </view>
-
-    <view class="storeDetail">
-      <view v-for="item in organizationDetailInfo.publicityPictureUrls" :key="item" class="img">
-        <Limage :src="item" mode="widthFix" />
-      </view>
-    </view>
-  </div>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -45,16 +77,20 @@ import { ref } from 'vue'
 
 const organizationDetailInfo = ref<any>({}) // 商家详情
 const merchantId = ref<any>() // 商家id
-const isAllowContact = ref<boolean>(false) // 是否允许联系商家
-const storeList = ref<any>() // 门店列表
+const storeList = ref<any>([]) // 门店列表
+const popup = ref()
 
 /**
- * 拨打电话
+ * 更多门店弹窗
  */
-const callMerchant = () => {
-  uni.makePhoneCall({
-    phoneNumber: organizationDetailInfo.value.phoneNumber,
-  })
+const showPopop = () => {
+  popup.value.open()
+}
+/**
+ * 返回上一页
+ */
+const prevPage = () => {
+  uni.navigateBack()
 }
 
 /**
@@ -73,118 +109,190 @@ const init = async () => {
 }
 
 onLoad((options: any) => {
-  const { agencyId, allowContact } = options
-  isAllowContact.value = parseBoolean(allowContact)
-  merchantId.value = agencyId
-  init()
+  if (options.merchantId) {
+    merchantId.value = options.merchantId
+    init()
+  }
 })
 </script>
 
 <style scoped lang="scss">
-.banner {
+.custom-navigation-bar {
   width: 100%;
-  height: 562rpx;
-
-  .img {
-    width: 100%;
-    height: 100%;
-    display: block;
+  display: flex;
+  padding: 15 * 2rpx;
+  .left_icon_back {
+    width: 12 * 2rpx;
+    height: 24 * 2rpx;
+    color: rgba($color: #000, $alpha: 0.9);
   }
-}
-
-.store-box {
-  padding: 20rpx;
 
   .title {
-    height: 96rpx;
-    background-color: #fff;
-    border-radius: 16rpx 16rpx 0 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20rpx 0 30rpx;
-
-    .agencyName {
-      color: rgb(19, 17, 26);
-      font-weight: 500;
-      font-size: 28rpx;
-    }
-
-    .callBtn {
-      width: 196rpx;
-      height: 64rpx;
-      border-radius: 40rpx;
-      color: #fff;
-      background-color: rgb(64, 158, 255);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      .img {
-        width: 24rpx;
-        height: 24rpx;
-        display: block;
-        margin-right: 12rpx;
-      }
-    }
-  }
-
-  .agencyList {
-    background-color: #fff;
-    width: 100%;
-    max-height: 341rpx;
-    overflow-y: auto;
-    border-radius: 0 0 16rpx 16rpx;
-    padding: 10rpx 30rpx 30rpx 30rpx;
-
-    .agencyItem {
-      width: 100%;
-      margin-bottom: 20rpx;
-
-      .name {
-        font-size: 24rpx;
-        color: #4d4b53;
-        line-height: 36rpx;
-      }
-
-      .address {
-        display: flex;
-        line-height: 36rpx;
-
-        .icon {
-          width: 36rpx;
-          height: 36rpx;
-          flex-shrink: 0;
-
-          image {
-            width: 100%;
-            height: 100%;
-          }
-        }
-
-        .area {
-          font-size: 24rpx;
-          color: #4d4b53;
-
-          .distance {
-            margin-left: 48rpx;
-            font-size: 20rpx;
-            color: #999999;
-          }
-        }
-      }
-    }
+    // 12 * 2rpx + 17 * 2rpx;
+    margin-left: calc(50% - 50 * 2rpx);
+    font-size: 17 * 2rpx;
+    color: #000;
   }
 }
+.organization-content {
+  width: 100%;
+  padding: 20rpx;
+  height: 100vh;
 
-.storeDetail {
+  .bg {
+    width: 100%;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #8041e6 0%, #f8f7fa 24%, #f8f7fa 100%);
+    z-index: 0;
+  }
+}
+.content {
+  width: 100%;
+  position: relative;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
 
-  .img {
-    width: 100vw;
-    display: block;
+  .logo {
+    width: 120rpx;
+    height: 120rpx;
+    background: #eaeaea;
+    border: 1rpx solid #ffffff;
+    border-radius: 8rpx;
+    margin-bottom: 22rpx;
+    overflow: hidden;
+    image {
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .store-name {
+    font-weight: bold;
+    font-size: 32rpx;
+    color: #0d0919;
+  }
+
+  .store-info {
+    width: 710rpx;
+    height: 185rpx;
+    background: #ffffff;
+    border-radius: 16rpx 16rpx 16rpx 16rpx;
+    margin-top: 20rpx;
+    margin-bottom: 22rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20rpx;
+    .store-info-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      &.title {
+        font-weight: bold;
+        font-size: 32rpx;
+        color: #0d0919;
+      }
+      &.info {
+        font-size: 28rpx;
+        color: #333333;
+      }
+      &.address {
+        justify-content: flex-start;
+      }
+      .store-info-item-more {
+        font-size: 28rpx;
+        color: #999999;
+      }
+      .img {
+        width: 24rpx;
+        height: 24rpx;
+        margin-right: 10rpx;
+      }
+      .distans {
+        font-size: 28rpx;
+        color: #008eff;
+      }
+    }
+  }
+  .image-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+    .item {
+      width: 100%;
+    }
+  }
+}
+.popup-content {
+  width: 750rpx;
+  height: 1167rpx;
+  background: #f8f7fa;
+  border-radius: 32rpx 32rpx 0rpx 0rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  overflow-y: auto;
+  .title {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 32rpx;
+    color: #0d0919;
+    margin-bottom: 30rpx;
+    image {
+      width: 50rpx;
+      height: 50rpx;
+    }
+  }
+
+  .store-info {
+    width: 100%;
+    height: 185rpx;
+    background: #ffffff;
+    border-radius: 16rpx 16rpx 16rpx 16rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20rpx;
+    margin-bottom: 20rpx;
+    .store-info-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      &.title {
+        font-weight: bold;
+        font-size: 32rpx;
+        color: #0d0919;
+      }
+      &.info {
+        font-size: 28rpx;
+        color: #333333;
+      }
+      &.address {
+        justify-content: flex-start;
+      }
+      .store-info-item-more {
+        font-size: 28rpx;
+        color: #999999;
+      }
+      .img {
+        width: 24rpx;
+        height: 24rpx;
+        margin-right: 10rpx;
+      }
+      .distans {
+        font-size: 28rpx;
+        color: #008eff;
+      }
+    }
   }
 }
 </style>

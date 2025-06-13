@@ -188,74 +188,29 @@ const businessRecordIds = ref<any>([]) // 商圈id
 const industryCategoryIds = ref<any>([]) // 分类id
 const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE) // 加载状态
 const subTabPopupFlag = ref(false) //查看选中商家弹窗
-const merchantList = ref<MerchantItem[]>([]) // 商家列表
+const merchantList = ref<MerchantItem[]>([
+  {
+    agencyId: 1,
+    storeId: 1,
+    storeName: '测试商家',
+    storeAddress: '测试地址',
+    latitude: 32.035402,
+    longitude: 112.149175,
+    businessDistrictName: '测试商圈',
+    industryCategoryNames: ['测试分类'],
+    childMinAge: 1,
+    childMaxAge: 10,
+    singleCourseDuration: 60,
+    courseQuantity: 10,
+    existedDetails: true,
+  },
+]) // 商家列表
 const currentIndex = ref(0) // 当前显示的商家下标
 const informationPopup = ref() // 信息表单弹窗
 const mapScale = ref(13) // 地图缩放比例
 const selectMerchantList = ref<MerchantItem[]>([]) // 已选商家列表
 // 信息收集表单
-const formValue = ref([
-  {
-    label: '姓名',
-    type: 'text',
-    value: null,
-    id: '1',
-    required: true,
-  },
-  {
-    label: '手机号',
-    type: 'number',
-    value: null,
-    id: '2',
-    required: true,
-  },
-  {
-    label: '报名日期',
-    type: 'time',
-    value: null,
-    id: '3',
-    required: true,
-    placeholder: '请选择报名日期',
-  },
-  {
-    label: '您本次参加活动是为了?',
-    type: 'radio',
-    value: null,
-    id: '4',
-    required: true,
-    options: [
-      {
-        label: '孩子喜欢',
-        value: '186',
-      },
-      {
-        label: '有钱没地方花',
-        value: '187',
-      },
-    ],
-  },
-  {
-    label: '您希望孩子通过本次活动获得什么?',
-    type: 'checkbox',
-    value: [],
-    id: '5',
-    required: true,
-    options: [
-      {
-        label: '得到老婆',
-        value: '188',
-      },
-      {
-        label: '得到二胎',
-        value: '189',
-      },
-      {
-        label: '得到钱',
-        value: '190',
-      },
-    ],
-  },
-])
+const formValue = ref([])
 // 加载状态文本
 const loadMoreStateText = computed(() => {
   switch (loadMoreState.value) {
@@ -353,29 +308,28 @@ const loadMore = () => {
  * @param flag 是否刷新
  */
 const getMerchantList = async (flag: boolean = false) => {
-  if (flag) {
-    pageIndex.value = 1
-    finished.value = false
-    merchantList.value = []
-  }
-  uni.showLoading()
-  //获取商家列表
-  const params: any = {
-    // activityId: activityId.value,
-    activityId: '77604374315009',
-    pageIndex: pageIndex.value,
-    pageSize: pageSize.value,
-    businessRecordIds: businessRecordIds.value,
-    industryCategoryIds: industryCategoryIds.value,
-    districtIds: districtIds.value,
-    primaryIndustryCategoryId: primaryIndustryCategoryId.value,
-  }
-  if (finished.value) {
-    loadMoreState.value = LoadMoreState.NO_MORE_DATA
-    uni.hideLoading()
-    return
-  }
-  loadMoreState.value = LoadMoreState.LOADING_MORE
+  // if (flag) {
+  //   pageIndex.value = 1
+  //   finished.value = false
+  //   merchantList.value = []
+  // }
+  // uni.showLoading()
+  // //获取商家列表
+  // const params: any = {
+  //   activityId: activityId.value,
+  //   pageIndex: pageIndex.value,
+  //   pageSize: pageSize.value,
+  //   businessRecordIds: businessRecordIds.value,
+  //   industryCategoryIds: industryCategoryIds.value,
+  //   districtIds: districtIds.value,
+  //   primaryIndustryCategoryId: primaryIndustryCategoryId.value,
+  // }
+  // if (finished.value) {
+  //   loadMoreState.value = LoadMoreState.NO_MORE_DATA
+  //   uni.hideLoading()
+  //   return
+  // }
+  // loadMoreState.value = LoadMoreState.LOADING_MORE
   // const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
   // uni.hideLoading()
   // merchantList.value = merchantList.value.concat(...items)

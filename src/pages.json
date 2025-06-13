@@ -195,7 +195,8 @@
         {
           "path": "activityDetail/components/selectStore/organizationDetail",
           "style": {
-            "navigationBarTitleText": ""
+            "navigationBarTitleText": "",
+            "navigationStyle": "custom"
           }
         }
       ]
