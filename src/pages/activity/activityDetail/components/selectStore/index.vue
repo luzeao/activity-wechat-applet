@@ -3,7 +3,13 @@
     <view class="search-container">
       <view class="input">
         <view class="city">襄阳</view>
-        <input type="text" placeholder="搜索商家" class="search-input" />
+        <input
+          type="text"
+          v-model="keyword"
+          @input="getMerchantList(true)"
+          placeholder="搜索商家"
+          class="search-input"
+        />
         <view class="change-icon" v-if="contentType === 'list'" @click="changeType('map')">
           <image
             class="icon"
@@ -60,14 +66,14 @@
     </view>
 
     <view v-else class="map-container">
-      <map
+      <!-- <map
         name="storeListMap"
         :markers="markers"
         :longitude="center.longitude"
         :latitude="center.latitude"
         style="width: 100%; height: 100%"
         :scale="mapScale"
-      ></map>
+      ></map> -->
 
       <swiper
         class="swiper"
@@ -80,11 +86,11 @@
         <swiper-item v-for="(item, index) in merchantList" :key="index">
           <view class="map-info">
             <view class="map-info-item-title" @click="selectMerchant(item)">
-              <view class="map-info-item-title-text">{{ item.agencyName }}</view>
+              <view class="map-info-item-title-text">{{ item.merchantName }}</view>
               <image
                 :src="localImageUrl('merchant/checkbox-active.png')"
                 class="image"
-                v-if="isActive(item.agencyId, item.storeId)"
+                v-if="isActive(item.merchantId, item.storeId)"
               />
               <view v-else class="map-info-item-title-checkbox"></view>
             </view>
@@ -92,11 +98,13 @@
               <view class="map-info-item-content-title">
                 <view class="map-info-item-content-title-text">{{ item.storeName }}</view>
                 <view class="map-info-item-content-title-businessDistrictName">{{ item.businessDistrictName }}</view>
+                <view class="actions" @click.stop="merchantDetail(item)" v-if="item.existedDetails">
+                  简介
+                  <image class="icon" mode="widthFix" :src="localImageUrl('images/right.svg')" />
+                </view>
               </view>
               <view class="map-info-item-content-tags">
-                <view class="map-info-item-content-tag age" v-if="item.childMinAge">{{
-                  getAgeRange(item.childMinAge, item.childMaxAge)
-                }}</view>
+                <view class="map-info-item-content-tag age" v-if="item.ageRange">{{ item.ageRange }}</view>
                 <view class="map-info-item-content-tag" v-for="(tag, index) in item.industryCategoryNames" :key="index">
                   {{ tag }}
                 </view>
@@ -154,13 +162,15 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import EtalyaMerchantCard, { MerchantItem } from './components/merchantCard.vue'
+import EtalyaMerchantCard from './components/merchantCard.vue'
 import selectMerchantCardList from './components/selectMerchantCardList.vue'
 import { isNotEmpty, localImageUrl } from '@/utils/common'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { SelectorTypeEnums } from '@/types/enums.d'
 import { formatClassifications } from '@/utils/select'
 import Information from '../information/index.vue'
+import { ActivityMerchantRecordVo } from '@/https/activity/index.d'
+import { getActivityMerchantRecordAPI } from '@/https/activity'
 /**
  * 加载状态
  */
@@ -171,7 +181,6 @@ enum LoadMoreState {
 }
 const contentType = ref<'list' | 'map'>('list') // 内容类型
 const activityId = ref(0) //活动id
-const shareRecordId = ref(0) //分享id
 const courseNum = ref(3) //可选商家数量
 const activityCityId = ref(0) //活动城市id
 const pageIndex = ref(1) //页码
@@ -188,27 +197,12 @@ const businessRecordIds = ref<any>([]) // 商圈id
 const industryCategoryIds = ref<any>([]) // 分类id
 const loadMoreState = ref<LoadMoreState>(LoadMoreState.LOADING_MORE) // 加载状态
 const subTabPopupFlag = ref(false) //查看选中商家弹窗
-const merchantList = ref<MerchantItem[]>([
-  {
-    agencyId: 1,
-    storeId: 1,
-    storeName: '测试商家',
-    storeAddress: '测试地址',
-    latitude: 32.035402,
-    longitude: 112.149175,
-    businessDistrictName: '测试商圈',
-    industryCategoryNames: ['测试分类'],
-    childMinAge: 1,
-    childMaxAge: 10,
-    singleCourseDuration: 60,
-    courseQuantity: 10,
-    existedDetails: true,
-  },
-]) // 商家列表
+const merchantList = ref<ActivityMerchantRecordVo[]>([]) // 商家列表
 const currentIndex = ref(0) // 当前显示的商家下标
 const informationPopup = ref() // 信息表单弹窗
 const mapScale = ref(13) // 地图缩放比例
-const selectMerchantList = ref<MerchantItem[]>([]) // 已选商家列表
+const selectMerchantList = ref<ActivityMerchantRecordVo[]>([]) // 已选商家列表
+const keyword = ref('')
 // 信息收集表单
 const formValue = ref([])
 // 加载状态文本
@@ -228,23 +222,25 @@ const loadMoreStateText = computed(() => {
 // 地图中心点
 const center = computed(() => {
   return {
-    longitude: merchantList.value[currentIndex.value].longitude,
-    latitude: merchantList.value[currentIndex.value].latitude,
+    longitude: merchantList.value[currentIndex.value].storeAddressLng,
+    latitude: merchantList.value[currentIndex.value].storeAddressLat,
   }
 })
 
 // 是否选中
 const isActive = computed(
-  () => (agencyId: number, storeId: number) =>
-    selectMerchantList.value.some((item) => item.agencyId === agencyId && item.storeId === storeId),
+  () => (merchantId: string, storeId: string) =>
+    selectMerchantList.value.some(
+      (item: ActivityMerchantRecordVo) => item.merchantId === merchantId && item.storeId === storeId,
+    ),
 )
 // 地图标记点
 const markers = computed(() => {
-  return merchantList.value.map((item) => {
+  return merchantList.value.map((item: ActivityMerchantRecordVo) => {
     return {
       id: item.storeId,
-      latitude: item.latitude,
-      longitude: item.longitude,
+      latitude: item.storeAddressLat,
+      longitude: item.storeAddressLng,
       iconPath: '/static/map-location.png',
       width: 30,
       height: 30,
@@ -263,21 +259,6 @@ const markers = computed(() => {
     }
   })
 })
-
-/**
- * 获取年龄范围
- * @param childMinAge 最小年龄
- * @param childMaxAge 最大年龄
- */
-const getAgeRange = (childMinAge: number, childMaxAge: number) => {
-  let result = `${childMinAge}岁`
-  if (childMaxAge > 0) {
-    result += `至${childMaxAge}岁`
-  } else {
-    result += '以上'
-  }
-  return result
-}
 
 /**
  * 切换当前显示的商家
@@ -308,56 +289,57 @@ const loadMore = () => {
  * @param flag 是否刷新
  */
 const getMerchantList = async (flag: boolean = false) => {
-  // if (flag) {
-  //   pageIndex.value = 1
-  //   finished.value = false
-  //   merchantList.value = []
-  // }
-  // uni.showLoading()
-  // //获取商家列表
-  // const params: any = {
-  //   activityId: activityId.value,
-  //   pageIndex: pageIndex.value,
-  //   pageSize: pageSize.value,
-  //   businessRecordIds: businessRecordIds.value,
-  //   industryCategoryIds: industryCategoryIds.value,
-  //   districtIds: districtIds.value,
-  //   primaryIndustryCategoryId: primaryIndustryCategoryId.value,
-  // }
-  // if (finished.value) {
-  //   loadMoreState.value = LoadMoreState.NO_MORE_DATA
-  //   uni.hideLoading()
-  //   return
-  // }
-  // loadMoreState.value = LoadMoreState.LOADING_MORE
-  // const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
-  // uni.hideLoading()
-  // merchantList.value = merchantList.value.concat(...items)
-  // merchantList.value = merchantList.value.map((item) => {
-  //   return {
-  //     ...item,
-  //     latitude: Math.random() + 32,
-  //     longitude: Math.random() + 112,
-  //   }
-  // })
-  // currentIndex.value = 0
-  // finished.value = finish
-  // if (total <= 0) {
-  //   merchantList.value = []
-  // }
-  // if (finish) {
-  //   loadMoreState.value = LoadMoreState.NO_MORE_DATA
-  // }
+  if (flag) {
+    pageIndex.value = 1
+    finished.value = false
+    merchantList.value = []
+  }
+  uni.showLoading()
+  //获取商家列表
+  const params: any = {
+    activityId: activityId.value,
+    pageIndex: pageIndex.value,
+    pageSize: pageSize.value,
+    businessDistrictIds: businessRecordIds.value,
+    industryCategoryIds: industryCategoryIds.value,
+    districtIds: districtIds.value,
+    primaryIndustryCategoryId: primaryIndustryCategoryId.value,
+    keyword: keyword.value,
+  }
+  if (finished.value) {
+    loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    uni.hideLoading()
+    return
+  }
+  loadMoreState.value = LoadMoreState.LOADING_MORE
+  const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
+  uni.hideLoading()
+  merchantList.value = merchantList.value.concat(...items)
+  merchantList.value = merchantList.value.map((item: ActivityMerchantRecordVo) => {
+    return {
+      ...item,
+      latitude: Math.random() + 32,
+      longitude: Math.random() + 112,
+    }
+  })
+  currentIndex.value = 0
+  finished.value = finish
+  if (total <= 0) {
+    merchantList.value = []
+  }
+  if (finish) {
+    loadMoreState.value = LoadMoreState.NO_MORE_DATA
+  }
 }
 
 /**
  * 商家详情
  * @param item 商家信息
  */
-const merchantDetail = (item: MerchantItem) => {
+const merchantDetail = (item: ActivityMerchantRecordVo) => {
   if (item.existedDetails) {
     uni.navigateTo({
-      url: `/pages/activity/activityDetail/components/selectStore/organizationDetail?agencyId=${item.agencyId}`,
+      url: `/pages/activity/activityDetail/components/selectStore/organizationDetail?merchantId=${item.merchantId}`,
     })
   }
 }
@@ -366,14 +348,16 @@ const merchantDetail = (item: MerchantItem) => {
  * 选择商家
  * @param item 商家信息
  */
-const selectMerchant = (item: MerchantItem) => {
-  const existingIndex = selectMerchantList.value?.findIndex((selected) => {
-    return selected.agencyId === item.agencyId && selected.storeId === item.storeId
+const selectMerchant = (item: ActivityMerchantRecordVo) => {
+  const existingIndex = selectMerchantList.value?.findIndex((selected: ActivityMerchantRecordVo) => {
+    return selected.merchantId === item.merchantId && selected.storeId === item.storeId
   })
   if (existingIndex !== -1) {
     selectMerchantList.value.splice(existingIndex, 1)
   } else {
-    selectMerchantList.value = selectMerchantList.value.filter((selected) => selected.agencyId !== item.agencyId)
+    selectMerchantList.value = selectMerchantList.value.filter(
+      (selected: ActivityMerchantRecordVo) => selected.merchantId !== item.merchantId,
+    )
     if (selectMerchantList.value.length < courseNum.value) {
       selectMerchantList.value.push(item)
     }
@@ -530,7 +514,8 @@ const handleOpen = (v: any) => {
 
 onLoad((options: any) => {
   activityId.value = options.activityId
-  shareRecordId.value = options.shareRecordId
+  console.log(options)
+
   loadDropDownMenuRecord()
   getMerchantList(true)
 })
@@ -821,6 +806,17 @@ onLoad((options: any) => {
               align-items: center;
               gap: 8rpx;
 
+              .actions {
+                font-size: 24rpx;
+                color: #999999;
+                display: flex;
+                align-items: center;
+
+                .icon {
+                  width: 24rpx;
+                }
+              }
+
               .map-info-item-content-title-text {
                 font-weight: bold;
                 font-size: 30rpx;
@@ -833,6 +829,7 @@ onLoad((options: any) => {
                 font-weight: normal;
                 font-size: 24rpx;
                 color: #333333;
+                flex: 1;
               }
             }
             .map-info-item-content-tags {

@@ -1,16 +1,7 @@
 import { http, httpData } from '@/https'
 
 import { OperateResult, SetsResult, HttpResult, PaymentRequest, ExecuteResult, ExecuteState } from '@/https/index.d'
-import {
-  CustomerSelectedActivityMerchantRecordResponse,
-  CustomerTransactionOrderRecordResponse,
-  SearchCustomerTransactionOrderRecordRequest,
-  AuthorizationUrlVo,
-  UserStateVo,
-  SignInVo,
-  UpdateUserInfoRequest,
-  CustomerInfoVo,
-} from './index.d'
+import { AuthorizationUrlVo, UserStateVo, SignInVo, UpdateUserInfoRequest, CustomerInfoVo } from './index.d'
 
 /**
  * 生成授权OAuth2路径

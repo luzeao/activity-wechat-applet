@@ -1,5 +1,5 @@
 <template>
-  <view class="organization-content">
+  <view class="organization-content" v-if="isNotEmpty(organizationDetailInfo)">
     <view class="bg"></view>
     <navigationBar :background="'linear-gradient( 180deg, #8041E6 0%, #B592EF 100%);'">
       <template>
@@ -15,25 +15,32 @@
       </template>
     </navigationBar>
     <view class="content">
-      <view class="logo"></view>
-      <view class="store-name">江翰篮球训练营</view>
-      <view class="store-info">
+      <view class="logo">
+        <image
+          :src="organizationDetailInfo.merchantLogo"
+          mode="scaleToFill"
+          v-if="organizationDetailInfo.merchantLogo"
+        />
+        <view v-else class="name">{{ organizationDetailInfo.merchantName[0] }}</view>
+      </view>
+      <view class="store-name">{{ organizationDetailInfo.merchantName }}</view>
+      <view class="store-info" v-if="isNotEmpty(storeList)">
         <view class="store-info-item title">
-          恒大名都店
+          {{ storeList[0].storeName }}
           <span class="store-info-item-more" @click="showPopop">共有3家门店 ></span>
         </view>
         <view class="store-info-item info">
-          襄阳市-襄州区 恒大商圈
-          <span class="distans">距您180m</span>
+          {{ storeList[0].chinaRegionName }}
+          <span class="distans">{{ storeList[0].distance }}</span>
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-          安徽省淮北市濉溪县恒大名都江汉篮球馆
+          {{ storeList[0].storeAddress }}
         </view>
       </view>
       <view class="image-list">
         <image
-          v-for="item in 10"
+          v-for="item in organizationDetailInfo.publicityPictureUrls"
           :key="item"
           src="https://picsum.photos/200/200?random=2"
           mode="widthFix"
@@ -43,27 +50,27 @@
     </view>
   </view>
   <uni-popup ref="popup" type="bottom" :safe-area="false" @touchmove.stop.prevent>
-    <view class="popup-content">
+    <view class="popup-content" v-if="isNotEmpty(storeList)">
       <view class="title">
-        全部门店（3）
+        全部门店（{{ storeList.length }}）
         <image
           src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
           @click="popup.close()"
         />
       </view>
 
-      <view class="store-info" v-for="item in 3" :key="item">
+      <view class="store-info">
         <view class="store-info-item title">
-          恒大名都店
+          {{ storeList[0].storeName }}
           <span class="store-info-item-more" @click="showPopop">共有3家门店 ></span>
         </view>
         <view class="store-info-item info">
-          襄阳市-襄州区 恒大商圈
-          <span class="distans">距您180m</span>
+          {{ storeList[0].chinaRegionName }}
+          <span class="distans">{{ storeList[0].distance }}</span>
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-          安徽省淮北市濉溪县恒大名都江汉篮球馆
+          {{ storeList[0].storeAddress }}
         </view>
       </view>
     </view>
@@ -71,13 +78,18 @@
 </template>
 
 <script setup lang="ts">
+import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
 import { isNotEmpty, parseBoolean, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
+import { useLocationStore } from '@/stores/index'
+import { ActivityMerchantInfoVo, ActivityMerchantStoreRecordVo } from '@/https/activity/index.d'
 
-const organizationDetailInfo = ref<any>({}) // 商家详情
-const merchantId = ref<any>() // 商家id
-const storeList = ref<any>([]) // 门店列表
+const { userLocation } = useLocationStore()
+
+const organizationDetailInfo = ref<ActivityMerchantInfoVo>({} as ActivityMerchantInfoVo) // 商家详情
+const merchantId = ref<string>() // 商家id
+const storeList = ref<ActivityMerchantStoreRecordVo[]>([] as ActivityMerchantStoreRecordVo[]) // 门店列表
 const popup = ref()
 
 /**
@@ -97,15 +109,14 @@ const prevPage = () => {
  * 初始化
  */
 const init = async () => {
-  // const infoData = await getActivityMerchantInfoAPI(merchantId.value)
-  // organizationDetailInfo.value = infoData
-  // uni.setNavigationBarTitle({
-  //   title: organizationDetailInfo.value.agencyName,
-  // })
-  // const { items } = await getActivityMerchantStoreRecordAPI({
-  //   agencyId: merchantId.value,
-  // })
-  // storeList.value = items
+  const infoData = await getActivityMerchantInfoAPI(merchantId.value)
+  organizationDetailInfo.value = infoData
+  const { items } = await getActivityMerchantStoreRecordAPI({
+    merchantId: merchantId.value as unknown as string,
+    lat: userLocation.latitude as unknown as string,
+    lng: userLocation.longitude as unknown as string,
+  })
+  storeList.value = items
 }
 
 onLoad((options: any) => {
@@ -165,6 +176,14 @@ onLoad((options: any) => {
     border-radius: 8rpx;
     margin-bottom: 22rpx;
     overflow: hidden;
+    background-color: #8041e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .name {
+      font-size: 32rpx;
+      color: #fff;
+    }
     image {
       width: 100%;
       height: 100%;

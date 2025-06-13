@@ -17,7 +17,8 @@
         </view>
       </view>
       <view class="tags-list">
-        <view class="tags" v-for="(item, index) in storeList[1].tags" :key="index">
+        <view class="tags age">{{ storeList[0].ageRange }}</view>
+        <view class="tags" v-for="(item, index) in storeList[0].industryCategoryNames" :key="index">
           {{ item }}
         </view>
       </view>
@@ -72,7 +73,8 @@
               </view>
             </view>
             <view class="tags-list">
-              <view class="tags" v-for="(tag, index) in item.tags" :key="index">
+              <view class="tags age">{{ item.ageRange }}</view>
+              <view class="tags" v-for="(tag, index) in item.industryCategoryNames" :key="index">
                 {{ tag }}
               </view>
             </view>
@@ -315,6 +317,10 @@ onMounted(() => {
       color: #8041e6;
       line-height: 33rpx;
       border-radius: 4rpx;
+      &.age {
+        background: rgba(4, 138, 255, 0.1);
+        color: #048aff;
+      }
     }
   }
   .map {
@@ -442,6 +448,10 @@ onMounted(() => {
             color: #8041e6;
             line-height: 33rpx;
             border-radius: 4rpx;
+            &.age {
+              background: rgba(4, 138, 255, 0.1);
+              color: #048aff;
+            }
           }
         }
         .map {

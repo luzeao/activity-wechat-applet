@@ -1,4 +1,5 @@
 import { Paging, PaymentRequest } from '@/https/index.d'
+import { OrderStateEnums } from '@/types/enums.d'
 
 /**
  * 查询机构活动记录请求参数
@@ -303,6 +304,14 @@ export interface ActivityMerchantStoreRecordVo {
    * 门店客服二维码
    */
   storeServiceQRCode: string
+  /**
+   * 门店类目
+   */
+  industryCategoryNames: string[]
+  /**
+   * 年龄段
+   */
+  ageRange: string
 }
 
 /**
@@ -808,31 +817,31 @@ export interface ActivityCustomerLotteryResultVo {
   /**
    * 返回消息
    */
-  message?: string
+  message: string
   /**
    * 未中奖提示
    */
-  noWinningPrompt?: string
+  noWinningPrompt: string
   /**
    * 中奖奖品编号
    */
-  prizeId?: string
+  prizeId: string
   /**
    * 中奖奖品名称
    */
-  prizeName?: string
+  prizeName: string
   /**
    * 中奖奖品图片Url
    */
-  prizePictureUrl?: string
+  prizePictureUrl: string
   /**
    * 是否成功
    */
-  successful?: boolean
+  successful: boolean
   /**
    * 是否中奖
    */
-  winning?: boolean
+  winning: boolean
 }
 
 /**
@@ -842,55 +851,55 @@ export interface ActivityCustomerLotteryWinningRecordInfoVo {
   /**
    * 废弃时间
    */
-  abandonmentTime?: string
+  abandonmentTime: string
   /**
    * 活动标题
    */
-  activityTitle?: string
+  activityTitle: string
   /**
    * 是否废弃
    */
-  discard?: boolean
+  discard: boolean
   /**
    * 中奖奖品编号
    */
-  prizeId?: string
+  prizeId: string
   /**
    * 中奖奖品名称
    */
-  prizeName?: string
+  prizeName: string
   /**
    * 中奖奖品图片
    */
-  prizePictureUrl?: string
+  prizePictureUrl: string
   /**
    * 抽奖记录编号
    */
-  recordId?: string
+  recordId: string
   /**
    * 核销码
    */
-  verificationCode?: string
+  verificationCode: string
   /**
    * 核销时间
    */
-  verificationTime?: string
+  verificationTime: string
   /**
    * 是否核销
    */
-  verified?: boolean
+  verified: boolean
   /**
    * 核销者名称
    */
-  verifierName?: string
+  verifierName: string
   /**
    * 是否中奖
    */
-  winning?: boolean
+  winning: boolean
   /**
    * 中奖时间
    */
-  winningTime?: string
+  winningTime: string
 }
 
 /**
@@ -900,70 +909,70 @@ export interface ActivityCustomerLotteryRecordVo {
   /**
    * 废弃时间
    */
-  abandonmentTime?: string
+  abandonmentTime: string
   /**
    * 活动编号
    */
-  activityId?: string
+  activityId: string
   /**
    * 活动标题
    */
-  activityTitle?: string
+  activityTitle: string
   /**
    * 是否废弃
    */
-  discard?: boolean
+  discard: boolean
   /**
    * 中奖奖品编号
    */
-  prizeId?: string
+  prizeId: string
   /**
    * 中奖奖品名称
    */
-  prizeName?: string
+  prizeName: string
   /**
    * 中奖奖品图片
    */
-  prizePictureUrl?: string
+  prizePictureUrl: string
   /**
    * 抽奖记录编号
    */
-  recordId?: string
+  recordId: string
   /**
    * 核销时间
    */
-  verificationTime?: string
+  verificationTime: string
   /**
    * 是否核销
    */
-  verified?: boolean
+  verified: boolean
   /**
    * 核销者名称
    */
-  verifierName?: string
+  verifierName: string
   /**
    * 是否中奖
    */
-  winning?: boolean
+  winning: boolean
   /**
    * 中奖时间
    */
-  winningTime?: string
+  winningTime: string
 }
 
 export interface SearchActivityCustomerLotteryRecordRequest extends Paging {
   /**
    * 活动编号
    */
-  activityId?: string
+  activityId: string
   /**
    * 是否核销
    */
-  verified?: boolean
+  verified: boolean
   /**
    * 是否中奖
    */
-  winning?: boolean
+  winning: boolean
 }
 
 /**
@@ -973,28 +982,238 @@ export interface ActivityLotteryRuleRecordVo {
   /**
    * 规则编号
    */
-  ruleId?: string
+  ruleId: string
   /**
    * 规则名称
    */
-  ruleName?: string
+  ruleName: string
   /**
    * 排序号
    */
-  sort?: number
+  sort: number
 }
 
 export interface ActivityMerchantStoreRecordRequest {
   /**
    * 客户纬度
    */
-  lat?: string
+  lat: string
   /**
    * 客户经度
    */
-  lng?: string
+  lng: string
   /**
    * 商户编号
    */
   merchantId: string
+}
+/**
+ * 活动客户拼团记录
+ */
+export interface ActivityCustomerGroupRecordVo {
+  /**
+   * 活动编号
+   */
+  activityId: string
+  /**
+   * 活动标题
+   */
+  activityTitle: string
+  /**
+   * 团编号
+   */
+  groupId: string
+  /**
+   * 团成员记录
+   */
+  groupMembers: ActivityGroupMemberItem[]
+  /**
+   * 团名称
+   */
+  groupName: string
+  /**
+   * 团状态码
+   */
+  groupStateCode: number
+  /**
+   * 团状态说明
+   */
+  groupStateDesc: string
+  /**
+   * 订单金额
+   */
+  orderAmount: number
+  /**
+   * 是否是平台活动
+   */
+  platformed: boolean
+  /**
+   * 商品封面图
+   */
+  productCoverPicture: string
+  /**
+   * 商品编号
+   */
+  productId: string
+  /**
+   * 商品名称
+   */
+  productName: string
+  /**
+   * 商品价格
+   */
+  productPrice: number
+}
+
+/**
+ * 活动团成员记录
+ */
+export interface ActivityGroupMemberItem {
+  /**
+   * 成员客户头像
+   */
+  avatarUrl: string
+  /**
+   * 成员客户编号
+   */
+  customerId: string
+  /**
+   * 成员客户名称
+   */
+  customerName: string
+}
+
+/**
+ * 获取拼团记录入参
+ */
+export interface CustomerGroupRecordRequest {
+  /**
+   * 活动编号
+   */
+  activityId?: number
+  /**
+   * 拼团团状态-枚举值:<br/>1:待成团<br/>2:已成团<br/>3:已解散<br/>4:未成团
+   */
+  groupState: OrderStateEnums | null
+  /**
+   * 页码
+   */
+  pageIndex: number
+  /**
+   * 每页显示条数
+   */
+  pageSize: number
+}
+
+/**
+ * 获取活动商户记录入参
+ */
+export interface ActivityMerchantRecordRequest {
+  /**
+   * 活动编号
+   */
+  activityId: string
+  /**
+   * 商圈记录编号
+   */
+  businessDistrictIds: string[]
+  /**
+   * 行政区县
+   */
+  districtIds: string[]
+  /**
+   * 行业类目
+   */
+  industryCategoryIds: string[]
+  /**
+   * 搜索关键字
+   */
+  keyword: string
+  /**
+   * 页码
+   */
+  pageIndex: number
+  /**
+   * 每页显示条数
+   */
+  pageSize: number
+}
+/**
+ * 活动商户记录
+ */
+export interface ActivityMerchantRecordVo {
+  /**
+   * 年龄段
+   */
+  ageRange: string
+  /**
+   * 商圈名称
+   */
+  businessDistrictName: string
+  /**
+   * 课程数量
+   */
+  courseQuantity: number
+  /**
+   * 是否存在详情数据
+   */
+  existedDetails: boolean
+  /**
+   * 服务类目
+   */
+  industryCategoryNames: string[]
+  /**
+   * 商户编号
+   */
+  merchantId: string
+  /**
+   * 商户名称
+   */
+  merchantName: string
+  /**
+   * 单节课程时长
+   */
+  singleCourseDuration: number
+  /**
+   * 门店地址
+   */
+  storeAddress: string
+  /**
+   * 门店纬度
+   */
+  storeAddressLat: number
+  /**
+   * 门店经度
+   */
+  storeAddressLng: number
+  /**
+   * 门店编号
+   */
+  storeId: string
+  /**
+   * 门店名称
+   */
+  storeName: string
+}
+
+/**
+ * 活动商户详情
+ */
+export interface ActivityMerchantInfoVo {
+  /**
+   * 商户编号
+   */
+  merchantId: string
+  /**
+   * 商户Logo
+   */
+  merchantLogo: string
+  /**
+   * 商户名称
+   */
+  merchantName: string
+  /**
+   * 商户宣传图册
+   */
+  publicityPictureUrls: string[]
 }

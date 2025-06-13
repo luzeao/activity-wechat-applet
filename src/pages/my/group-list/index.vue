@@ -30,8 +30,8 @@
       <view v-else class="group-list">
         <view class="group-item" v-for="(item, index) in groupList" :key="index" @click="goDetail(item)">
           <view class="group-name-status">
-            <view class="group-name">开心超人的团开心超人的团开心超人的团开心超人的团开心超人的团</view>
-            <view class="group-status" :class="`status_${item?.state}`">已成团</view>
+            <view class="group-name">{{ item.groupName }}</view>
+            <view class="group-status" :class="`status_${item?.groupStateCode}`">{{ item.groupStateDesc }}</view>
           </view>
           <view class="good-info">
             <view class="good-image"></view>
@@ -40,43 +40,46 @@
                 <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
                   item.platformed ? '平台活动' : '商家活动'
                 }}</span>
-                活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
+                {{ item.activityTitle }}
               </view>
               <view class="good-name-price">
-                <view class="name">商品名称</view>
+                <view class="name">{{ item.productName }}</view>
                 <view class="num">x1</view>
-                <view class="price">￥99.99</view>
+                <view class="price">￥{{ item.productPrice }}</view>
               </view>
             </view>
           </view>
           <view class="group-info">
             <view class="avatar-list">
               <view
-                v-for="(info, i) in 3"
+                v-for="(info, i) in item.groupMembers"
                 class="avatar-item"
                 :key="i"
                 :style="{ transform: `translateX(${i * -22}rpx)` }"
-              ></view>
+              >
+                <image :src="info.avatarUrl" mode="widthFix" v-if="info.avatarUrl" />
+                <view v-else>{{ info.customerName.slice(0, 1) }}</view>
+              </view>
             </view>
-            <view class="price">实付:￥9.9</view>
+            <view class="price">实付:￥{{ item.orderAmount }}</view>
           </view>
           <view class="button-info">
             <button
               class="share other"
               open-type="share"
-              :data-recordid="item.recordId"
+              :data-recordid="item.groupId"
               :data-activityid="item.activityId"
-              v-if="true"
               hover-class="none"
               @click.stop
               @tap.stop
+              v-if="item.groupStateCode === GroupStateEnums.WaitingGroup"
             >
               <view class="icon">
                 <image class="img" :src="localImageUrl('images/share.svg')" mode="widthFix" />
               </view>
               <view class="text">立刻分享好友,一起成团</view>
             </button>
-            <view class="button" v-if="false" @click="goHome">
+            <view class="button" v-else @click="goHome">
               <image class="img" :src="localImageUrl('images/findMore.svg')" />
               查看更多活动
             </view>
@@ -92,12 +95,22 @@ import { ref, onMounted, reactive } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { localImageUrl } from '@/utils/common'
+import { getCustomerGroupRecordAPI } from '@/https/activity'
+import { GroupStateEnums } from '@/types/enums.d'
+import { ActivityCustomerGroupRecordVo } from '@/https/activity/index.d'
+
+const stateMap = {
+  0: null,
+  1: GroupStateEnums.WaitingGroup,
+  2: GroupStateEnums.Grouped,
+  3: GroupStateEnums.Dissolved,
+}
 // 当前标签
 const currentTab = ref(0)
 // 标签
 const tabs = ['全部', '待成团', '已成团', '未成团']
 // 拼团列表
-const groupList = ref<any[]>([1])
+const groupList = ref<ActivityCustomerGroupRecordVo[]>([1])
 // 是否正在刷新
 const isRefreshing = ref(false)
 // 是否正在加载
@@ -108,7 +121,7 @@ const hasMore = ref(true)
 const loading = ref(false)
 // 修改表单模型
 const formModel = reactive({
-  groupRecordState: '',
+  groupState: null,
   pageIndex: 1,
   pageSize: 10,
 })
@@ -140,11 +153,7 @@ const switchTab = (index: any) => {
   formModel.pageIndex = 1
   formModel.pageSize = 10
   currentTab.value = index
-  if (index === 0) {
-    formModel.groupRecordState = ''
-  } else {
-    formModel.groupRecordState = index
-  }
+  formModel.groupState = stateMap[currentTab.value]
   // 这里可以根据tab切换加载不同的数据
   loadGroupList()
 }
@@ -168,23 +177,23 @@ const loadMore = async () => {
 
 // 修改加载列表方法
 const loadGroupList = async (isLoadMore = false) => {
-  // try {
-  //   loading.value = true
-  //   const { items, finished } = await getCustomerGroupBuyingActivityRecordAPI(formModel)
-  //   if (!isLoadMore) {
-  //     groupList.value = items || []
-  //   } else {
-  //     groupList.value = groupList.value.concat(items || [])
-  //   }
-  //   hasMore.value = !finished
-  // } catch (error) {
-  //   uni.showToast({
-  //     title: '加载失败',
-  //     icon: 'none',
-  //   })
-  // } finally {
-  //   loading.value = false
-  // }
+  try {
+    loading.value = true
+    const { items, finished } = await getCustomerGroupRecordAPI(formModel)
+    if (!isLoadMore) {
+      groupList.value = items || []
+    } else {
+      groupList.value = groupList.value.concat(items || [])
+    }
+    hasMore.value = !finished
+  } catch (error) {
+    uni.showToast({
+      title: '加载失败',
+      icon: 'none',
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 const { generateGroupShareAppMessage } = useActivityShare()
@@ -286,7 +295,21 @@ onMounted(() => {
         .group-status {
           padding: 5rpx 15rpx;
           border-radius: 8rpx 8rpx 8rpx 8rpx;
-          background-color: red;
+          &.status_1 {
+            background: rgba($color: #8041e6, $alpha: 0.1);
+            color: #8041e6;
+          }
+          &.status_2 {
+            background: rgba(19, 177, 8, 0.1);
+            color: #13b108;
+          }
+          &.status_3 {
+            background-color: #008eff;
+          }
+          &.status_4 {
+            background: rgba(102, 102, 102, 0.1);
+            color: #666666;
+          }
         }
       }
       .good-info {

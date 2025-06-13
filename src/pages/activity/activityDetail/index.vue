@@ -56,7 +56,7 @@
     <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
     <!-- 活动详情图片区域 :已联调 -->
     <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
-    <!-- 门店信息区域 :已联调(无数据) -->
+    <!-- 门店信息区域 :已联调 -->
     <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
     <!-- 购买记录区域 :已联调 -->
     <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
@@ -167,6 +167,7 @@ const buyHandler = (params: any) => {
       navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
         productId: selectGoodsId.value,
         informationEnabled: activityModule.value.informationEnabled,
+        activityId: activityModule.value.activityId,
       })
       return
     }
@@ -189,6 +190,7 @@ const buyHandler = (params: any) => {
         type: params.type,
         groupId: params.groupId,
         informationEnabled: activityModule.value.informationEnabled,
+        activityId: activityModule.value.activityId,
       })
       return
     }
@@ -260,6 +262,7 @@ const confirmGoods = (res: any) => {
     // 如果有多选商家，跳转到多选商家页面
     navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
       productId: selectGoodsId.value,
+      activityId: activityModule.value.activityId,
     })
   } else if (activityModule.value.informationEnabled) {
     // 如果有信息收集弹窗，打开信息收集弹窗

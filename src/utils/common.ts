@@ -1,5 +1,3 @@
-import { ActivityTypeEnums } from '@/types/enums.d'
-
 /**
  * 获取文件后缀名称
  * @param fileName 文件名称
@@ -225,22 +223,7 @@ export const showToastEvent = (title: string, icon?: string = 'none') => {
  * @param activityTypeCode 活动类型Code
  * @param shareRecordId 分享记录编号
  */
-export const toActivityInfo = (activityId: number, activityTypeCode: number, shareRecordId?: number) => {
-  switch (activityTypeCode) {
-    case ActivityTypeEnums.GroupBuying:
-      navigateToPage('/pages/activity/group/index', { activityId, shareRecordId })
-      break
-    case ActivityTypeEnums.Registration:
-      navigateToPage('/pages/activity/enroll/index', { activityId, shareRecordId })
-      break
-    case ActivityTypeEnums.Raffle:
-      navigateToPage('/pages/activity/prize/index', { activityId, shareRecordId })
-      break
-    case ActivityTypeEnums.Vote:
-      navigateToPage('/pages/activity/vote/index', { activityId, shareRecordId })
-      break
-  }
-}
+export const toActivityInfo = (activityId: number, activityTypeCode: number, shareRecordId?: number) => {}
 
 /**
  * 节流函数

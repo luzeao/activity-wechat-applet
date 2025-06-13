@@ -27,6 +27,11 @@ import {
   SetInfoActivityBarrageRecordVo,
   ActivityLotteryRuleRecordVo,
   ActivityMerchantStoreRecordRequest,
+  ActivityCustomerGroupRecordVo,
+  CustomerGroupRecordRequest,
+  ActivityMerchantRecordRequest,
+  ActivityMerchantRecordVo,
+  ActivityMerchantInfoVo,
 } from './index.d'
 
 /**
@@ -341,6 +346,48 @@ export const getActivityCustomerLotteryChanceAPI = (activityId: string): { chanc
 export const getActivityLotteryRuleAPI = (activityId: string): SetsResult<ActivityLotteryRuleRecordVo> => {
   return httpData<SetsResult<ActivityLotteryRuleRecordVo>>({
     url: `/api/activity/lottery/rules/${activityId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取活动客户拼团记录
+ * @param data 请求入参
+ * @returns
+ */
+export const getCustomerGroupRecordAPI = (
+  data: CustomerGroupRecordRequest,
+): SetsResult<ActivityCustomerGroupRecordVo> => {
+  return httpData<SetsResult<ActivityCustomerGroupRecordVo>>({
+    url: `/api/activity/customer/group/records`,
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取活动商户记录
+ * @param data 请求入参
+ * @returns
+ */
+export const getActivityMerchantRecordAPI = (
+  data: ActivityMerchantRecordRequest,
+): SetsResult<ActivityMerchantRecordVo> => {
+  return httpData<SetsResult<ActivityMerchantRecordVo>>({
+    url: `/api/activity/merchant/records`,
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取活动商户详情
+ * @param merchantId 商户编号
+ * @returns
+ */
+export const getActivityMerchantInfoAPI = (merchantId: string): ActivityMerchantInfoVo => {
+  return httpData<ActivityMerchantInfoVo>({
+    url: `/api/activity/merchant/info/${merchantId}`,
     method: 'GET',
   })
 }

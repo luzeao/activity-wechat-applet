@@ -1,29 +1,4 @@
 /**
- * 订单支付状态枚举
- */
-export enum PayOrderStateEnums {
-  /**
-   * 待支付 下了预支付订单 未支付的订单
-   */
-  PendingPayment = 1,
-
-  /**
-   * 已超时 下了预支付订单 超时未支付的订单
-   */
-  TimeExpired = 2,
-
-  /**
-   * 已取消 取消订单支付
-   */
-  Canceled = 3,
-
-  /**
-   * 已支付 下了预支付订单 正常支付的订单
-   */
-  Paid = 4,
-}
-
-/**
  * 选择器数据类型枚举
  */
 export enum SelectorTypeEnums {
@@ -69,46 +44,6 @@ export enum ProjectFileDirectoryEnums {
    * 达人身份证
    */
   MpExpertIDCard = 103,
-}
-
-/**
- * 机构拼团活动开团团记录状态枚举
- */
-export enum AgencyGroupRecordStateEnums {
-  /**
-   * 待成团
-   */
-  UnformedGroup = 1,
-
-  /**
-   * 已成团
-   */
-  CompletedGroup = 2,
-
-  /**
-   * 未成团
-   */
-  NotGroup = 3,
-}
-
-/**
- * 机构课包类型枚举
- */
-export enum AgencyCoursePackageTypeEnums {
-  /**
-   * 课时卡
-   */
-  LessonCard = 1,
-
-  /**
-   * 期限卡
-   */
-  DeadlineCard = 2,
-
-  /**
-   * 储值卡
-   */
-  StoredCard = 3,
 }
 
 /**
@@ -161,55 +96,6 @@ export enum BillStateEnums {
   Extracted = 3,
 }
 
-/**
- * 活动类型枚举
- */
-export enum ActivityTypeEnums {
-  /**
-   * 拼团活动
-   */
-  GroupBuying = 1,
-
-  /**
-   * 报名活动
-   */
-  Registration = 2,
-
-  /**
-   * 抽奖活动
-   */
-  Raffle = 3,
-
-  /**
-   * 投票活动
-   */
-  Vote = 4,
-}
-
-/**
- * 活动状态枚举
- */
-export enum ActivityStateEnums {
-  /**
-   * 未发布
-   */
-  Unpublished = 1,
-
-  /**
-   * 待开始
-   */
-  Pending = 2,
-
-  /**
-   * 进行中
-   */
-  InProgress = 3,
-
-  /**
-   * 已结束
-   */
-  Ended = 4,
-}
 /**
  * 认证状态枚举
  */
@@ -295,4 +181,26 @@ export enum OrderStateEnums {
   AfterSale = 6,
   // 已退款
   Refunded = 7,
+}
+
+/**
+ * 拼团状态枚举
+ */
+export enum GroupStateEnums {
+  /**
+   * 待成团
+   */
+  WaitingGroup = 1,
+  /**
+   * 已成团
+   */
+  Grouped = 2,
+  /**
+   * 已解散
+   */
+  Dissolved = 3,
+  /**
+   * 未成团
+   */
+  NotGrouped = 4,
 }
