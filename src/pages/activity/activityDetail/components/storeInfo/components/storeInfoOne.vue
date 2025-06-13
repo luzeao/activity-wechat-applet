@@ -1,14 +1,15 @@
 <template>
   <view class="store-container">
-    <view class="top-container" v-if="activityModule.platformed">
-      <view class="top-container-title">共有3家门店，看看哪家离你更近</view>
+    <view class="top-container" v-if="storeList.length > 1">
+      <view class="top-container-title">共有{{ storeList.length }}家门店，看看哪家离你更近</view>
       <view class="view-all-store" @click="viewAllStore">查看全部门店 ></view>
     </view>
     <view class="bottom-container">
       <view class="store-info-item">
         <view class="store-info-name">
-          <image class="store-info-icon" :src="storeList[0].icon" />
-          <view class="store-info-name-text">{{ storeList[0].name }}</view>
+          <image class="store-info-icon" :src="storeList[0].merchantLogo" v-if="storeList[0].merchantLogo" />
+          <view class="store-info-icon" v-else>{{ storeList[0].merchantName[0] }}</view>
+          <view class="store-info-name-text">{{ storeList[0].merchantName }}</view>
         </view>
         <view class="store-info-phone" @click="contactStore(storeList[0])">
           联系门店
@@ -21,22 +22,23 @@
         </view>
       </view>
       <view class="store-info-item">
-        {{ storeList[0].storeName }}
+        {{ storeList[0].chinaRegionName }}
       </view>
       <view class="store-info-item">
         <view class="store-info-address">
           <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/location-icon.png" />
-          {{ storeList[0].address }}
+          {{ storeList[0].storeAddress }}
         </view>
         <view class="store-info-distance">
           {{ storeList[0].distance }}
         </view>
       </view>
       <map
+        v-if="isNotEmpty(storeList)"
         name="map"
         class="map"
-        :latitude="currentLocation.latitude"
-        :longitude="currentLocation.longitude"
+        :latitude="storeList[0].storeLat"
+        :longitude="storeList[0].storeLng"
         :markers="storeList[0].markers"
         :enable-zoom="false"
         :enable-scroll="false"
@@ -53,13 +55,14 @@
           @click="popup.close()"
         />
       </view>
-      <view class="popup-content">
+      <view class="popup-content" v-if="isNotEmpty(storeList)">
         <view class="store-contianer">
           <view class="store-item" v-for="(item, index) in storeList" :key="index">
             <view class="store-info-item">
               <view class="store-info-name">
-                <image class="store-info-icon" :src="item.icon" />
-                <view class="store-info-name-text">{{ item.name }}</view>
+                <image class="store-info-icon" :src="item.merchantLogo" v-if="item.merchantLogo" />
+                <view class="store-info-icon" v-else>{{ item.merchantName[0] }}</view>
+                <view class="store-info-name-text">{{ item.merchantName }}</view>
               </view>
               <view class="store-info-phone" @click="contactStore(item)">
                 联系门店
@@ -81,7 +84,7 @@
                 <image
                   src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/location-icon.png"
                 />
-                {{ item.address }}
+                {{ item.storeAddress }}
               </view>
               <view class="store-info-distance">
                 {{ item.distance }}
@@ -90,8 +93,8 @@
             <map
               name="map"
               class="map"
-              :latitude="item.latitude"
-              :longitude="item.longitude"
+              :latitude="item.storeLat"
+              :longitude="item.storeLng"
               :markers="item.markers"
               :enable-zoom="false"
               :enable-scroll="false"
@@ -105,8 +108,10 @@
 </template>
 
 <script setup lang="ts">
+import { ActivityMerchantStoreRecordVo } from '@/https/activity/index.d'
 import { getActivityMerchantStoreRecordAPI } from '@/https/activity'
 import { inject, onMounted, reactive, ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
 
 const props = defineProps<{
   activityModule: any
@@ -122,7 +127,7 @@ const currentLocation = reactive<any>({
 })
 
 // 门店列表
-const storeList = ref<any>()
+const storeList = ref<ActivityMerchantStoreRecordVo[]>([])
 
 /**
  * 查看全部门店
@@ -135,15 +140,19 @@ const viewAllStore = () => {
  * 获取活动商户门店记录
  */
 const getActivityMerchantStoreRecord = async () => {
-  const { items } = await getActivityMerchantStoreRecordAPI(props.activityModule.activityId)
+  const { items } = await getActivityMerchantStoreRecordAPI({
+    merchantId: props.activityModule.merchantId,
+    lat: currentLocation.latitude,
+    lng: currentLocation.longitude,
+  })
   storeList.value = items.map((item: any) => {
     return {
       ...item,
       markers: [
         {
           id: item.storeId,
-          latitude: item.latitude,
-          longitude: item.longitude,
+          latitude: item.storeLat,
+          longitude: item.storeLng,
           iconPath: '/static/map-location.png',
           width: 30,
           height: 30,
@@ -240,7 +249,14 @@ onMounted(() => {
         width: 40rpx;
         height: 40rpx;
         flex-shrink: 0;
+        background-color: #8041e6;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8rpx;
       }
+
       .store-info-name-text {
         font-weight: bold;
         font-size: 30rpx;
@@ -271,9 +287,13 @@ onMounted(() => {
       font-weight: 400;
       font-size: 24rpx;
       color: #999999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: keep-all;
       image {
         width: 24rpx;
         height: 24rpx;
+        flex-shrink: 0;
       }
     }
     .store-info-distance {
@@ -357,6 +377,12 @@ onMounted(() => {
               width: 40rpx;
               height: 40rpx;
               flex-shrink: 0;
+              background-color: #8041e6;
+              color: #fff;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 8rpx;
             }
             .store-info-name-text {
               font-weight: bold;
@@ -388,9 +414,13 @@ onMounted(() => {
             font-weight: 400;
             font-size: 24rpx;
             color: #999999;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-break: keep-all;
             image {
               width: 24rpx;
               height: 24rpx;
+              flex-shrink: 0;
             }
           }
           .store-info-distance {

@@ -983,3 +983,18 @@ export interface ActivityLotteryRuleRecordVo {
    */
   sort?: number
 }
+
+export interface ActivityMerchantStoreRecordRequest {
+  /**
+   * 客户纬度
+   */
+  lat?: string
+  /**
+   * 客户经度
+   */
+  lng?: string
+  /**
+   * 商户编号
+   */
+  merchantId: string
+}

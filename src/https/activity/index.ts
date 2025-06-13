@@ -26,6 +26,7 @@ import {
   SearchAgencyActivityRecordRequest,
   SetInfoActivityBarrageRecordVo,
   ActivityLotteryRuleRecordVo,
+  ActivityMerchantStoreRecordRequest,
 } from './index.d'
 
 /**
@@ -108,10 +109,13 @@ export const getActivityNavigationBarInfoAPI = (activityId: string): ActivityNav
  * @param activityId 活动编号
  * @returns
  */
-export const getActivityMerchantStoreRecordAPI = (activityId: string): SetsResult<ActivityMerchantStoreRecordVo> => {
+export const getActivityMerchantStoreRecordAPI = (
+  data: ActivityMerchantStoreRecordRequest,
+): SetsResult<ActivityMerchantStoreRecordVo> => {
   return httpData<SetsResult<ActivityMerchantStoreRecordVo>>({
-    url: `/api/activity/merchant/stores/${activityId}`,
+    url: `/api/activity/merchant/stores`,
     method: 'GET',
+    data,
   })
 }
 
