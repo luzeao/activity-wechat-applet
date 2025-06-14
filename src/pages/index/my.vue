@@ -202,6 +202,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'pendingPaymentQuantity',
     showNum: false,
+    tab: '全部',
   },
   {
     name: '待服务',
@@ -210,7 +211,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'pendingVerifyQuantity',
     showNum: false,
-    tab: 2,
+    tab: 1,
   },
   {
     name: '抽奖记录',
@@ -227,7 +228,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'refundingQuantity',
     showNum: false,
-    tab: 6,
+    tab: 5,
   },
 ])
 

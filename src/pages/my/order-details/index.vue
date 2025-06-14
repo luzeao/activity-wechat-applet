@@ -8,17 +8,26 @@
     </template>
   </navigationBar>
   <view class="voting-details">
-    <view class="tab-container">
-      <view
-        v-for="(tab, index) in tabs"
-        :key="index"
-        :class="['tab-item', currentTab === index ? 'active' : '']"
-        @tap="switchTab(index)"
+    <view class="tab-content">
+      <view :class="['tab-item', currentTab == '全部' ? 'active' : '']" @tap="switchTab('全部')">全部</view>
+      <scroll-view
+        scroll-x
+        style="width: calc(100vw - 160rpx); background-color: #fff"
+        :scroll-into-view="scrollViewId"
       >
-        {{ tab }}
-      </view>
+        <view class="tab-container">
+          <view
+            v-for="(tab, index) in tabs"
+            :key="index"
+            :class="['tab-item', currentTab === index ? 'active' : '']"
+            @tap="switchTab(index)"
+            :id="`tab-${index}`"
+          >
+            {{ tab }}
+          </view>
+        </view>
+      </scroll-view>
     </view>
-
     <scroll-view
       scroll-y
       class="order-list"
@@ -98,9 +107,10 @@ import { closeOrderAPI, deleteOrderAPI, getOrderPrePayInfoAPI, getOrderRecordAPI
 import { ActivityCustomerOrderRecordVo } from '@/https/order/index.d'
 
 // 状态定义
-const currentTab = ref(0)
+const currentTab = ref('全部')
 // tabs
-const tabs = ['全部', '待支付', '已支付', '已核销', '已超时', '已取消', '售后']
+const tabs = ['待支付', '已支付', '已核销', '已超时', '已取消', '售后']
+const scrollViewId = ref('')
 // 订单列表
 const orderList = ref<ActivityCustomerOrderRecordVo[]>([])
 // 是否刷新
@@ -255,6 +265,13 @@ const loadMore = async () => {
  */
 const switchTab = (index: any) => {
   formModel.pageIndex = 1
+  if (index == '全部') {
+    currentTab.value = index
+    formModel.orderState = null
+    loadGroupList()
+    return
+  }
+
   currentTab.value = index
   const orderState = STATE_MAP[index]
   if (orderState == null) {
@@ -303,7 +320,14 @@ const getCountdownTime = (expireTime: string) => {
 onLoad((options) => {
   console.log(options)
 
-  currentTab.value = Number(options?.currentTab) || 0
+  if (options.currentTab != '全部') {
+    currentTab.value = Number(options?.currentTab) || 0
+    scrollViewId.value = `tab-${currentTab.value}`
+  } else {
+    currentTab.value = '全部'
+    formModel.orderState = null
+  }
+  loadGroupList()
 })
 
 watch(currentTab, (newVal) => {
@@ -334,22 +358,22 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 .voting-details {
   background: #f5f5f5;
-  overflow: auto;
+  overflow: hidden;
 }
-.tab-container {
+.tab-content {
   display: flex;
-  height: 88rpx;
-  background: #fff;
-  padding: 20rpx 0;
-  overflow-x: auto;
-
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fff;
+  padding: 0 30rpx;
   .tab-item {
-    flex: 1;
     text-align: center;
     font-size: 28rpx;
     color: #333;
     position: relative;
     flex-shrink: 0;
+    width: 160rpx;
+    line-height: 45rpx;
 
     &.active {
       color: #8b6ef9;
@@ -360,8 +384,39 @@ onUnmounted(() => {
         bottom: -20rpx;
         left: 50%;
         transform: translateX(-50%);
-        width: 40rpx;
-        height: 4rpx;
+        width: 60rpx;
+        height: 8rpx;
+        background: #8b6ef9;
+      }
+    }
+  }
+}
+.tab-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  height: 88rpx;
+  padding: 20rpx 0;
+  .tab-item {
+    text-align: center;
+    font-size: 28rpx;
+    color: #333;
+    position: relative;
+    flex-shrink: 0;
+    width: 160rpx;
+    line-height: 45rpx;
+
+    &.active {
+      color: #8b6ef9;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -20rpx;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60rpx;
+        height: 8rpx;
         background: #8b6ef9;
       }
     }
