@@ -6,7 +6,7 @@
         <image :src="localImageUrl('images/select.svg')" mode="widthFix" class="selectIcon"></image>
       </view>
       <view class="index-search flex items-center">
-        <image :src="localImageUrl('images/search.svg')" mode="aspectFill" class="searchIcon"></image>
+        <image :src="localImageUrl('images/search.svg')" class="searchIcon"></image>
         <view class="index-search-input">
           <input
             type="text"
@@ -117,6 +117,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useCustomLocation } from '@/core/hooks/common'
 import { getSelectorOptionsAPI } from '@/https/component'
 import { localImageUrl } from '@/utils/common'
+import { SelectorTypeEnums } from '@/types/enums.d'
 const { setCityInfo, getLocation } = useLocationStore()
 const positionFail = ref<any>(null)
 type positionState = 0 | 1 | 2 | 3 // 定位状态
@@ -192,13 +193,13 @@ const init = async () => {
 
 const getCitys = async () => {
   const { items: citysData } = await getSelectorOptionsAPI({
-    selectorType: 2,
+    selectorType: SelectorTypeEnums.ProvinceCity,
   })
   citys.value = citysData
 }
 const getPopularCitys = async () => {
   const { items: hotCityData } = await getSelectorOptionsAPI({
-    selectorType: 1,
+    selectorType: SelectorTypeEnums.PopularCity,
   })
   hotCity.value = hotCityData
 }

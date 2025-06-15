@@ -1,5 +1,13 @@
 <template>
-  <swiper indicator-dots autoplay circular class="swiper" :style="{ height: getHeight }" @change="change">
+  <swiper
+    indicator-dots
+    autoplay
+    circular
+    class="swiper"
+    :style="{ height: getHeight }"
+    @change="change"
+    v-if="isNotEmpty(headerImage)"
+  >
     <swiper-item v-for="(item, index) in headerImage" :key="item.id">
       <image
         :src="item.bannerFileUrl"
@@ -22,6 +30,7 @@
 
 <script lang="ts" setup>
 import { getActivityBannerRecordAPI } from '@/https/activity'
+import { isNotEmpty } from '@/utils/common'
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -69,6 +78,8 @@ const getHeight = computed(() => {
 
     if (headerImage.value[currentIndex]?.type === 'image') {
       const height = imgheights.value.find((item) => item.index === currentIndex)?.height
+      console.log(height, 123)
+
       if (height) {
         return height
       }
@@ -76,6 +87,16 @@ const getHeight = computed(() => {
   }
   return '400rpx'
 })
+
+watch(
+  () => getHeight,
+  (newVal) => {
+    if (newVal) {
+      console.log(newVal)
+    }
+  },
+  { immediate: true, deep: true },
+)
 
 const getHeaderImage = async () => {
   const { items } = await getActivityBannerRecordAPI(props.activityId)

@@ -1,6 +1,6 @@
 <template>
   <headerModuleOne
-    v-if="activityModule.navigationBarModuleId === '1925841664116625410'"
+    v-if="activityModule.navigationBarModuleId === '1934093430058749953'"
     :activityId="activityId"
   ></headerModuleOne>
 </template>

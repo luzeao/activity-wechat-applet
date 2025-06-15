@@ -23,7 +23,6 @@ defineProps({
 <style lang="scss" scoped>
 .activity-title {
   width: 710rpx;
-  height: 160rpx;
   background-color: #fff;
   border-radius: 16rpx 16rpx 16rpx 16rpx;
   display: flex;
@@ -33,5 +32,7 @@ defineProps({
   font-size: 40rpx;
   color: #8041e6;
   margin-bottom: 40rpx;
+  padding: 20rpx;
+  text-align: center;
 }
 </style>

@@ -156,6 +156,8 @@ watch(
   (newVal) => {
     if (newVal) {
       titleModule.value = { ...newVal }
+      console.log(titleModule.value)
+
       startCountDown() // 当活动模块数据更新时，重新启动倒计时
     }
   },

@@ -195,7 +195,6 @@ const getRecordItems = async (flag = false) => {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     keyword: keyword.value,
-    // TODO:后期打开
     // cityId: currentCityId.value,
   })
   uni.hideLoading()

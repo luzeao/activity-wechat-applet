@@ -553,6 +553,10 @@ export interface ActivityBasicInfoVo {
    */
   merchantStoreEnabled: boolean
   /**
+   * 是否启用商户门店
+   */
+  merchantStoreModuleId: string
+  /**
    * 是否启用导航栏
    */
   navigationBarEnabled: boolean

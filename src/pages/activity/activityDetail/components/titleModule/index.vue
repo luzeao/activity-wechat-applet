@@ -1,5 +1,5 @@
 <template>
-  <TitleModuleOne v-if="activityModule.titleBarModuleId === '1925869795980447745'" :activityModule="activityModule" />
+  <TitleModuleOne v-if="activityModule.titleBarModuleId === '1934099094202060801'" :activityModule="activityModule" />
 </template>
 
 <script lang="ts" setup>

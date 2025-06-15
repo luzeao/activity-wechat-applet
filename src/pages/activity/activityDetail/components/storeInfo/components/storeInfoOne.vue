@@ -35,7 +35,7 @@
         </view>
       </view>
       <map
-        v-if="isNotEmpty(storeList)"
+        v-if="isNotEmpty(storeList) && showMap"
         name="map"
         class="map"
         :latitude="storeList[0].storeLat"
@@ -101,6 +101,7 @@
               :enable-zoom="false"
               :enable-scroll="false"
               :scale="14"
+              v-if="showMap"
             ></map>
           </view>
         </view>
@@ -117,6 +118,7 @@ import { isNotEmpty } from '@/utils/common'
 
 const props = defineProps<{
   activityModule: any
+  showMap: boolean
 }>()
 const contactStore: any = inject('contactStore')
 // 联系商家弹窗
