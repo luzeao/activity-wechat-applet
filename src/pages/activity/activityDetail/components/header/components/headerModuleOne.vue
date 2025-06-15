@@ -60,20 +60,20 @@ watch(
   },
 )
 
-onShareAppMessage(() => {
-  return {
-    title: '分享',
-    path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
-    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  }
-})
-onShareTimeline(() => {
-  return {
-    title: '分享',
-    path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
-    imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-  }
-})
+// onShareAppMessage(() => {
+//   return {
+//     title: '分享',
+//     path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
+//     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+//   }
+// })
+// onShareTimeline(() => {
+//   return {
+//     title: '分享',
+//     path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
+//     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
+//   }
+// })
 </script>
 
 <style lang="scss">

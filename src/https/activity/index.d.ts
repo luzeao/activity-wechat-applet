@@ -1221,3 +1221,45 @@ export interface ActivityMerchantInfoVo {
    */
   publicityPictureUrls: string[]
 }
+
+/**
+ * 活动拼团分享信息
+ */
+export interface ActivityGroupShareInfoVo {
+  /**
+   * 活动编号
+   */
+  activityId?: string
+  /**
+   * 活动价格
+   */
+  activityPrice?: number
+  /**
+   * 分享者头像
+   */
+  avatarUrl?: string
+  /**
+   * 分享者昵称
+   */
+  customerName?: string
+  /**
+   * 分享团编号
+   */
+  groupRecordId?: string
+  /**
+   * 原始价格
+   */
+  originalPrice?: number
+  /**
+   * 是否显示原始价格
+   */
+  originPriceVisible?: boolean
+  /**
+   * 分享图片
+   */
+  shareCoverPictureUrl?: string
+  /**
+   * 分享标题
+   */
+  shareTitle?: string
+}

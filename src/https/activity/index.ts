@@ -221,6 +221,21 @@ export const getActivityShareInfoAPI = (activityId: string): ActivityShareInfoVo
 }
 
 /**
+ * 获取拼团活动分享信息
+ * @param activityId 活动编号
+ * @returns
+ */
+export const getActivityShareGroupInfoAPI = (data: {
+  shareActivityId: string
+  groupId: string
+}): ActivityGroupShareInfoVo => {
+  return httpData<ActivityGroupShareInfoVo>({
+    url: `/api/activity/group/share/${data.shareActivityId}/${data.groupId}`,
+    method: 'GET',
+  })
+}
+
+/**
  * 获取活动海报
  * @param activityId 活动编号
  * @returns
