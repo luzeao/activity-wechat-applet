@@ -134,6 +134,10 @@ const formValue = ref<ActivityInformationFormRecordVo[]>([])
 const goodsList = ref<ActivityProductRecordVo[]>([])
 // 联系商家信息
 const storeInfo = ref<any>()
+// 分享信息
+const shareData = ref<{ title: string; imageUrl: string; query: string }>(
+  {} as { title: string; imageUrl: string; query: string },
+)
 
 // 手机号脱敏
 const mobile = (val: string) => {
@@ -316,6 +320,9 @@ const getBaseConfig = async () => {
   try {
     const res = await getActivityBasicInfoAPI(activityModule.value.activityId)
     activityModule.value = res
+    const result = await generateShareTimeLine(activityModule.value.activityId)
+    shareData.value = result
+    console.log(shareData.value)
   } catch (err) {
     uni.switchTab({
       url: '/pages/index/index',
@@ -356,11 +363,12 @@ onShareTimeline(() => {
   // TODO：获取活动分享朋友圈异步
   // const { title, query, imageUrl } = await generateShareTimeLine(activityModule.value.activityId)
   // console.log(title, query, imageUrl)
+  console.log(shareData.value)
 
   return {
-    title: activityModule.value.activityTitle,
-    query: '123',
-    // imageUrl: ,
+    title: shareData.value.title,
+    query: shareData.value.query,
+    imageUrl: shareData.value.imageUrl,
   }
 })
 

@@ -39,7 +39,7 @@ export const useActivityShare = () => {
       })
     }
     const { shareActivityId, shareTitle, shareCoverPictureUrl } = await getActivityShareInfoAPI(activityId)
-    const query = objectToQueryString({ shareActivityId })
+    const query = objectToQueryString({ activityId: shareActivityId })
     return {
       title: shareTitle,
       query,
