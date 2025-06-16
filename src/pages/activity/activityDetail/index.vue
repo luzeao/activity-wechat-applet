@@ -31,37 +31,37 @@
       <span>商家</span>
     </view>
     <!-- 弹幕区域 :已联调-->
-    <!-- <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" /> -->
+    <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" />
     <!-- 头图区域 :已联调-->
-    <!-- <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" /> -->
+    <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" />
     <!-- 活动标题模块 :已联调-->
-    <!-- <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" /> -->
+    <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" />
     <!-- 倒计时区域 :已联调 -->
-    <!-- <CountDown
+    <CountDown
       v-if="
         (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
         !activityModule.titleBarEnabled
       "
       :activityModule="activityModule"
-    /> -->
+    />
     <!-- 活动标题区域 :已联调 -->
-    <!-- <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" /> -->
+    <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" />
     <!-- 围观区域  :已联调 -->
-    <!-- <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" /> -->
+    <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" />
     <!-- 满团榜区域 :已联调-->
-    <!-- <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" /> -->
+    <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" />
     <!-- 商品区域 :已联调 -->
-    <!-- <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" /> -->
+    <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" />
     <!-- 抽奖区域 :已联调 -->
-    <!-- <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" /> -->
+    <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
     <!-- 活动详情图片区域 :已联调 -->
-    <!-- <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" /> -->
+    <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
     <!-- 门店信息区域 :已联调 -->
-    <!-- <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" /> -->
+    <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
     <!-- 购买记录区域 :已联调 -->
-    <!-- <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" /> -->
+    <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
     <!-- 页面主按钮 -->
-    <!-- <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" /> -->
+    <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" />
   </view>
   <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
@@ -322,7 +322,6 @@ const getBaseConfig = async () => {
     activityModule.value = res
     const result = await generateShareTimeLine(activityModule.value.activityId)
     shareData.value = result
-    console.log(shareData.value)
   } catch (err) {
     uni.switchTab({
       url: '/pages/index/index',
@@ -360,10 +359,7 @@ onShareAppMessage(async () => {
  * 分享到朋友圈
  */
 onShareTimeline(() => {
-  // TODO：获取活动分享朋友圈异步
-  // const { title, query, imageUrl } = await generateShareTimeLine(activityModule.value.activityId)
-  // console.log(title, query, imageUrl)
-  console.log(shareData.value)
+  // TODO：这里的数据是进入页面之后拿的，不知道有什么办法优化（因为不支持异步）
 
   return {
     title: shareData.value.title,
