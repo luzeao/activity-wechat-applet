@@ -1,8 +1,9 @@
 <template>
   <headerModuleOne
-    v-if="activityModule.navigationBarModuleId === '1934093430058749953'"
+    v-if="navigationBarModuleId.some((item) => activityModule.navigationBarModuleId == item)"
     :activityId="activityId"
-  ></headerModuleOne>
+  >
+  </headerModuleOne>
 </template>
 
 <script lang="ts" setup>
@@ -15,6 +16,17 @@ const props = defineProps({
     required: true,
   },
 })
+
+const navigationBarModuleId = [
+  '1934420353737658370',
+  '1934536926561406978',
+  '1934537322742779906',
+  '1934537609624784898',
+  '1934538044423114754',
+  '1934850164360581121',
+  '1934850778884837377',
+  '1934856092317224961',
+]
 
 const activityId = ref('')
 

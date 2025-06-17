@@ -30,6 +30,7 @@ import { getActivityNavigationBarInfoAPI } from '@/https/activity'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { ref, watch } from 'vue'
 import { isNotEmpty } from '@/utils/common'
+import { useActivityShare } from '@/core/hooks/useActivityShare'
 
 const props = defineProps({
   activityId: {
@@ -60,20 +61,18 @@ watch(
   },
 )
 
-// onShareAppMessage(() => {
-//   return {
-//     title: '分享',
-//     path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
-//     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-//   }
-// })
-// onShareTimeline(() => {
-//   return {
-//     title: '分享',
-//     path: '/pages/activity/activityDetail/index?activityId=' + props.activityId,
-//     imageUrl: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-//   }
-// })
+/**
+ * 分享好友
+ */
+onShareAppMessage(async () => {
+  const { title, path, imageUrl } = await useActivityShare().generateShareAppMessage(props.activityId)
+
+  return {
+    title,
+    path,
+    imageUrl,
+  }
+})
 </script>
 
 <style lang="scss">
