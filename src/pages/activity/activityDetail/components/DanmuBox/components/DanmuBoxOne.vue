@@ -15,7 +15,7 @@
         <view class="danmu-avatar" v-if="item.avatarUrl">
           <Limage :src="item.avatarUrl" mode="aspectFill" type="user" />
         </view>
-        <text>{{ item.customerName }} &emsp;{{ item.purchased ? '已购买' : '未购买' }}</text>
+        <text class="danmu-text">{{ item.customerName }} &emsp;{{ item.purchased ? '已购买' : '未购买' }}</text>
       </view>
     </view>
   </view>
@@ -223,6 +223,9 @@ onUnmounted(() => {
   padding: 8rpx 16rpx;
   border-radius: 30rpx;
   color: #fff;
+  .danmu-text {
+    font-size: 28rpx;
+  }
 }
 
 .danmu-avatar {
