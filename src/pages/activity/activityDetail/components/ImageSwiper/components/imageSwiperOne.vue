@@ -72,13 +72,12 @@ const getHeight = computed(() => {
   if (headerImage.value && headerImage.value.length > 0) {
     const currentIndex = swiperCurrent.value
 
-    if (headerImage.value[currentIndex]?.type === 'video') {
+    if (headerImage.value[currentIndex]?.bannerTypeCode === 2) {
       return '400rpx'
     }
 
-    if (headerImage.value[currentIndex]?.type === 'image') {
+    if (headerImage.value[currentIndex]?.bannerTypeCode === 1) {
       const height = imgheights.value.find((item) => item.index === currentIndex)?.height
-      console.log(height, 123)
 
       if (height) {
         return height
