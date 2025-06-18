@@ -1,9 +1,7 @@
 <template>
   <view class="prize-content">
-    <image
-      src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-bg.png"
-      class="back"
-    />
+    <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-bg.png"
+      class="back" />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box" v-if="isNotEmpty(prizeData.ruleList)">
       <TextSwiper :list="prizeData.ruleList" jc="center">
@@ -18,13 +16,10 @@
         <view class="golden-eggs-item-box" @click="clickHanllder">
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-box.png"
-            class="box"
-          />
+            class="box" />
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-hammer.png"
-            class="hammer"
-            v-if="current[index] == item && !clickFlag"
-          />
+            class="hammer" v-if="current[index] == item && !clickFlag" />
         </view>
       </view>
     </view>
@@ -33,14 +28,11 @@
       <view class="prize-winning-record-icon">
         <image src="@/assets/activity/icons/icon-speaker.png"></image>
       </view>
-      <PrizeWinningRecord
-        style="height: 100%"
-        :winningRecord="prizeData.winningList"
-        v-if="isNotEmpty(prizeData.winningList)"
-      />
+      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList"
+        v-if="isNotEmpty(prizeData.winningList)" />
     </view>
     <!-- 奖品区域 -->
-    <view class="prize-list-box" v-if="isNotEmpty(prizeData.prizeList)">
+    <view class="prize-list-box">
       <PrizeList :prizeRecord="prizeData.prizeList" />
     </view>
   </view>
@@ -109,6 +101,7 @@ onUnmounted(() => {
     left: 0;
     z-index: 0;
   }
+
   .prize-rule-swiper-box {
     width: 100%;
     height: 55rpx;
@@ -116,12 +109,14 @@ onUnmounted(() => {
     top: 340rpx;
     left: 0;
     z-index: 1;
+
     .prize-text {
       font-size: 38rpx;
       color: rgba(255, 240, 186, 1);
       font-weight: bolder;
     }
   }
+
   .prize-content-box {
     width: 690rpx;
     height: 540rpx;
@@ -134,21 +129,27 @@ onUnmounted(() => {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+
     .type1 {
       margin: 70rpx 10rpx 20rpx 20rpx;
     }
+
     .type2 {
       margin: 0 10rpx 20rpx 0;
     }
+
     .type3 {
       margin: 70rpx 20rpx 20rpx 0;
     }
+
     .type4 {
       margin: 0 10rpx 0 20rpx;
     }
+
     .type5 {
       margin: -30rpx 10rpx 0 0;
     }
+
     .type6 {
       margin: 0 20rpx 0 0;
     }
@@ -157,10 +158,12 @@ onUnmounted(() => {
       width: 210rpx;
       height: 230rpx;
       position: relative;
+
       .box {
         width: 100%;
         height: 100%;
       }
+
       .hammer {
         width: 106rpx;
         height: 115rpx;
@@ -186,6 +189,7 @@ onUnmounted(() => {
     justify-content: flex-start;
     padding: 0 54rpx;
     border-radius: 16rpx;
+
     &::after {
       content: '';
       width: 10rpx;
@@ -197,6 +201,7 @@ onUnmounted(() => {
       transform: translateY(-50%);
       right: 20rpx;
     }
+
     &::before {
       content: '';
       width: 10rpx;
@@ -208,17 +213,20 @@ onUnmounted(() => {
       transform: translateY(-50%);
       left: 20rpx;
     }
+
     .prize-winning-record-icon {
       width: 40rpx;
       height: 40rpx;
       margin-right: 20rpx;
       flex-shrink: 0;
+
       image {
         width: 100%;
         height: 100%;
       }
     }
   }
+
   .prize-list-box {
     width: 690rpx;
     position: absolute;
@@ -229,15 +237,18 @@ onUnmounted(() => {
     z-index: 1;
   }
 }
+
 @keyframes move {
   0% {
     transform: rotate(-45deg);
     transform-origin: 90% 90%;
   }
+
   50% {
     transform: rotate(0deg);
     transform-origin: 90% 90%;
   }
+
   100% {
     transform: rotate(-45deg);
     transform-origin: 90% 90%;

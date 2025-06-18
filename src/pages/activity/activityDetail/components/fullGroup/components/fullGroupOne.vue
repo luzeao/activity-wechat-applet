@@ -1,5 +1,5 @@
 <template>
-  <view class="full-group">
+  <view class="full-group" v-if="fullGroup.length > 0">
     <view class="full-group-title">
       <span>这些人已购买，快快参与吧~</span>
       <span class="full-group-title-more" @click="handleFullGroup">查看全部 ></span>
@@ -176,6 +176,7 @@ watch(
           border-radius: 50%;
           overflow: hidden;
           flex-shrink: 0;
+
           view {
             width: 100%;
             height: 100%;
@@ -279,6 +280,7 @@ watch(
           height: 64rpx;
           border-radius: 50%;
           overflow: hidden;
+
           view {
             width: 100%;
             height: 100%;
