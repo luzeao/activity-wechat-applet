@@ -13,7 +13,7 @@
       </template>
     </navigationBar>
     <!-- 自定义音频模块 -->
-    <CostomVideo v-if="!activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
+    <CostomVideo v-if="activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
     <!-- 生成海报 -->
     <view class="poster-container fixed-item" @click="handlePoster">
       <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/poster-icon.png" />
@@ -138,7 +138,7 @@ const mobile = (val: string) => {
 
 /**
  * 购买回调
- * @param params type: buy:点击最下面的购买；original:点击原价购买；group:点击拼团购买；sign:点击商品立即报名
+ * @param params type: buy:点击最下面的购买；original:点击原价购买；
  */
 const buyHandler = (params: any) => {
   console.log(params)
