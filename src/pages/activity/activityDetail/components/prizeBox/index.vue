@@ -12,7 +12,7 @@
     @handlerPrize="handlerPrize"
   />
   <GoldenEggs
-    v-if="activityModule.lotteryModuleId === '1925853738901278722'"
+    v-if="activityModule.lotteryModuleId === '1934421690349096961'"
     v-model:clickFlag="clickFlag"
     :prizeData="prizeData"
     @handlerPrize="handlerPrize"
@@ -159,17 +159,6 @@ const handlerPrize = (flag = true) => {
   if (flag) {
     uni.showLoading({ title: '抽奖中...', mask: true })
   }
-
-  // 模拟调接口
-  // setTimeout(() => {
-  //   clickFlag.value = false
-  //   uni.hideLoading()
-  //   uni.showModal({
-  //     title: '',
-  //     content: '中奖啦！！！！！！！',
-  //     showCancel: false,
-  //   })
-  // }, 500)
   activityCustomerLotteryInvolved()
 }
 

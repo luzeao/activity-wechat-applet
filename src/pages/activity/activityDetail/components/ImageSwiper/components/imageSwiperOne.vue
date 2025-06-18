@@ -87,16 +87,6 @@ const getHeight = computed(() => {
   return '400rpx'
 })
 
-watch(
-  () => getHeight,
-  (newVal) => {
-    if (newVal) {
-      console.log(newVal)
-    }
-  },
-  { immediate: true, deep: true },
-)
-
 const getHeaderImage = async () => {
   const { items } = await getActivityBannerRecordAPI(props.activityId)
   headerImage.value = items
