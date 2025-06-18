@@ -6,12 +6,8 @@
       </template>
       <template v-else>
         <view class="custom-navigation-bar">
-          <image
-            class="left_icon_back"
-            mode="widthFix"
-            :src="localImageUrl('images/back-icon-black.png')"
-            @click="prevPage"
-          ></image>
+          <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back-icon-black.png')"
+            @click="prevPage"></image>
           <view class="title"> 活动详情 </view>
         </view>
       </template>
@@ -37,13 +33,10 @@
     <!-- 活动标题模块 :已联调-->
     <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" />
     <!-- 倒计时区域 :已联调 -->
-    <CountDown
-      v-if="
-        (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
-        !activityModule.titleBarEnabled
-      "
-      :activityModule="activityModule"
-    />
+    <CountDown v-if="
+      (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
+      !activityModule.titleBarEnabled
+    " :activityModule="activityModule" />
     <!-- 活动标题区域 :已联调 -->
     <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" />
     <!-- 围观区域  :已联调 -->
@@ -77,11 +70,9 @@
         手机号：{{ mobile(storeInfo.storeServiceMobile) }}
         <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
       </view>
-      <image
-        @click="concatPopup.close()"
+      <image @click="concatPopup.close()"
         src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
-        class="close-icon"
-      />
+        class="close-icon" />
     </view>
   </uni-popup>
 </template>
@@ -105,13 +96,14 @@ import PurchaseRecord from './components/purchaseRecord/index.vue' // 购买记�
 import ActivityButton from './components/activityButton/index.vue' // 底部按钮模块
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getActivityBasicInfoAPI, getActivityInformationFormAPI } from '@/https/activity'
 import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
 import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
 import { isNotEmpty, localImageUrl, navigateToPage } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
+import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
 
 const { generateShareAppMessage, generateShareTimeLine, generateActivityPoster } = useActivityShare()
 
@@ -387,6 +379,11 @@ onLoad(async (options: any) => {
 onUnmounted(() => {
   uni.removeStorageSync('storeInfo')
   uni.removeStorageSync('goodsList')
+  timeRangeBuryingPoint(activityModule.value.activityBrowseId)
+})
+
+onHide(() => {
+  timeRangeBuryingPoint(activityModule.value.activityBrowseId)
 })
 </script>
 
@@ -401,10 +398,12 @@ onUnmounted(() => {
   align-items: center;
   padding-bottom: 166rpx;
 }
+
 .custom-navigation-bar {
   width: 100%;
   display: flex;
   padding: 15 * 2rpx;
+
   .left_icon_back {
     width: 12 * 2rpx;
     height: 24 * 2rpx;
@@ -448,6 +447,7 @@ onUnmounted(() => {
     top: calc(443rpx + 88rpx);
   }
 }
+
 .concatStore {
   width: 640rpx;
   height: 780rpx;
@@ -459,26 +459,31 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   .store-service-qr-code {
     width: 560rpx;
     height: 560rpx;
   }
+
   .store-service-title {
     font-weight: normal;
     font-size: 32rpx;
     color: #8041e6;
   }
+
   .store-service-phone {
     display: flex;
     align-items: center;
     font-weight: normal;
     font-size: 32rpx;
     color: #0d0919;
+
     image {
       width: 30rpx;
       height: 30rpx;
     }
   }
+
   .close-icon {
     position: absolute;
     left: 50%;

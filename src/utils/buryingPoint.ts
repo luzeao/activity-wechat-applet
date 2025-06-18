@@ -1,7 +1,7 @@
-import { exitActivityViewAPI } from '@/https/activity'
+import { exitActivityBrowseAPI } from '@/https/activity'
 import { isEmpty } from './common'
 
-export function timeRangeBuryingPoint(viewRecordId: number) {
+export function timeRangeBuryingPoint(viewRecordId: string) {
   if (isEmpty(viewRecordId)) return
-  exitActivityViewAPI(viewRecordId)
+  exitActivityBrowseAPI(viewRecordId)
 }
