@@ -500,8 +500,11 @@ onUnmounted(() => {
       .good-image {
         width: 200rpx;
         height: 150rpx;
-        background: #eaeaea;
         margin-right: 20rpx;
+        image {
+          width: 100%;
+          height: 100%;
+        }
       }
       .good-title {
         flex: 1;

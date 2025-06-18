@@ -12,16 +12,26 @@
         {{ orderData?.activityTitle }}
       </view>
       <view class="goods-info">
-        <view class="good-image"></view>
-        <view class="good-title">商品名称商品名称商品名称商品名称</view>
+        <view class="good-image">
+          <image :src="orderData.productCoverPicture" mode="scaleToFill" />
+        </view>
+        <view class="good-title">{{ orderData.productName }}</view>
         <view class="good-num-price">
-          <view class="good-price">￥99.99</view>
+          <view class="good-price">￥{{ orderData.orderAmount }}</view>
           <view class="good-num">x1</view>
         </view>
       </view>
-      <view><span style="color: #999">核销时间: </span>2025-05-12 14:20:20</view>
-      <view><span style="color: #999">核销人: </span>管理员</view>
-      <view class="expire-time">剩余支付时间：{{ getCountdownTime('2025-06-12 10:58:00') }}</view>
+      <view
+        ><span style="color: #999" v-if="orderData.orderStateCode === OrderStateEnums.Verified">核销时间: </span
+        >{{ orderData.verificationTime }}</view
+      >
+      <view
+        ><span style="color: #999" v-if="orderData.orderStateCode === OrderStateEnums.Verified">核销人: </span
+        >{{ orderData.verifierName }}</view
+      >
+      <view class="expire-time" v-if="orderData.orderStateCode === OrderStateEnums.WaitingPayment"
+        >剩余支付时间：{{ getCountdownTime(orderData.paymentExpireTime) }}</view
+      >
       <view class="button-info">
         <view class="delete-order" @click="deleteOrder">删除</view>
         <view class="right-button">
@@ -290,8 +300,11 @@ onUnmounted(() => {
     .good-image {
       width: 200rpx;
       height: 150rpx;
-      background: #eaeaea;
       margin-right: 20rpx;
+      image {
+        width: 100%;
+        height: 100%;
+      }
     }
     .good-title {
       flex: 1;

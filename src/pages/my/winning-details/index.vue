@@ -35,12 +35,14 @@
             <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
               item.platformed ? '平台活动' : '商家活动'
             }}</span>
-            活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
+            {{ item.activityTitle }}
           </view>
           <view class="prize-content">
-            <view class="prize-image"></view>
+            <view class="prize-image">
+              <image :src="item.prizePictureUrl" mode="scaleToFill" />
+            </view>
             <view class="prize-name-num">
-              <view class="prize-name">8节羽毛球课程</view>
+              <view class="prize-name">{{ item.prizeName }}</view>
               <view class="prize-num">x1</view>
             </view>
             <view class="prize-btn" @click="goWrite(item)"> 去核销 > </view>
@@ -58,7 +60,7 @@ import { getActivityCustomerLotteryRecordAPI } from '@/https/activity'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '中奖记录', '待核销', '已核销']
-const list = ref([1])
+const list = ref([])
 
 const isRefreshing = ref(false)
 const isLoading = ref(false)
@@ -275,7 +277,6 @@ onMounted(() => {
         height: 150rpx;
         border-radius: 8rpx 8rpx 8rpx 8rpx;
         overflow: hidden;
-        background-color: red;
         margin-right: 20rpx;
         image {
           width: 100%;
