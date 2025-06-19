@@ -28,10 +28,6 @@
           v-if="item.productDetailPictureEnabled"
           :style="{ backgroundColor: toRgba(color, 0.1) }"
         >
-          <image
-            src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/pic-icon.png"
-            class="detail-img"
-          ></image>
           查看详情
         </view>
         <view
@@ -355,16 +351,12 @@ watch(
         gap: 10rpx;
         font-weight: 400;
         font-size: 28rpx;
-        color: #8041e6;
+        color: v-bind(color);
         height: 64rpx;
         border-radius: 32rpx 32rpx 32rpx 32rpx;
         padding: 0 32rpx;
         flex-shrink: 0;
         flex: 1;
-        .detail-img {
-          width: 36rpx;
-          height: 36rpx;
-        }
       }
     }
 
