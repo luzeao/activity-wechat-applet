@@ -4,7 +4,7 @@
       <view class="prize-list-title-text"> 奖品区 ({{ prizeRecord.length }})</view>
       <view class="prize-list-title-button" @click="showprizeRecord"> 我的奖品 </view>
     </view>
-    <view class="prize-list-swiper" v-if="prizeRecord.length > 0">
+    <view class="prize-list-swiper">
       <swiper :indicator-dots="false" autoplay circular :display-multiple-items="4" :interval="2000" :duration="500">
         <swiper-item v-for="prize in prizeRecord" :key="prize.prizeName">
           <view class="prize-list-swiper-item-box">

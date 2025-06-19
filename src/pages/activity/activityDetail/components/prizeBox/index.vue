@@ -18,7 +18,7 @@
     @handlerPrize="handlerPrize"
   />
   <PlayGame
-    v-if="activityModule.lotteryModuleId === '1'"
+    v-if="activityModule.lotteryModuleId === '1935258882273284098'"
     v-model:clickFlag="clickFlag"
     :prizeData="prizeData"
     @handlerPrize="handlerPrize"
@@ -37,7 +37,10 @@
   />
   <uni-popup ref="winningPopup" type="dialog">
     <view class="winning-popup-container">
-      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/my-winning/winning-popup-bg.png" class="winning-popup-bg" />
+      <image
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/my-winning/winning-popup-bg.png"
+        class="winning-popup-bg"
+      />
       <image
         src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
         class="winning-popup-close-icon"

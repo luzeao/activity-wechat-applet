@@ -50,7 +50,7 @@
     <!-- 商品区域 :已联调 -->
     <!-- <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" /> -->
     <!-- 抽奖区域 :已联调 -->
-    <!-- <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" /> -->
+    <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
     <!-- 活动详情图片区域 :已联调 -->
     <!-- <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" /> -->
     <!-- 门店信息区域 :已联调 -->
