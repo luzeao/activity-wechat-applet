@@ -2,6 +2,7 @@
   <StoreInfoOne
     :activityModule="activityModule"
     :showMap="activityModule.merchantStoreModuleId === 'storeInfoModuleOne'"
+    :color="activityModule.backgroundColor"
   />
 </template>
 

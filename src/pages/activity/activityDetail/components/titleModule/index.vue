@@ -1,13 +1,17 @@
 <template>
-  <TitleModuleOne
+  <titleModuleCount
     v-if="titleBarModuleId.some((item) => item == activityModule.titleBarModuleId)"
     :activityModule="activityModule"
   />
+  <titleModuleNoCount v-if="false" :activityModule="activityModule" />
+  <titleModuleNoTitle v-if="false" :activityModule="activityModule" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
-import TitleModuleOne from './components/titleModuleOne.vue'
+import titleModuleCount from './components/titleModuleCount.vue'
+import titleModuleNoCount from './components/titleModuleNoCount.vue'
+import titleModuleNoTitle from './components/titleModuleNoTitle.vue'
 
 const titleBarModuleId = [
   '1934426839314436098',

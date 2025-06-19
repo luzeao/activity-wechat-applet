@@ -4,11 +4,13 @@
     :activityId="activityId"
   >
   </headerModuleOne>
+  <headerModuleDumn v-if="false" :activityId="activityId"> </headerModuleDumn>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import headerModuleOne from './components/headerModuleOne.vue'
+import headerModuleDumn from './components/headerModuleDumn.vue'
 
 const props = defineProps({
   activityModule: {

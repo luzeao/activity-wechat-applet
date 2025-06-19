@@ -22,7 +22,12 @@
         class="goods-button-group"
         v-if="item.productDetailPictureEnabled || item.separatePurchaseEnabled || item.generalGroupEnabled"
       >
-        <view class="detail" @click="showDetail(item.productId)" v-if="item.productDetailPictureEnabled">
+        <view
+          class="detail"
+          @click="showDetail(item.productId)"
+          v-if="item.productDetailPictureEnabled"
+          :style="{ backgroundColor: toRgba(color, 0.1) }"
+        >
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/pic-icon.png"
             class="detail-img"
@@ -81,10 +86,12 @@
 <script setup lang="ts">
 import { ActivityProductRecordVo } from '@/https/activity/index.d'
 import { getActivityGoodsDetailRecordAPI, getActivityGoodsRecordAPI } from '@/https/activity'
-import { isNotEmpty } from '@/utils/common'
+import { isNotEmpty, toRgba } from '@/utils/common'
 import { ref, inject, watch } from 'vue'
+
 const props = defineProps<{
   activityId: string
+  color: string
 }>()
 
 // 弹窗ref
@@ -248,8 +255,8 @@ watch(
             gap: 10rpx;
             .stairs-info-item-left {
               height: 40rpx;
-              background-color: #8041e6;
-              color: #fff;
+              background: rgba(255, 88, 88, 0.1);
+              color: #ff5858;
               font-size: 20rpx;
               padding: 5rpx 10rpx;
               border-radius: 5rpx;
@@ -258,7 +265,7 @@ watch(
             .button {
               width: 150rpx;
               height: 64rpx;
-              background: #8041e6;
+              background: v-bind(color);
               border-radius: 32rpx 32rpx 32rpx 32rpx;
               color: #fff;
               font-weight: 400;
@@ -333,7 +340,7 @@ watch(
       .goods-button {
         height: 64rpx;
         border-radius: 32rpx;
-        background-color: #8041e6;
+        background-color: v-bind(color);
         color: #fff;
         font-size: 28rpx;
         display: flex;
@@ -350,7 +357,6 @@ watch(
         font-size: 28rpx;
         color: #8041e6;
         height: 64rpx;
-        background: #f2ebfd;
         border-radius: 32rpx 32rpx 32rpx 32rpx;
         padding: 0 32rpx;
         flex-shrink: 0;

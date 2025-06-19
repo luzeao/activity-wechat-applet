@@ -1,5 +1,5 @@
 <template>
-  <ActivityWatchingOne :activityId="activityModule.activityId" />
+  <ActivityWatchingOne :activityId="activityModule.activityId" :color="activityModule.backgroundColor" />
 </template>
 
 <script setup lang="ts">

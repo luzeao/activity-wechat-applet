@@ -18,7 +18,12 @@
       </view>
       <view class="tags-list">
         <view class="tags age">{{ storeList[0].ageRange }}</view>
-        <view class="tags" v-for="(item, index) in storeList[0].industryCategoryNames" :key="index">
+        <view
+          class="tags"
+          v-for="(item, index) in storeList[0].industryCategoryNames"
+          :key="index"
+          :style="{ backgroundColor: toRgba(color, 0.1) }"
+        >
           {{ item }}
         </view>
       </view>
@@ -74,7 +79,12 @@
             </view>
             <view class="tags-list">
               <view class="tags age">{{ item.ageRange }}</view>
-              <view class="tags" v-for="(tag, index) in item.industryCategoryNames" :key="index">
+              <view
+                class="tags"
+                v-for="(tag, index) in item.industryCategoryNames"
+                :key="index"
+                :style="{ backgroundColor: toRgba(color, 0.1) }"
+              >
                 {{ tag }}
               </view>
             </view>
@@ -114,11 +124,12 @@
 import { ActivityMerchantStoreRecordVo } from '@/https/activity/index.d'
 import { getActivityMerchantStoreRecordAPI } from '@/https/activity'
 import { inject, onMounted, reactive, ref, watch } from 'vue'
-import { isNotEmpty } from '@/utils/common'
+import { isNotEmpty, toRgba } from '@/utils/common'
 
 const props = defineProps<{
   activityModule: any
   showMap: boolean
+  color: string
 }>()
 const contactStore: any = inject('contactStore')
 // 联系商家弹窗
@@ -277,7 +288,7 @@ onMounted(() => {
       display: flex;
       align-items: center;
       font-size: 24rpx;
-      color: #048aff;
+      color: v-bind(color);
       gap: 12rpx;
       image {
         width: 30rpx;
@@ -313,10 +324,10 @@ onMounted(() => {
     .tags {
       height: 34rpx;
       padding: 0 16rpx;
-      background-color: #f2ebfd;
+
       font-weight: 400;
       font-size: 24rpx;
-      color: #8041e6;
+      color: v-bind(color);
       line-height: 33rpx;
       border-radius: 4rpx;
       &.age {
@@ -444,10 +455,9 @@ onMounted(() => {
           .tags {
             height: 34rpx;
             padding: 0 16rpx;
-            background-color: #f2ebfd;
             font-weight: 400;
             font-size: 24rpx;
-            color: #8041e6;
+            color: v-bind(color);
             line-height: 33rpx;
             border-radius: 4rpx;
             &.age {

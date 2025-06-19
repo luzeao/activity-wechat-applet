@@ -11,6 +11,18 @@ export const getFileSuffix = (fileName: string) => {
   return null
 }
 
+/**
+ * 16进制转rgba
+ * @param hex 颜色值
+ * @param alpha 透明度
+ * @returns
+ */
+export const toRgba = (hex: string, alpha: number) => {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
 // 支付
 export const payment = (
   data: any,

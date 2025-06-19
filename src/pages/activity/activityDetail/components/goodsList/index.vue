@@ -2,6 +2,7 @@
   <GroupGoodsList
     v-if="productModuleId.some((item) => item == activityModule.productModuleId)"
     :activityId="activityModule.activityId"
+    :color="activityModule.backgroundColor"
   />
 </template>
 

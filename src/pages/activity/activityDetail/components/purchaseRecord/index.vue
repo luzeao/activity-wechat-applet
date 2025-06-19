@@ -1,5 +1,5 @@
 <template>
-  <PurchaseRecordOne :activityId="activityModule.activityId" />
+  <PurchaseRecordOne :activityId="activityModule.activityId" :color="activityModule.backgroundColor" />
 </template>
 
 <script setup lang="ts">

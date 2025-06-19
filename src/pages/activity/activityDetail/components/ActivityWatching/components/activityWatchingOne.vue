@@ -81,6 +81,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  color: {
+    type: String,
+    required: true,
+  },
 })
 
 // 围观区域数据
@@ -194,7 +198,7 @@ watch(
     .stat-value {
       font-weight: bold;
       font-size: 40rpx;
-      color: #8041e6;
+      color: v-bind(color);
     }
 
     .stat-label {

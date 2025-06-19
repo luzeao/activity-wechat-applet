@@ -6,8 +6,12 @@
       </template>
       <template v-else>
         <view class="custom-navigation-bar">
-          <image class="left_icon_back" mode="widthFix" :src="localImageUrl('images/back-icon-black.png')"
-            @click="prevPage"></image>
+          <image
+            class="left_icon_back"
+            mode="widthFix"
+            :src="localImageUrl('images/back-icon-black.png')"
+            @click="prevPage"
+          ></image>
           <view class="title"> 活动详情 </view>
         </view>
       </template>
@@ -27,34 +31,34 @@
       <span>商家</span>
     </view>
     <!-- 弹幕区域 :已联调-->
-    <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" />
+    <!-- <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" /> -->
     <!-- 头图区域 :已联调-->
-    <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" />
+    <!-- <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" /> -->
     <!-- 活动标题模块 :已联调-->
-    <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" />
+    <!-- <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" /> -->
     <!-- 倒计时区域 :已联调 -->
-    <CountDown v-if="
+    <!-- <CountDown v-if="
       (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
       !activityModule.titleBarEnabled
-    " :activityModule="activityModule" />
+    " :activityModule="activityModule" /> -->
     <!-- 活动标题区域 :已联调 -->
-    <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" />
+    <!-- <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" /> -->
     <!-- 围观区域  :已联调 -->
-    <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" />
+    <!-- <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" /> -->
     <!-- 满团榜区域 :已联调-->
-    <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" />
+    <!-- <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" /> -->
     <!-- 商品区域 :已联调 -->
-    <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" />
+    <!-- <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" /> -->
     <!-- 抽奖区域 :已联调 -->
-    <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
+    <!-- <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" /> -->
     <!-- 活动详情图片区域 :已联调 -->
-    <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
+    <!-- <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" /> -->
     <!-- 门店信息区域 :已联调 -->
-    <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
+    <!-- <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" /> -->
     <!-- 购买记录区域 :已联调 -->
-    <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
+    <!-- <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" /> -->
     <!-- 页面主按钮 -->
-    <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" />
+    <!-- <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" /> -->
   </view>
   <uni-popup ref="informationPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <Information :formValue="formValue" @closePopup="closeInformationPopup" @confirm="confirmInformation" />
@@ -70,9 +74,11 @@
         手机号：{{ mobile(storeInfo.storeServiceMobile) }}
         <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
       </view>
-      <image @click="concatPopup.close()"
+      <image
+        @click="concatPopup.close()"
         src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
-        class="close-icon" />
+        class="close-icon"
+      />
     </view>
   </uni-popup>
 </template>

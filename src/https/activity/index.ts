@@ -32,6 +32,7 @@ import {
   ActivityMerchantRecordRequest,
   ActivityMerchantRecordVo,
   ActivityMerchantInfoVo,
+  ActivityBarrageRecordVo,
 } from './index.d'
 
 /**
@@ -189,8 +190,8 @@ export const getActivityBasicInfoAPI = (activityId: string): ActivityBasicInfoVo
  * @param activityId 活动编号
  * @returns
  */
-export const getActivityBarrageRecordAPI = (activityId: string): SetsResult<SetInfoActivityBarrageRecordVo> => {
-  return httpData<SetsResult<SetInfoActivityBarrageRecordVo>>({
+export const getActivityBarrageRecordAPI = (activityId: string): SetsResult<ActivityBarrageRecordVo> => {
+  return httpData<SetsResult<ActivityBarrageRecordVo>>({
     url: `/api/activity/barrages/${activityId}`,
     method: 'GET',
   })
