@@ -7,10 +7,10 @@
         </view>
         <view class="info-data">
           <view class="info-title">
-            <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">
+            <!-- <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">
               {{ writeInfo.platformed ? '平台活动' : '商家活动' }}
-            </span>
-            活动名称活动名称活动名称活动名称活动活动名称活动名称活动名称活动名称活动
+            </span> -->
+            {{ writeInfo.activityTitle }}
           </view>
           <view class="info-price">
             <text class="good-name">{{ writeInfo.prizeName }}</text>

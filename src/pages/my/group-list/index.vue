@@ -37,9 +37,9 @@
             <view class="good-image"></view>
             <view class="good-data">
               <view class="title">
-                <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
+                <!-- <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
                   item.platformed ? '平台活动' : '商家活动'
-                }}</span>
+                }}</span> -->
                 {{ item.activityTitle }}
               </view>
               <view class="good-name-price">

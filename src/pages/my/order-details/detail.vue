@@ -6,9 +6,9 @@
         <view :class="`status_${orderData?.orderState} status`">已支付</view>
       </view>
       <view class="title">
-        <span class="tag" :style="{ background: orderData?.plantformed ? '#8041E6' : '#008EFF' }">{{
+        <!-- <span class="tag" :style="{ background: orderData?.plantformed ? '#8041E6' : '#008EFF' }">{{
           orderData?.plantformed ? '平台活动' : '商家活动'
-        }}</span>
+        }}</span> -->
         {{ orderData?.activityTitle }}
       </view>
       <view class="goods-info">

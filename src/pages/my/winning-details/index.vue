@@ -32,9 +32,9 @@
             <view :class="`status_${item.orderState} status`">已核销</view>
           </view>
           <view class="title">
-            <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
+            <!-- <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
               item.platformed ? '平台活动' : '商家活动'
-            }}</span>
+            }}</span> -->
             {{ item.activityTitle }}
           </view>
           <view class="prize-content">
