@@ -57,7 +57,7 @@
     <!-- 活动详情图片区域 :已联调 -->
     <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
     <!-- 门店信息区域 :已联调 -->
-    <StoreInfo v-if="!activityModule.merchantStoreEnabled" :activityModule="activityModule" />
+    <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
     <!-- 购买记录区域 :已联调 -->
     <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
     <!-- 页面主按钮 -->
