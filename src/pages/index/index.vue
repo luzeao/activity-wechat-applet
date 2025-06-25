@@ -195,7 +195,7 @@ const getRecordItems = async (flag = false) => {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     keyword: keyword.value,
-    // cityId: currentCityId.value,
+    cityId: currentCityId.value,
   })
   uni.hideLoading()
   if (total <= 0) {
