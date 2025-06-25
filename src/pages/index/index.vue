@@ -181,7 +181,7 @@ const onClick = (activityId: string) => {
  * @param flag 是否刷新
  */
 const getRecordItems = async (flag = false) => {
-  // isLoading.value = true
+
   uni.showLoading()
   if (flag) {
     pageIndex.value = 1
@@ -195,7 +195,7 @@ const getRecordItems = async (flag = false) => {
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     keyword: keyword.value,
-    cityId: currentCityId.value,
+    // cityId: currentCityId.value,
   })
   uni.hideLoading()
   if (total <= 0) {
