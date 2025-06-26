@@ -238,7 +238,7 @@ watch(
         .group-buying-stairs-info-title {
           color: #0d0919;
           font-weight: bold;
-          font-size: 32rpx;
+          font-size: 28rpx;
         }
 
         .stairs-info-item {
@@ -253,7 +253,7 @@ watch(
               height: 40rpx;
               background: rgba(255, 88, 88, 0.1);
               color: #ff5858;
-              font-size: 20rpx;
+              font-size: 28rpx;
               padding: 5rpx 10rpx;
               border-radius: 5rpx;
               flex-shrink: 0;
