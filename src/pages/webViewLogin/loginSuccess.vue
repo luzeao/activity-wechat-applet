@@ -1,9 +1,15 @@
 <template>
   <view class="continaer">
     <navigationBar :background="'transparent'" title="授权成功" fixed="fixed" />
-    <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/login-success/login-success-bg.png" class="login-bg" />
+    <image
+      src="https://oss-test.qieziyk.com/project/customer-wechat-applet/login-success/login-success-bg.png"
+      class="login-bg"
+    />
     <view class="content">
-      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/login-success/login-success-icon.png" class="login-icon" />
+      <image
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/login-success/login-success-icon.png"
+        class="login-icon"
+      />
       <view class="success-title">您已授权成功</view>
       <view class="success-text">找培训机构，上茄子有课</view>
       <view class="success-button" @click="backPage">{{ count }}秒后自动返回</view>

@@ -3,7 +3,7 @@
     <navigationBar :background="'transparent'" :title="'我的'" fixed="fixed" />
 
     <view class="infoCard" :style="[{ paddingTop: navBarHeight }]">
-      <view class="user-info" @click="toNextPage('/pages/my/personal-data/index')">
+      <view class="user-info" @click="toNextPage('/pages/my/personal-data/index', { needLogin: true })">
         <view class="avatar" v-if="accountInfo?.avatarUrl">
           <view style="width: 100%; height: 100%">
             <Limage :src="accountInfo?.avatarUrl" mode="aspectFill" type="user"></Limage>
@@ -58,7 +58,7 @@
           class="record-item"
           v-for="(item, index) in commonMenuItems"
           :key="index"
-          @click="toNextPage(item.path, { currentTab: item.tab })"
+          @click="toNextPage(item.path, { currentTab: item.tab, needLogin: item.needLogin })"
         >
           <image :src="item.icon" mode="aspectFill"></image>
           <text>{{ item.name }}</text>
@@ -70,7 +70,12 @@
 
       <!-- 功能列表 -->
       <view class="menu-list">
-        <view class="menu-item" v-for="(item, index) in basicMenuItems" :key="index" @click="toNextPage(item.path)">
+        <view
+          class="menu-item"
+          v-for="(item, index) in basicMenuItems"
+          :key="index"
+          @click="toNextPage(item.path, { needLogin: item.needLogin })"
+        >
           <view class="menu-icon">
             <image :src="item.icon" mode="aspectFill"></image>
           </view>
@@ -85,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { navigateToPage, localImageUrl } from '@/utils/common'
 import { useAccountStore } from '@/stores/index'
@@ -154,7 +159,12 @@ interface IPageMenu {
   /**
    * 当前tab
    */
-  tab?: number
+  tab?: number | string
+
+  /**
+   * 是否需要登录
+   */
+  needLogin?: boolean
 }
 
 /**
@@ -165,21 +175,25 @@ const expertMenuItems: IPageMenu[] = [
     name: '平台活动',
     icon: pthd,
     path: '/pages/expert/activity/index',
+    needLogin: true,
   },
   {
     name: '分享记录',
     icon: fxjl,
     path: '/pages/expert/activity/share/index',
+    needLogin: true,
   },
   {
     name: '我的钱包',
     icon: wdqb,
     path: '/pages/expert/wallet/index',
+    needLogin: true,
   },
   {
     name: '帮助文档',
     icon: bzwd,
     path: '/pages/expert/register/index',
+    needLogin: true,
   },
 ]
 
@@ -194,6 +208,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'unformedGroupQuantity',
     showNum: false,
+    needLogin: true,
   },
   {
     name: '全部订单',
@@ -203,6 +218,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     type: 'pendingPaymentQuantity',
     showNum: false,
     tab: '全部',
+    needLogin: true,
   },
   {
     name: '待服务',
@@ -212,6 +228,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     type: 'pendingVerifyQuantity',
     showNum: false,
     tab: 1,
+    needLogin: true,
   },
   {
     name: '抽奖记录',
@@ -220,6 +237,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     num: '0',
     type: 'pendingExchangeQuantity',
     showNum: false,
+    needLogin: true,
   },
   {
     name: '退款/售后',
@@ -229,6 +247,7 @@ const commonMenuItems = ref<IPageMenu[]>([
     type: 'refundingQuantity',
     showNum: false,
     tab: 5,
+    needLogin: true,
   },
 ])
 
@@ -240,12 +259,14 @@ const basicMenuItems: IPageMenu[] = [
     name: '个人资料',
     icon: localImageUrl('index/gr.png'),
     path: '/pages/my/personal-data/index',
+    needLogin: true,
   },
   {
     name: '联系客服',
     icon: lxkf,
     path: '/pages/my/server-list/index',
     isAuth: false,
+    needLogin: true,
   },
   {
     name: '系统设置',
@@ -273,20 +294,30 @@ const getAccountSummaryInfo = async () => {
  * @param path 页面地址
  */
 const toNextPage = async (path: string, options?: any) => {
-  if (options?.currentTab) {
-    navigateToPage(path, options)
+  if (options?.needLogin) {
+    const res = await loginFunc()
+    if (res) {
+      const page = options.currentTab ? `${path}?currentTab=${options.currentTab}` : path
+      uni.setStorageSync('pageInfo', page)
+      uni.navigateTo({ url: `/pages/webViewLogin/index` })
+    } else {
+      if (options?.currentTab) {
+        navigateToPage(path, options)
+      } else {
+        navigateToPage(path)
+      }
+    }
   } else {
-    navigateToPage(path)
+    if (options?.currentTab) {
+      navigateToPage(path, options)
+    } else {
+      navigateToPage(path)
+    }
   }
 }
 
 onShow(async () => {
-  const res = await loginFunc()
-  if (res) {
-    const page = getCurrentPages()
-    uni.setStorageSync('pageInfo', page[page.length - 1].$page.fullPath)
-    uni.navigateTo({ url: `/pages/webViewLogin/index` })
-  } else {
+  if (accountInfo.accessToken) {
     getAccountInfo()
     getAccountSummaryInfo()
   }

@@ -97,7 +97,8 @@ interface IAccountInfo {
   recommendExpertChannel: number | undefined
 }
 const userInfo = reactive<IAccountInfo>({} as IAccountInfo)
-onLoad(() => {
+onLoad(async () => {
+  await getAccountInfo()
   const { customerName, avatarUrl, gender, phoneNumber } = accountInfo
   userInfo.customerName = customerName
   userInfo.avatarUrl = avatarUrl
