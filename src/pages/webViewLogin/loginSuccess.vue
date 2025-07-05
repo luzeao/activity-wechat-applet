@@ -36,7 +36,7 @@ const backPage = () => {
       },
     })
   } else {
-    uni.navigateTo({
+    uni.redirectTo({
       url: pagesUrl.value,
       success: () => {
         uni.removeStorageSync('pageInfo')

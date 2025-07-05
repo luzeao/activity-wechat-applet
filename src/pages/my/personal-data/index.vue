@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { isEmpty, localImageUrl } from '@/utils/common'
 import CustomAvatar from '@/components/CustomAvatarUpload/index.vue'
 import { useAccountStore } from '@/stores/index'
@@ -97,7 +97,8 @@ interface IAccountInfo {
   recommendExpertChannel: number | undefined
 }
 const userInfo = reactive<IAccountInfo>({} as IAccountInfo)
-onLoad(async () => {
+
+onShow(async () => {
   await getAccountInfo()
   const { customerName, avatarUrl, gender, phoneNumber } = accountInfo
   userInfo.customerName = customerName
