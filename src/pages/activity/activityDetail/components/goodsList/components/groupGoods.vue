@@ -33,13 +33,20 @@
         <view
           class="goods-button"
           v-if="item.separatePurchaseEnabled"
-          @click="clickHanlder({ goodsId: item.productId, type: 'original' })"
+          @click="clickHanlder({ goodsId: item.productId, type: 'origin' })"
           >原价购买</view
         >
         <view
           class="goods-button"
           v-if="item.generalGroupEnabled"
-          @click="clickHanlder({ goodsId: item.productId, type: 'generalGroup' })"
+          @click="clickHanlder({ goodsId: item.productId, type: 'opengroup' })"
+        >
+          {{ item.buttonText }}
+        </view>
+        <view
+          class="goods-button"
+          v-if="!item.generalGroupEnabled && !item.stagedGroupEnabled"
+          @click="clickHanlder({ goodsId: item.productId, type: 'origin' })"
         >
           {{ item.buttonText }}
         </view>
@@ -52,7 +59,7 @@
               <view class="stairs-info-item-left">{{ info.requiredQuantity }}人团/{{ info.groupPrice }}元</view>
               <view
                 class="button"
-                @click="clickHanlder({ goodsId: item.productId, type: 'opengroup', num: info.requiredQuantity })"
+                @click="clickHanlder({ goodsId: item.productId, type: 'opengroup', stageId: info.stagedId })"
               >
                 开团
               </view>

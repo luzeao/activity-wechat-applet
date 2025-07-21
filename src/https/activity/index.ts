@@ -1,5 +1,5 @@
 import { http, httpData } from '@/https'
-import { SetsResult, HttpResult, ExecuteResult, OperateResult, ExecuteState } from '@/https/index.d'
+import { SetsResult, HttpResult, ExecuteResult, OperateResult, ExecuteState, PaymentRequest } from '@/https/index.d'
 
 import {
   ActivityBannerRecordVo,
@@ -33,6 +33,9 @@ import {
   ActivityMerchantRecordVo,
   ActivityMerchantInfoVo,
   ActivityBarrageRecordVo,
+  OriginBuyRequest,
+  ActivityGroupJoinRequest,
+  ActivityGroupCreateRequest,
 } from './index.d'
 
 /**
@@ -405,5 +408,44 @@ export const getActivityMerchantInfoAPI = (merchantId: string): ActivityMerchant
   return httpData<ActivityMerchantInfoVo>({
     url: `/api/activity/merchant/info/${merchantId}`,
     method: 'GET',
+  })
+}
+
+/**
+ * 原价购买
+ * @data
+ * @returns
+ */
+export const originBuyAPI = (data: OriginBuyRequest): HttpResult<PaymentRequest> => {
+  return httpData<HttpResult<PaymentRequest>>({
+    url: `/api/activity/product/purchase`,
+    data,
+    method: 'POST',
+  })
+}
+
+/**
+ * 活动参团
+ * @data
+ * @returns
+ */
+export const activityGroupJoinAPI = (data: ActivityGroupJoinRequest): HttpResult<PaymentRequest> => {
+  return httpData<HttpResult<PaymentRequest>>({
+    url: `/api/activity/group/join`,
+    data,
+    method: 'POST',
+  })
+}
+
+/**
+ * 活动开团
+ * @data
+ * @returns
+ */
+export const activityGroupCreateAPI = (data: ActivityGroupCreateRequest): HttpResult<PaymentRequest> => {
+  return httpData<HttpResult<PaymentRequest>>({
+    url: `/api/activity/group/create`,
+    data,
+    method: 'POST',
   })
 }

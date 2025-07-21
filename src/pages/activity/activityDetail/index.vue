@@ -31,35 +31,35 @@
       <span>商家</span>
     </view>
     <!-- 弹幕区域 :已联调-->
-    <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" />
+    <!-- <DanmuBox v-if="activityModule.barrageEnabled" :activityModule="activityModule" /> -->
     <!-- 头图区域 :已联调-->
-    <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" />
+    <!-- <ImageSwiper v-if="activityModule.bannerEnabled" :activityModule="activityModule" /> -->
     <!-- 活动标题模块 :已联调-->
-    <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" />
+    <!-- <TitleModule v-if="activityModule.titleBarEnabled" :activityModule="activityModule" /> -->
     <!-- 倒计时区域 :已联调 -->
-    <CountDown
+    <!-- <CountDown
       v-if="
         (activityModule.activityEndCountdownEnabled || activityModule.activityStartCountdownEnabled) &&
         !activityModule.titleBarEnabled
       "
       :activityModule="activityModule"
-    />
+    /> -->
     <!-- 活动标题区域 :已联调 -->
-    <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" />
+    <!-- <ActivityTitle v-if="activityModule.activityTitleEnabled" :activityModule="activityModule" /> -->
     <!-- 围观区域  :已联调 -->
-    <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" />
+    <!-- <ActivityWatching v-if="activityModule.onlookersEnabled" :activityModule="activityModule" /> -->
     <!-- 满团榜区域 :已联调-->
-    <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" />
+    <!-- <FullGroup v-if="activityModule.groupRecordEnabled" :activityModule="activityModule" /> -->
     <!-- 商品区域 :已联调 -->
     <GoodsList v-if="activityModule.productConfigEnabled" :activityModule="activityModule" />
     <!-- 抽奖区域 :已联调 -->
-    <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" />
+    <!-- <Prize v-if="activityModule.lotteryEnabled" :activityModule="activityModule" /> -->
     <!-- 活动详情图片区域 :已联调 -->
-    <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" />
+    <!-- <ActivityDetail v-if="activityModule.contentEnabled" :activityModule="activityModule" /> -->
     <!-- 门店信息区域 :已联调 -->
-    <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" />
+    <!-- <StoreInfo v-if="activityModule.merchantStoreEnabled" :activityModule="activityModule" /> -->
     <!-- 购买记录区域 :已联调 -->
-    <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" />
+    <!-- <PurchaseRecord v-if="activityModule.purchaseRecordEnabled" :activityModule="activityModule" /> -->
     <!-- 页面主按钮 -->
     <ActivityButton v-if="activityModule.mainButtonEnabled" :activityModule="activityModule" />
   </view>
@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, provide, ref } from 'vue'
+import { computed, onUnmounted, provide, reactive, ref } from 'vue'
 import CostomVideo from './components/CustomVideo/index.vue' // 自定义音频模块
 import DanmuBox from './components/DanmuBox/index.vue' // 弹幕模块
 import Header from './components/header/index.vue' // 头部模块
@@ -106,15 +106,28 @@ import ActivityButton from './components/activityButton/index.vue' // 底部按�
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
 import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { getActivityBasicInfoAPI, getActivityInformationFormAPI } from '@/https/activity'
+import {
+  activityGroupCreateAPI,
+  activityGroupJoinAPI,
+  getActivityBasicInfoAPI,
+  getActivityInformationFormAPI,
+  originBuyAPI,
+} from '@/https/activity'
 import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
 import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
-import { isNotEmpty, localImageUrl, navigateToPage } from '@/utils/common'
+import { isNotEmpty, localImageUrl, navigateToPage, payment } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
+import { InformationTypeEnums } from '@/types/enums.d'
 
 const { generateShareAppMessage, generateShareTimeLine, generateActivityPoster } = useActivityShare()
+
+const payAPI = reactive({
+  origin: originBuyAPI,
+  opengroup: activityGroupCreateAPI,
+  joinGroup: activityGroupJoinAPI,
+})
 
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
@@ -126,7 +139,7 @@ const goodsPopup = ref()
 // 联系商家弹窗
 const concatPopup = ref()
 // 选中的商品id
-const selectGoodsId = ref('')
+const selectGood = ref<ActivityProductRecordVo>({} as ActivityProductRecordVo)
 // 提交的表单信息
 const submitForm = ref<ActivityInformationFormRecordVo[]>([])
 // 信息收集表单
@@ -139,6 +152,10 @@ const storeInfo = ref<any>()
 const shareData = ref<{ title: string; imageUrl: string; query: string }>(
   {} as { title: string; imageUrl: string; query: string },
 )
+// 点击购买类型
+const buyType = ref<string>('')
+// 阶梯id
+const stageId = ref<string>('')
 
 // 手机号脱敏
 const mobile = (val: string) => {
@@ -151,17 +168,19 @@ const mobile = (val: string) => {
  */
 const buyHandler = (params: any) => {
   console.log(params)
-
+  buyType.value = params.type
   goodsList.value = uni.getStorageSync('goodsList')
-  const multiGoods = goodsList.value.length > 1
+  // 如果没有多个商品，并且不是阶梯商品那么就直接选中当前商品id
+  const multiGoods = goodsList.value.length > 1 || goodsList.value.some((item) => item.stagedGroupEnabled)
   if (!multiGoods) {
-    // 如果只有一个商品，直接走支付流程
-    selectGoodsId.value = goodsList.value[0].productId
+    // 如果只有一个商品且没有阶梯，直接选中当前商品
+    selectGood.value = goodsList.value[0]
   }
   if (activityModule.value.informationEnabled) {
     getInformation()
   }
   if (params.type === 'buy') {
+    buyType.value = goodsList.value.some((item) => item.generalGroupEnabled) ? 'opengroup' : 'origin'
     // 如果是点击最下面的直接购买
     if (multiGoods) {
       // 1. 如果有多选商品弹出选择商品的弹窗
@@ -172,9 +191,11 @@ const buyHandler = (params: any) => {
     if (!multiGoods && activityModule.value.platformed) {
       // 跳转到多选商家页面
       navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
-        productId: selectGoodsId.value,
+        productId: selectGood.value.productId,
         informationEnabled: activityModule.value.informationEnabled,
         activityId: activityModule.value.activityId,
+        optionalMerchantQuantity: activityModule.value.optionalMerchantQuantity,
+        type: buyType.value,
       })
       return
     }
@@ -185,7 +206,11 @@ const buyHandler = (params: any) => {
     }
     // 4. 如果没有多选商品且没有多选商家且没有表单的情况下，直接走支付流程
     if (!multiGoods && !activityModule.value.platformed && !activityModule.value.informationEnabled) {
-      payHandler({})
+      payHandler({
+        activityId: activityModule.value.activityId,
+        productId: selectGood.value.productId,
+        type: buyType.value,
+      })
       return
     }
   } else {
@@ -194,10 +219,12 @@ const buyHandler = (params: any) => {
     if (activityModule.value.platformed) {
       navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
         productId: params.goodsId,
-        type: params.type,
+        type: buyType.value,
         groupId: params.groupId,
         informationEnabled: activityModule.value.informationEnabled,
         activityId: activityModule.value.activityId,
+        optionalMerchantQuantity: activityModule.value.optionalMerchantQuantity,
+        stageId: params.stageId,
       })
       return
     }
@@ -208,7 +235,13 @@ const buyHandler = (params: any) => {
     }
     // 3. 如果没有多选商家且没有表单，直接走支付流程
     if (!activityModule.value.platformed && !activityModule.value.informationEnabled) {
-      payHandler({})
+      payHandler({
+        activityId: activityModule.value.activityId,
+        productId: params.goodsId,
+        type: buyType.value,
+        groupId: params.groupId,
+        stageId: params.stageId,
+      })
       return
     }
   }
@@ -225,8 +258,36 @@ const getInformation = async () => {
 /**
  * 支付回调
  */
-const payHandler = (params: any) => {
-  // TODO:支付流程
+const payHandler = async (params: any) => {
+  console.log('payHandler', params)
+
+  let res
+  if (params.type == 'opengroup') {
+    delete params.type
+    res = await payAPI.opengroup({ ...params })
+  } else if (params.type == 'joinGroup') {
+    delete params.type
+    res = await payAPI.joinGroup({ ...params })
+  } else {
+    // 默认走原价购买
+    delete params.type
+    res = await payAPI.origin({ ...params })
+  }
+
+  payment(res, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 订单记录页支付成功不需要跳转页面
+      uni.reLaunch({
+        url: `/pages/my/order-details/index`,
+      })
+    } else {
+      // 支付失败只提示，不刷新页面
+      uni.showToast({
+        title: '支付未完成',
+        icon: 'none',
+      })
+    }
+  })
 }
 
 /**
@@ -241,6 +302,15 @@ const closeInformationPopup = () => {
  */
 const confirmInformation = (res: any) => {
   submitForm.value = res.map((item: any) => {
+    if (
+      item.formTypeCode === InformationTypeEnums.MultiChoice ||
+      item.formTypeCode === InformationTypeEnums.SingleChoice
+    ) {
+      return {
+        fieldId: item.fieldId,
+        optionValues: item.fieldValue, // 多选和单选使用optionValues
+      }
+    }
     return {
       fieldId: item.fieldId,
       fieldValue: item.fieldValue,
@@ -248,7 +318,11 @@ const confirmInformation = (res: any) => {
   })
   closeInformationPopup()
   // 填写完信息后走支付流程
-  payHandler({})
+  payHandler({
+    activityId: activityModule.value.activityId,
+    productId: selectGood.value.productId,
+    type: buyType.value,
+  })
 }
 
 /**
@@ -262,21 +336,28 @@ const closeGoodsPopup = () => {
  * 确认提交商品表单
  */
 const confirmGoods = (res: any) => {
-  selectGoodsId.value = res
+  selectGood.value = res
   goodsPopup.value.close()
   // 选择完商品后的逻辑
   if (activityModule.value.platformed) {
     // 如果有多选商家，跳转到多选商家页面
     navigateToPage('/pages/activity/activityDetail/components/selectStore/index', {
-      productId: selectGoodsId.value,
+      productId: selectGood.value.productId,
       activityId: activityModule.value.activityId,
+      optionalMerchantQuantity: activityModule.value.optionalMerchantQuantity,
+      informationEnabled: activityModule.value.informationEnabled,
+      type: buyType.value,
     })
   } else if (activityModule.value.informationEnabled) {
     // 如果有信息收集弹窗，打开信息收集弹窗
     informationPopup.value?.open()
   } else {
     // 如果没有多选商家也没有信息收集，直接走支付流程
-    payHandler({})
+    payHandler({
+      activityId: activityModule.value.activityId,
+      productId: selectGood.value.productId,
+      type: buyType.value,
+    })
   }
 }
 

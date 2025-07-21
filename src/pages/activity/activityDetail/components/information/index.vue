@@ -76,6 +76,7 @@ import { ref, watch } from 'vue'
 
 interface InformationItem extends ActivityInformationFormRecordVo {
   fieldValue?: any
+  value?: any
 }
 
 const props = defineProps<{

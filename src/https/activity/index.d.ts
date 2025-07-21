@@ -616,6 +616,10 @@ export interface ActivityBasicInfoVo {
    * 活动状态描述
    */
   activityStateDesc: string
+  /**
+   * 可选商家数量
+   */
+  optionalMerchantQuantity: number
 }
 
 /**
@@ -795,7 +799,7 @@ export interface ActivityGroupShareInfoVo {
   /**
    * 分享团编号
    */
-  groupRecordId: number
+  groupRecordId: string
   /**
    * 原始价格
    */
@@ -1229,37 +1233,139 @@ export interface ActivityGroupShareInfoVo {
   /**
    * 活动编号
    */
-  activityId?: string
+  activityId: string
   /**
    * 活动价格
    */
-  activityPrice?: number
+  activityPrice: number
   /**
    * 分享者头像
    */
-  avatarUrl?: string
+  avatarUrl: string
   /**
    * 分享者昵称
    */
-  customerName?: string
+  customerName: string
   /**
    * 分享团编号
    */
-  groupRecordId?: string
+  groupRecordId: string
   /**
    * 原始价格
    */
-  originalPrice?: number
+  originalPrice: number
   /**
    * 是否显示原始价格
    */
-  originPriceVisible?: boolean
+  originPriceVisible: boolean
   /**
    * 分享图片
    */
-  shareCoverPictureUrl?: string
+  shareCoverPictureUrl: string
   /**
    * 分享标题
    */
-  shareTitle?: string
+  shareTitle: string
+}
+
+/**
+ * 购买活动商品请求参数
+ */
+export interface OriginBuyRequest {
+  /**
+   * 活动编号
+   */
+  activityId: string
+  /**
+   * 报名商户信息
+   */
+  merchantItems?: ActivityRegisterMerchantItem[]
+  /**
+   * 活动商品编号
+   */
+  productId: string
+  /**
+   * 报名信息
+   */
+  registerItems?: ActivityRegisterItem[]
+}
+
+/**
+ * 活动参团请求参数
+ */
+export interface ActivityGroupJoinRequest {
+  /**
+   * 活动编号
+   */
+  activityId: string
+  /**
+   * 活动团编号
+   */
+  groupId: string
+  /**
+   * 报名商户信息
+   */
+  merchantItems?: ActivityRegisterMerchantItem[]
+  /**
+   * 报名信息
+   */
+  registerItems?: ActivityRegisterItem[]
+}
+
+/**
+ * 活动开团请求参数
+ */
+export interface ActivityGroupCreateRequest {
+  /**
+   * 活动编号
+   */
+  activityId: string
+  /**
+   * 报名商户信息
+   */
+  merchantItems?: ActivityRegisterMerchantItem[]
+  /**
+   * 活动商品编号
+   */
+  productId: string
+  /**
+   * 报名信息
+   */
+  registerItems?: ActivityRegisterItem[]
+  /**
+   * 拼团阶梯编号
+   */
+  stageId?: string
+}
+
+/**
+ * 活动报名商户信息
+ */
+export interface ActivityRegisterMerchantItem {
+  /**
+   * 商户编号
+   */
+  merchantId?: string
+  /**
+   * 商户门店编号
+   */
+  storeId?: string
+}
+
+/**
+ * 活动报名信息
+ */
+export interface ActivityRegisterItem {
+  /**
+   * 字段编号
+   */
+  fieldId?: string
+  /**
+   * 字段值，表单输入框的值
+   */
+  fieldValue?: string
+  /**
+   * 选项值，单选框或多选框的值
+   */
+  optionValues?: string[]
 }

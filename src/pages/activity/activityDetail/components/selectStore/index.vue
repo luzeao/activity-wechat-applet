@@ -66,14 +66,14 @@
     </view>
 
     <view v-else class="map-container">
-      <!-- <map
+      <map
         name="storeListMap"
         :markers="markers"
         :longitude="center.longitude"
         :latitude="center.latitude"
         style="width: 100%; height: 100%"
         :scale="mapScale"
-      ></map> -->
+      ></map>
 
       <swiper
         class="swiper"
@@ -129,10 +129,12 @@
             <view class="icon">
               <image class="img" :src="localImageUrl('images/selectedOrganization.svg')" mode="widthFix" />
             </view>
-            <view class="text">已选 {{ selectMerchantList.length }} / {{ courseNum }}</view>
+            <view class="text"
+              >已选 {{ selectMerchantList.length }} / {{ activityParams.optionalMerchantQuantity }}</view
+            >
           </view>
           <view
-            :class="['toPay', 'btn', { active: selectMerchantList.length === Number(courseNum) }]"
+            :class="['toPay', 'btn', { active: selectMerchantList.length == activityParams.optionalMerchantQuantity }]"
             @click="payHandler"
           >
             去支付
@@ -160,17 +162,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import EtalyaMerchantCard from './components/merchantCard.vue'
 import selectMerchantCardList from './components/selectMerchantCardList.vue'
-import { isNotEmpty, localImageUrl } from '@/utils/common'
+import { isNotEmpty, localImageUrl, payment } from '@/utils/common'
 import { getSelectorOptionsAPI } from '@/https/component'
-import { SelectorTypeEnums } from '@/types/enums.d'
+import { InformationTypeEnums, SelectorTypeEnums } from '@/types/enums.d'
 import { formatClassifications } from '@/utils/select'
 import Information from '../information/index.vue'
-import { ActivityMerchantRecordVo } from '@/https/activity/index.d'
-import { getActivityMerchantRecordAPI } from '@/https/activity'
+import { ActivityInformationFormRecordVo, ActivityMerchantRecordVo } from '@/https/activity/index.d'
+import {
+  activityGroupCreateAPI,
+  activityGroupJoinAPI,
+  getActivityInformationFormAPI,
+  getActivityMerchantRecordAPI,
+  originBuyAPI,
+} from '@/https/activity'
 /**
  * 加载状态
  */
@@ -179,9 +187,13 @@ enum LoadMoreState {
   LOADING = 1, // 加载中
   NO_MORE_DATA = 2, // 暂无更多数据
 }
+
+const payAPI = reactive({
+  origin: originBuyAPI,
+  opengroup: activityGroupCreateAPI,
+  joinGroup: activityGroupJoinAPI,
+})
 const contentType = ref<'list' | 'map'>('list') // 内容类型
-const activityId = ref(0) //活动id
-const courseNum = ref(3) //可选商家数量
 const activityCityId = ref(0) //活动城市id
 const pageIndex = ref(1) //页码
 const pageSize = ref(20) //每页显示
@@ -202,9 +214,21 @@ const currentIndex = ref(0) // 当前显示的商家下标
 const informationPopup = ref() // 信息表单弹窗
 const mapScale = ref(13) // 地图缩放比例
 const selectMerchantList = ref<ActivityMerchantRecordVo[]>([]) // 已选商家列表
-const keyword = ref('')
+const keyword = ref('') // 搜索关键词
+// 活动页面跳转过来携带的
+const activityParams = reactive({
+  activityId: '',
+  productId: '',
+  type: '',
+  informationEnabled: false,
+  optionalMerchantQuantity: 0,
+  groupId: '',
+  stageId: '',
+})
 // 信息收集表单
-const formValue = ref([])
+const formValue = ref<ActivityInformationFormRecordVo[]>([])
+// 提交的表单数据
+const submitForm = ref<any[]>([])
 // 加载状态文本
 const loadMoreStateText = computed(() => {
   switch (loadMoreState.value) {
@@ -297,7 +321,7 @@ const getMerchantList = async (flag: boolean = false) => {
   uni.showLoading()
   //获取商家列表
   const params: any = {
-    activityId: activityId.value,
+    activityId: activityParams.activityId,
     pageIndex: pageIndex.value,
     pageSize: pageSize.value,
     businessDistrictIds: businessRecordIds.value,
@@ -358,7 +382,7 @@ const selectMerchant = (item: ActivityMerchantRecordVo) => {
     selectMerchantList.value = selectMerchantList.value.filter(
       (selected: ActivityMerchantRecordVo) => selected.merchantId !== item.merchantId,
     )
-    if (selectMerchantList.value.length < courseNum.value) {
+    if (selectMerchantList.value.length < activityParams.optionalMerchantQuantity) {
       selectMerchantList.value.push(item)
     }
   }
@@ -386,8 +410,25 @@ const deleteMerchant = (item: any) => {
  * 点击去支付回调
  */
 const payHandler = () => {
-  // TODO：调用接口查询是否有自定义表单
-  informationPopup.value.open()
+  if (!activityParams.informationEnabled) {
+    // 如果不需要信息收集表单，直接走支付流程
+    toPay({
+      activityId: activityParams.activityId,
+      productId: activityParams.productId,
+      type: activityParams.type,
+      groupId: activityParams.groupId,
+      stageId: activityParams.stageId,
+      merchantItems: selectMerchantList.value.map((item: ActivityMerchantRecordVo) => {
+        return {
+          merchantId: item.merchantId,
+          storeId: item.storeId,
+        }
+      }),
+    })
+  } else {
+    // 如果需要信息收集表单，打开弹窗
+    informationPopup.value.open()
+  }
 }
 
 /**
@@ -401,13 +442,74 @@ const closeInformationPopup = () => {
  * 确认信息表单
  */
 const confirmInformation = (res: any) => {
-  console.log(res)
+  submitForm.value = res.map((item: any) => {
+    if (
+      item.formTypeCode === InformationTypeEnums.MultiChoice ||
+      item.formTypeCode === InformationTypeEnums.SingleChoice
+    ) {
+      return {
+        fieldId: item.fieldId,
+        optionValues: item.fieldValue, // 多选和单选使用optionValues
+      }
+    }
+    return {
+      fieldId: item.fieldId,
+      fieldValue: item.fieldValue,
+    }
+  })
+  const merchantItems = selectMerchantList.value.map((item: ActivityMerchantRecordVo) => {
+    return {
+      merchantId: item.merchantId,
+      storeId: item.storeId,
+    }
+  })
+  closeInformationPopup()
+  // 填写完信息后走支付流程
+  toPay({
+    activityId: activityParams.activityId,
+    productId: activityParams.productId,
+    type: activityParams.type,
+    groupId: activityParams.groupId,
+    stageId: activityParams.stageId,
+    merchantItems,
+    registerItems: submitForm.value,
+  })
 }
 
 /**
  * 支付方法
  */
-const toPay = async () => {}
+const toPay = async (params: any) => {
+  console.log('toPay', params)
+
+  let res
+  if (params.type == 'opengroup') {
+    delete params.type
+    res = await payAPI.opengroup({ ...params })
+  } else if (params.type == 'joinGroup') {
+    delete params.type
+    res = await payAPI.joinGroup({ ...params })
+  } else {
+    // 默认走原价购买
+    delete params.type
+    res = await payAPI.origin({ ...params })
+  }
+
+  payment(res, '支付成功', '支付已取消', (isPaid) => {
+    if (isPaid) {
+      // 订单记录页支付成功不需要跳转页面
+      uni.reLaunch({
+        url: `/pages/my/order-details/index`,
+      })
+    } else {
+      // 支付失败只提示，不刷新页面
+      uni.showToast({
+        title: '支付未完成',
+        icon: 'none',
+      })
+    }
+  })
+}
 
 /**
  * 加载筛选组件数据
@@ -512,10 +614,25 @@ const handleOpen = (v: any) => {
   openIndex.value = v
 }
 
-onLoad((options: any) => {
-  activityId.value = options.activityId
-  console.log(options)
+/**
+ * 获取信息收集表单
+ */
+const getInformation = async () => {
+  const { items } = await getActivityInformationFormAPI(activityParams.activityId)
+  formValue.value = items
+}
 
+onLoad((options: any) => {
+  activityParams.activityId = options.activityId || ''
+  activityParams.productId = options.productId || ''
+  activityParams.type = options.type || ''
+  activityParams.informationEnabled = options.informationEnabled === 'true'
+  activityParams.optionalMerchantQuantity = Number(options.optionalMerchantQuantity) || 0
+  activityParams.groupId = options.groupId || ''
+  activityParams.stageId = options.stageId || ''
+  if (activityParams.informationEnabled) {
+    getInformation()
+  }
   loadDropDownMenuRecord()
   getMerchantList(true)
 })

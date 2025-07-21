@@ -23,26 +23,39 @@
         </view>
       </view>
       <view class="goods-list">
-        <view
-          class="goods-list-item"
-          :class="{ active: item.productId == selectItem.productId }"
-          v-for="(item, index) in goodsList"
-          :key="index"
-          @click="selectGoods(item)"
-        >
-          {{ item.productName }}
+        <view v-for="(item, index) in goodsList" :key="index">
+          <view
+            class="goods-list-item"
+            :class="{ active: item.productId == selectItem.productId }"
+            @click="selectGoods(item)"
+          >
+            {{ item.productName }}
+          </view>
+          <view class="stageList" v-if="item.productId == selectItem.productId">
+            <view class="stairs-info-item-group" v-for="(info, i) in item.stagedGroupRecords" :key="i">
+              <view class="stairs-info-item-left">{{ info.requiredQuantity }}人团/{{ info.groupPrice }}元</view>
+              <view
+                class="button"
+                @click="clickHanlder({ goodsId: item.productId, type: 'opengroup', stageId: info.stagedId })"
+              >
+                开团
+              </view>
+            </view>
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="confirm-button" @click="confirm"> 立即购买 </view>
+    <view class="confirm-button" @click="confirm" v-if="!goodsList.some((item) => item.stagedGroupEnabled)">
+      立即购买
+    </view>
   </view>
 </template>
 
 <script lang="ts" setup>
 import { ActivityProductRecordVo } from '@/https/activity/index.d'
 import { isEmpty, isNotEmpty } from '@/utils/common'
-import { ref, watch } from 'vue'
+import { inject, ref, watch } from 'vue'
 const props = defineProps<{
   goodsList: ActivityProductRecordVo[]
 }>()
@@ -77,7 +90,13 @@ const confirm = () => {
       icon: 'none',
     })
   }
-  emit('confirm', selectItem.value.productId)
+  emit('confirm', selectItem.value)
+}
+
+const buyHandler: any = inject('buyHandler')
+
+const clickHanlder = (params: any) => {
+  buyHandler(params)
 }
 
 /**
@@ -206,6 +225,40 @@ const selectGoods = (item: ActivityProductRecordVo) => {
           border-radius: 8rpx 8rpx 8rpx 8rpx;
           border: 2rpx solid #8041e6;
           color: #8041e6;
+        }
+      }
+      .stageList {
+        display: flex;
+        flex-direction: column;
+        gap: 32rpx;
+        margin-top: 32rpx;
+        .stairs-info-item-group {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10rpx;
+          .stairs-info-item-left {
+            height: 40rpx;
+            background: rgba(255, 88, 88, 0.1);
+            color: #ff5858;
+            font-size: 28rpx;
+            padding: 5rpx 10rpx;
+            border-radius: 5rpx;
+            flex-shrink: 0;
+          }
+          .button {
+            width: 150rpx;
+            height: 64rpx;
+            background: #8041e6;
+            border-radius: 32rpx 32rpx 32rpx 32rpx;
+            color: #fff;
+            font-weight: 400;
+            font-size: 28rpx;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
         }
       }
     }
