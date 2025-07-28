@@ -416,8 +416,8 @@ export const getActivityMerchantInfoAPI = (merchantId: string): ActivityMerchant
  * @data
  * @returns
  */
-export const originBuyAPI = (data: OriginBuyRequest): HttpResult<PaymentRequest> => {
-  return httpData<HttpResult<PaymentRequest>>({
+export const originBuyAPI = (data: OriginBuyRequest): ExecuteResult<PaymentRequest> => {
+  return httpData<ExecuteResult<PaymentRequest>>({
     url: `/api/activity/product/purchase`,
     data,
     method: 'POST',
@@ -429,8 +429,8 @@ export const originBuyAPI = (data: OriginBuyRequest): HttpResult<PaymentRequest>
  * @data
  * @returns
  */
-export const activityGroupJoinAPI = (data: ActivityGroupJoinRequest): HttpResult<PaymentRequest> => {
-  return httpData<HttpResult<PaymentRequest>>({
+export const activityGroupJoinAPI = (data: ActivityGroupJoinRequest): ExecuteResult<PaymentRequest> => {
+  return httpData<ExecuteResult<PaymentRequest>>({
     url: `/api/activity/group/join`,
     data,
     method: 'POST',
@@ -442,8 +442,8 @@ export const activityGroupJoinAPI = (data: ActivityGroupJoinRequest): HttpResult
  * @data
  * @returns
  */
-export const activityGroupCreateAPI = (data: ActivityGroupCreateRequest): HttpResult<PaymentRequest> => {
-  return httpData<HttpResult<PaymentRequest>>({
+export const activityGroupCreateAPI = (data: ActivityGroupCreateRequest): ExecuteResult<PaymentRequest> => {
+  return httpData<ExecuteResult<PaymentRequest>>({
     url: `/api/activity/group/create`,
     data,
     method: 'POST',

@@ -495,20 +495,27 @@ const toPay = async (params: any) => {
     res = await payAPI.origin({ ...params })
   }
 
-  payment(res, '支付成功', '支付已取消', (isPaid) => {
-    if (isPaid) {
-      // 订单记录页支付成功不需要跳转页面
-      uni.reLaunch({
-        url: `/pages/my/order-details/index`,
-      })
-    } else {
-      // 支付失败只提示，不刷新页面
-      uni.showToast({
-        title: '支付未完成',
-        icon: 'none',
-      })
-    }
-  })
+  if (res.successful) {
+    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+      if (isPaid) {
+        // 订单记录页支付成功不需要跳转页面
+        uni.reLaunch({
+          url: `/pages/my/order-details/index`,
+        })
+      } else {
+        // 支付失败只提示，不刷新页面
+        uni.showToast({
+          title: '支付未完成',
+          icon: 'none',
+        })
+      }
+    })
+  } else {
+    uni.showToast({
+      title: res.message || '支付失败',
+      icon: 'none',
+    })
+  }
 }
 
 /**
