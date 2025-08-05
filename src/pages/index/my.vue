@@ -387,14 +387,14 @@ onShow(async () => {
       }
 
       .desc {
-        font-size: 28rpx;
+        font-size: 32rpx;
         color: #666666;
       }
 
       .descs {
         display: flex;
         align-items: center;
-        font-size: 28rpx;
+        font-size: 32rpx;
         color: #999;
       }
     }
@@ -419,7 +419,7 @@ onShow(async () => {
     justify-content: space-between;
 
     .describe {
-      font-size: 28rpx;
+      font-size: 32rpx;
       color: #fff;
     }
 
@@ -432,7 +432,7 @@ onShow(async () => {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28rpx;
+      font-size: 32rpx;
 
       &:active {
         opacity: 0.8;
@@ -470,7 +470,7 @@ onShow(async () => {
       border-radius: 16rpx;
       background: #ff5858;
       font-weight: bold;
-      font-size: 24rpx;
+      font-size: 28rpx;
       color: #ffffff;
       padding: 0 13rpx;
       position: absolute;

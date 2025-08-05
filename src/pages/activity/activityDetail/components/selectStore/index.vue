@@ -1006,4 +1006,10 @@ onLoad((options: any) => {
     }
   }
 }
+:deep(.da-dropdown-menu-item--text) {
+  font-size: 32rpx !important;
+}
+:deep(.da-dropdown){
+  z-index: 10 !important;
+}
 </style>

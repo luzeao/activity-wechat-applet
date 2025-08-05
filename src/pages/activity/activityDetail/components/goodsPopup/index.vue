@@ -11,6 +11,7 @@
     <view class="goods-content">
       <view class="select-goods" v-if="isNotEmpty(selectItem)">
         <image v-if="selectItem.productCoverPicture" :src="selectItem.productCoverPicture" class="select-image" />
+        <image v-else src="@/assets/activity/empty/shangpin-empty.png" class="select-image"></image>
         <view class="slect-goods-info">
           <view class="goods-name">{{ selectItem.productName }}</view>
           <view class="goods-price">
@@ -31,7 +32,12 @@
           >
             {{ item.productName }}
           </view>
-          <view class="stageList" v-if="item.productId == selectItem.productId">
+          <view
+            class="stageList"
+            v-if="
+              item.productId == selectItem.productId && item.stagedGroupRecords && item.stagedGroupRecords.length > 0
+            "
+          >
             <view class="stairs-info-item-group" v-for="(info, i) in item.stagedGroupRecords" :key="i">
               <view class="stairs-info-item-left">{{ info.requiredQuantity }}人团/{{ info.groupPrice }}元</view>
               <view

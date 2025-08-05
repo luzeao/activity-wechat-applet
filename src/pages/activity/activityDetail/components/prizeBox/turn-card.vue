@@ -38,7 +38,8 @@
           <swiper-item v-for="prize in prizeData.prizeList" :key="prize.prizeName">
             <view class="prize-list-swiper-item-box">
               <view class="prize-list-swiper-item-image">
-                <Limage :src="prize.prizeCoverPicture"></Limage>
+                <Limage v-if="prize.prizeCoverPicture" :src="prize.prizeCoverPicture"></Limage>
+                <image v-else src="@/assets/activity/empty/jiangpin-empty.png" style="width: 100%; height: 100%" />
               </view>
               <view class="prize-list-swiper-item-text">{{ prize.prizeName }}</view>
             </view>

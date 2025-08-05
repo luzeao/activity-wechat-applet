@@ -24,12 +24,13 @@
       <text
         class="agreement-text"
         @click="navigateToPath('隐私协议', localProjectResources('protocol/privacy_agreement.htm'))"
-        >《隐私协议》</text
+        >隐私协议</text
       >
+      <div style="color: #8041e6; margin: 0 16rpx">|</div>
       <text
         class="agreement-text"
         @click="navigateToPath('用户协议', localProjectResources('protocol/user_agreement.htm'))"
-        >《用户协议》</text
+        >用户协议</text
       >
     </view>
   </view>
@@ -162,7 +163,7 @@ const handleLogout = async () => {
       }
 
       .text {
-        font-size: 28rpx;
+        font-size: 32rpx;
         color: #0d0919;
       }
     }
@@ -183,13 +184,12 @@ const handleLogout = async () => {
   right: 0;
   bottom: 160rpx;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
 
   .agreement-text {
-    font-size: 24rpx;
-    color: #0d0919;
-    line-height: 2;
+    font-size: 32rpx;
+    color: #8041e6;
   }
 }
 

@@ -94,22 +94,11 @@ onBackPress(() => {
 /**
  * 是否显示金额
  */
-const isViewAmount = computed({
-  get() {
-    return uni.getStorageSync('viewAmount')
-  },
-  set(value: boolean) {
-    uni.setStorageSync('viewAmount', value)
-  },
-})
+const isViewAmount = ref(false)
 
 onLoad(() => {
   const viewAmount = uni.getStorageSync('viewAmount')
-  if (viewAmount) {
-    isViewAmount.value = viewAmount
-  } else {
-    isViewAmount.value = true
-  }
+  isViewAmount.value = viewAmount !== undefined ? viewAmount : false
 })
 
 /**
@@ -395,15 +384,16 @@ const loadExepertDailyRewardCharts = async () => {
       margin: 2 * 2rpx 0rpx;
       border-top: 2rpx solid #edebf2;
       .btn {
-        width: 70 * 2rpx;
-        height: 24 * 2rpx;
-        line-height: 24 * 2rpx;
+        width: 176rpx;
+        height: 64rpx;
         margin: auto;
-        border-radius: 100 * 2rpx;
+        border-radius: 32rpx;
         background-color: rgba($color: #8041e6, $alpha: 0.1);
-        text-align: center;
-        font-size: 12 * 2rpx;
+        font-size: 28rpx;
         color: #8041e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
     }
   }

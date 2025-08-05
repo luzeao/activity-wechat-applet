@@ -3,7 +3,8 @@
     <view class="goods-item" v-for="(item, index) in goodsList" :key="index">
       <view class="goods-info">
         <view class="goods-top-left">
-          <Limage :src="item.productCoverPicture"></Limage>
+          <Limage v-if="item.productCoverPicture" :src="item.productCoverPicture"></Limage>
+          <image v-else src="@/assets/activity/empty/shangpin-empty.png"></image>
         </view>
         <view class="goods-top-right">
           <view class="goods-title">{{ item.productName }}</view>
@@ -222,7 +223,7 @@ watch(
           background: rgba(255, 88, 88, 0.1);
           border-radius: 8rpx 8rpx 8rpx 8rpx;
           padding: 0 15rpx;
-          font-size: 24rpx;
+          font-size: 32rpx;
           color: #ff5858;
         }
       }
@@ -245,7 +246,7 @@ watch(
         .group-buying-stairs-info-title {
           color: #0d0919;
           font-weight: bold;
-          font-size: 28rpx;
+          font-size: 32rpx;
         }
 
         .stairs-info-item {
@@ -260,7 +261,7 @@ watch(
               height: 40rpx;
               background: rgba(255, 88, 88, 0.1);
               color: #ff5858;
-              font-size: 28rpx;
+              font-size: 32rpx;
               padding: 5rpx 10rpx;
               border-radius: 5rpx;
               flex-shrink: 0;
@@ -272,7 +273,7 @@ watch(
               border-radius: 32rpx 32rpx 32rpx 32rpx;
               color: #fff;
               font-weight: 400;
-              font-size: 28rpx;
+              font-size: 32rpx;
 
               display: flex;
               align-items: center;
@@ -283,7 +284,7 @@ watch(
           .stairs-info-item-right {
             flex: 1;
             font-weight: normal;
-            font-size: 28rpx;
+            font-size: 32rpx;
             color: #0d0919;
             word-break: break-all;
           }
@@ -302,7 +303,7 @@ watch(
 
         .group-buying-stairs-item-price {
           color: #fff;
-          font-size: 24rpx;
+          font-size: 28rpx;
         }
 
         .goods-group-buying-stairs-item-group {
@@ -325,7 +326,7 @@ watch(
           background-color: #8041e6;
 
           .group-buying-stairs-item-num {
-            font-size: 24rpx;
+            font-size: 28rpx;
             color: #fff;
           }
         }
@@ -345,7 +346,7 @@ watch(
         border-radius: 32rpx;
         background-color: v-bind(color);
         color: #fff;
-        font-size: 28rpx;
+        font-size: 32rpx;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -357,7 +358,7 @@ watch(
         justify-content: center;
         gap: 10rpx;
         font-weight: 400;
-        font-size: 28rpx;
+        font-size: 32rpx;
         color: v-bind(color);
         height: 64rpx;
         border-radius: 32rpx 32rpx 32rpx 32rpx;
@@ -381,7 +382,7 @@ watch(
       }
 
       .open-group-list-title-more {
-        font-size: 24rpx;
+        font-size: 28rpx;
         color: #999;
       }
 
@@ -422,7 +423,7 @@ watch(
               white-space: nowrap;
 
               .customer-name {
-                font-size: 24rpx;
+                font-size: 28rpx;
               }
             }
           }

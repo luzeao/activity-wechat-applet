@@ -75,7 +75,7 @@
               <view class="price">
                 <view class="distance">{{ item.distance }}</view>
                 <view class="new">
-                  {{ '￥' + item.activityPrice }}
+                  <span style="font-size: 36rpx; font-weight: 400">￥</span>{{ item.activityPrice }}
                 </view>
               </view>
             </view>
@@ -98,7 +98,7 @@
 
           <view class="price">
             <view class="new">
-              {{ '￥' + item.activityPrice }}
+              <span style="font-size: 36rpx; font-weight: 400">￥</span>{{ item.activityPrice }}
             </view>
             <view class="distance">
               {{ item.distance }}
@@ -181,7 +181,6 @@ const onClick = (activityId: string) => {
  * @param flag 是否刷新
  */
 const getRecordItems = async (flag = false) => {
-
   uni.showLoading()
   if (flag) {
     pageIndex.value = 1
@@ -328,6 +327,7 @@ onShow(async () => {
     Fixedparameters.lng = longitude as number
     Fixedparameters.lat = latitude as number
     currentCityId.value = cityId as unknown as string
+    listMode.value = 'masonry'
     getRecordItems(true)
     getBanner()
   } catch (err) {
@@ -563,8 +563,9 @@ onShow(async () => {
 
             .new {
               color: #8041e6;
-              font-size: 36rpx;
+              font-size: 48rpx;
               line-height: 1;
+              font-weight: 600;
             }
             .distance {
               font-size: 28rpx;
@@ -590,7 +591,7 @@ onShow(async () => {
       width: 345rpx;
       margin-bottom: 20rpx;
       background-color: #fff;
-      border-radius: 16rpx;
+      border-radius: 16rpx 16rpx;
       break-inside: avoid; /* 防止内容跨列 */
       clear: both; /* 防止内容跨列 */
       vertical-align: top; /* 顶部对齐 */
@@ -598,7 +599,7 @@ onShow(async () => {
       .storeImg {
         width: 100%;
         height: 345rpx;
-        border-radius: 16rpx;
+        border-radius: 16rpx 16rpx 0 0;
         overflow: hidden;
         image {
           width: 100%;
@@ -636,6 +637,7 @@ onShow(async () => {
         overflow: hidden; /* 隐藏溢出的内容 */
         text-overflow: ellipsis; /* 显示省略符号来代表被修剪的文本 */
         vertical-align: top;
+        padding-left: 13rpx;
 
         .tag {
           width: 112rpx;
@@ -679,8 +681,9 @@ onShow(async () => {
         margin-bottom: 8rpx;
         padding: 0 10rpx;
         .new {
-          font-size: 36rpx;
+          font-size: 48rpx;
           color: #8041e6;
+          font-weight: 600;
         }
         .distance {
           font-size: 28rpx;
