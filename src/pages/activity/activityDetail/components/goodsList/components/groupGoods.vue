@@ -258,7 +258,6 @@ watch(
             justify-content: space-between;
             gap: 10rpx;
             .stairs-info-item-left {
-              height: 40rpx;
               background: rgba(255, 88, 88, 0.1);
               color: #ff5858;
               font-size: 32rpx;
