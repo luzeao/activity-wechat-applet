@@ -123,20 +123,21 @@ const selectGoods = (item: ActivityProductRecordVo) => {
   background: #fff;
   border-radius: 32rpx 32rpx 0rpx 0rpx;
   padding: 20rpx;
-  padding-bottom: 30rpx;
+  padding-bottom: env(safe-area-inset-bottom);
   .goods-title {
     width: 100%;
     height: 110rpx;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 30rpx 20rpx;
+    padding: 30rpx 0;
     font-weight: 600;
     font-size: 36rpx;
     color: #333;
     image {
       width: 50rpx;
       height: 50rpx;
+      margin-right: 20rpx;
     }
   }
   .confirm-button {

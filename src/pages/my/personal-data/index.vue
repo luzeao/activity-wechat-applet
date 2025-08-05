@@ -27,7 +27,7 @@
         <view class="item-box">
           <view> 手机号码 </view>
           <view class="phone-box">
-            <view style="font-size: 28rpx; color: #606266" @click="handleAuthPhoneNumber">{{
+            <view style="font-size: 32rpx; color: #606266" @click="handleAuthPhoneNumber">{{
               formatPhoneNumber(userInfo.phoneNumber)
             }}</view>
           </view>
@@ -249,7 +249,7 @@ const handleAuthPhoneNumber = () => {}
     border-bottom: 2rpx solid #f8f7fa;
 
     .item-title {
-      font-size: 14 * 2rpx;
+      font-size: 32rpx;
       font-weight: 500 * 2rpx;
       color: #13111a;
     }
@@ -271,7 +271,7 @@ const handleAuthPhoneNumber = () => {}
     margin: 15 * 2rpx;
 
     .item-title {
-      font-size: 14 * 2rpx;
+      font-size: 32rpx;
       font-weight: 500 * 2rpx;
       color: #13111a;
     }
@@ -281,7 +281,7 @@ const handleAuthPhoneNumber = () => {}
       align-items: center;
       height: 48 * 2rpx;
       border-bottom: 1px solid #f8f7fa;
-      font-size: 14 * 2rpx;
+      font-size: 32rpx;
       font-weight: 400 * 2rpx;
       color: #4d4b53;
     }
@@ -319,7 +319,7 @@ const handleAuthPhoneNumber = () => {}
     .title {
       width: 100%;
       margin-left: 18 * 2rpx;
-      font-size: 18 * 2rpx;
+      font-size: 32rpx;
       font-weight: 400 * 2rpx;
       color: #0d0919;
       text-align: center;
@@ -341,7 +341,7 @@ const handleAuthPhoneNumber = () => {}
       height: 62 * 2rpx;
       align-items: center;
       .label {
-        font-size: 14 * 2rpx;
+        font-size: 32rpx;
         font-weight: 400 * 2rpx;
       }
       .selected {

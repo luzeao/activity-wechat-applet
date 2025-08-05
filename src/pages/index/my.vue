@@ -528,7 +528,7 @@ onShow(async () => {
 
     .menu-name {
       flex: 1;
-      font-size: 28rpx;
+      font-size: 32rpx;
       color: #0d0919;
     }
 

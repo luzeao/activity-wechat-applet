@@ -7,14 +7,17 @@
           手机号：{{ phone(item.phoneNumber || '') }}
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png"
-            style="width: 30rpx; height: 30rpx"
+            style="width: 40rpx; height: 40rpx"
           />
         </view>
         <view class="item">城市名：{{ item.cityName }}</view>
       </view>
       <view class="right" v-if="item.existedQrCode" @click="showQrCode(item.cityId)">
         <view class="qr-code">
-          <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/qrcode-empty.png" mode="scaleToFill" />
+          <image
+            src="https://oss-test.qieziyk.com/project/customer-wechat-applet/index/qrcode-empty.png"
+            mode="scaleToFill"
+          />
         </view>
         点击查看二维码
       </view>
@@ -22,7 +25,11 @@
   </view>
   <uni-popup ref="popup" type="dialog">
     <view class="qrcode-content">
-      <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png" class="close-icon" @click="popup.close()" />
+      <image
+        src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-white.png"
+        class="close-icon"
+        @click="popup.close()"
+      />
       <image :src="qrCode" class="qr-code" />
       <view class="qr-code-text">扫码联系客服</view>
     </view>
@@ -87,6 +94,7 @@ onLoad(() => {
   flex-direction: column;
   align-items: center;
   gap: 20rpx;
+  padding-top: 20rpx;
 }
 .server-item {
   width: 710rpx;
