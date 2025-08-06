@@ -207,7 +207,7 @@ const chartOption = reactive({
     left: '3%',
     right: '4%',
     bottom: '3%',
-    height: '65%',
+    height: '70%',
     containLabel: true,
   },
   xAxis: {
@@ -250,7 +250,7 @@ const chartOption = reactive({
       color: '#c7c2ca',
       fontSize: 16,
       formatter: function (value: any) {
-        return Number(value) + '元'
+        return Number(value)
       },
     },
   },

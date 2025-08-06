@@ -132,7 +132,7 @@ const confirm = () => {
   align-items: center;
   background: linear-gradient(180deg, #8041e6 0%, #f8f7fa 100%);
   border-radius: 32rpx 32rpx 0rpx 0rpx;
-  padding-bottom: 30rpx;
+  padding-bottom: 80rpx;
   .information-title {
     width: 100%;
     height: 110rpx;

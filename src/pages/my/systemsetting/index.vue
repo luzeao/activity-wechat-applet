@@ -21,36 +21,18 @@
 
     <!-- 底部协议 -->
     <view class="agreement-info">
-      <text
-        class="agreement-text"
-        @click="navigateToPath('隐私协议', localProjectResources('protocol/privacy_agreement.htm'))"
-        >隐私协议</text
-      >
+      <text class="agreement-text" @click="navigateToPage('/pages/my/term/privacy')">隐私协议</text>
       <div style="color: #8041e6; margin: 0 16rpx">|</div>
-      <text
-        class="agreement-text"
-        @click="navigateToPath('用户协议', localProjectResources('protocol/user_agreement.htm'))"
-        >用户协议</text
-      >
+      <text class="agreement-text" @click="navigateToPage('/pages/my/term/protocol')">用户协议</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { localImageUrl, localProjectResources } from '@/utils/common'
+import { localImageUrl, localProjectResources, navigateToPage } from '@/utils/common'
 import { useAccountStore } from '@/stores'
 
 const { signOut } = useAccountStore()
-/**
- * 跳转页面
- * @param title 页面标题
- * @param src 页面地址
- */
-const navigateToPath = (title: string, src: string) => {
-  uni.navigateTo({
-    url: `/pages/my/systemsetting/outLine?title=${title}&src=${src}`,
-  })
-}
 
 // 清除缓存
 const handleClearCache = () => {

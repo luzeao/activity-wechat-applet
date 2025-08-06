@@ -230,6 +230,7 @@ const buyHandler = (params: any) => {
     }
     // 2. 如果没有多选商家且有表单，弹出信息收集表单
     if (!activityModule.value.platformed && activityModule.value.informationEnabled) {
+      goodsPopup.value?.close()
       informationPopup.value?.open()
       return
     }

@@ -10,32 +10,18 @@
   <view class="voting-details">
     <view class="tab-content">
       <view :class="['tab-item', currentTab == '全部' ? 'active' : '']" @tap="switchTab('全部')">全部</view>
-      <scroll-view
-        scroll-x
-        style="width: calc(100vw - 160rpx); background-color: #fff"
-        :scroll-into-view="scrollViewId"
-      >
+      <scroll-view scroll-x style="width: calc(100vw - 160rpx); background-color: #fff"
+        :scroll-into-view="scrollViewId">
         <view class="tab-container">
-          <view
-            v-for="(tab, index) in tabs"
-            :key="index"
-            :class="['tab-item', currentTab == index ? 'active' : '']"
-            @click="switchTab(index)"
-            :id="`tab-${index}`"
-          >
+          <view v-for="(tab, index) in tabs" :key="index" :class="['tab-item', currentTab == index ? 'active' : '']"
+            @click="switchTab(index)" :id="`tab-${index}`">
             {{ tab }}
           </view>
         </view>
       </scroll-view>
     </view>
-    <scroll-view
-      scroll-y
-      class="order-list"
-      @scrolltolower="loadMore"
-      :refresher-enabled="true"
-      :refresher-triggered="isRefreshing"
-      @refresherrefresh="onRefresh"
-    >
+    <scroll-view scroll-y class="order-list" @scrolltolower="loadMore" :refresher-enabled="true"
+      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh">
       <view class="record-list">
         <template v-if="!loading && orderList.length === 0">
           <view class="empty-state">
@@ -46,10 +32,8 @@
         <template v-else>
           <view v-for="(item, index) in orderList" :key="index" class="record-item" @click="toDetail(item)">
             <view class="time-status">
-              <view class="time"
-                ><span class="label">{{ getTimeLabel(item.orderStateCode).label }}：</span
-                >{{ item[getTimeLabel(item.orderStateCode).key as keyof ActivityCustomerOrderRecordVo] }}</view
-              >
+              <view class="time"><span class="label">{{ getTimeLabel(item.orderStateCode).label }}：</span>{{
+                item[getTimeLabel(item.orderStateCode).key as keyof ActivityCustomerOrderRecordVo] }}</view>
               <view :class="`status_${item.orderStateCode} status`">{{ item.orderStateDesc }}</view>
             </view>
             <view class="title">
@@ -70,23 +54,17 @@
             </view>
             <view class="expire-time">{{ getCountdownTime(item.paymentExpireTime) }}</view>
             <view class="button-info">
-              <view class="delete-order" @click="deleteOrder(item)">删除</view>
+              <view class="delete-order" @click.stop="deleteOrder(item)">删除</view>
               <view class="right-button">
-                <view
-                  class="cancel-pay"
-                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
-                  @click="cancelOrder(item)"
-                >
+                <view class="cancel-pay" v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click.stop="cancelOrder(item)">
                   取消支付
                 </view>
-                <view
-                  class="pay-now"
-                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
-                  @click="payOrder(item)"
-                >
+                <view class="pay-now" v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click.stop="payOrder(item)">
                   立即支付
                 </view>
-                <view class="verify" v-if="item.orderStateCode === OrderStateEnums.Paid" @click="goWrite(item)">
+                <view class="verify" v-if="item.orderStateCode === OrderStateEnums.Paid" @click.stop="goWrite(item)">
                   核销
                 </view>
               </view>
@@ -357,12 +335,14 @@ onUnmounted(() => {
   background: #f5f5f5;
   overflow: hidden;
 }
+
 .tab-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background-color: #fff;
   padding: 0 30rpx;
+
   .tab-item {
     text-align: center;
     font-size: 28rpx;
@@ -388,12 +368,14 @@ onUnmounted(() => {
     }
   }
 }
+
 .tab-container {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   height: 88rpx;
   padding: 20rpx 0;
+
   .tab-item {
     text-align: center;
     font-size: 28rpx;
@@ -419,9 +401,11 @@ onUnmounted(() => {
     }
   }
 }
+
 .order-list {
   height: 83vh;
 }
+
 .record-list {
   padding: 20rpx;
   height: 100%;
@@ -440,18 +424,22 @@ onUnmounted(() => {
     flex-direction: column;
     padding: 20rpx;
     gap: 20rpx;
+
     .time-status {
       display: flex;
       align-items: center;
       justify-content: space-between;
+
       .time {
         font-size: 32rpx;
         color: #0d0919;
+
         .label {
           font-size: 32rpx;
           color: #999999;
         }
       }
+
       .status {
         height: 40rpx;
         padding: 5rpx 15rpx;
@@ -496,6 +484,7 @@ onUnmounted(() => {
         color: #ebb500;
       }
     }
+
     .title {
       font-weight: 800;
       font-size: 32rpx;
@@ -503,9 +492,12 @@ onUnmounted(() => {
       line-height: 45rpx;
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2; /* 限制在一个块元素显示的文本的行数 */
-      overflow: hidden; /* 隐藏溢出的内容 */
-      text-overflow: ellipsis; /* 显示省略符号来代表被修剪的文本 */
+      -webkit-line-clamp: 2;
+      /* 限制在一个块元素显示的文本的行数 */
+      overflow: hidden;
+      /* 隐藏溢出的内容 */
+      text-overflow: ellipsis;
+      /* 显示省略符号来代表被修剪的文本 */
       vertical-align: top;
 
       .tag {
@@ -525,19 +517,23 @@ onUnmounted(() => {
         margin-top: 5rpx;
       }
     }
+
     .goods-info {
       display: flex;
       align-items: center;
       justify-content: space-between;
+
       .good-image {
         width: 200rpx;
         height: 150rpx;
         margin-right: 20rpx;
+
         image {
           width: 100%;
           height: 100%;
         }
       }
+
       .good-title {
         flex: 1;
         font-weight: 800;
@@ -549,16 +545,19 @@ onUnmounted(() => {
         overflow: hidden;
         text-overflow: ellipsis;
       }
+
       .good-num-price {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
+
         .good-price {
           font-weight: 800;
           font-size: 32rpx;
           color: #8041e6;
           line-height: 45rpx;
         }
+
         .good-num {
           font-weight: normal;
           font-size: 32rpx;
@@ -567,6 +566,7 @@ onUnmounted(() => {
         }
       }
     }
+
     .expire-time {
       font-size: 32rpx;
       color: #ff5858;
@@ -574,10 +574,12 @@ onUnmounted(() => {
       display: flex;
       justify-content: flex-end;
     }
+
     .button-info {
       display: flex;
       align-items: center;
       flex: 1;
+
       .delete-order {
         width: 136rpx;
         height: 72rpx;
@@ -591,6 +593,7 @@ onUnmounted(() => {
         justify-content: center;
         flex-shrink: 0;
       }
+
       .right-button {
         display: flex;
         align-items: center;
@@ -598,6 +601,7 @@ onUnmounted(() => {
         flex-shrink: 0;
         flex: 1;
         gap: 10rpx;
+
         .cancel-pay {
           width: 200rpx;
           height: 72rpx;
@@ -609,6 +613,7 @@ onUnmounted(() => {
           justify-content: center;
           border-radius: 36rpx;
         }
+
         .pay-now {
           width: 200rpx;
           height: 72rpx;
@@ -620,6 +625,7 @@ onUnmounted(() => {
           align-items: center;
           justify-content: center;
         }
+
         .verify {
           width: 200rpx;
           height: 72rpx;
@@ -654,6 +660,7 @@ onUnmounted(() => {
     color: #0d0919;
   }
 }
+
 .back {
   width: 100%;
   display: flex;

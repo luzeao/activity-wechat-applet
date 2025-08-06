@@ -45,8 +45,7 @@ const handleChooseAvatarUpload = async (e) => {
 <style lang="scss" scoped>
 .avatar-container {
   width: 64 * 2rpx;
-  height: 58 * 2rpx;
-
+  height: 64 * 2rpx;
   .default-avatar {
     display: flex;
     justify-content: center;

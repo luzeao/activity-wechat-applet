@@ -143,8 +143,10 @@
         <view class="checkbox enable" v-else>
           <icon size="10" type="success_no_circle" color="#ffffff" />
         </view>
-        <view
-          >我已同意<text style="color: rgba(128, 65, 230, 1)" @click.stop="goAgreement">茄子有课认证协议</text></view
+        <view style="font-size: 28rpx"
+          >我已同意<text style="color: #8041e6; font-size: 28rpx" @click.stop="goAgreement"
+            >茄子有课认证协议</text
+          ></view
         >
       </view>
       <view class="confirm-btn" @click="confirm"> 提交认证 </view>
@@ -591,7 +593,7 @@ onLoad((options: any) => {
     }
     .confirm-identity {
       width: 100%;
-      height: 510rpx;
+      height: 580rpx;
       padding: 20rpx;
       .info {
         width: 100%;
@@ -599,9 +601,9 @@ onLoad((options: any) => {
         align-items: center;
         justify-content: flex-start;
         margin-top: 20rpx;
-        height: 60rpx;
+        height: 80rpx;
         .info-label {
-          font-size: 28rpx;
+          font-size: 32rpx;
           width: 20%;
           flex-shrink: 0;
           line-height: 40rpx;
@@ -620,6 +622,7 @@ onLoad((options: any) => {
             height: 100%;
             display: flex;
             align-items: center;
+            font-size: 32rpx;
           }
           picker {
             width: 100%;

@@ -853,7 +853,7 @@ export default defineComponent({
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28rpx;
+      font-size: 32rpx;
       border-radius: 48rpx;
     }
     .left-btn {

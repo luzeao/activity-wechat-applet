@@ -125,6 +125,18 @@
           }
         },
         {
+          "path": "term/privacy",
+          "style": {
+            "navigationBarTitleText": "隐私协议"
+          }
+        },
+        {
+          "path": "term/protocol",
+          "style": {
+            "navigationBarTitleText": "服务条款"
+          }
+        },
+        {
           "path": "server-list/index",
           "style": {
             "navigationBarTitleText": "联系客服"
@@ -168,12 +180,6 @@
             "navigationStyle": "custom"
           }
         },
-        {
-          "path": "systemsetting/outLine",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        }
       ]
     },
     {

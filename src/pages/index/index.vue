@@ -3,7 +3,7 @@
     <view class="index-header flex items-center justify-between">
       <view class="index-position flex items-center" style="gap: 12rpx">
         <view class="city" @click="onClickCity">{{ currentName }}</view>
-        <image :src="localImageUrl('images/select.svg')" mode="aspectFill" style="width: 24rpx; height: 10rpx"></image>
+        <image :src="localImageUrl('images/select.svg')" mode="aspectFill" style="width: 24rpx; height: 13rpx"></image>
       </view>
     </view>
   </navigationBar>
