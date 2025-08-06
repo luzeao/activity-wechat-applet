@@ -213,7 +213,7 @@ view {
       position: relative;
 
       &.active {
-        color: #8b6ef9;
+        color: #8041E6;
 
         &::after {
           content: '';
@@ -223,7 +223,7 @@ view {
           transform: translateX(-50%);
           width: 40rpx;
           height: 4rpx;
-          background: #8b6ef9;
+          background: #8041E6;
         }
       }
     }

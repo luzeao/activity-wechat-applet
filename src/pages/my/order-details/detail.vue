@@ -3,12 +3,9 @@
     <view class="record-item">
       <view class="time-status">
         <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
-        <view :class="`status_${orderData?.orderState} status`">已支付</view>
+        <view :class="`status_${orderData?.orderStateCode} status`">{{ orderData?.orderStateDesc }}</view>
       </view>
       <view class="title">
-        <!-- <span class="tag" :style="{ background: orderData?.plantformed ? '#8041E6' : '#008EFF' }">{{
-          orderData?.plantformed ? '平台活动' : '商家活动'
-        }}</span> -->
         {{ orderData?.activityTitle }}
       </view>
       <view class="goods-info">
@@ -59,8 +56,8 @@
       </view>
     </view>
 
-    <view class="title">已选商家列表</view>
-    <view class="store-list">
+    <view class="title" v-if="isNotEmpty(storeList)">已选商家列表</view>
+    <view class="store-list" v-if="isNotEmpty(storeList)">
       <EtalyaMerchantCard :filterList="storeList" :gap="20" @merchantDetail="merchantDetail" :isOrder="1" />
     </view>
   </view>
@@ -230,9 +227,10 @@ onUnmounted(() => {
 
 .title {
   font-weight: bold;
-  font-size: 28rpx;
+  font-size: 32rpx;
   color: #0d0919;
   line-height: 45rpx;
+  margin-top: 30rpx;
 }
 .record-item {
   background: #fff;
@@ -261,7 +259,40 @@ onUnmounted(() => {
       border-radius: 8rpx;
       font-weight: 400;
       font-size: 24rpx;
-      background-color: red;
+    }
+    .status_1 {
+      background-color: #ff585810;
+      color: #ff5858;
+    }
+
+    .status_2 {
+      background-color: #4d4b5310;
+      color: #666666;
+    }
+
+    .status_3 {
+      background-color: #4d4b5310;
+      color: #666666;
+    }
+
+    .status_4 {
+      background-color: #13b10810;
+      color: #13b108;
+    }
+
+    .status_5 {
+      background-color: #f2ebfd;
+      color: #8041e6;
+    }
+
+    .status_6 {
+      background-color: #ebb50010;
+      color: #ebb500;
+    }
+
+    .status_7 {
+      background-color: #ebb50010;
+      color: #ebb500;
     }
   }
   .title {

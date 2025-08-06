@@ -59,18 +59,17 @@
         />
       </view>
 
-      <view class="store-info">
-        <view class="store-info-item title">
-          {{ storeList[0].storeName }}
-          <span class="store-info-item-more" @click="showPopop">共有3家门店 ></span>
+      <view class="store-info" v-for="item in storeList" :key="item.storeId">
+        <view class="store-info-item title" style="margin-bottom: 0;">
+          {{ item.storeName }}
         </view>
         <view class="store-info-item info">
-          {{ storeList[0].chinaRegionName }}
-          <span class="distans">{{ storeList[0].distance }}</span>
+          {{ item.chinaRegionName }}
+          <span class="distans">{{ item.distance }}</span>
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-          {{ storeList[0].storeAddress }}
+          {{ item.storeAddress }}
         </view>
       </view>
     </view>
@@ -244,6 +243,7 @@ onLoad((options: any) => {
     gap: 20rpx;
     .item {
       width: 100%;
+      border-radius: 16rpx;
     }
   }
 }

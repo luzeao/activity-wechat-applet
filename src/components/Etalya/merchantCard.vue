@@ -154,7 +154,7 @@ const isActive = (agencyId: number, storeId: number) =>
   .selected {
     height: 44rpx;
     line-height: 44rpx;
-    background-color: #8b6ef9;
+    background-color: #8041E6;
     padding-left: 20rpx;
     width: 100%;
     box-sizing: border-box;
@@ -227,7 +227,7 @@ const isActive = (agencyId: number, storeId: number) =>
             padding: 0 16rpx;
             height: 36rpx;
             background-color: #f6f4ff;
-            color: #8b6ef9;
+            color: #8041E6;
             font-size: 24rpx;
             display: flex;
             align-items: center;
@@ -312,7 +312,7 @@ const isActive = (agencyId: number, storeId: number) =>
   }
 
   &.active {
-    border-color: #8b6ef9;
+    border-color: #8041E6;
     background-color: #f2ecfc;
   }
 }

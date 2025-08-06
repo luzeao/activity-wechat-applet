@@ -19,8 +19,8 @@
           <view
             v-for="(tab, index) in tabs"
             :key="index"
-            :class="['tab-item', currentTab === index ? 'active' : '']"
-            @tap="switchTab(index)"
+            :class="['tab-item', currentTab == index ? 'active' : '']"
+            @click="switchTab(index)"
             :id="`tab-${index}`"
           >
             {{ tab }}
@@ -68,7 +68,7 @@
                 <view class="good-num">x1</view>
               </view>
             </view>
-            <view class="expire-time">剩余支付时间：{{ getCountdownTime(item.paymentExpireTime) }}</view>
+            <view class="expire-time">{{ getCountdownTime(item.paymentExpireTime) }}</view>
             <view class="button-info">
               <view class="delete-order" @click="deleteOrder(item)">删除</view>
               <view class="right-button">
@@ -123,13 +123,12 @@ const hasMore = ref(false)
 const loading = ref(false)
 // 定义状态映射
 const STATE_MAP: any = {
-  0: null, // 全部
-  1: OrderStateEnums.WaitingPayment,
-  2: OrderStateEnums.Paid,
-  3: OrderStateEnums.Verified,
-  4: OrderStateEnums.TimeOut,
-  5: OrderStateEnums.Canceled,
-  6: OrderStateEnums.AfterSale,
+  0: OrderStateEnums.WaitingPayment, // 待支付
+  1: OrderStateEnums.Paid, // 已支付
+  2: OrderStateEnums.Verified, // 已核销
+  3: OrderStateEnums.TimeOut, // 已超时
+  4: OrderStateEnums.Canceled, // 已取消
+  5: OrderStateEnums.AfterSale, // 售后
 }
 // 修改表单模型
 const formModel = reactive<any>({
@@ -272,13 +271,12 @@ const switchTab = (index: any) => {
     return
   }
 
-  currentTab.value = index
+  currentTab.value = Number(index)
   const orderState = STATE_MAP[index]
-  if (orderState == null) {
-    delete formModel.orderState
-  } else {
-    formModel.orderState = orderState
-  }
+  formModel.orderState = orderState
+  console.log(formModel.orderState, 'formModel.orderState')
+  console.log(currentTab.value, 'currentTab.value')
+
   loadGroupList()
 }
 
@@ -309,25 +307,24 @@ const getCountdownTime = (expireTime: string) => {
   const diff = end - now
 
   if (diff <= 0) {
-    return '已过期'
+    return ''
   }
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
   const seconds = Math.floor((diff % (1000 * 60)) / 1000)
-
-  return `${minutes}分${seconds}秒`
+  return `剩余支付时间：${minutes}分${seconds}秒`
 }
 
 onLoad((options) => {
   console.log(options)
-
+  if (options.currentTab) {
+    switchTab(options.currentTab)
+  }
   if (options.currentTab != '全部') {
-    currentTab.value = Number(options?.currentTab) || 0
     scrollViewId.value = `tab-${currentTab.value}`
   } else {
     currentTab.value = '全部'
     formModel.orderState = null
   }
-  loadGroupList()
 })
 
 watch(currentTab, (newVal) => {
@@ -376,7 +373,7 @@ onUnmounted(() => {
     line-height: 45rpx;
 
     &.active {
-      color: #8b6ef9;
+      color: #8041e6;
 
       &::after {
         content: '';
@@ -386,7 +383,7 @@ onUnmounted(() => {
         transform: translateX(-50%);
         width: 60rpx;
         height: 8rpx;
-        background: #8b6ef9;
+        background: #8041e6;
       }
     }
   }
@@ -407,7 +404,7 @@ onUnmounted(() => {
     line-height: 45rpx;
 
     &.active {
-      color: #8b6ef9;
+      color: #8041e6;
 
       &::after {
         content: '';
@@ -417,7 +414,7 @@ onUnmounted(() => {
         transform: translateX(-50%);
         width: 60rpx;
         height: 8rpx;
-        background: #8b6ef9;
+        background: #8041e6;
       }
     }
   }
@@ -462,6 +459,41 @@ onUnmounted(() => {
         font-weight: 400;
         font-size: 24rpx;
         background-color: red;
+      }
+
+      .status_1 {
+        background-color: #ff585810;
+        color: #ff5858;
+      }
+
+      .status_2 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_3 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_4 {
+        background-color: #13b10810;
+        color: #13b108;
+      }
+
+      .status_5 {
+        background-color: #f2ebfd;
+        color: #8041e6;
+      }
+
+      .status_6 {
+        background-color: #ebb50010;
+        color: #ebb500;
+      }
+
+      .status_7 {
+        background-color: #ebb50010;
+        color: #ebb500;
       }
     }
     .title {

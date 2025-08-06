@@ -112,7 +112,7 @@ const isActive = (merchantId: string, storeId: string) =>
   .selected {
     height: 44rpx;
     line-height: 44rpx;
-    background-color: #8b6ef9;
+    background-color: #8041E6;
     padding-left: 20rpx;
     width: 100%;
     box-sizing: border-box;
@@ -142,13 +142,13 @@ const isActive = (merchantId: string, storeId: string) =>
       align-items: center;
 
       .actions {
-        font-size: 24rpx;
+        font-size: 28rpx;
         color: #999999;
         display: flex;
         align-items: center;
 
         .icon {
-          width: 24rpx;
+          width: 28rpx;
         }
       }
     }
@@ -167,14 +167,10 @@ const isActive = (merchantId: string, storeId: string) =>
         .name {
           font-size: 32rpx;
           color: #13111a;
-          max-width: 200rpx;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          flex-shrink: 0;
-          white-space: nowrap;
           flex: 1;
-          text-overflow: ellipsis;
+          flex-shrink: 0;
           overflow: hidden;
+          text-overflow: ellipsis;
           white-space: nowrap;
         }
       }
@@ -189,7 +185,7 @@ const isActive = (merchantId: string, storeId: string) =>
           padding: 0 16rpx;
           height: 36rpx;
           background-color: #f6f4ff;
-          color: #8b6ef9;
+          color: #8041E6;
           font-size: 28rpx;
           display: flex;
           align-items: center;
@@ -209,7 +205,7 @@ const isActive = (merchantId: string, storeId: string) =>
         gap: 28rpx;
 
         .storeName {
-          font-size: 28rpx;
+          font-size: 32rpx;
           color: #13111a;
         }
 
@@ -222,7 +218,7 @@ const isActive = (merchantId: string, storeId: string) =>
         display: flex;
         margin-top: 4rpx;
         .text {
-          font-size: 24rpx;
+          font-size: 28rpx;
           color: #999999;
         }
       }
@@ -272,7 +268,7 @@ const isActive = (merchantId: string, storeId: string) =>
   }
 
   &.active {
-    border-color: #8b6ef9;
+    border-color: #8041E6;
     background-color: #f2ecfc;
   }
 }

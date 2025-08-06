@@ -207,7 +207,7 @@ const chartOption = reactive({
     left: '3%',
     right: '4%',
     bottom: '3%',
-    height: '45%',
+    height: '65%',
     containLabel: true,
   },
   xAxis: {
@@ -220,7 +220,7 @@ const chartOption = reactive({
     axisLabel: {
       //刻度标签
       color: '#c7c2ca',
-      fontSize: 11,
+      fontSize: 16,
     },
     axisLine: {
       //坐标轴
@@ -248,7 +248,7 @@ const chartOption = reactive({
     axisLabel: {
       //刻度标签
       color: '#c7c2ca',
-      fontSize: 11,
+      fontSize: 16,
       formatter: function (value: any) {
         return Number(value) + '元'
       },
@@ -327,7 +327,7 @@ const loadExepertDailyRewardCharts = async () => {
       align-items: center;
       width: 100%;
       height: 50 * 2rpx;
-      margin: 14 * 2rpx 0rpx;
+      margin: 40rpx 0rpx;
 
       .label {
         display: flex;
@@ -380,16 +380,17 @@ const loadExepertDailyRewardCharts = async () => {
       justify-content: center;
       align-items: center;
       width: 100%;
-      height: 44 * 2rpx;
-      margin: 2 * 2rpx 0rpx;
+      height: 90rpx;
+      margin: 10rpx 0rpx;
       border-top: 2rpx solid #edebf2;
+      padding-top: 10rpx;
       .btn {
         width: 176rpx;
         height: 64rpx;
         margin: auto;
         border-radius: 32rpx;
         background-color: rgba($color: #8041e6, $alpha: 0.1);
-        font-size: 28rpx;
+        font-size: 32rpx;
         color: #8041e6;
         display: flex;
         align-items: center;
@@ -455,8 +456,8 @@ const loadExepertDailyRewardCharts = async () => {
       border-radius: 24 * 2rpx;
       background-color: #8041e6;
       color: #ffffff;
-      font-size: 14 * 2rpx;
-      font-weight: 500 * 2rpx;
+      font-size: 32rpx;
+      font-weight: 500;
     }
   }
 }

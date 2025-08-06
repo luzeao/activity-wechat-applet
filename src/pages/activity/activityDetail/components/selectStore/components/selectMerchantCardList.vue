@@ -5,11 +5,9 @@
         <view class="describeAndActions">
           <view class="describe">
             <view class="nameAndTags">
-              <view class="name"> {{ item.agencyName }}</view>
+              <view class="name"> {{ item.merchantName }}</view>
               <view class="tags">
-                <view class="tag age" v-if="item.childMinAge">{{
-                  getAgeRange(item.childMinAge, item.childMaxAge)
-                }}</view>
+                <view class="tag age" v-if="item.ageRange">{{ item.ageRange }}</view>
                 <view class="tag" v-for="tag in item.industryCategoryNames" :key="tag">{{ tag }}</view>
               </view>
             </view>
@@ -44,7 +42,7 @@ import { MerchantItem } from '@/components/Etalya/merchantCard.vue'
 import { localImageUrl } from '@/utils/common'
 defineProps({
   selectMerchantList: {
-    type: Array<MerchantItem>,
+    type: Array<any>,
     default: () => [],
   },
 })
@@ -102,15 +100,14 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
         .nameAndTags {
           display: flex;
           gap: 8rpx;
-
           .name {
-            font-size: 28rpx;
-            color: #13111a;
-            max-width: 200rpx;
+            font-size: 30rpx;
+            color: #333;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
             flex-shrink: 0;
+            font-weight: bold;
           }
 
           .tags {
@@ -127,7 +124,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
               align-items: center;
               justify-content: center;
               background-color: #f6f4ff;
-              color: #8b6ef9;
+              color: #8041E6;
               font-size: 24rpx;
             }
 
@@ -144,7 +141,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
           gap: 28rpx;
 
           .storeName {
-            font-size: 24rpx;
+            font-size: 28rpx;
             color: #13111a;
           }
 
@@ -152,7 +149,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
             display: flex;
 
             .text {
-              font-size: 20rpx;
+              font-size: 28rpx;
               color: #999999;
             }
           }
@@ -184,7 +181,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
-              font-size: 24rpx;
+              font-size: 28rpx;
             }
           }
 

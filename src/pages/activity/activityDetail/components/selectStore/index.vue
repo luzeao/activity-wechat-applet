@@ -2,13 +2,14 @@
   <view class="page">
     <view class="search-container">
       <view class="input">
-        <view class="city">襄阳</view>
+        <view class="city" style="height: 100%; line-height: 40rpx">襄阳</view>
         <input
           type="text"
           v-model="keyword"
           @input="getMerchantList(true)"
           placeholder="搜索商家"
           class="search-input"
+          placeholder-style="font-size: 28rpx; color: #c9c9c9;line-height: 40rpx; "
         />
         <view class="change-icon" v-if="contentType === 'list'" @click="changeType('map')">
           <image
@@ -122,7 +123,7 @@
       </swiper>
     </view>
 
-    <view :class="['subTab', { openPopup: subTabPopupFlag }]">
+    <view :class="['subTab', { openPopup: subTabPopupFlag }]" v-if="showAction">
       <view class="actionAndDescribe">
         <view class="actions">
           <view class="selected btn" @click="subTabPopupFlag = !subTabPopupFlag">
@@ -143,8 +144,14 @@
       </view>
     </view>
     <view class="mask" v-show="subTabPopupFlag" @click="subTabPopupFlag = false"> </view>
-    <view :class="['subTabPopup', { active: subTabPopupFlag }]">
-      <view class="title"> 已选商家 </view>
+    <view :class="['subTabPopup', { active: subTabPopupFlag }]" v-if="showAction">
+      <view class="title">
+        <view>已选商家</view>
+        <image
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png"
+          @click="subTabPopupFlag = false"
+        />
+      </view>
       <selectMerchantCardList
         :selectMerchantList="selectMerchantList"
         @deleteMerchant="deleteMerchant"
@@ -215,6 +222,7 @@ const informationPopup = ref() // 信息表单弹窗
 const mapScale = ref(13) // 地图缩放比例
 const selectMerchantList = ref<ActivityMerchantRecordVo[]>([]) // 已选商家列表
 const keyword = ref('') // 搜索关键词
+const showAction = ref(true)
 // 活动页面跳转过来携带的
 const activityParams = reactive({
   activityId: '',
@@ -417,6 +425,13 @@ const deleteMerchant = (item: any) => {
  * 点击去支付回调
  */
 const payHandler = () => {
+  if (selectMerchantList.value.length !== activityParams.optionalMerchantQuantity) {
+    uni.showToast({
+      title: `请选择${activityParams.optionalMerchantQuantity}家商户`,
+      icon: 'none',
+    })
+    return
+  }
   if (!activityParams.informationEnabled) {
     // 如果不需要信息收集表单，直接走支付流程
     toPay({
@@ -434,6 +449,7 @@ const payHandler = () => {
     })
   } else {
     // 如果需要信息收集表单，打开弹窗
+    showAction.value = false
     informationPopup.value.open()
   }
 }
@@ -443,6 +459,7 @@ const payHandler = () => {
  */
 const closeInformationPopup = () => {
   informationPopup.value.close()
+  showAction.value = true
 }
 
 /**
@@ -456,14 +473,15 @@ const confirmInformation = (res: any) => {
     ) {
       return {
         fieldId: item.fieldId,
-        optionValues: item.fieldValue, // 多选和单选使用optionValues
+        optionValues: Array.isArray(item.value) ? item.value : [item.value], // 确保是数组
       }
     }
     return {
       fieldId: item.fieldId,
-      fieldValue: item.fieldValue,
+      fieldValue: item.value,
     }
   })
+
   const merchantItems = selectMerchantList.value.map((item: ActivityMerchantRecordVo) => {
     return {
       merchantId: item.merchantId,
@@ -677,6 +695,8 @@ onLoad((options: any) => {
         flex: 1;
         height: 100%;
         margin-left: 40rpx;
+        display: flex;
+        align-items: center;
       }
       .change-icon {
         display: flex;
@@ -796,7 +816,7 @@ onLoad((options: any) => {
 
           .text {
             font-size: 28rpx;
-            color: #8b6ef9;
+            color: #8041e6;
           }
         }
 
@@ -810,7 +830,7 @@ onLoad((options: any) => {
           background-color: #c5c5c5;
 
           &.active {
-            background-color: #8b6ef9;
+            background-color: #8041e6;
           }
         }
       }
@@ -868,11 +888,20 @@ onLoad((options: any) => {
     .title {
       position: relative;
       z-index: 3;
-      text-align: center;
-      color: #13111a;
-      font-size: 36rpx;
-      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       width: 100%;
+      padding: 0 20rpx;
+      view {
+        color: #13111a;
+        font-size: 36rpx;
+        font-weight: 600;
+      }
+      image {
+        width: 50rpx;
+        height: 50rpx;
+      }
     }
   }
 

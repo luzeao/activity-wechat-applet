@@ -127,7 +127,7 @@ const getAgeRange = (childMinAge: number, childMaxAge: number) => {
               align-items: center;
               justify-content: center;
               background-color: #f6f4ff;
-              color: #8b6ef9;
+              color: #8041E6;
               font-size: 24rpx;
             }
 

@@ -360,7 +360,7 @@ defineExpose({
   }
 
   .right {
-    color: #8b6ef9;
+    color: #8041E6;
     font-family:
       PingFangSC,
       PingFang SC;

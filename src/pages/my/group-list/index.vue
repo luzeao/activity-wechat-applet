@@ -251,12 +251,12 @@ onMounted(() => {
         transform: translateX(-50%);
         width: 0;
         height: 8rpx;
-        background: #8b6ef9;
+        background: #8041E6;
         transition: all 0.3s ease;
       }
 
       &.active {
-        color: #8b6ef9;
+        color: #8041E6;
 
         &::after {
           width: 48rpx;

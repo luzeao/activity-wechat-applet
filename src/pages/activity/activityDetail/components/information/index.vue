@@ -40,7 +40,7 @@
               v-for="info in item.formItems"
               :key="info.itemId"
               :label="info.itemValue"
-              :name="info.itemValue"
+              :name="info.itemId"
               style="margin-right: 20rpx"
             >
             </uv-radio>
@@ -56,7 +56,7 @@
               v-for="info in item.formItems"
               :key="info.itemId"
               :label="info.itemValue"
-              :name="info.itemValue"
+              :name="info.itemId"
               style="margin-right: 20rpx"
             >
             </uv-checkbox>
@@ -126,6 +126,7 @@ const confirm = () => {
 .information {
   width: 100%;
   height: auto;
+  min-height: 50vh;
   display: flex;
   flex-direction: column;
   align-items: center;

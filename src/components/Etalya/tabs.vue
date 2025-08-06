@@ -81,13 +81,13 @@ const emit = defineEmits(['update:currentTab'])
         left: 50%;
         transform: translateX(-50%);
         width: 0;
-        background-color: #8b6ef9;
+        background-color: #8041E6;
         transition: all 0.3s ease;
         z-index: 1;
       }
 
       &.active {
-        color: #8b6ef9;
+        color: #8041E6;
 
         &::after {
           width: 100%;
@@ -115,7 +115,7 @@ const emit = defineEmits(['update:currentTab'])
       transition: all 0.3s ease;
 
       &.active {
-        color: #8b6ef9;
+        color: #8041E6;
         background-color: #f6f4ff;
       }
     }

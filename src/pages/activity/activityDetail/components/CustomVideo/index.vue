@@ -82,7 +82,6 @@ watch(
   .video-box {
     width: 100rpx;
     height: 136rpx;
-    border: 1px solid #999999;
     display: flex;
     flex-direction: column;
     justify-content: center;
