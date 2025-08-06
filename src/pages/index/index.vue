@@ -49,7 +49,10 @@
       <template v-for="item in listMode === 'list' ? recordItems : masonryRecordList" :key="item.activityId">
         <view class="list-group" v-if="listMode === 'list'" @click="onClick(item.activityId)">
           <view class="group-left">
-            <view style="width: 100%; height: 100%" v-if="item.activityCoverPictureUrl">
+            <view
+              style="width: 100%; height: 100%; border-radius: 16rpx; overflow: hidden"
+              v-if="item.activityCoverPictureUrl"
+            >
               <Limage :src="item.activityCoverPictureUrl" class="img"></Limage>
             </view>
 
@@ -482,6 +485,8 @@ onShow(async () => {
           flex-direction: column;
           align-items: center;
           justify-content: center;
+          border-radius: 16rpx;
+          overflow: hidden;
           .activequesheng {
             width: 120rpx;
             height: 82rpx;
