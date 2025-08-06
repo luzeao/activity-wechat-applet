@@ -110,7 +110,7 @@ const currentTab = ref(0)
 // 标签
 const tabs = ['全部', '待成团', '已成团', '未成团']
 // 拼团列表
-const groupList = ref<ActivityCustomerGroupRecordVo[]>([1])
+const groupList = ref<ActivityCustomerGroupRecordVo[]>([])
 // 是否正在刷新
 const isRefreshing = ref(false)
 // 是否正在加载
@@ -243,23 +243,17 @@ onMounted(() => {
       position: relative;
       height: 88rpx;
 
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 0;
-        height: 8rpx;
-        background: #8041E6;
-        transition: all 0.3s ease;
-      }
-
       &.active {
-        color: #8041E6;
-
         &::after {
-          width: 48rpx;
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60rpx;
+          height: 8rpx;
+          background: #8041e6;
+          border-radius: 10rpx;
         }
       }
     }
@@ -320,7 +314,9 @@ onMounted(() => {
         .good-image {
           width: 200rpx;
           height: 150rpx;
-          background-color: red;
+          border-radius: 16rpx;
+          overflow: hidden;
+          background-color: #8041e6;
           image {
             width: 100%;
             height: 100%;
@@ -399,7 +395,10 @@ onMounted(() => {
             height: 44rpx;
             border-radius: 44rpx;
             overflow: hidden;
-            background-color: red;
+            background-color: #8041e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             image {
               width: 100%;
               height: 100%;

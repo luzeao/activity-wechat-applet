@@ -917,55 +917,59 @@ export interface ActivityCustomerLotteryRecordVo {
   /**
    * 废弃时间
    */
-  abandonmentTime: string
+  abandonmentTime?: string
   /**
    * 活动编号
    */
-  activityId: string
+  activityId?: string
   /**
    * 活动标题
    */
-  activityTitle: string
+  activityTitle?: string
   /**
    * 是否废弃
    */
-  discard: boolean
+  discard?: boolean
+  /**
+   * 是否是平台活动
+   */
+  platformed?: boolean
   /**
    * 中奖奖品编号
    */
-  prizeId: string
+  prizeId?: string
   /**
    * 中奖奖品名称
    */
-  prizeName: string
+  prizeName?: string
   /**
    * 中奖奖品图片
    */
-  prizePictureUrl: string
+  prizePictureUrl?: string
   /**
    * 抽奖记录编号
    */
-  recordId: string
+  recordId?: string
   /**
    * 核销时间
    */
-  verificationTime: string
+  verificationTime?: string
   /**
    * 是否核销
    */
-  verified: boolean
+  verified?: boolean
   /**
    * 核销者名称
    */
-  verifierName: string
+  verifierName?: string
   /**
    * 是否中奖
    */
-  winning: boolean
+  winning?: boolean
   /**
    * 中奖时间
    */
-  winningTime: string
+  winningTime?: string
 }
 
 export interface SearchActivityCustomerLotteryRecordRequest extends Paging {

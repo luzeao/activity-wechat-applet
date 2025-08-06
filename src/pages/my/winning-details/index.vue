@@ -28,13 +28,10 @@
       <view v-else class="list-content">
         <view v-for="(item, index) in list" :key="index" class="record-item">
           <view class="time-status">
-            <view class="time"><span class="label">中奖时间：</span>2024-12-15 10:12:28</view>
-            <view :class="`status_${item.orderState} status`">已核销</view>
+            <view class="time"><span class="label" v-if="item.winning">中奖时间：</span>{{ item.winningTime }}</view>
+            <view :class="`status_${getText(item).code} status`">{{ getText(item).text }}</view>
           </view>
           <view class="title">
-            <!-- <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
-              item.platformed ? '平台活动' : '商家活动'
-            }}</span> -->
             {{ item.activityTitle }}
           </view>
           <view class="prize-content">
@@ -76,6 +73,22 @@ const formModel = reactive({
   winning: null,
   verified: null,
 })
+
+const getText = (item) => {
+  if (item.discard) {
+    return { text: '已废弃', code: 3 }
+  }
+  if (item.winning) {
+    if (item.verified) {
+      return { text: '已核销', code: 4 }
+    }
+    return { text: '待核销', code: 5 }
+  }
+  if (item.winning && !item.verified && !item.discard) {
+    return { text: '已中奖', code: 1 }
+  }
+  return { text: '未中奖', code: 2 }
+}
 
 /**
  * tab切换
@@ -177,17 +190,16 @@ onMounted(() => {
     position: relative;
 
     &.active {
-      color: #8041E6;
-
       &::after {
         content: '';
         position: absolute;
         bottom: -20rpx;
         left: 50%;
         transform: translateX(-50%);
-        width: 40rpx;
-        height: 4rpx;
-        background: #8041E6;
+        width: 60rpx;
+        height: 8rpx;
+        background: #8041e6;
+        border-radius: 10rpx;
       }
     }
   }
@@ -235,7 +247,40 @@ onMounted(() => {
         border-radius: 8rpx;
         font-weight: 400;
         font-size: 24rpx;
-        background-color: red;
+      }
+      .status_1 {
+        background-color: #ff585810;
+        color: #ff5858;
+      }
+
+      .status_2 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_3 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_4 {
+        background-color: #13b10810;
+        color: #13b108;
+      }
+
+      .status_5 {
+        background-color: #f2ebfd;
+        color: #8041e6;
+      }
+
+      .status_6 {
+        background-color: #ebb50010;
+        color: #ebb500;
+      }
+
+      .status_7 {
+        background-color: #ebb50010;
+        color: #ebb500;
       }
     }
     .title {
@@ -278,6 +323,7 @@ onMounted(() => {
         border-radius: 8rpx 8rpx 8rpx 8rpx;
         overflow: hidden;
         margin-right: 20rpx;
+        background-color: #8041e6;
         image {
           width: 100%;
           height: 100%;

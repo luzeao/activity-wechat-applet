@@ -7,15 +7,11 @@
         </view>
         <view class="info-data">
           <view class="info-title">
-            <!-- <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">
-              {{ writeInfo.platformed ? '平台活动' : '商家活动' }}
-            </span> -->
             {{ writeInfo.activityTitle }}
           </view>
           <view class="info-price">
             <text class="good-name">{{ writeInfo.prizeName }}</text>
             <text class="price-unit">x1</text>
-            <!-- <text class="price-text">￥{{ writeInfo.price }}</text> -->
           </view>
         </view>
       </view>
@@ -189,7 +185,7 @@ const copy = () => {
     height: 150rpx;
     border-radius: 10rpx;
     overflow: hidden;
-
+    background-color: #8041e6;
     image {
       width: 100%;
       height: 100%;
@@ -198,7 +194,7 @@ const copy = () => {
 
   .info-data {
     height: 150rpx;
-    margin-left: 6rpx;
+    margin-left: 20rpx;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

@@ -10,18 +10,32 @@
   <view class="voting-details">
     <view class="tab-content">
       <view :class="['tab-item', currentTab == '全部' ? 'active' : '']" @tap="switchTab('全部')">全部</view>
-      <scroll-view scroll-x style="width: calc(100vw - 160rpx); background-color: #fff"
-        :scroll-into-view="scrollViewId">
+      <scroll-view
+        scroll-x
+        style="width: calc(100vw - 160rpx); background-color: #fff"
+        :scroll-into-view="scrollViewId"
+      >
         <view class="tab-container">
-          <view v-for="(tab, index) in tabs" :key="index" :class="['tab-item', currentTab == index ? 'active' : '']"
-            @click="switchTab(index)" :id="`tab-${index}`">
+          <view
+            v-for="(tab, index) in tabs"
+            :key="index"
+            :class="['tab-item', currentTab == index ? 'active' : '']"
+            @click="switchTab(index)"
+            :id="`tab-${index}`"
+          >
             {{ tab }}
           </view>
         </view>
       </scroll-view>
     </view>
-    <scroll-view scroll-y class="order-list" @scrolltolower="loadMore" :refresher-enabled="true"
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh">
+    <scroll-view
+      scroll-y
+      class="order-list"
+      @scrolltolower="loadMore"
+      :refresher-enabled="true"
+      :refresher-triggered="isRefreshing"
+      @refresherrefresh="onRefresh"
+    >
       <view class="record-list">
         <template v-if="!loading && orderList.length === 0">
           <view class="empty-state">
@@ -32,14 +46,13 @@
         <template v-else>
           <view v-for="(item, index) in orderList" :key="index" class="record-item" @click="toDetail(item)">
             <view class="time-status">
-              <view class="time"><span class="label">{{ getTimeLabel(item.orderStateCode).label }}：</span>{{
-                item[getTimeLabel(item.orderStateCode).key as keyof ActivityCustomerOrderRecordVo] }}</view>
+              <view class="time"
+                ><span class="label">{{ getTimeLabel(item.orderStateCode).label }}：</span
+                >{{ item[getTimeLabel(item.orderStateCode).key as keyof ActivityCustomerOrderRecordVo] }}</view
+              >
               <view :class="`status_${item.orderStateCode} status`">{{ item.orderStateDesc }}</view>
             </view>
             <view class="title">
-              <!-- <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
-                item.platformed ? '平台活动' : '商家活动'
-              }}</span> -->
               {{ item.activityTitle }}
             </view>
             <view class="goods-info">
@@ -56,12 +69,18 @@
             <view class="button-info">
               <view class="delete-order" @click.stop="deleteOrder(item)">删除</view>
               <view class="right-button">
-                <view class="cancel-pay" v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
-                  @click.stop="cancelOrder(item)">
+                <view
+                  class="cancel-pay"
+                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click.stop="cancelOrder(item)"
+                >
                   取消支付
                 </view>
-                <view class="pay-now" v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
-                  @click.stop="payOrder(item)">
+                <view
+                  class="pay-now"
+                  v-if="item.orderStateCode === OrderStateEnums.WaitingPayment"
+                  @click.stop="payOrder(item)"
+                >
                   立即支付
                 </view>
                 <view class="verify" v-if="item.orderStateCode === OrderStateEnums.Paid" @click.stop="goWrite(item)">
@@ -358,12 +377,13 @@ onUnmounted(() => {
       &::after {
         content: '';
         position: absolute;
-        bottom: -20rpx;
+        bottom: -23rpx;
         left: 50%;
         transform: translateX(-50%);
         width: 60rpx;
         height: 8rpx;
         background: #8041e6;
+        border-radius: 10rpx;
       }
     }
   }

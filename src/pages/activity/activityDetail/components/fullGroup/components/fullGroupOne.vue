@@ -127,14 +127,14 @@ watch(
 <style lang="scss" scoped>
 .full-group {
   width: 710rpx;
-  height: 300rpx;
+  height: 320rpx;
   background-color: #fff;
   border-radius: 10rpx;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   padding: 24rpx 30rpx;
-  margin-bottom: 47rpx;
+  margin-bottom: 20rpx;
 
   .full-group-title {
     display: flex;
@@ -143,7 +143,7 @@ watch(
     font-weight: bold;
     font-size: 30rpx;
     color: #0d0919;
-    margin-bottom: 36rpx;
+    margin-bottom: 10rpx;
 
     .full-group-title-more {
       font-size: 24rpx;
@@ -153,7 +153,7 @@ watch(
 
   .swiper-container {
     width: 100%;
-    height: 172rpx;
+    height: 220rpx;
 
     .swiper-item {
       width: calc(100vw - 100rpx);
@@ -161,7 +161,6 @@ watch(
       display: flex;
       align-items: center;
       justify-content: space-between;
-
       &:last-child {
         margin-bottom: 0;
       }

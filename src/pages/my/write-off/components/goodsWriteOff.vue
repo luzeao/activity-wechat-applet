@@ -7,9 +7,6 @@
         </view>
         <view class="info-data">
           <view class="info-title">
-            <!-- <span class="tag" :style="{ background: writeInfo.platformed ? '#8041E6' : '#008EFF' }">{{
-              writeInfo.platformed ? '平台活动' : '商家活动'
-            }}</span> -->
             {{ writeInfo.activityTitle }}
           </view>
           <view class="info-price">
@@ -52,7 +49,7 @@
     <view class="bottom">
       <view class="content">
         <view class="label">订单状态：</view>
-        <view class="tag" :class="`type-${writeInfo.orderStateDesc}`">{{ writeInfo.orderStateDesc }}</view>
+        <view :class="`status_${writeInfo.orderStateCode} status`">{{ writeInfo.orderStateDesc }}</view>
       </view>
       <view class="content">
         <view class="label">订单编号：</view>
@@ -169,25 +166,48 @@ const copy = () => {
       .value {
         color: #0d0919;
       }
-      .tag {
+      .status {
+        height: 40rpx;
         padding: 5rpx 15rpx;
         border-radius: 8rpx;
-        &.type-1 {
-          background: #efeff0;
-          color: #999999;
-        }
-        &.type-2 {
-          background: #fff6ec;
-          color: #fea347;
-        }
-        &.type-3 {
-          background: #f2ebfd;
-          color: #8041e6;
-        }
-        &.type-4 {
-          background: rgba(111, 200, 84, 0.1);
-          color: #6fc854;
-        }
+        font-weight: 400;
+        font-size: 24rpx;
+        background-color: red;
+      }
+
+      .status_1 {
+        background-color: #ff585810;
+        color: #ff5858;
+      }
+
+      .status_2 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_3 {
+        background-color: #4d4b5310;
+        color: #666666;
+      }
+
+      .status_4 {
+        background-color: #13b10810;
+        color: #13b108;
+      }
+
+      .status_5 {
+        background-color: #f2ebfd;
+        color: #8041e6;
+      }
+
+      .status_6 {
+        background-color: #ebb50010;
+        color: #ebb500;
+      }
+
+      .status_7 {
+        background-color: #ebb50010;
+        color: #ebb500;
       }
     }
   }
@@ -201,6 +221,7 @@ const copy = () => {
     height: 150rpx;
     border-radius: 10rpx;
     overflow: hidden;
+    background-color: #8041e6;
     image {
       width: 100%;
       height: 100%;
@@ -208,7 +229,7 @@ const copy = () => {
   }
   .info-data {
     height: 150rpx;
-    margin-left: 6rpx;
+    margin-left: 20rpx;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

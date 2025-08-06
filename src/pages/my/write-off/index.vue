@@ -83,8 +83,6 @@ const writeOff = async (data: any) => {
 }
 
 onLoad((options: any) => {
-  console.log('options', options)
-
   type.value = options.type
   id.value = options.id
 })
