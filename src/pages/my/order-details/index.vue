@@ -312,15 +312,18 @@ const getCountdownTime = (expireTime: string) => {
 }
 
 onLoad((options) => {
-  console.log(options)
   if (options.currentTab) {
     switchTab(options.currentTab)
-  }
-  if (options.currentTab != '全部') {
-    scrollViewId.value = `tab-${currentTab.value}`
+    if (options.currentTab != '全部') {
+      scrollViewId.value = `tab-${currentTab.value}`
+    } else {
+      currentTab.value = '全部'
+      formModel.orderState = null
+    }
   } else {
     currentTab.value = '全部'
     formModel.orderState = null
+    loadGroupList()
   }
 })
 
