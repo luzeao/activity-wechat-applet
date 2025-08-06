@@ -336,23 +336,30 @@ const getMerchantList = async (flag: boolean = false) => {
     return
   }
   loadMoreState.value = LoadMoreState.LOADING_MORE
-  const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
-  uni.hideLoading()
-  merchantList.value = merchantList.value.concat(...items)
-  merchantList.value = merchantList.value.map((item: ActivityMerchantRecordVo) => {
-    return {
-      ...item,
-      latitude: Math.random() + 32,
-      longitude: Math.random() + 112,
+  try {
+    const { items, finished: finish, total } = await getActivityMerchantRecordAPI(params)
+    uni.hideLoading()
+    merchantList.value = merchantList.value.concat(...items)
+    merchantList.value = merchantList.value.map((item: ActivityMerchantRecordVo) => {
+      return {
+        ...item,
+        latitude: Math.random() + 32,
+        longitude: Math.random() + 112,
+      }
+    })
+    currentIndex.value = 0
+    finished.value = finish
+    if (total <= 0) {
+      merchantList.value = []
     }
-  })
-  currentIndex.value = 0
-  finished.value = finish
-  if (total <= 0) {
+    if (finish) {
+      loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    }
+  } catch (err) {
     merchantList.value = []
-  }
-  if (finish) {
     loadMoreState.value = LoadMoreState.NO_MORE_DATA
+    uni.hideLoading()
+    finished.value = true
   }
 }
 
@@ -1009,7 +1016,7 @@ onLoad((options: any) => {
 :deep(.da-dropdown-menu-item--text) {
   font-size: 32rpx !important;
 }
-:deep(.da-dropdown){
+:deep(.da-dropdown) {
   z-index: 10 !important;
 }
 </style>
