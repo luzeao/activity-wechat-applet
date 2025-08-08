@@ -599,6 +599,7 @@ onShow(async () => {
       margin-bottom: 20rpx;
       background-color: #fff;
       border-radius: 16rpx 16rpx;
+      padding-bottom: 20rpx;
       break-inside: avoid; /* 防止内容跨列 */
       clear: both; /* 防止内容跨列 */
       vertical-align: top; /* 顶部对齐 */
@@ -685,7 +686,6 @@ onShow(async () => {
         align-items: flex-end;
         justify-content: space-between;
         margin-top: 8rpx;
-        margin-bottom: 8rpx;
         padding: 0 10rpx;
         .new {
           font-size: 48rpx;

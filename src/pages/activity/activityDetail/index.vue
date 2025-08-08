@@ -154,8 +154,10 @@ const shareData = ref<{ title: string; imageUrl: string; query: string }>(
 )
 // 点击购买类型
 const buyType = ref<string>('')
-// 阶梯id
-const stageId = ref<string>('')
+const productObj = ref<{ goodsId: string; stageId?: string }>({
+  goodsId: '',
+  stageId: '',
+})
 
 // 手机号脱敏
 const mobile = (val: string) => {
@@ -234,6 +236,10 @@ const buyHandler = (params: any) => {
     // 2. 如果没有多选商家且有表单，弹出信息收集表单
     if (!activityModule.value.platformed && activityModule.value.informationEnabled) {
       goodsPopup.value?.close()
+      productObj.value = {
+        goodsId: params.goodsId,
+        stageId: params.stageId,
+      }
       informationPopup.value?.open()
       return
     }
@@ -318,19 +324,20 @@ const confirmInformation = (res: any) => {
     ) {
       return {
         fieldId: item.fieldId,
-        optionValues: item.fieldValue, // 多选和单选使用optionValues
+        optionValues: Array.isArray(item.value) ? item.value : [item.value], // 确保是数组
       }
     }
     return {
       fieldId: item.fieldId,
-      fieldValue: item.fieldValue,
+      fieldValue: item.value,
     }
   })
   closeInformationPopup()
   // 填写完信息后走支付流程
   payHandler({
     activityId: activityModule.value.activityId,
-    productId: selectGood.value.productId,
+    productId: productObj.value.goodsId,
+    stageId: productObj.value.stageId,
     type: buyType.value,
   })
 }

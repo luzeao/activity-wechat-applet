@@ -57,7 +57,8 @@
             </view>
             <view class="goods-info">
               <view class="good-image">
-                <image :src="item.productCoverPicture" mode="scaleToFill" />
+                <Limage :src="item.productCoverPicture" mode="scaleToFill" v-if="item.productCoverPicture" />
+                <image v-else src="@/assets/activity/empty/shangpin-empty.png" />
               </view>
               <view class="good-title">{{ item.productName }}</view>
               <view class="good-num-price">
@@ -65,7 +66,10 @@
                 <view class="good-num">x1</view>
               </view>
             </view>
-            <view class="expire-time">{{ getCountdownTime(item.paymentExpireTime) }}</view>
+            <view class="expire-time" v-if="item.orderStateCode === OrderStateEnums.WaitingPayment">{{
+              getCountdownTime(item.paymentExpireTime)
+            }}</view>
+
             <view class="button-info">
               <view class="delete-order" @click.stop="deleteOrder(item)">删除</view>
               <view class="right-button">
@@ -268,7 +272,7 @@ const switchTab = (index: any) => {
     return
   }
 
-  currentTab.value = Number(index)
+  currentTab.value = index
   const orderState = STATE_MAP[index]
   formModel.orderState = orderState
   console.log(formModel.orderState, 'formModel.orderState')
@@ -298,11 +302,9 @@ const loadGroupList = async (isLoadMore = false) => {
 const getCountdownTime = (expireTime: string) => {
   // 将日期字符串转换为 ISO 8601 格式
   const formattedExpireTime = expireTime.replace(' ', 'T')
-
   const end = new Date(formattedExpireTime).getTime()
   const now = new Date().getTime()
   const diff = end - now
-
   if (diff <= 0) {
     return ''
   }
@@ -327,15 +329,14 @@ onLoad((options) => {
   }
 })
 
-watch(currentTab, (newVal) => {
+// 生命周期
+onShow(() => {
   loadGroupList()
   // 每秒更新倒计时
-  if (currentTab.value == 0 || currentTab.value == 2) {
-    timer.value = setInterval(() => {
-      // 强制更新组件
-      orderList.value = [...orderList.value]
-    }, 1000)
-  }
+  timer.value = setInterval(() => {
+    // 强制更新组件
+    orderList.value = [...orderList.value]
+  }, 1000)
 })
 
 const goBack = () => {
@@ -395,24 +396,23 @@ onUnmounted(() => {
 .tab-container {
   display: flex;
   align-items: center;
-    .tab-item {
-      &.active {
-    color: #8041e6;
+  .tab-item {
+    &.active {
+      color: #8041e6;
 
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60rpx;
-      height: 8rpx;
-      background: #8041e6;
-      border-radius: 10rpx;
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60rpx;
+        height: 8rpx;
+        background: #8041e6;
+        border-radius: 10rpx;
+      }
     }
   }
-    }
-  
 }
 .order-list {
   height: 83vh;
