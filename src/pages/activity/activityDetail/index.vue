@@ -217,7 +217,8 @@ const buyHandler = (params: any) => {
   buyType.value = params.type
   goodsList.value = uni.getStorageSync('goodsList')
   // 如果没有多个商品，并且不是阶梯商品那么就直接选中当前商品id
-  const multiGoods = goodsList.value.length > 1 || goodsList.value.some((item) => item.stagedGroupEnabled)
+  const multiGoods =
+    goodsList.value.length > 1 || goodsList.value.some((item) => item.stagedGroupEnabled && item.groupBuyingEnabled)
   if (!multiGoods) {
     // 如果只有一个商品且没有阶梯，直接选中当前商品
     selectGood.value = goodsList.value[0]
@@ -356,7 +357,7 @@ const payHandler = async (params: any) => {
         })
       },
     })
-     return
+    return
   }
   if (res.successful) {
     payment(res.data, '支付成功', '支付已取消', (isPaid) => {
