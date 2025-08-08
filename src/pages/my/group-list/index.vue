@@ -34,7 +34,10 @@
             <view class="group-status" :class="`status_${item?.groupStateCode}`">{{ item.groupStateDesc }}</view>
           </view>
           <view class="good-info">
-            <view class="good-image"></view>
+            <view class="good-image">
+              <image :src="item.productCoverPicture" v-if="item.productCoverPicture" />
+              <image v-else src="@/assets/activity/empty/shangpin-empty.png" />
+            </view>
             <view class="good-data">
               <view class="title">
                 <!-- <span class="tag" :style="{ background: item.platformed ? '#8041E6' : '#008EFF' }">{{
