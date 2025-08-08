@@ -519,7 +519,18 @@ const toPay = async (params: any) => {
     delete params.type
     res = await payAPI.origin({ ...params })
   }
-
+  if (res.freePay) {
+    uni.showToast({
+      title: '购买成功',
+      icon: 'none',
+      success() {
+        uni.reLaunch({
+          url: `/pages/my/order-details/index`,
+        })
+      },
+    })
+    return
+  }
   if (res.successful) {
     payment(res.data, '支付成功', '支付已取消', (isPaid) => {
       if (isPaid) {

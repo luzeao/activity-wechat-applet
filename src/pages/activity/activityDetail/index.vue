@@ -84,6 +84,42 @@
       />
     </view>
   </uni-popup>
+
+  <!-- 分享拼团弹窗 -->
+  <uni-popup ref="shareGroupPopup" type="center" :is-mask-click="false" v-if="isShowGroupShareData">
+    <view class="GroupPopup">
+      <view class="title">
+        <view class="avatar">
+          <view v-if="groupShareData.avatarUrl" class="image">
+            <Limage :src="groupShareData.avatarUrl" type="user" />
+          </view>
+          <view v-else class="image">
+            {{ groupShareData.customerName[0] }}
+          </view>
+        </view>
+        <view class="customerName">{{ groupShareData.customerName }}</view>
+        <view class="text">给你分享了活动</view>
+      </view>
+      <view class="image">
+        <Limage :src="groupShareData.shareCoverPictureUrl" v-if="groupShareData.shareCoverPictureUrl" />
+      </view>
+      <view class="name-price">
+        <view class="name">{{ groupShareData.shareTitle }}</view>
+        <view class="price">
+          <view class="old" v-if="!groupShareData.originPriceVisible"
+            ><span style="font-size: 24rpx">￥</span>{{ groupShareData.originalPrice }}</view
+          >
+          <view class="new"><span style="font-size: 24rpx">￥</span>{{ groupShareData.activityPrice }}</view>
+        </view>
+      </view>
+      <view class="button" @click="buyHandler({ groupId: groupShareData.groupRecordId, type: 'joinGroup' })">
+        直接拼团
+      </view>
+      <view class="close" @click="shareGroupPopup.close()">
+        <view class="icon">×</view>
+      </view>
+    </view>
+  </uni-popup>
 </template>
 
 <script setup lang="ts">
@@ -112,11 +148,12 @@ import {
   getActivityBasicInfoAPI,
   getActivityInformationFormAPI,
   originBuyAPI,
+  getActivityGroupShareAPI,
 } from '@/https/activity'
 import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
 import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
-import { isNotEmpty, localImageUrl, navigateToPage, payment } from '@/utils/common'
+import { isEmpty, isNotEmpty, localImageUrl, navigateToPage, payment } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
 import { InformationTypeEnums } from '@/types/enums.d'
@@ -131,7 +168,14 @@ const payAPI = reactive({
 
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
-
+// 是否展示分享弹窗
+const isShowGroupShareData = computed(() => {
+  return !isEmpty(groupShareData.value)
+})
+// 分享弹窗
+const shareGroupPopup = ref(null)
+// 分享数据
+const groupShareData = ref()
 // 信息弹窗
 const informationPopup = ref()
 // 商品弹窗
@@ -154,9 +198,10 @@ const shareData = ref<{ title: string; imageUrl: string; query: string }>(
 )
 // 点击购买类型
 const buyType = ref<string>('')
-const productObj = ref<{ goodsId: string; stageId?: string }>({
+const productObj = ref<{ goodsId: string; stageId?: string; groupId?: string }>({
   goodsId: '',
   stageId: '',
+  groupId: '',
 })
 
 // 手机号脱敏
@@ -169,7 +214,6 @@ const mobile = (val: string) => {
  * @param params type: buy:点击最下面的购买；original:点击原价购买；
  */
 const buyHandler = (params: any) => {
-  console.log(params)
   buyType.value = params.type
   goodsList.value = uni.getStorageSync('goodsList')
   // 如果没有多个商品，并且不是阶梯商品那么就直接选中当前商品id
@@ -185,7 +229,6 @@ const buyHandler = (params: any) => {
     buyType.value = goodsList.value.some((item) => item.generalGroupEnabled && item.groupBuyingEnabled)
       ? 'opengroup'
       : 'origin'
-
     // 如果是点击最下面的直接购买
     if (multiGoods) {
       // 1. 如果有多选商品弹出选择商品的弹窗
@@ -238,6 +281,7 @@ const buyHandler = (params: any) => {
       goodsPopup.value?.close()
       productObj.value = {
         goodsId: params.goodsId,
+        groupId: params.groupId,
         stageId: params.stageId,
       }
       informationPopup.value?.open()
@@ -266,6 +310,25 @@ const getInformation = async () => {
 }
 
 /**
+ * 获取拼团分享数据
+ */
+const getGroupActivityInfo = async (activityId, groupId) => {
+  if (!activityId || !groupId) {
+    return
+  }
+  try {
+    const res = await getActivityGroupShareAPI({
+      groupId,
+      activityId,
+    })
+    groupShareData.value = res
+    shareGroupPopup.value?.open()
+  } catch (err) {
+    console.log(err)
+  }
+}
+
+/**
  * 支付回调
  */
 const payHandler = async (params: any) => {
@@ -282,6 +345,18 @@ const payHandler = async (params: any) => {
     // 默认走原价购买
     delete params.type
     res = await payAPI.origin({ ...params })
+  }
+  if (res.freePay) {
+    uni.showToast({
+      title: '购买成功',
+      icon: 'none',
+      success() {
+        uni.reLaunch({
+          url: `/pages/my/order-details/index`,
+        })
+      },
+    })
+     return
   }
   if (res.successful) {
     payment(res.data, '支付成功', '支付已取消', (isPaid) => {
@@ -469,6 +544,11 @@ onShareTimeline(() => {
 
 const { getAccountInfo } = useAccountStore()
 onLoad(async (options: any) => {
+  if (!options.activityId) {
+    uni.switchTab({
+      url: '/pages/index/index',
+    })
+  }
   uni.removeStorageSync('storeInfo')
   uni.removeStorageSync('goodsList')
   const res = await loginFunc()
@@ -481,6 +561,11 @@ onLoad(async (options: any) => {
   }
   activityModule.value.activityId = options.activityId
   getBaseConfig()
+
+  if (options.groupId) {
+    getGroupActivityInfo(options.activityId, options.groupId)
+  }
+  getGroupActivityInfo(options.activityId, options.groupId)
 })
 
 onUnmounted(() => {
@@ -598,6 +683,112 @@ onHide(() => {
     bottom: -120rpx;
     width: 60rpx;
     height: 60rpx;
+  }
+}
+
+.GroupPopup {
+  width: 640rpx;
+  background-color: #fff;
+  padding: 30rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 24rpx;
+  position: relative;
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    .avatar {
+      flex-shrink: 0;
+      width: 48rpx;
+      height: 48rpx;
+      display: block;
+      border-radius: 50%;
+      background-color: rgba(128, 65, 230, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-right: 20rpx;
+      .image {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    }
+    .customerName {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .text {
+      flex-shrink: 0;
+      color: rgba(77, 73, 83, 1);
+    }
+  }
+  .image {
+    width: 100%;
+    height: 435rpx;
+    border-radius: 16rpx;
+    margin-top: 10rpx;
+    overflow: hidden;
+  }
+  .name-price {
+    margin: 10rpx 0 26rpx 0;
+    .name {
+      font-size: 32rpx;
+      color: #13111a;
+      font-weight: bold;
+    }
+    .price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10rpx;
+      .old {
+        color: #ff5858;
+        text-decoration-line: line-through;
+      }
+      .new {
+        color: #8041e6;
+      }
+    }
+  }
+  .button {
+    width: 100%;
+    height: 96rpx;
+    background-color: #8041e6;
+    color: #fff;
+    font-size: 36rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 48rpx;
+  }
+  .close {
+    width: 60rpx;
+    height: 60rpx;
+    position: absolute;
+    bottom: -120rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    .icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5rpx solid #fff;
+      font-size: 50rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding-bottom: 10rpx;
+      box-sizing: border-box;
+    }
   }
 }
 </style>
