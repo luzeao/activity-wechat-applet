@@ -159,7 +159,6 @@ watch(
   align-items: flex-start;
   padding: 20rpx 20rpx;
   position: relative;
-  margin-bottom: 20rpx;
   justify-content: center;
   .right {
     height: 100%;

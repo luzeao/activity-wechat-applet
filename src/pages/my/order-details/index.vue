@@ -373,6 +373,7 @@ onUnmounted(() => {
     flex-shrink: 0;
     width: 160rpx;
     line-height: 45rpx;
+    padding: 20rpx 0;
 
     &.active {
       color: #8041e6;
@@ -380,7 +381,7 @@ onUnmounted(() => {
       &::after {
         content: '';
         position: absolute;
-        bottom: -23rpx;
+        bottom: -5rpx;
         left: 50%;
         transform: translateX(-50%);
         width: 60rpx;
@@ -391,40 +392,28 @@ onUnmounted(() => {
     }
   }
 }
-
 .tab-container {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  height: 88rpx;
-  padding: 20rpx 0;
+    .tab-item {
+      &.active {
+    color: #8041e6;
 
-  .tab-item {
-    text-align: center;
-    font-size: 28rpx;
-    color: #333;
-    position: relative;
-    flex-shrink: 0;
-    width: 160rpx;
-    line-height: 45rpx;
-
-    &.active {
-      color: #8041e6;
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -20rpx;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 60rpx;
-        height: 8rpx;
-        background: #8041e6;
-      }
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60rpx;
+      height: 8rpx;
+      background: #8041e6;
+      border-radius: 10rpx;
     }
   }
+    }
+  
 }
-
 .order-list {
   height: 83vh;
 }
@@ -464,7 +453,6 @@ onUnmounted(() => {
       }
 
       .status {
-        height: 40rpx;
         padding: 5rpx 15rpx;
         border-radius: 8rpx;
         font-weight: 400;

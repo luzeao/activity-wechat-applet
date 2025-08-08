@@ -151,7 +151,6 @@ watch(
   align-items: flex-start;
   padding: 20rpx 20rpx;
   position: relative;
-  margin-bottom: 20rpx;
   .title-module-bg {
     position: absolute;
     top: 0;

@@ -242,7 +242,6 @@ onMounted(() => {
         }
       }
       .status {
-        height: 40rpx;
         padding: 5rpx 15rpx;
         border-radius: 8rpx;
         font-weight: 400;

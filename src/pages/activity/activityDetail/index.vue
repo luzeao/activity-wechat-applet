@@ -180,7 +180,10 @@ const buyHandler = (params: any) => {
     getInformation()
   }
   if (params.type === 'buy') {
-    buyType.value = goodsList.value.some((item) => item.generalGroupEnabled) ? 'opengroup' : 'origin'
+    buyType.value = goodsList.value.some((item) => item.generalGroupEnabled && item.groupBuyingEnabled)
+      ? 'opengroup'
+      : 'origin'
+
     // 如果是点击最下面的直接购买
     if (multiGoods) {
       // 1. 如果有多选商品弹出选择商品的弹窗

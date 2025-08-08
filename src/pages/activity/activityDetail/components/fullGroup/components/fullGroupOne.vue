@@ -134,7 +134,7 @@ watch(
   flex-direction: column;
   box-sizing: border-box;
   padding: 24rpx 30rpx;
-  margin-bottom: 20rpx;
+  margin-top: 20rpx;
 
   .full-group-title {
     display: flex;

@@ -11,18 +11,15 @@
           <view class="goods-price">
             <view class="goods-price-text">￥{{ item.activityPrice }}</view>
 
-            <view class="goods-price-original" v-if="item.originPriceVisible">原价￥{{ item.originPrice }}</view>
+            <view class="goods-price-original" v-if="!item.originPriceVisible">原价￥{{ item.originPrice }}</view>
           </view>
-          <span class="goods-price-tag" v-if="item.generalGroupEnabled">
+          <span class="goods-price-tag" v-if="item.generalGroupEnabled && item.groupBuyingEnabled">
             {{ item.generalGroupRequiredQuantity }}人团/{{ item.generalGroupPrice }}元
           </span>
         </view>
       </view>
 
-      <view
-        class="goods-button-group"
-        v-if="item.productDetailPictureEnabled || item.separatePurchaseEnabled || item.generalGroupEnabled"
-      >
+      <view class="goods-button-group">
         <view
           class="detail"
           @click="showDetail(item.productId)"
@@ -33,26 +30,29 @@
         </view>
         <view
           class="goods-button"
-          v-if="item.separatePurchaseEnabled"
+          v-if="item.separatePurchaseEnabled && item.groupBuyingEnabled"
           @click="clickHanlder({ goodsId: item.productId, type: 'origin' })"
           >原价购买</view
         >
+        <!-- 普通拼团展示 -->
         <view
           class="goods-button"
-          v-if="item.generalGroupEnabled"
+          v-if="item.groupBuyingEnabled && item.generalGroupEnabled"
           @click="clickHanlder({ goodsId: item.productId, type: 'opengroup' })"
         >
           {{ item.buttonText }}
         </view>
+        <!-- 普通商品展示 -->
         <view
           class="goods-button"
-          v-if="!item.generalGroupEnabled && !item.stagedGroupEnabled"
+          v-if="!item.groupBuyingEnabled"
           @click="clickHanlder({ goodsId: item.productId, type: 'origin' })"
         >
           {{ item.buttonText }}
         </view>
       </view>
-      <view class="goods-group-buying" v-if="item.stagedGroupEnabled">
+      <view class="goods-group-buying" v-if="item.groupBuyingEnabled && item.stagedGroupEnabled">
+        <view class="line"></view>
         <view class="goods-group-buying-stairs-info">
           <view class="group-buying-stairs-info-title" v-if="item.stagedDescriptionEnabled"> 阶梯福利明细 </view>
           <view class="stairs-info-item" v-for="(info, index) in item.stagedGroupRecords" :key="index">
@@ -144,7 +144,7 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 20rpx;
-  margin-bottom: 20rpx;
+  margin-top: 20rpx;
 
   .goods-item {
     width: 100%;
@@ -215,6 +215,7 @@ watch(
             color: #ff5858;
             text-decoration: line-through;
             margin-left: 27rpx;
+            padding-bottom: 6rpx;
           }
         }
         .goods-price-tag {
@@ -230,11 +231,12 @@ watch(
     }
 
     .goods-group-buying {
-      width: 100%;
+      // width: 100%;
       height: 100%;
-      padding: 20rpx 20rpx;
-      margin-top: 20rpx;
+      padding: 20rpx 0;
+      margin: 20rpx 20rpx 0 20rpx;
       border-top: 1px dashed #e6e6e6;
+
 
       .goods-group-buying-stairs-info {
         width: 100%;
@@ -286,6 +288,7 @@ watch(
             font-size: 32rpx;
             color: #0d0919;
             word-break: break-all;
+            margin-top: 15rpx;
           }
         }
       }

@@ -188,6 +188,10 @@ export interface ActivityProductRecordVo {
    * 阶梯拼团记录
    */
   stagedGroupRecords: ActivityProductStagedGroupRecordVo[]
+  /**
+   * 是否开启拼团配置
+   */
+  groupBuyingEnabled: boolean
 }
 
 /**

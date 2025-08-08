@@ -69,7 +69,8 @@
               {{ item.activityTitle }}
             </view>
             <view class="tagGroup" v-if="item.cityNames">
-              <view class="tagItem" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
+              <view class="tagItem" v-for="(s, v) in item.cityNames.slice(0, 2)" :key="v">{{ s }}</view>
+              <view class="tagItem" v-if="item.cityNames.length > 2">···</view>
             </view>
             <view class="address">
               {{ item.storeName }}
@@ -111,7 +112,8 @@
             <view class="text">{{ item.storeName }}</view>
           </view>
           <view class="tags" v-if="item.cityNames">
-            <view class="tag" v-for="(s, v) in item.cityNames" :key="v">{{ s }}</view>
+            <view class="tag" v-for="(s, v) in item.cityNames.slice(0, 2)" :key="v">{{ s }}</view>
+            <view class="tag" v-if="item.cityNames.length > 2">···</view>
           </view>
         </view>
       </template>

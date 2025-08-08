@@ -220,7 +220,7 @@ onMounted(() => {
 .store-container {
   width: 710rpx;
   padding: 20rpx;
-  margin-bottom: 40rpx;
+  margin-top: 20rpx;
 }
 .top-container {
   width: 100%;

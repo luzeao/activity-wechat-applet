@@ -67,7 +67,7 @@ watch(
 <style lang="scss" scoped>
 .activity-detail {
   width: 100vw;
-  margin-bottom: 47rpx;
+  margin-top: 20rpx;
   .activity-detail-item {
     width: 100%;
     display: flex;

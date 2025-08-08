@@ -21,7 +21,6 @@ const handleBuy = () => {
 <style lang="scss" scoped>
 .activity-button {
   width: 100vw;
-  height: 120rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +28,8 @@ const handleBuy = () => {
   bottom: 0;
   left: 0;
   background-color: #fff;
-  padding-bottom: 20rpx;
+  padding-bottom: 50rpx;
+  padding-top: 20rpx;
   z-index: 10;
 
   .button {

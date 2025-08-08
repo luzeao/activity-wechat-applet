@@ -122,7 +122,7 @@ const imageList = [
   flex-direction: column;
   align-items: center;
   position: relative;
-  margin-bottom: 26rpx;
+  margin-top: 20rpx;
 
   .back {
     width: 100%;

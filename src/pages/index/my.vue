@@ -21,7 +21,7 @@
                 mode="aspectFill"
                 style="width: 28rpx; height: 28rpx"
               ></image>
-              <text>活动达人</text>
+              <text style="color: #8041e6">活动达人</text>
             </view>
           </template>
           <template v-else>
@@ -30,7 +30,7 @@
           </template>
         </view>
 
-        <uni-icons type="right" size="20" color="#999"></uni-icons>
+        <uni-icons type="right" size="20" color="#0D0919"></uni-icons>
       </view>
 
       <view class="shareActivity" v-if="accountInfo?.enableRecommendExpert">
@@ -508,12 +508,16 @@ onShow(async () => {
     &::after {
       content: '';
       position: absolute;
-      width: 81.97%;
+      width: 670rpx;
       bottom: 0;
-      background-color: rgb(248, 247, 250);
+      background-color: #eaeaea;
       height: 2rpx;
       left: 50%;
       transform: translateX(-50%);
+    }
+
+    &:last-child::after {
+      display: none;
     }
 
     .menu-icon {

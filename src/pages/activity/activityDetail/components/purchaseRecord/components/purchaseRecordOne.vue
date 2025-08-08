@@ -56,7 +56,7 @@ watch(
 .purchase-container {
   width: 710rpx;
   border-radius: 32rpx;
-
+  margin-top: 20rpx;
   .purchase-record-swiper {
     width: 100%;
     height: 400rpx;

@@ -213,17 +213,16 @@ view {
       position: relative;
 
       &.active {
-        color: #8041E6;
-
         &::after {
           content: '';
           position: absolute;
           bottom: -20rpx;
           left: 50%;
           transform: translateX(-50%);
-          width: 40rpx;
-          height: 4rpx;
-          background: #8041E6;
+          width: 60rpx;
+          height: 8rpx;
+          background: #8041e6;
+          border-radius: 10rpx;
         }
       }
     }
