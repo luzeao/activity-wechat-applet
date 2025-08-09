@@ -1,6 +1,7 @@
 import { useAccountStore } from '@/stores'
 import { HttpResult } from './index.d'
 import { isNotEmpty } from '@/utils/common'
+import { loginFunc } from '@/pages/account'
 
 const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
 // const baseURL = 'https://customer-applet-api.qieziyk.com'
@@ -66,6 +67,7 @@ export const httpData = <T>(options: UniApp.RequestOptions): T => {
       // 响应成功
       async success(response) {
         const res: HttpResult<T> = response.data
+
         const { code, msg, data } = res
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []
@@ -74,31 +76,20 @@ export const httpData = <T>(options: UniApp.RequestOptions): T => {
           res.data = {}
         }
 
-        const successCode = [2000]
-        if (successCode.includes(code)) {
-          if (msg !== 'SUCCESS') {
-            // uni.showToast({ title: msg, icon: 'none' })
-          }
+        if (code == 200) {
           return resolve(res.data)
+        }
+        const errCode = [441, 442]
+        if (errCode.includes(code)) {
+          await loginFunc()
         }
 
-        const warningCode = [4002, 4003]
-        if (warningCode.includes(code)) {
-          if (!msg.includes('data')) {
-            uni.showToast({ title: msg, icon: 'none' })
-          }
-          return resolve(res.data)
-        }
-
-        const errorCode = [2001, 3000, 3001, 3002, 3006, 3007, 4000, 4001, 4005, 4006, 4007, 5001, 5002, 5003]
-        if (errorCode.includes(code)) {
-          uni.showToast({ icon: 'none', title: msg })
-          return resolve(res.data)
-        }
         return resolve(res.data)
       },
       // 响应失败
       fail(err) {
+        console.log(err, 'err')
+
         uni.showToast({
           icon: 'none',
           title: '网络错误，换个网络试试',
@@ -122,6 +113,7 @@ export const http = <T>(options: UniApp.RequestOptions): HttpResult<T> => {
       async success(response) {
         const res: HttpResult<T> = response.data
         const { code, msg, data } = res
+
         if (isNotEmpty(data) && Object.keys(data).indexOf('items') > -1) {
           res.data.items = isNotEmpty(data.items) ? data.items : []
         }
@@ -154,6 +146,8 @@ export const http = <T>(options: UniApp.RequestOptions): HttpResult<T> => {
       },
       // 响应失败
       fail(err) {
+        console.log(err, 'errrr')
+
         uni.showToast({
           icon: 'none',
           title: '网络错误，换个网络试试',

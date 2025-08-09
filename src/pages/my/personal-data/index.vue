@@ -125,7 +125,7 @@ const avatarUploaded = async (avatarKey: any) => {
       userInfo.avatarUrl = avatar
     }
     uni.hideLoading()
-    uni.showToast({ title: msg, icon: 'none' })
+    uni.showToast({ title: message, icon: 'none' })
   } catch (e) {
     uni.hideLoading()
   }

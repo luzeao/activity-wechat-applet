@@ -86,8 +86,8 @@
   </uni-popup>
 
   <!-- 分享拼团弹窗 -->
-  <uni-popup ref="shareGroupPopup" type="center" :is-mask-click="false" v-if="isShowGroupShareData">
-    <view class="GroupPopup">
+  <uni-popup ref="shareGroupPopup" type="center" :is-mask-click="false">
+    <view class="GroupPopup" v-if="isNotEmpty(groupShareData)">
       <view class="title">
         <view class="avatar">
           <view v-if="groupShareData.avatarUrl" class="image">
@@ -106,9 +106,7 @@
       <view class="name-price">
         <view class="name">{{ groupShareData.shareTitle }}</view>
         <view class="price">
-          <view class="old" v-if="!groupShareData.originPriceVisible"
-            ><span style="font-size: 24rpx">￥</span>{{ groupShareData.originalPrice }}</view
-          >
+          <view class="old" v-if="!groupShareData.originPriceVisible"> ￥{{ groupShareData.originalPrice }} </view>
           <view class="new"><span style="font-size: 24rpx">￥</span>{{ groupShareData.activityPrice }}</view>
         </view>
       </view>
@@ -152,7 +150,12 @@ import {
 } from '@/https/activity'
 import { loginFunc } from '@/pages/account'
 import { useAccountStore } from '@/stores'
-import { ActivityBasicInfoVo, ActivityInformationFormRecordVo, ActivityProductRecordVo } from '@/https/activity/index.d'
+import {
+  ActivityBasicInfoVo,
+  ActivityInformationFormRecordVo,
+  ActivityProductRecordVo,
+  ActivityGroupShareInfoVo,
+} from '@/https/activity/index.d'
 import { isEmpty, isNotEmpty, localImageUrl, navigateToPage, payment } from '@/utils/common'
 import { useActivityShare } from '@/core/hooks/useActivityShare'
 import { timeRangeBuryingPoint } from '@/utils/buryingPoint'
@@ -168,14 +171,11 @@ const payAPI = reactive({
 
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
-// 是否展示分享弹窗
-const isShowGroupShareData = computed(() => {
-  return !isEmpty(groupShareData.value)
-})
+
 // 分享弹窗
-const shareGroupPopup = ref(null)
+const shareGroupPopup = ref()
 // 分享数据
-const groupShareData = ref()
+const groupShareData = ref<ActivityGroupShareInfoVo>()
 // 信息弹窗
 const informationPopup = ref()
 // 商品弹窗
@@ -312,20 +312,22 @@ const getInformation = async () => {
 
 /**
  * 获取拼团分享数据
+ * @param activityId 活动编号
+ * @param groupId 拼团编号
  */
-const getGroupActivityInfo = async (activityId, groupId) => {
-  if (!activityId || !groupId) {
-    return
-  }
+const getGroupActivityInfo = async (activityId: string, groupId: string) => {
   try {
-    const res = await getActivityGroupShareAPI({
-      groupId,
-      activityId,
-    })
-    groupShareData.value = res
-    shareGroupPopup.value?.open()
-  } catch (err) {
-    console.log(err)
+    const res = await getActivityGroupShareAPI({ activityId, groupId })
+    // 检查API返回的数据结构
+    if (res) {
+      groupShareData.value = res
+      console.log('拼团分享数据:', groupShareData.value)
+      shareGroupPopup.value.open()
+    } else {
+      console.error('API返回数据格式错误:', res)
+    }
+  } catch (error) {
+    console.error('获取拼团分享数据失败:', error)
   }
 }
 
@@ -550,6 +552,7 @@ onLoad(async (options: any) => {
       url: '/pages/index/index',
     })
   }
+  activityModule.value.activityId = options.activityId
   uni.removeStorageSync('storeInfo')
   uni.removeStorageSync('goodsList')
   const res = await loginFunc()
@@ -558,15 +561,12 @@ onLoad(async (options: any) => {
     uni.setStorageSync('pageInfo', page[page.length - 1].$page.fullPath)
     uni.navigateTo({ url: `/pages/webViewLogin/index` })
   } else {
-    getAccountInfo()
+    await getAccountInfo()
   }
-  activityModule.value.activityId = options.activityId
-  getBaseConfig()
-
+  await getBaseConfig()
   if (options.groupId) {
     getGroupActivityInfo(options.activityId, options.groupId)
   }
-  getGroupActivityInfo(options.activityId, options.groupId)
 })
 
 onUnmounted(() => {
@@ -751,8 +751,8 @@ onHide(() => {
       justify-content: space-between;
       margin-top: 10rpx;
       .old {
-        color: #ff5858;
         text-decoration-line: line-through;
+        color: #ff5858;
       }
       .new {
         color: #8041e6;

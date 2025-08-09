@@ -4,7 +4,7 @@
       <view class="goods-info">
         <view class="goods-top-left">
           <Limage v-if="item.productCoverPicture" :src="item.productCoverPicture"></Limage>
-          <image v-else src="@/assets/activity/empty/shangpin-empty.png"></image>
+          <image v-else src="@/assets/activity/empty/shangpin-empty.png" style="width: 100%; height: 100%"></image>
         </view>
         <view class="goods-top-right">
           <view class="goods-title">{{ item.productName }}</view>
@@ -160,7 +160,7 @@ watch(
       padding: 20rpx;
 
       .goods-top-left {
-        width: 232rpx;
+        width: 174rpx;
         height: 174rpx;
         position: relative;
         border-radius: 20rpx;
@@ -236,7 +236,6 @@ watch(
       padding: 20rpx 0;
       margin: 20rpx 20rpx 0 20rpx;
       border-top: 1px dashed #e6e6e6;
-
 
       .goods-group-buying-stairs-info {
         width: 100%;

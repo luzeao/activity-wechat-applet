@@ -167,7 +167,7 @@ const selectGoods = (item: ActivityProductRecordVo) => {
       justify-content: space-between;
       margin-bottom: 32rpx;
       .select-image {
-        width: 232rpx;
+        width: 174rpx;
         height: 174rpx;
         margin-right: 21rpx;
       }

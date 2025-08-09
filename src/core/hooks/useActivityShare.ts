@@ -81,14 +81,13 @@ export const useActivityShare = () => {
    * @param groupRecordId 团编号
    */
   const generateGroupShareAppMessage = async (
-    shareActivityId: string,
-    groupRecordId: string,
+    activityId: string,
+    groupId: string,
   ): { title: string; path: string; imageUrl: string } => {
-    const { activityId, shareTitle, shareCoverPictureUrl } = await getActivityShareGroupInfoAPI({
-      shareActivityId,
-      groupId: groupRecordId,
-    })
-    const path = generatePathQuery('/pages/activity/activityDetail/index', { activityId, groupRecordId })
+    const { shareActivityId, shareTitle, shareCoverPictureUrl } = await getActivityShareGroupInfoAPI(activityId)
+    const path = generatePathQuery('/pages/activity/activityDetail/index', { activityId:shareActivityId, groupId })
+    console.log(path, '分享地址')
+
     return {
       title: shareTitle,
       path,

@@ -90,16 +90,23 @@ export const useAccountStore = defineStore(
      * 获取用户信息
      */
     const getAccountInfo = async () => {
-      const { avatarUrl, customerName, enableRecommendExpert, gender, phoneNumber, promoter, recommendExpertChannel } =
-        await getUserInfoAPI()
-      accountInfo.avatarUrl = avatarUrl
-      accountInfo.customerName = customerName
-      accountInfo.enableRecommendExpert = enableRecommendExpert
-      accountInfo.gender = gender
-      accountInfo.phoneNumber = phoneNumber
-      accountInfo.promoter = promoter
-      accountInfo.recommendExpertChannel = recommendExpertChannel
-      return accountInfo
+      try {
+        const res = await getUserInfoAPI()
+        if (!res) {
+          reset()
+          return accountInfo
+        }
+        accountInfo.avatarUrl = res.avatarUrl
+        accountInfo.customerName = res.customerName
+        accountInfo.enableRecommendExpert = res.enableRecommendExpert
+        accountInfo.gender = res.gender
+        accountInfo.phoneNumber = res.phoneNumber
+        accountInfo.promoter = res.promoter
+        accountInfo.recommendExpertChannel = res.recommendExpertChannel
+        return accountInfo
+      } catch (err) {
+        console.log(err, 'errr')
+      }
     }
 
     /**

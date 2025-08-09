@@ -206,11 +206,18 @@ const { generateGroupShareAppMessage } = useActivityShare()
  */
 onShareAppMessage(async (res) => {
   const { activityid, recordid } = res.target.dataset
-  const { title, path, imageUrl } = await generateGroupShareAppMessage(activityid, recordid)
-  return {
-    title,
-    path,
-    imageUrl,
+  try {
+    const { title, path, imageUrl } = await generateGroupShareAppMessage(activityid, recordid)
+    return {
+      title,
+      path,
+      imageUrl,
+    }
+  } catch (err) {
+    uni.showToast({
+      title: '分享失败',
+      icon: 'none',
+    })
   }
 })
 

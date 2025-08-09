@@ -318,7 +318,8 @@ const toNextPage = async (path: string, options?: any) => {
 
 onShow(async () => {
   if (accountInfo.accessToken) {
-    getAccountInfo()
+    const res = await loginFunc()
+    await getAccountInfo()
     getAccountSummaryInfo()
   }
 })
