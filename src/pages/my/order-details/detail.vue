@@ -1,19 +1,17 @@
 <template>
   <view class="voting-details">
-    <view class="refund-box">
-      <view class="refund-title">商家处理中</view>
+    <view class="refund-box" v-if="orderData.orderStateCode === OrderStateEnums.AfterSale">
+      <view class="refund-title">
+        售后状态：{{ refundInfo.refundStateCode == OrderRefundStateEnums.Processing ? '商家处理中' : '商家已拒绝' }}
+      </view>
 
-      <view class="refund-item" v-if="true">
+      <view class="refund-item" v-if="refundInfo.refundStateCode == OrderRefundStateEnums.Processing">
         <view class="refund-content">请耐心等待商家处理，若商家超时处理，系统将自动退款给您</view>
       </view>
 
-      <view class="refund-item" v-if="false">
-        <view class="refund-time">申请时间：2024-12-15 10:12:28</view>
-        <view class="refund-content">拒绝原因：已消费</view>
-      </view>
-      <view class="refund-item" v-if="false">
-        <view class="refund-time">退款时间：2024-12-15 10:12:28</view>
-        <view class="refund-content">退款金额已原路返回</view>
+      <view class="refund-item" v-if="refundInfo.refundStateCode == OrderRefundStateEnums.Refused">
+        <view class="refund-time">申请时间：{{ refundInfo.refundTime }}</view>
+        <view class="refund-content">拒绝原因：{{ refundInfo.rejectReason }}</view>
       </view>
     </view>
     <view class="record-item">
@@ -67,6 +65,10 @@
           >
             申请售后
           </view>
+          <view class="cancel-pay" v-if="orderData.orderStateCode === OrderStateEnums.Paid" @click="cancelAfterSale">
+            撤销申请
+          </view>
+
           <view class="verify" v-if="orderData.orderStateCode === OrderStateEnums.Paid" @click="goWrite"> 核销 </view>
         </view>
       </view>
@@ -177,14 +179,22 @@ import { isEmpty, isNotEmpty, payment, navigateToPage, localImageUrl } from '@/u
 import EtalyaMerchantCard from '@/components/Etalya/merchantCard.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
+  cancelOrderRefundAPI,
   closeOrderAPI,
   deleteOrderAPI,
+  getOrderContactMerchantPhoneAPI,
   getOrderDetailAPI,
   getOrderPrePayInfoAPI,
+  getOrderRefundInfoAPI,
   getOrderSelectedMerchantRecordAPI,
+  submitOrderRefundAPI,
 } from '@/https/order'
-import { ActivityCustomerOrderInfoVo, ActivityCustomerOrderSelectedMerchantRecordVo } from '@/https/order/index.d'
-import { OrderStateEnums } from '@/types/enums.d'
+import {
+  ActivityCustomerOrderInfoVo,
+  ActivityCustomerOrderSelectedMerchantRecordVo,
+  RefoundOrderInfoVo,
+} from '@/https/order/index.d'
+import { OrderRefundStateEnums, OrderStateEnums } from '@/types/enums.d'
 const popupRef = ref(null)
 const confirmPopupRef = ref(null)
 const dialogPopupRef = ref(null)
@@ -194,6 +204,8 @@ const countDownTime = ref<number>(5)
 const confirmRefundTimer = ref<number | null>(null)
 const orderData = ref<ActivityCustomerOrderInfoVo>({} as ActivityCustomerOrderInfoVo)
 const storeList = ref<ActivityCustomerOrderSelectedMerchantRecordVo[]>([])
+const refundInfo = ref<RefoundOrderInfoVo>({} as RefoundOrderInfoVo)
+const phoneNumber = ref<string>('')
 const radioList = ref([
   {
     name: '不想要了',
@@ -265,25 +277,31 @@ const confirmRadio = () => {
 /**
  * 确认退款
  */
-const confirmRefund = () => {
+const confirmRefund = async () => {
   confirmPopupRef.value?.close()
   const reason = radioList.value.find((item) => item.checked)?.name
-  if (reason) {
+  const res = await submitOrderRefundAPI({ orderId: orderId.value, refundReason: reason })
+  if (res.successful) {
     uni.showToast({
-      title: reason + orderData.value.orderId,
+      title: '退款申请已提交',
+      icon: 'none',
+    })
+    dialogPopupRef.value?.open()
+    confirmRefundTimer.value = setInterval(() => {
+      countDownTime.value--
+      if (countDownTime.value <= 0) {
+        clearInterval(confirmRefundTimer.value as unknown as number)
+        dialogPopupRef.value?.close()
+        countDownTime.value = 5
+        getOrderDetail()
+      }
+    }, 1000)
+  } else {
+    uni.showToast({
+      title: res.message,
       icon: 'none',
     })
   }
-  // TODO:接口调用
-  dialogPopupRef.value?.open()
-  confirmRefundTimer.value = setInterval(() => {
-    countDownTime.value--
-    if (countDownTime.value <= 0) {
-      clearInterval(confirmRefundTimer.value as unknown as number)
-      dialogPopupRef.value?.close()
-      countDownTime.value = 5
-    }
-  }, 1000)
 }
 
 /**
@@ -300,9 +318,8 @@ const confirmDialog = () => {
  * 致电商家
  */
 const makePhoneCall = () => {
-  // TODO:接口调用
   uni.makePhoneCall({
-    phoneNumber: orderData.value.merchantPhone,
+    phoneNumber: phoneNumber.value,
   })
 }
 
@@ -389,6 +406,29 @@ const getCountdownTime = (expireTime: string) => {
 const getOrderDetail = async () => {
   const data = await getOrderDetailAPI(orderId.value)
   orderData.value = data
+  if (
+    orderData.value.orderStateCode == OrderStateEnums.Paid ||
+    orderData.value.orderStateCode == OrderStateEnums.Verified
+  ) {
+    getMerchantPhone()
+    getOrderRefundInfo()
+  }
+}
+
+/**
+ * 获取订单退款信息
+ */
+const getOrderRefundInfo = async () => {
+  const data = await getOrderRefundInfoAPI(orderId.value)
+  refundInfo.value = data
+}
+
+/**
+ * 获取商家联系方式
+ */
+const getMerchantPhone = async () => {
+  const data = await getOrderContactMerchantPhoneAPI(orderId.value)
+  phoneNumber.value = data
 }
 
 /**
@@ -429,11 +469,32 @@ const deleteOrder = async () => {
  * 申请售后
  */
 const afterSale = () => {
-  afterSalePopupRef.value?.open()
-  // if (orderData.value.orderStateCode == OrderStateEnums.Paid) {
-  //   popupRef.value?.open()
-  // } else {
-  // }
+  if (orderData.value.orderStateCode == OrderStateEnums.Paid) {
+    popupRef.value?.open()
+  } else {
+    afterSalePopupRef.value?.open()
+  }
+}
+
+/**
+ * 撤销申请
+ */
+const cancelAfterSale = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要撤销申请吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        const { successful, message } = await cancelOrderRefundAPI(orderData.value.orderId)
+        if (successful) {
+          uni.showToast({ title: '撤销成功', icon: 'none' })
+          getOrderDetail()
+        } else {
+          uni.showToast({ title: message, icon: 'none' })
+        }
+      }
+    },
+  })
 }
 
 onLoad((options: any) => {
@@ -656,9 +717,9 @@ onUnmounted(() => {
       .cancel-pay {
         width: 200rpx;
         height: 72rpx;
-        background: #f8f7fa;
+        background: #f2ebfd;
         font-size: 32rpx;
-        color: #0d0919;
+        color: #8041e6;
         display: flex;
         align-items: center;
         justify-content: center;

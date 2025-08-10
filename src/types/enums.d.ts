@@ -184,6 +184,31 @@ export enum OrderStateEnums {
 }
 
 /**
+ * 订单退款状态枚举
+ */
+export enum OrderRefundStateEnums {
+  /**
+   * 退款中
+   */
+  Processing = 1,
+
+  /**
+   * 已拒绝
+   */
+  Refused = 2,
+
+  /**
+   * 已撤销
+   */
+  Revoked = 3,
+
+  /**
+   * 已退款
+   */
+  Refunded = 4,
+}
+
+/**
  * 拼团状态枚举
  */
 export enum GroupStateEnums {

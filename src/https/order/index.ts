@@ -6,6 +6,7 @@ import {
   ActivityCustomerOrderRecordVo,
   ActivityCustomerOrderSelectedMerchantRecordVo,
   PaymentRequest,
+  RefoundOrderInfoVo,
   SearchOrderRecordRequest,
 } from './index.d'
 
@@ -104,6 +105,47 @@ export const getOrderSelectedMerchantRecordAPI = (
 ): SetsResult<ActivityCustomerOrderSelectedMerchantRecordVo> => {
   return httpData<SetsResult<ActivityCustomerOrderSelectedMerchantRecordVo>>({
     url: `/api/activity/customer/order/merchants/${orderId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 获取订单退款信息
+ */
+export const getOrderRefundInfoAPI = (orderId: string): RefoundOrderInfoVo => {
+  return httpData<RefoundOrderInfoVo>({
+    url: `/api/activity/customer/order/refound/${orderId}`,
+    method: 'GET',
+  })
+}
+
+/**
+ * 提交订单退款申请
+ */
+export const submitOrderRefundAPI = (data: { orderId: string; refundReason: string }): ExecuteState => {
+  return httpData<ExecuteState>({
+    url: `/api/activity/customer/order/apply/refound`,
+    method: 'POST',
+    data,
+  })
+}
+
+/**
+ * 撤销售后订单
+ */
+export const cancelOrderRefundAPI = (orderId: string): ExecuteState => {
+  return httpData<ExecuteState>({
+    url: `/api/activity/customer/order/revoke/refound/${orderId}`,
+    method: 'POST',
+  })
+}
+
+/**
+ *  获取订单联系商家手机号
+ */
+export const getOrderContactMerchantPhoneAPI = (orderId: string): string => {
+  return httpData<string>({
+    url: `/api/activity/customer/order/merchant/contact/info/${orderId}`,
     method: 'GET',
   })
 }

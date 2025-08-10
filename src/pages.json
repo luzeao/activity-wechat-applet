@@ -162,6 +162,12 @@
           }
         },
         {
+          "path": "order-details/refuned-order-detail",
+          "style": {
+            "navigationBarTitleText": "订单详情"
+          }
+        },
+        {
           "path": "personal-data/index",
           "style": {
             "navigationBarTitleText": "个人资料"

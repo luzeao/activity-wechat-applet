@@ -166,8 +166,11 @@ const getTimeLabel = (orderStateCode: number) => {
  * @param item 订单
  */
 const toDetail = (item: any) => {
-  // if (!item.existedDetails) return
-  navigateToPage('/pages/my/order-details/detail', { orderId: item.orderId })
+  if (item.orderStateCode === OrderStateEnums.Refunded) {
+    navigateToPage('/pages/my/order-details/refunded-order-detail', { orderId: item.orderId })
+  } else {
+    navigateToPage('/pages/my/order-details/detail', { orderId: item.orderId })
+  }
 }
 /**
  * 跳转到核销页面

@@ -1,4 +1,4 @@
-import { OrderStateEnums } from '@/types/enums.d'
+import { OrderRefundStateEnums, OrderStateEnums } from '@/types/enums.d'
 
 export interface SearchOrderRecordRequest {
   /**
@@ -252,4 +252,51 @@ export interface ActivityCustomerOrderSelectedMerchantRecordVo {
    * 门店名称
    */
   storeName: string
+}
+/**
+ * 退款订单详情
+ */
+export interface RefoundOrderInfoVo {
+  /**
+   * 退款记录编号
+   */
+  orderId?: string
+  /**
+   * 退款金额
+   */
+  refundAmount?: number
+  /**
+   * 退款渠道
+   */
+  refundChannel?: string
+  /**
+   * 退款原因
+   */
+  refundReason?: string
+  /**
+   * 退款状态码
+   */
+  refundStateCode?: OrderRefundStateEnums
+
+  /**
+   * 退款状态描述
+   */
+  refundStateDesc?: string
+  /**
+   * 退款处理时间
+   */
+  refundTime?: string
+  /**
+   * 拒绝原因
+   */
+  rejectReason?: string
+  /**
+   * 退款成功时间
+   */
+  successTime?: string
+
+  /**
+   * 入账账户
+   */
+  userReceivedAccount?: string
 }
