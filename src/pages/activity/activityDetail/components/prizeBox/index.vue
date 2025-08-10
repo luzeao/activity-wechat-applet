@@ -180,6 +180,8 @@ const activityCustomerLotteryInvolved = async () => {
         prizeName,
         prizePictureUrl,
       }
+      getActivityLotteryChance()
+      getActivityLotteryWinningsRecord()
     } else {
       uni.showToast({
         title: noWinningPrompt,

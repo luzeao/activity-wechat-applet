@@ -11,6 +11,7 @@
         width="340rpx"
         font-size="20rpx"
         :winningRecord="prizeData.winningList"
+        v-if="isNotEmpty(prizeData.winningList)"
       />
     </view>
 
@@ -46,7 +47,7 @@
       </view>
       <view class="prize-list-swiper">
         <swiper :indicator-dots="false" autoplay circular :display-multiple-items="4" :interval="2000" :duration="500">
-          <swiper-item v-for="prize in prizeData.prizeList" :key="prize.prizeName">
+          <swiper-item v-for="prize,index in prizeData.prizeList" :key="index">
             <view class="prize-list-swiper-item-box">
               <view class="prize-list-swiper-item-image">
                 <Limage v-if="prize.prizeCoverPicture" :src="prize.prizeCoverPicture"></Limage>

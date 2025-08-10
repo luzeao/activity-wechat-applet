@@ -5,7 +5,7 @@
       class="back"
     />
     <!-- 规则轮播 -->
-    <view class="prize-rule-swiper-box">
+    <view class="prize-rule-swiper-box" v-if="isNotEmpty(prizeData.ruleList)">
       <TextSwiper :list="prizeData.ruleList" jc="center">
         <template #item="{ item: prize }">
           <view class="prize-text">{{ prize.ruleName }}</view>
@@ -16,7 +16,7 @@
       <view class="prize-winning-record-icon">
         <image src="@/assets/activity/icons/icon-speaker.png"></image>
       </view>
-      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" />
+      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" v-if="isNotEmpty(prizeData.winningList)" />
     </view>
     <!-- 抽奖区域 -->
     <view class="prize-content-box">

@@ -5,7 +5,7 @@
       class="back"
     />
     <!-- 规则轮播 -->
-    <view class="prize-rule-swiper-box">
+    <view class="prize-rule-swiper-box" v-if="isNotEmpty(prizeData.ruleList)">
       <TextSwiper :list="prizeData.ruleList" jc="center">
         <template #item="{ item: prize }">
           <view class="prize-text">{{ prize.ruleName }}</view>
@@ -24,7 +24,7 @@
     </view>
     <!-- 中奖记录 -->
     <view class="prize-winning-record-box">
-      <PrizeWinningRecord style="height: 100%" width="400rpx" fontSize="30rpx" :winningRecord="prizeData.winningList" />
+      <PrizeWinningRecord style="height: 100%" width="400rpx" fontSize="30rpx" :winningRecord="prizeData.winningList" v-if="isNotEmpty(prizeData.winningList)" />
     </view>
     <view class="winning-box">
       <view :class="showResult ? 'move' : ''">
@@ -47,7 +47,7 @@
 import TextSwiper from '../text-swiper/index.vue'
 import PrizeWinningRecord from './components/prize-winning-record/index.vue'
 import { ref, watch } from 'vue'
-
+import { isNotEmpty } from '@/utils/common'
 const props = defineProps<{
   clickFlag: boolean
   prizeData: any

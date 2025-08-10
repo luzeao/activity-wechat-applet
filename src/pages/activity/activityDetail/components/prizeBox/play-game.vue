@@ -42,7 +42,7 @@
       <view class="prize-winning-record-icon">
         <image src="@/assets/activity/icons/icon-speaker.png"></image>
       </view>
-      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" />
+      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList" v-if="isNotEmpty(prizeData.winningList)" />
     </view>
     <!-- 奖品区域 -->
     <view class="prize-list-box">
