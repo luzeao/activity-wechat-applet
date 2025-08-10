@@ -3,7 +3,7 @@
     class="activity-title"
     :style="{
       color: activityModule.activityTitleFontColor,
-      fontSize: activityModule.activityTitleFontSize * 2 + 'rpx',
+      fontSize: activityModule.activityTitleFontSize + 'rpx',
       fontWeight: activityModule.activityTitleFontWeight,
     }"
   >

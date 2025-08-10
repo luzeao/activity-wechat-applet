@@ -17,7 +17,7 @@
         </view>
       </view>
       <view class="tags-list">
-        <view class="tags age">{{ storeList[0].ageRange }}</view>
+        <view class="tags age" v-if="storeList[0].ageRange">{{ storeList[0].ageRange }}</view>
         <view
           class="tags"
           v-for="(item, index) in storeList[0].industryCategoryNames"

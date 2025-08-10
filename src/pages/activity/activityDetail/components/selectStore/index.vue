@@ -519,7 +519,7 @@ const toPay = async (params: any) => {
     delete params.type
     res = await payAPI.origin({ ...params })
   }
-  if (res.freePay) {
+  if (res.data.freePay) {
     uni.showToast({
       title: '购买成功',
       icon: 'none',

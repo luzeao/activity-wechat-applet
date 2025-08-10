@@ -4,8 +4,7 @@
     <view class="left">
       <view class="title">价格栏标题</view>
       <view class="price">
-        <view class="price-text">￥{{ titleModule.price }}</view>
-        <view class="origin-price">￥{{ titleModule.originalPrice }}</view>
+        <view class="price-text">￥{{ titleModule.activityPrice }} <span style="font-size: 32rpx">起</span></view>
       </view>
     </view>
   </view>

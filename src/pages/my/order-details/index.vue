@@ -232,10 +232,10 @@ const cancelOrder = (item: any) => {
         uni.showLoading({ title: '取消中...' })
         const { successful, message } = await closeOrderAPI(item.orderId)
         if (successful) {
-          uni.showToast({ title: '取消成功' })
+          uni.showToast({ title: '取消成功', icon: 'none' })
           loadGroupList()
         } else {
-          uni.showToast({ title: message })
+          uni.showToast({ title: message, icon: 'none' })
         }
       }
     },
