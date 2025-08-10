@@ -20,8 +20,11 @@ const httpInterceptor = {
     // 添加请求头标识
     options.header = {
       'request-client': 'wechart-app',
+      'TRACE_ID': new Date().getTime() + Math.random().toString(36).substring(2, 15), // 生成唯一请求ID
       ...options.header,
+
     }
+    
     // 处理请求参数
     if (isNotEmpty(options.data)) {
       const data = {}

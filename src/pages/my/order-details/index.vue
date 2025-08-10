@@ -71,7 +71,12 @@
             }}</view>
 
             <view class="button-info">
-              <view class="delete-order" @click.stop="deleteOrder(item)">删除</view>
+              <view
+                class="delete-order"
+                @click.stop="deleteOrder(item)"
+                v-if="item.orderStateCode != OrderStateEnums.Paid"
+                >删除</view
+              >
               <view class="right-button">
                 <view
                   class="cancel-pay"
@@ -167,7 +172,7 @@ const getTimeLabel = (orderStateCode: number) => {
  */
 const toDetail = (item: any) => {
   if (item.orderStateCode === OrderStateEnums.Refunded) {
-    navigateToPage('/pages/my/order-details/refunded-order-detail', { orderId: item.orderId })
+    navigateToPage('/pages/my/order-details/refuned-order-detail', { orderId: item.orderId })
   } else {
     navigateToPage('/pages/my/order-details/detail', { orderId: item.orderId })
   }
@@ -334,6 +339,7 @@ onLoad((options) => {
 
 // 生命周期
 onShow(() => {
+  formModel.pageIndex = 1
   loadGroupList()
   // 每秒更新倒计时
   timer.value = setInterval(() => {

@@ -35,7 +35,7 @@
         <view class="value">{{ refundInfo.refundTime }}</view>
       </view>
       <view class="refund-info">
-        <view class="label">退款原因</view>
+        <view class="label">退款原因：</view>
         <view class="value">{{ refundInfo.refundReason }}</view>
       </view>
       <view class="refund-info">
@@ -47,7 +47,7 @@
         <view class="value">{{ refundInfo.orderId }}</view>
       </view>
       <view class="refund-info">
-        <view class="label">入账账户</view>
+        <view class="label">入账账户：</view>
         <view class="value">{{ refundInfo.userReceivedAccount }}</view>
       </view>
     </view>
@@ -73,13 +73,13 @@ import {
 import {
   ActivityCustomerOrderInfoVo,
   ActivityCustomerOrderSelectedMerchantRecordVo,
-  RefoundOrderInfoVo,
+  RefundOrderInfoVo,
 } from '@/https/order/index.d'
 
 const orderId = ref<string>('')
 const orderData = ref<ActivityCustomerOrderInfoVo>({} as ActivityCustomerOrderInfoVo)
 const storeList = ref<ActivityCustomerOrderSelectedMerchantRecordVo[]>([])
-const refundInfo = ref<RefoundOrderInfoVo>({} as RefoundOrderInfoVo)
+const refundInfo = ref<RefundOrderInfoVo>({} as RefundOrderInfoVo)
 
 /**
  * 跳转商家详情
@@ -133,7 +133,7 @@ const deleteOrder = async () => {
         uni.hideLoading()
         if (successful) {
           uni.showToast({ title: '删除成功', icon: 'none' })
-          getOrderDetail()
+          uni.navigateBack()
         } else {
           uni.showToast({ title: message, icon: 'none' })
         }

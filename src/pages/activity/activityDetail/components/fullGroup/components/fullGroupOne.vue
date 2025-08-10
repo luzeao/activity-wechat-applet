@@ -190,7 +190,7 @@ watch(
       }
 
       .swiper-item-name {
-        flex: 1;
+        width: 400rpx;
         font-size: 28rpx;
         overflow: hidden;
         display: flex;
@@ -201,7 +201,7 @@ watch(
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          text-align: right;
+          text-align: left;
         }
       }
 

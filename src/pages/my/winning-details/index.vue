@@ -42,7 +42,7 @@
               <view class="prize-name">{{ item.prizeName }}</view>
               <view class="prize-num">x1</view>
             </view>
-            <view class="prize-btn" @click="goWrite(item)"> 去核销 > </view>
+            <view class="prize-btn" @click="goWrite(item)" v-if="item.winning && !item.verified"> 去核销 > </view>
           </view>
         </view>
       </view>
@@ -51,9 +51,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from 'vue'
+import { ref, reactive } from 'vue'
 import { localImageUrl, navigateToPage } from '@/utils/common'
 import { getActivityCustomerLotteryRecordAPI } from '@/https/activity'
+import { onShow } from '@dcloudio/uni-app'
 // 状态定义
 const currentTab = ref(0)
 const tabs = ['全部', '中奖记录', '待核销', '已核销']
@@ -164,7 +165,7 @@ const loadList = async (isLoadMore = false) => {
 }
 
 // 生命周期
-onMounted(() => {
+onShow(() => {
   loadList()
 })
 </script>

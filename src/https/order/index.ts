@@ -6,7 +6,7 @@ import {
   ActivityCustomerOrderRecordVo,
   ActivityCustomerOrderSelectedMerchantRecordVo,
   PaymentRequest,
-  RefoundOrderInfoVo,
+  RefundOrderInfoVo,
   SearchOrderRecordRequest,
 } from './index.d'
 
@@ -112,9 +112,9 @@ export const getOrderSelectedMerchantRecordAPI = (
 /**
  * 获取订单退款信息
  */
-export const getOrderRefundInfoAPI = (orderId: string): RefoundOrderInfoVo => {
-  return httpData<RefoundOrderInfoVo>({
-    url: `/api/activity/customer/order/refound/${orderId}`,
+export const getOrderRefundInfoAPI = (orderId: string): RefundOrderInfoVo => {
+  return httpData<RefundOrderInfoVo>({
+    url: `/api/activity/customer/order/refund/${orderId}`,
     method: 'GET',
   })
 }
@@ -124,7 +124,7 @@ export const getOrderRefundInfoAPI = (orderId: string): RefoundOrderInfoVo => {
  */
 export const submitOrderRefundAPI = (data: { orderId: string; refundReason: string }): ExecuteState => {
   return httpData<ExecuteState>({
-    url: `/api/activity/customer/order/apply/refound`,
+    url: `/api/activity/customer/order/apply/refund`,
     method: 'POST',
     data,
   })
@@ -135,7 +135,7 @@ export const submitOrderRefundAPI = (data: { orderId: string; refundReason: stri
  */
 export const cancelOrderRefundAPI = (orderId: string): ExecuteState => {
   return httpData<ExecuteState>({
-    url: `/api/activity/customer/order/revoke/refound/${orderId}`,
+    url: `/api/activity/customer/order/revoke/refund/${orderId}`,
     method: 'POST',
   })
 }

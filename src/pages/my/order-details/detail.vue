@@ -1,14 +1,18 @@
 <template>
   <view class="voting-details">
-    <view class="refund-box" v-if="orderData.orderStateCode === OrderStateEnums.AfterSale">
+    <view
+      class="refund-box"
+      v-if="
+        refundInfo.refundStateCode === OrderRefundStateEnums.Processing ||
+        refundInfo.refundStateCode === OrderRefundStateEnums.Refused
+      "
+    >
       <view class="refund-title">
-        售后状态：{{ refundInfo.refundStateCode == OrderRefundStateEnums.Processing ? '商家处理中' : '商家已拒绝' }}
+        {{ refundInfo.refundStateCode == OrderRefundStateEnums.Processing ? '商家处理中' : '商家已拒绝' }}
       </view>
-
       <view class="refund-item" v-if="refundInfo.refundStateCode == OrderRefundStateEnums.Processing">
         <view class="refund-content">请耐心等待商家处理，若商家超时处理，系统将自动退款给您</view>
       </view>
-
       <view class="refund-item" v-if="refundInfo.refundStateCode == OrderRefundStateEnums.Refused">
         <view class="refund-time">申请时间：{{ refundInfo.refundTime }}</view>
         <view class="refund-content">拒绝原因：{{ refundInfo.rejectReason }}</view>
@@ -16,7 +20,7 @@
     </view>
     <view class="record-item">
       <view class="time-status">
-        <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
+        <view class="time"><span class="label">下单时间：</span>{{ orderData.orderTime }}</view>
         <view :class="`status_${orderData?.orderStateCode} status`">{{ orderData?.orderStateDesc }}</view>
       </view>
       <view class="title">
@@ -44,7 +48,9 @@
         >剩余支付时间：{{ getCountdownTime(orderData.paymentExpireTime) }}</view
       >
       <view class="button-info">
-        <view class="delete-order" @click="deleteOrder">删除</view>
+        <view class="delete-order" @click="deleteOrder" v-if="orderData.orderStateCode != OrderStateEnums.Paid"
+          >删除</view
+        >
         <view class="right-button">
           <view
             class="cancel-pay"
@@ -65,7 +71,11 @@
           >
             申请售后
           </view>
-          <view class="cancel-pay" v-if="orderData.orderStateCode === OrderStateEnums.Paid" @click="cancelAfterSale">
+          <view
+            class="cancel-pay"
+            v-if="refundInfo.refundStateCode == OrderRefundStateEnums.Processing"
+            @click="cancelAfterSale"
+          >
             撤销申请
           </view>
 
@@ -90,7 +100,7 @@
         <view class="popup-content-item">
           <view><text style="color: #ff5858">*</text>退款原因</view>
 
-          <view class="radio-item" v-for="(item, index) in radioList" @click="radioClick(index)">
+          <view class="radio-item" v-for="(item, index) in radioList" :key="index" @click="radioClick(index)">
             <view class="radio-item-text">{{ item.name }}</view>
 
             <view class="radio-item-icon" :class="{ checked: item.checked }">
@@ -192,7 +202,7 @@ import {
 import {
   ActivityCustomerOrderInfoVo,
   ActivityCustomerOrderSelectedMerchantRecordVo,
-  RefoundOrderInfoVo,
+  RefundOrderInfoVo,
 } from '@/https/order/index.d'
 import { OrderRefundStateEnums, OrderStateEnums } from '@/types/enums.d'
 const popupRef = ref(null)
@@ -204,7 +214,7 @@ const countDownTime = ref<number>(5)
 const confirmRefundTimer = ref<number | null>(null)
 const orderData = ref<ActivityCustomerOrderInfoVo>({} as ActivityCustomerOrderInfoVo)
 const storeList = ref<ActivityCustomerOrderSelectedMerchantRecordVo[]>([])
-const refundInfo = ref<RefoundOrderInfoVo>({} as RefoundOrderInfoVo)
+const refundInfo = ref<RefundOrderInfoVo>({} as RefundOrderInfoVo)
 const phoneNumber = ref<string>('')
 const radioList = ref([
   {
@@ -294,6 +304,7 @@ const confirmRefund = async () => {
         dialogPopupRef.value?.close()
         countDownTime.value = 5
         getOrderDetail()
+        getOrderRefundInfo()
       }
     }, 1000)
   } else {
@@ -312,6 +323,7 @@ const confirmDialog = () => {
   countDownTime.value = 5
   clearInterval(confirmRefundTimer.value as unknown as number)
   getOrderDetail()
+  getOrderRefundInfo()
 }
 
 /**
@@ -408,7 +420,8 @@ const getOrderDetail = async () => {
   orderData.value = data
   if (
     orderData.value.orderStateCode == OrderStateEnums.Paid ||
-    orderData.value.orderStateCode == OrderStateEnums.Verified
+    orderData.value.orderStateCode == OrderStateEnums.Verified ||
+    orderData.value.orderStateCode == OrderStateEnums.AfterSale
   ) {
     getMerchantPhone()
     getOrderRefundInfo()
@@ -469,7 +482,7 @@ const deleteOrder = async () => {
  * 申请售后
  */
 const afterSale = () => {
-  if (orderData.value.orderStateCode == OrderStateEnums.Paid) {
+  if (orderData.value.orderStateCode == OrderStateEnums.Paid && !orderData.value.isFree) {
     popupRef.value?.open()
   } else {
     afterSalePopupRef.value?.open()

@@ -89,6 +89,10 @@ export interface ActivityCustomerOrderInfoVo extends ActivityCustomerOrderRecord
    * 核销人
    */
   verifierName: string
+  /**
+   * 是否免费订单
+   */
+  isFree: boolean
 }
 
 /**
@@ -256,7 +260,7 @@ export interface ActivityCustomerOrderSelectedMerchantRecordVo {
 /**
  * 退款订单详情
  */
-export interface RefoundOrderInfoVo {
+export interface RefundOrderInfoVo {
   /**
    * 退款记录编号
    */
