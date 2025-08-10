@@ -50,36 +50,44 @@ const prevPage = () => {
  */
 const writeOff = async (data: any) => {
   const { writeInfo, type } = data
-  if (type === 'order') {
-    try {
-      // TODO:后续换成核销订单接口
-      const { successful, message } = await selfVerifyOrderAPI(writeInfo.orderId)
-      if (successful) {
-        writeFlag.value = true
-      } else {
-        uni.showToast({
-          title: message,
-          icon: 'none',
-        })
+  uni.showModal({
+    title: '提示',
+    content: '确定核销吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        if (type === 'order') {
+          try {
+            const { successful, message } = await selfVerifyOrderAPI(writeInfo.orderId)
+            if (successful) {
+              writeFlag.value = true
+            } else {
+              uni.showToast({
+                title: message,
+                icon: 'none',
+              })
+            }
+          } catch (error) {
+            console.log(error)
+          }
+        } else if (type === 'prize') {
+          try {
+            const { successful, message } = await activityCustomerLotteryWinningSelfVerifyAPI(writeInfo.recordId)
+            if (successful) {
+              writeFlag.value = true
+            } else {
+              uni.showToast({
+                title: message,
+                icon: 'none',
+              })
+            }
+          } catch (error) {
+            console.log(error)
+          }
+        }
+      } else if (res.cancel) {
       }
-    } catch (error) {
-      console.log(error)
-    }
-  } else if (type === 'prize') {
-    try {
-      const { successful, message } = await activityCustomerLotteryWinningSelfVerifyAPI(writeInfo.recordId)
-      if (successful) {
-        writeFlag.value = true
-      } else {
-        uni.showToast({
-          title: message,
-          icon: 'none',
-        })
-      }
-    } catch (error) {
-      console.log(error)
-    }
-  }
+    },
+  })
 }
 
 onLoad((options: any) => {

@@ -36,6 +36,8 @@ import {
   OriginBuyRequest,
   ActivityGroupJoinRequest,
   ActivityGroupCreateRequest,
+  MerchantStoreRecordRequest,
+  MerchantStoreRecordVo,
 } from './index.d'
 
 /**
@@ -123,6 +125,18 @@ export const getActivityMerchantStoreRecordAPI = (
 ): SetsResult<ActivityMerchantStoreRecordVo> => {
   return httpData<SetsResult<ActivityMerchantStoreRecordVo>>({
     url: `/api/activity/merchant/stores`,
+    method: 'GET',
+    data,
+  })
+}
+
+/**
+ * 获取商户门店记录
+ * @returns
+ */
+export const getMerchantStoreRecordAPI = (data: MerchantStoreRecordRequest): SetsResult<MerchantStoreRecordVo> => {
+  return httpData<SetsResult<MerchantStoreRecordVo>>({
+    url: `/api/merchant/stores`,
     method: 'GET',
     data,
   })
@@ -403,7 +417,7 @@ export const getActivityMerchantRecordAPI = (
  */
 export const getActivityMerchantInfoAPI = (merchantId: string): ActivityMerchantInfoVo => {
   return httpData<ActivityMerchantInfoVo>({
-    url: `/api/activity/merchant/info/${merchantId}`,
+    url: `/api/merchant/info/${merchantId}`,
     method: 'GET',
   })
 }

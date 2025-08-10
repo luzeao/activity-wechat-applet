@@ -1021,8 +1021,62 @@ export interface ActivityMerchantStoreRecordRequest {
   /**
    * 商户编号
    */
+  activityId: string
+}
+
+export interface MerchantStoreRecordRequest {
+  /**
+   * 客户纬度
+   */
+  lat: string
+  /**
+   * 客户经度
+   */
+  lng: string
+  /**
+   * 商户编号
+   */
   merchantId: string
 }
+
+/**
+ * 商户门店记录
+ */
+export interface MerchantStoreRecordVo {
+  /**
+   * 商圈名称
+   */
+  businessDistrictName?: string
+  /**
+   * 中国行政区域名称
+   */
+  chinaRegionName?: string
+  /**
+   * 地理距离
+   */
+  distance?: string
+  /**
+   * 门店地址
+   */
+  storeAddress?: string
+  /**
+   * 门店编号
+   */
+  storeId?: number
+  /**
+   * 门店地址纬度
+   */
+  storeLat?: number
+  /**
+   * 门店地址经度
+   */
+  storeLng?: number
+  /**
+   * 门店名称
+   */
+  storeName?: string
+}
+
 /**
  * 活动客户拼团记录
  */

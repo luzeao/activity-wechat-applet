@@ -35,7 +35,7 @@
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-          {{ storeList[0].storeAddress }}
+          <view class="addresstext">{{ storeList[0].storeAddress }}</view>
         </view>
       </view>
       <view class="image-list">
@@ -60,7 +60,7 @@
       </view>
 
       <view class="store-info" v-for="item in storeList" :key="item.storeId">
-        <view class="store-info-item title" style="margin-bottom: 0;">
+        <view class="store-info-item title" style="margin-bottom: 0">
           {{ item.storeName }}
         </view>
         <view class="store-info-item info">
@@ -69,7 +69,8 @@
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-          {{ item.storeAddress }}
+
+          <view class="addresstext">{{ item.storeAddress }}</view>
         </view>
       </view>
     </view>
@@ -77,18 +78,18 @@
 </template>
 
 <script setup lang="ts">
-import { getActivityMerchantInfoAPI, getActivityMerchantStoreRecordAPI } from '@/https/activity'
-import { isNotEmpty, parseBoolean, localImageUrl } from '@/utils/common'
+import { getActivityMerchantInfoAPI, getMerchantStoreRecordAPI } from '@/https/activity'
+import { isNotEmpty, localImageUrl } from '@/utils/common'
 import { onLoad } from '@dcloudio/uni-app'
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { useLocationStore } from '@/stores/index'
-import { ActivityMerchantInfoVo, ActivityMerchantStoreRecordVo } from '@/https/activity/index.d'
+import { ActivityMerchantInfoVo, MerchantStoreRecordVo } from '@/https/activity/index.d'
 
 const { userLocation } = useLocationStore()
 
 const organizationDetailInfo = ref<ActivityMerchantInfoVo>({} as ActivityMerchantInfoVo) // 商家详情
 const merchantId = ref<string>() // 商家id
-const storeList = ref<ActivityMerchantStoreRecordVo[]>([] as ActivityMerchantStoreRecordVo[]) // 门店列表
+const storeList = ref<MerchantStoreRecordVo[]>([] as MerchantStoreRecordVo[]) // 门店列表
 const popup = ref()
 
 /**
@@ -110,7 +111,7 @@ const prevPage = () => {
 const init = async () => {
   const infoData = await getActivityMerchantInfoAPI(merchantId.value)
   organizationDetailInfo.value = infoData
-  const { items } = await getActivityMerchantStoreRecordAPI({
+  const { items } = await getMerchantStoreRecordAPI({
     merchantId: merchantId.value as unknown as string,
     lat: userLocation.latitude as unknown as string,
     lng: userLocation.longitude as unknown as string,
@@ -219,7 +220,15 @@ onLoad((options: any) => {
         color: #333333;
       }
       &.address {
+        width: 650rpx;
+        overflow: hidden;
         justify-content: flex-start;
+        .addresstext {
+          flex: 1;
+          text-overflow: ellipsis;
+          overflow: hidden;
+          white-space: nowrap;
+        }
       }
       .store-info-item-more {
         font-size: 28rpx;
@@ -229,6 +238,7 @@ onLoad((options: any) => {
         width: 24rpx;
         height: 24rpx;
         margin-right: 10rpx;
+        flex-shrink: 0;
       }
       .distans {
         font-size: 28rpx;
@@ -296,7 +306,17 @@ onLoad((options: any) => {
         color: #333333;
       }
       &.address {
+        width: 650rpx;
         justify-content: flex-start;
+
+        overflow: hidden;
+
+        .addresstext {
+          flex: 1;
+          text-overflow: ellipsis;
+          overflow: hidden;
+          white-space: nowrap;
+        }
       }
       .store-info-item-more {
         font-size: 28rpx;
@@ -306,6 +326,7 @@ onLoad((options: any) => {
         width: 24rpx;
         height: 24rpx;
         margin-right: 10rpx;
+        flex-shrink: 0;
       }
       .distans {
         font-size: 28rpx;

@@ -114,6 +114,9 @@ const showprizeRecord = () => {
     transform: translateX(-50%);
     z-index: 1;
     border-radius: 41rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     .prize-text {
       font-size: 38rpx;
       color: rgba(255, 240, 186, 1);

@@ -28,9 +28,7 @@
     </view>
     <view class="winning-box">
       <view :class="showResult ? 'move' : ''">
-        <image
-          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png"
-        />
+        <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/capsule-toys/ball-1.png" />
       </view>
     </view>
     <view class="start" @click="clickHanllder"></view>
@@ -128,6 +126,9 @@ watch(
     top: 265rpx;
     left: 0;
     z-index: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     .prize-text {
       font-size: 38rpx;
       color: rgba(255, 240, 186, 1);

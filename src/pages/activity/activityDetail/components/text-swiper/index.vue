@@ -45,6 +45,9 @@ const { list, interval = 2000, duration = 500, indicatorDots = false, jc = 'flex
       height: 100%;
       display: flex;
       align-items: center;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
   }
 }

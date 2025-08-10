@@ -4,7 +4,7 @@
       <view class="top-container-title">共有{{ storeList.length }}家门店，看看哪家离你更近</view>
       <view class="view-all-store" @click="viewAllStore">查看全部门店 ></view>
     </view>
-    <view class="bottom-container">
+    <view class="bottom-container" :style="{ borderRadius: storeList.length > 1 ? ' 0rpx 0rpx 16rpx 16rpx' : '16rpx' }">
       <view class="store-info-item">
         <view class="store-info-name">
           <image class="store-info-icon" :src="storeList[0].merchantLogo" v-if="storeList[0].merchantLogo" />
@@ -156,7 +156,7 @@ const viewAllStore = () => {
  */
 const getActivityMerchantStoreRecord = async () => {
   const { items } = await getActivityMerchantStoreRecordAPI({
-    merchantId: props.activityModule.merchantId,
+    activityId: props.activityModule.activityId,
     lat: currentLocation.latitude,
     lng: currentLocation.longitude,
   })
@@ -245,7 +245,6 @@ onMounted(() => {
 .bottom-container {
   width: 100%;
   background: #fff;
-  border-radius: 0rpx 0rpx 16rpx 16rpx;
   padding: 20rpx;
   display: flex;
   flex-direction: column;

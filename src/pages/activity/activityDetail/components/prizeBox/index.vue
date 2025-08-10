@@ -1,6 +1,6 @@
 <template>
   <BlindBox
-    v-if="activityModule.lotteryModuleId === '1'"
+    v-if="activityModule.lotteryModuleId === '1940955763443863553'"
     :prizeData="prizeData"
     v-model:clickFlag="clickFlag"
     @handlerPrize="handlerPrize"
@@ -30,7 +30,7 @@
     @handlerPrize="handlerPrize"
   />
   <TurnCard
-    v-if="activityModule.lotteryModuleId === '1'"
+    v-if="activityModule.lotteryModuleId === '1940956024652533762'"
     v-model:clickFlag="clickFlag"
     :prizeData="prizeData"
     @handlerPrize="handlerPrize"

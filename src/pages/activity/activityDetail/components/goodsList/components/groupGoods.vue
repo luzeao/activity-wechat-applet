@@ -10,7 +10,6 @@
           <view class="goods-title">{{ item.productName }}</view>
           <view class="goods-price">
             <view class="goods-price-text">￥{{ item.activityPrice }}</view>
-
             <view class="goods-price-original" v-if="!item.originPriceVisible">原价￥{{ item.originPrice }}</view>
           </view>
           <span class="goods-price-tag" v-if="item.generalGroupEnabled && item.groupBuyingEnabled">
@@ -51,8 +50,10 @@
           {{ item.buttonText }}
         </view>
       </view>
-      <view class="goods-group-buying" v-if="item.groupBuyingEnabled && item.stagedGroupEnabled">
-        <view class="line"></view>
+      <view
+        class="goods-group-buying"
+        v-if="item.groupBuyingEnabled && item.stagedGroupEnabled && isNotEmpty(item.stagedGroupRecords)"
+      >
         <view class="goods-group-buying-stairs-info">
           <view class="group-buying-stairs-info-title" v-if="item.stagedDescriptionEnabled"> 阶梯福利明细 </view>
           <view class="stairs-info-item" v-for="(info, index) in item.stagedGroupRecords" :key="index">
@@ -90,7 +91,7 @@
 <script setup lang="ts">
 import { ActivityProductRecordVo } from '@/https/activity/index.d'
 import { getActivityGoodsDetailRecordAPI, getActivityGoodsRecordAPI } from '@/https/activity'
-import { isNotEmpty, toRgba } from '@/utils/common'
+import { isEmpty, isNotEmpty, toRgba } from '@/utils/common'
 import { ref, inject, watch } from 'vue'
 
 const props = defineProps<{

@@ -136,6 +136,9 @@ const showprizeRecord = () => {
     top: calc(287rpx + 21rpx + 565rpx);
     left: 0;
     z-index: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     .prize-text {
       font-size: 38rpx;
       color: rgba(255, 240, 186, 1);

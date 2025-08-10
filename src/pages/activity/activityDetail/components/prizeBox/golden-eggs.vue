@@ -1,7 +1,9 @@
 <template>
   <view class="prize-content">
-    <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-bg.png"
-      class="back" />
+    <image
+      src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-bg.png"
+      class="back"
+    />
     <!-- 规则轮播 -->
     <view class="prize-rule-swiper-box" v-if="isNotEmpty(prizeData.ruleList)">
       <TextSwiper :list="prizeData.ruleList" jc="center">
@@ -16,10 +18,13 @@
         <view class="golden-eggs-item-box" @click="clickHanllder">
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-box.png"
-            class="box" />
+            class="box"
+          />
           <image
             src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/golden-eggs/golden-eggs-hammer.png"
-            class="hammer" v-if="current[index] == item && !clickFlag" />
+            class="hammer"
+            v-if="current[index] == item && !clickFlag"
+          />
         </view>
       </view>
     </view>
@@ -28,8 +33,11 @@
       <view class="prize-winning-record-icon">
         <image src="@/assets/activity/icons/icon-speaker.png"></image>
       </view>
-      <PrizeWinningRecord style="height: 100%" :winningRecord="prizeData.winningList"
-        v-if="isNotEmpty(prizeData.winningList)" />
+      <PrizeWinningRecord
+        style="height: 100%"
+        :winningRecord="prizeData.winningList"
+        v-if="isNotEmpty(prizeData.winningList)"
+      />
     </view>
     <!-- 奖品区域 -->
     <view class="prize-list-box">
@@ -109,6 +117,9 @@ onUnmounted(() => {
     top: 340rpx;
     left: 0;
     z-index: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     .prize-text {
       font-size: 38rpx;

@@ -5,7 +5,7 @@
       class="back"
     />
     <!-- 规则轮播 -->
-    <view class="prize-rule-swiper-box">
+    <view class="prize-rule-swiper-box" v-if="isNotEmpty(prizeData.ruleList)">
       <TextSwiper :list="prizeData.ruleList" jc="center">
         <template #item="{ item: prize }">
           <view class="prize-text">{{ prize.ruleName }}</view>
@@ -55,11 +55,20 @@
 import TextSwiper from '../text-swiper/index.vue'
 import PrizeWinningRecord from './components/prize-winning-record/index.vue'
 import PrizeList from './components/prize-list/index.vue'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { isNotEmpty } from '@/utils/common'
 const props = defineProps<{
   clickFlag: boolean
   prizeData: any
 }>()
+
+watch(
+  () => props.prizeData,
+  (newVal) => {
+    console.log(newVal)
+  },
+  { deep: true, immediate: true },
+)
 
 // 调用父组件事件
 const emit = defineEmits(['handlerPrize', 'update:clickFlag'])
@@ -79,39 +88,6 @@ const clickHanllder = () => {
     })
   }
 }
-
-const imageList = [
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/pt.svg',
-    name: '洗衣液',
-    id: 1,
-  },
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/xt.png',
-    name: '洗衣液',
-    id: 1,
-  },
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/kcb.png',
-    name: '洗衣液',
-    id: 1,
-  },
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/gr.png',
-    name: '洗衣液',
-    id: 1,
-  },
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/cy.png',
-    name: '洗衣液',
-    id: 1,
-  },
-  {
-    url: 'https://oss.qieziyk.com/project/customer-wechat-applet/index/scan.png',
-    name: '洗衣液',
-    id: 1,
-  },
-]
 </script>
 
 <style lang="scss" scoped>
@@ -139,6 +115,9 @@ const imageList = [
     top: 290rpx;
     left: 0;
     z-index: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     .prize-text {
       font-size: 38rpx;
       color: rgba(255, 240, 186, 1);

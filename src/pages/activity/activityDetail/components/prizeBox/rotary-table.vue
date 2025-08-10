@@ -139,6 +139,9 @@ onMounted(() => {
     top: calc(476rpx + 323rpx + 79rpx);
     left: 0;
     z-index: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     .prize-text {
       font-size: 38rpx;
       color: rgba(243, 252, 255, 1);
