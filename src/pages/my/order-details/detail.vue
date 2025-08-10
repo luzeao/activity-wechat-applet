@@ -1,5 +1,21 @@
 <template>
   <view class="voting-details">
+    <view class="refund-box">
+      <view class="refund-title">商家处理中</view>
+
+      <view class="refund-item" v-if="true">
+        <view class="refund-content">请耐心等待商家处理，若商家超时处理，系统将自动退款给您</view>
+      </view>
+
+      <view class="refund-item" v-if="false">
+        <view class="refund-time">申请时间：2024-12-15 10:12:28</view>
+        <view class="refund-content">拒绝原因：已消费</view>
+      </view>
+      <view class="refund-item" v-if="false">
+        <view class="refund-time">退款时间：2024-12-15 10:12:28</view>
+        <view class="refund-content">退款金额已原路返回</view>
+      </view>
+    </view>
     <view class="record-item">
       <view class="time-status">
         <view class="time"><span class="label">下单时间：</span>2024-12-15 10:12:28</view>
@@ -60,6 +76,98 @@
     <view class="store-list" v-if="isNotEmpty(storeList)">
       <EtalyaMerchantCard :filterList="storeList" :gap="20" @merchantDetail="merchantDetail" :isOrder="1" />
     </view>
+
+    <uni-popup ref="popupRef" type="bottom" :safe-area="false" :mask-click="false">
+      <view class="popup-content">
+        <view class="popup-title">
+          <text>申请退款</text>
+          <view class="close-icon" @click="closePopup">
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png" />
+          </view>
+        </view>
+        <view class="popup-content-item">
+          <view><text style="color: #ff5858">*</text>退款原因</view>
+
+          <view class="radio-item" v-for="(item, index) in radioList" @click="radioClick(index)">
+            <view class="radio-item-text">{{ item.name }}</view>
+
+            <view class="radio-item-icon" :class="{ checked: item.checked }">
+              <uni-icons type="checkmarkempty" size="12" color="#fff" v-if="item.checked" />
+            </view>
+          </view>
+        </view>
+        <view
+          class="button"
+          @click="confirmRadio"
+          :style="{ backgroundColor: radioList.find((item) => item.checked)?.checked ? '#8041E6' : '#F8F7FA' }"
+          >确定</view
+        >
+      </view>
+    </uni-popup>
+
+    <uni-popup ref="confirmPopupRef" type="bottom" :safe-area="false" :mask-click="false">
+      <view class="popup-content">
+        <view class="popup-title">
+          <text>确认退款信息</text>
+          <view class="close-icon" @click="closeConfirmPopup">
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png" />
+          </view>
+        </view>
+
+        <view class="product-info">
+          <view class="goods-info">
+            <view class="good-image">
+              <image :src="orderData.productCoverPicture" mode="scaleToFill" />
+            </view>
+            <view class="good-title">{{ orderData.productName }}</view>
+            <view class="good-num-price">
+              <view class="good-price">￥{{ orderData.orderAmount }}</view>
+              <view class="good-num">x1</view>
+            </view>
+          </view>
+          <view class="refund-info">
+            <view class="refund-reason">
+              <view class="refund-reason-title">退款原因</view>
+              <view class="refund-reason-content">{{ radioList.find((item) => item.checked)?.name }}</view>
+            </view>
+            <view class="refund-reason">
+              <view class="refund-reason-title">退款金额</view>
+              <view class="refund-reason-content" style="color: #8041e6">￥{{ orderData.orderAmount }}</view>
+            </view>
+          </view>
+        </view>
+
+        <view
+          class="button"
+          @click="confirmRefund"
+          :style="{ backgroundColor: radioList.find((item) => item.checked)?.checked ? '#8041E6' : '#F8F7FA' }"
+          >确定</view
+        >
+      </view>
+    </uni-popup>
+
+    <uni-popup ref="dialogPopupRef" type="center" :safe-area="false" :mask-click="false">
+      <view class="confirm-popup-content">
+        <view class="confirm-popup-title">您的售后申请提交成功</view>
+        <view class="confirm-popup-info">商家会在3个工作日联系您</view>
+        <view class="confirm-popup-button" @click="confirmDialog">确定{{ countDownTime }}</view>
+      </view>
+    </uni-popup>
+
+    <uni-popup ref="afterSalePopupRef" type="bottom" :safe-area="false" :mask-click="false">
+      <view class="popup-content">
+        <view class="popup-title">
+          <text>联系商家</text>
+          <view class="close-icon" @click="afterSalePopupRef?.close()">
+            <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/close-icon.png" />
+          </view>
+        </view>
+        <view class="business-info">
+          <view>订单已超出售后有效期 如有其它诉求，您可联系商家处理</view>
+          <view class="call-button" @click="makePhoneCall">致电商家</view>
+        </view>
+      </view>
+    </uni-popup>
   </view>
 </template>
 
@@ -77,10 +185,127 @@ import {
 } from '@/https/order'
 import { ActivityCustomerOrderInfoVo, ActivityCustomerOrderSelectedMerchantRecordVo } from '@/https/order/index.d'
 import { OrderStateEnums } from '@/types/enums.d'
-
+const popupRef = ref(null)
+const confirmPopupRef = ref(null)
+const dialogPopupRef = ref(null)
+const afterSalePopupRef = ref(null)
 const orderId = ref<string>('')
+const countDownTime = ref<number>(5)
+const confirmRefundTimer = ref<number | null>(null)
 const orderData = ref<ActivityCustomerOrderInfoVo>({} as ActivityCustomerOrderInfoVo)
 const storeList = ref<ActivityCustomerOrderSelectedMerchantRecordVo[]>([])
+const radioList = ref([
+  {
+    name: '不想要了',
+    checked: false,
+  },
+  {
+    name: '商户未履约',
+    checked: false,
+  },
+  {
+    name: '协商退款',
+    checked: false,
+  },
+])
+
+/**
+ * 点击选中
+ */
+const radioClick = (index: number) => {
+  radioList.value = radioList.value.map((item, i) => {
+    return {
+      ...item,
+      checked: i == index,
+    }
+  })
+}
+
+/**
+ * 关闭原因
+ */
+const closePopup = () => {
+  popupRef.value?.close()
+  radioList.value = radioList.value.map((item, i) => {
+    return {
+      ...item,
+      checked: false,
+    }
+  })
+}
+
+/**
+ * 关闭确认信息弹窗
+ */
+const closeConfirmPopup = () => {
+  confirmPopupRef.value?.close()
+  radioList.value = radioList.value.map((item, i) => {
+    return {
+      ...item,
+      checked: false,
+    }
+  })
+}
+
+/**
+ * 原因弹窗确定
+ */
+const confirmRadio = () => {
+  if (radioList.value.find((item) => item.checked)) {
+    popupRef.value?.close()
+    confirmPopupRef.value?.open()
+  } else {
+    uni.showToast({
+      title: '请选择退款原因',
+      icon: 'none',
+    })
+  }
+}
+
+/**
+ * 确认退款
+ */
+const confirmRefund = () => {
+  confirmPopupRef.value?.close()
+  const reason = radioList.value.find((item) => item.checked)?.name
+  if (reason) {
+    uni.showToast({
+      title: reason + orderData.value.orderId,
+      icon: 'none',
+    })
+  }
+  // TODO:接口调用
+  dialogPopupRef.value?.open()
+  confirmRefundTimer.value = setInterval(() => {
+    countDownTime.value--
+    if (countDownTime.value <= 0) {
+      clearInterval(confirmRefundTimer.value as unknown as number)
+      dialogPopupRef.value?.close()
+      countDownTime.value = 5
+    }
+  }, 1000)
+}
+
+/**
+ * 确认信息弹窗确定
+ */
+const confirmDialog = () => {
+  dialogPopupRef.value?.close()
+  countDownTime.value = 5
+  clearInterval(confirmRefundTimer.value as unknown as number)
+  getOrderDetail()
+}
+
+/**
+ * 致电商家
+ */
+const makePhoneCall = () => {
+  // TODO:接口调用
+  uni.makePhoneCall({
+    phoneNumber: orderData.value.merchantPhone,
+  })
+}
+
 /**
  * 跳转商家详情
  * @param item 商家
@@ -203,7 +428,13 @@ const deleteOrder = async () => {
 /**
  * 申请售后
  */
-const afterSale = () => {}
+const afterSale = () => {
+  afterSalePopupRef.value?.open()
+  // if (orderData.value.orderStateCode == OrderStateEnums.Paid) {
+  //   popupRef.value?.open()
+  // } else {
+  // }
+}
 
 onLoad((options: any) => {
   orderId.value = options.orderId
@@ -223,6 +454,32 @@ onUnmounted(() => {
   min-height: 100vh;
   background: #f8f7fa;
   padding: 20rpx;
+}
+.refund-box {
+  width: 100%;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  .refund-title {
+    font-weight: bold;
+    font-size: 36rpx;
+    color: #8041e6;
+    margin-bottom: 10rpx;
+  }
+  .refund-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10rpx;
+    .refund-time {
+      font-size: 32rpx;
+      color: #0d0919;
+    }
+  }
+  .refund-content {
+    font-size: 28rpx;
+    color: #999999;
+  }
 }
 
 .title {
@@ -430,6 +687,207 @@ onUnmounted(() => {
         justify-content: center;
       }
     }
+  }
+}
+
+.popup-content {
+  width: 100%;
+
+  background: #ffffff;
+  border-radius: 32rpx 32rpx 0rpx 0rpx;
+  padding-top: 32rpx;
+  padding-bottom: 80rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+
+  .popup-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24rpx;
+    font-weight: bold;
+    font-size: 32rpx;
+    color: #0d0919;
+    .close-icon {
+      width: 40rpx;
+      height: 40rpx;
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+  .button {
+    width: 710rpx;
+    height: 80rpx;
+    border-radius: 44rpx 44rpx 44rpx 44rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32rpx;
+    color: #fff;
+    font-weight: bold;
+    margin: auto;
+    background-color: #8041e6;
+  }
+}
+.popup-content-item {
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+  padding: 42rpx 30rpx 49rpx 30rpx;
+  .radio-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .radio-item-text {
+      font-size: 28rpx;
+      color: #0d0919;
+    }
+    .radio-item-icon {
+      width: 36rpx;
+      height: 36rpx;
+      border-radius: 50%;
+      border: 2rpx solid #999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      &.checked {
+        background-color: #8041e6;
+        border: none;
+      }
+    }
+  }
+}
+.product-info {
+  padding: 42rpx 20rpx 129rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+  .goods-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .good-image {
+      width: 200rpx;
+      height: 150rpx;
+      margin-right: 20rpx;
+      image {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .good-title {
+      flex: 1;
+      font-weight: 800;
+      font-size: 32rpx;
+      color: #0d0919;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .good-num-price {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      .good-price {
+        font-weight: 800;
+        font-size: 32rpx;
+        color: #8041e6;
+        line-height: 45rpx;
+      }
+      .good-num {
+        font-weight: normal;
+        font-size: 32rpx;
+        color: #0d0919;
+        line-height: 45rpx;
+      }
+    }
+  }
+  .refund-info {
+    display: flex;
+    flex-direction: column;
+    gap: 40rpx;
+    .refund-reason {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .refund-reason-title {
+        font-weight: bold;
+        font-size: 32rpx;
+        color: #121212;
+      }
+      .refund-reason-content {
+        font-size: 32rpx;
+        color: #121212;
+      }
+    }
+  }
+}
+
+.confirm-popup-content {
+  width: 640rpx;
+  height: 400rpx;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 24rpx 24rpx;
+  border: 1rpx solid #707070;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 80rpx;
+  .confirm-popup-title {
+    font-weight: 800;
+    font-size: 48rpx;
+    color: #0d0919;
+  }
+  .confirm-popup-info {
+    font-size: 32rpx;
+    color: #0d0919;
+    margin: 10rpx 0 70rpx 0;
+  }
+  .confirm-popup-button {
+    width: 459rpx;
+    height: 88rpx;
+    border-radius: 44rpx 44rpx 44rpx 44rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32rpx;
+    color: #fff;
+    font-weight: bold;
+    margin: auto;
+    background-color: #8041e6;
+  }
+}
+.business-info {
+  width: 547rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+  align-items: center;
+  justify-content: center;
+  margin: 57rpx auto 387rpx auto;
+  .view {
+    width: 547rpx;
+    font-size: 28rpx;
+    color: #0d0919;
+    text-align: center;
+  }
+  .call-button {
+    width: 260rpx;
+    height: 80rpx;
+    background: #8041e6;
+    border-radius: 44rpx 44rpx 44rpx 44rpx;
+    font-size: 32rpx;
+    color: #fff;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 </style>
