@@ -9,24 +9,35 @@
     </view>
     <view
       class="right"
-      :style="{ color: titleModule.countdownFontColor }"
+      :style="{ color: titleModule.countdownBackgroundColor }"
       v-if="titleModule.activityEndCountdownEnabled || titleModule.activityStartCountdownEnabled"
     >
       {{ titleModule.activityEndCountdownEnabled ? '距离活动结束' : '距离活动开始' }}
-      <view class="title-module-count" :style="{ color: titleModule.countdownFontColor }">
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{ time.day }}</span>
+      <view class="title-module-count" :style="{ color: titleModule.countdownBackgroundColor }">
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ time.day }}</span
+        >
+
         天
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.hour)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.hour) }}</span
+        >
         :
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.minute)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.minute) }}</span
+        >
         :
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.second)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.second) }}</span
+        >
       </view>
     </view>
   </view>

@@ -410,10 +410,10 @@ onShow(async () => {
   .banner {
     .swiper {
       background-color: #fff;
-      height: 520rpx;
-      border-radius: 22rpx;
+      height: 532rpx;
+      border-radius: 16rpx;
       swiper-item {
-        border-radius: 22rpx;
+        border-radius: 16rpx;
       }
     }
 

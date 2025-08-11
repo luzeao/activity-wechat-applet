@@ -42,7 +42,7 @@
         <image
           v-for="item in organizationDetailInfo.publicityPictureUrls"
           :key="item"
-          src="https://picsum.photos/200/200?random=2"
+          :src="item"
           mode="widthFix"
           class="item"
         />
@@ -69,7 +69,6 @@
         </view>
         <view class="store-info-item info address">
           <image class="img" :src="localImageUrl('images/address_icon.svg')"></image>
-
           <view class="addresstext">{{ item.storeAddress }}</view>
         </view>
       </view>

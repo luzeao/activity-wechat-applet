@@ -2,21 +2,31 @@
   <view class="title-module">
     <image class="title-module-bg" :src="titleModule.titleBarStylePicture" />
     <view class="right" v-if="titleModule.activityEndCountdownEnabled || titleModule.activityStartCountdownEnabled">
-      <view class="title-module-count" :style="{ color: titleModule.countdownFontColor }">
+      <view class="title-module-count" :style="{ color: titleModule.countdownBackgroundColor }">
         {{ titleModule.activityEndCountdownEnabled ? '距离活动结束' : '距离活动开始' }} &emsp;
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{ time.day }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ time.day }}</span
+        >
         天
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.hour)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.hour) }}</span
+        >
         :
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.minute)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.minute) }}</span
+        >
         :
-        <span class="num-card" :style="{ backgroundColor: titleModule.countdownBackgroundColor }">{{
-          padZero(time.second)
-        }}</span>
+        <span
+          class="num-card"
+          :style="{ backgroundColor: titleModule.countdownBackgroundColor, color: titleModule.countdownFontColor }"
+          >{{ padZero(time.second) }}</span
+        >
       </view>
     </view>
   </view>

@@ -340,9 +340,9 @@ const makePhoneCall = () => {
  * @param item 商家
  */
 const merchantDetail = (item: any) => {
-  const { agencyId, allowContact } = item
+  const { merchantId, allowContact } = item
   navigateToPage('/pages/activity/activityDetail/components/selectStore/organizationDetail', {
-    agencyId,
+    merchantId,
     allowContact,
   })
 }

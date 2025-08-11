@@ -3,7 +3,7 @@
     <view class="refund-box">
       <view class="refund-title"> 售后完成 </view>
       <view class="refund-item">
-        <view class="refund-time">退款时间：{{ refundInfo.refundTime }}</view>
+        <view class="refund-time">退款时间：{{ refundInfo.successTime }}</view>
         <view class="refund-content">退款金额已原路返回</view>
       </view>
     </view>
@@ -32,7 +32,7 @@
       </view>
       <view class="refund-info">
         <view class="label">退款时间：</view>
-        <view class="value">{{ refundInfo.refundTime }}</view>
+        <view class="value">{{ refundInfo.successTime }}</view>
       </view>
       <view class="refund-info">
         <view class="label">退款原因：</view>
@@ -86,9 +86,9 @@ const refundInfo = ref<RefundOrderInfoVo>({} as RefundOrderInfoVo)
  * @param item 商家
  */
 const merchantDetail = (item: any) => {
-  const { agencyId, allowContact } = item
+  const { merchantId, allowContact } = item
   navigateToPage('/pages/activity/activityDetail/components/selectStore/organizationDetail', {
-    agencyId,
+    merchantId,
     allowContact,
   })
 }
