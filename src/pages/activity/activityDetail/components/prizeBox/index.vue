@@ -91,6 +91,10 @@
           </view>
         </view>
       </view>
+      <view v-else class="no-prize-container">
+        <image :src="localImageUrl('my/group-active-empty.png')" style="width: 156rpx; height: 132rpx" />
+        <view class="no-prize">暂无奖品</view>
+      </view>
     </view>
   </uni-popup>
 </template>
@@ -112,7 +116,7 @@ import {
   getActivityLotteryRuleAPI,
 } from '@/https/activity'
 import { ActivityCustomerLotteryRecordVo } from '@/https/activity/index.d'
-import { isNotEmpty } from '@/utils/common'
+import { isNotEmpty, localImageUrl } from '@/utils/common'
 
 const props = defineProps<{
   activityModule: any
@@ -354,6 +358,20 @@ watch(
           }
         }
       }
+    }
+  }
+  .no-prize-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40rpx;
+    padding-top: 100rpx;
+
+    .no-prize {
+      font-size: 32rpx;
+      color: #fff;
     }
   }
 }

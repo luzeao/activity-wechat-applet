@@ -2,7 +2,6 @@
   <view class="page">
     <view class="search-container">
       <view class="input">
-        <view class="city" style="height: 100%; line-height: 40rpx">襄阳</view>
         <input
           type="text"
           v-model="keyword"
