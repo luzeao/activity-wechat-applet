@@ -6,7 +6,7 @@
       </view>
     </div>
     <view class="operate-box" v-if="isShowRegisterBtn">
-      <view class="operate-btn" @click="handleOnAuthorized">立即入驻</view>
+      <view class="operate-btn" @click="handleExpertRegister">立即入驻</view>
     </view>
   </view>
 
@@ -15,6 +15,16 @@
       <view class="btn" @click="handleConfirm">知道了</view>
     </view>
   </uni-popup>
+
+  <CustomAuth
+    ref="customAuthorizeRef"
+    @on-authorized="handleOnAuthorized"
+    @on-cancel-login="hanldeOnClosed"
+    @on-cancel-authorize="hanldeOnClosed"
+    @on-login-failed="hanldeOnClosed"
+    @on-authorize-failed="hanldeOnClosed"
+    @onClosed="hanldeOnClosed"
+  />
 </template>
 
 <script setup lang="ts">
@@ -23,9 +33,11 @@ import { onLoad } from '@dcloudio/uni-app'
 import { isNotEmpty } from '@/utils/common'
 import { ExpertJoinChannelEnums } from '@/types/enums.d'
 import { getExpertApplyJoinBackgroundAPI, applyJoinMpExpertAPI } from '@/https/expert'
+import { useAccountStore } from '@/stores'
 const successPopupRef = ref(null)
 const pageBackgroudImage = ref<string>('')
-
+// 授权组件
+const customAuthorizeRef = ref<any>()
 /**
  * 加载页面背景图
  */
@@ -36,7 +48,7 @@ const loadPageBackgound = async () => {
 /**
  * 入驻渠道 默认为自然入驻
  */
-const registerChannel = ref<number>(ExpertJoinChannelEnums.Natural)
+const registerChannel = ref<string | ExpertJoinChannelEnums>(ExpertJoinChannelEnums.Natural)
 
 /**
  * 是否显示入驻按钮
@@ -56,27 +68,46 @@ onLoad(async (options: any) => {
     registerChannel.value = channel
   }
   loadPageBackgound()
-  // const { isPromoter } = await checkLoginState()
-  // isShowRegisterBtn.value = !isPromoter
+  const { promoter } = await useAccountStore().getAccountInfo()
+
+  isShowRegisterBtn.value = !promoter
   wx.hideLoading()
 })
+
+/**
+ * 处理入驻流程
+ */
+const handleExpertRegister = async () => {
+  const { bindMobile } = await useAccountStore().getAccountState()
+
+  if (!bindMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
+}
+
+/**
+ * 处理授权弹窗关闭
+ */
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
 
 /**
  * 授权认证成功
  */
 const handleOnAuthorized = async () => {
+  hanldeOnClosed()
   try {
     uni.showLoading({ title: '入驻信息提交中....' })
-    const {
-      msg,
-      data: { state },
-    } = await applyJoinMpExpertAPI({ channel: registerChannel.value })
+    const { successful, message } = await applyJoinMpExpertAPI({ channel: registerChannel.value })
     uni.hideLoading()
-    isShowRegisterBtn.value = !state
-    if (state) {
+    isShowRegisterBtn.value = !successful
+    if (successful) {
       successPopupRef.value?.open()
     } else {
-      uni.showToast({ title: msg, icon: 'none' })
+      uni.showToast({ title: message, icon: 'none' })
     }
   } catch (e) {
     uni.hideLoading()
@@ -97,7 +128,6 @@ const handleConfirm = () => {
   flex-direction: column;
   justify-content: space-between;
   height: 100vh;
-  // TODO 设置默认背景颜色 当无背景图或背景图加载失败时进行渲染
   background-image: linear-gradient(to top, #1a0ca6, #11077a, #2a0d7a);
 }
 .image-box {

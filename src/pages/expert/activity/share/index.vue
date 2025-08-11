@@ -128,7 +128,7 @@ const loadActivityRecord = async (refreshed: boolean = false) => {
   if (isFinished.value) {
     return Promise.resolve()
   }
-  // TODO 此处的Loading状态后期优化
+
   uni.showLoading()
   const { items, finished } = await getShareMpActivityRecordAPI(recordQuery)
   recordItems.value = recordItems.value.concat(items)

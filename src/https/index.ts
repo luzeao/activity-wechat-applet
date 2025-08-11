@@ -3,8 +3,8 @@ import { HttpResult } from './index.d'
 import { isNotEmpty } from '@/utils/common'
 import { loginFunc } from '@/pages/account'
 
-const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
-// const baseURL = 'https://customer-applet-api.qieziyk.com'
+// const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
+const baseURL = 'https://customer-applet-api.qieziyk.com'
 
 /**
  * 拦截器配置
@@ -20,11 +20,10 @@ const httpInterceptor = {
     // 添加请求头标识
     options.header = {
       'request-client': 'wechart-app',
-      'TRACE_ID': new Date().getTime() + Math.random().toString(36).substring(2, 15), // 生成唯一请求ID
+      TRACE_ID: new Date().getTime() + Math.random().toString(36).substring(2, 15), // 生成唯一请求ID
       ...options.header,
-
     }
-    
+
     // 处理请求参数
     if (isNotEmpty(options.data)) {
       const data = {}

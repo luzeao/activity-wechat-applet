@@ -8,19 +8,9 @@
           <span>
             点击<span class="mark-flag">{{ viewData.btnText }}</span>
             即表示您已阅读并同意
-            <span
-              class="mark-flag"
-              @click="navigateToPath('用户协议', localProjectResources('protocol/user_agreement.htm'))"
-            >
-              《用户协议》
-            </span>
+            <span class="mark-flag" @click="navigateToPage('/pages/my/term/protocol')"> 《用户协议》 </span>
             及
-            <span
-              class="mark-flag"
-              @click="navigateToPath('隐私协议', localProjectResources('protocol/privacy_agreement.htm'))"
-            >
-              《隐私协议》
-            </span>
+            <span class="mark-flag" @click="navigateToPage('/pages/my/term/privacy')"> 《隐私协议》 </span>
           </span>
         </div>
         <button class="signin-btn" v-if="viewData.isSignIn" @click="handleWxLogin">{{ viewData.btnText }}</button>
@@ -37,6 +27,7 @@
 import { ref, reactive, watch } from 'vue'
 import { PageViewData } from './index.d'
 import { localProjectResources } from '@/utils/common'
+import { useAccountStore } from '@/stores'
 
 const isRefresh = ref<boolean>(false)
 
@@ -85,23 +76,25 @@ watch(isRefresh, (val) => {
   }
 })
 
+const { authMobile } = useAccountStore()
+
 /**
  * 处理微信手机号授权
  */
 const handleGetPhoneNumber = async (e) => {
-  // const {
-  //   detail: { code, errMsg, errno },
-  // } = e
-  // if (code) {
-  //   const { successful, msg } = await authMobile(code)
-  //   if (successful) {
-  //     emits('onAuthorized')
-  //   } else {
-  //     emits('onAuthorizeFailed', { errCode: -1, errMsg: msg })
-  //   }
-  // } else {
-  //   emits('onAuthorizeFailed', { errCode: errno, errMsg })
-  // }
+  const {
+    detail: { code, errMsg, errno },
+  } = e
+  if (code) {
+    const { successful, msg } = await authMobile(code)
+    if (successful) {
+      emits('onAuthorized')
+    } else {
+      emits('onAuthorizeFailed', { errCode: -1, errMsg: msg })
+    }
+  } else {
+    emits('onAuthorizeFailed', { errCode: errno, errMsg })
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { http, httpData } from '@/https'
-import { SetsResult, HttpResult, OperateResult, Paging, ExecuteResult } from '@/https/index.d'
+import { SetsResult, HttpResult, OperateResult, Paging, ExecuteResult, ExecuteState } from '@/https/index.d'
 import {
   ApplyJoinMpExpertRequest,
   ApplyWalletWithdrawRewardRequest,
@@ -38,8 +38,8 @@ export const getExpertApplyJoinBackgroundAPI = (): ExecuteResult<string> => {
  * @param data 请求参数
  * @returns
  */
-export const applyJoinMpExpertAPI = (data: ApplyJoinMpExpertRequest): HttpResult<OperateResult> => {
-  return http<HttpResult<OperateResult>>({
+export const applyJoinMpExpertAPI = (data: ApplyJoinMpExpertRequest): ExecuteState => {
+  return httpData<ExecuteState>({
     url: '/api/promoter/apply/join/promoter',
     method: 'POST',
     data,

@@ -103,6 +103,7 @@ export const useAccountStore = defineStore(
         accountInfo.phoneNumber = res.phoneNumber
         accountInfo.promoter = res.promoter
         accountInfo.recommendExpertChannel = res.recommendExpertChannel
+
         return accountInfo
       } catch (err) {
         console.log(err, 'errr')
@@ -125,6 +126,21 @@ export const useAccountStore = defineStore(
         authorized,
         bindMobile,
       }
+    }
+
+    /**
+     * 授权手机号码
+     * @param code 授权code
+     */
+    const authMobile = async (code: string): Promise<{ successful: boolean; msg: string }> => {
+      const {
+        data: { online, authorized, bindMobile },
+        msg,
+      } = await authPhoneNumberAPI(code)
+      setTimeout(() => {
+        getAccountInfo()
+      }, 300)
+      return { successful: bindMobile, msg }
     }
 
     /**
@@ -206,6 +222,7 @@ export const useAccountStore = defineStore(
       signIn,
       reset,
       signOut,
+      authMobile,
     }
   },
   {

@@ -33,6 +33,5 @@ export const useCommonStore = defineStore(
       setCommonData,
     }
   },
-  // // TODO: 持久化
   {},
 )

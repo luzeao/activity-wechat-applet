@@ -1,6 +1,18 @@
 <template>
   <view class="continaer">
-    <navigationBar :background="'transparent'" title="授权成功" fixed="fixed" />
+    <navigationBar :background="'transparent'" fixed="fixed">
+      <template>
+        <view class="custom-navigation-bar">
+          <image
+            class="left_icon_back"
+            mode="widthFix"
+            :src="localImageUrl('images/back-icon-black.png')"
+            @click="backPage"
+          ></image>
+          <view class="title"> 授权成功 </view>
+        </view>
+      </template>
+    </navigationBar>
     <image
       src="https://oss-test.qieziyk.com/project/customer-wechat-applet/login-success/login-success-bg.png"
       class="login-bg"
@@ -20,12 +32,16 @@
 <script lang="ts" setup>
 import { onLoad } from '@dcloudio/uni-app'
 import { onUnmounted, ref } from 'vue'
+import { localImageUrl } from '@/utils/common'
 
 const count = ref(3)
 const timer = ref<any>(null)
 const pagesUrl = ref('')
 
 const backPage = () => {
+  const pages = getCurrentPages()
+  console.log('pages', pages)
+
   clearInterval(timer.value)
   timer.value = null
   if (pagesUrl.value.includes('/index/my')) {
@@ -36,7 +52,7 @@ const backPage = () => {
       },
     })
   } else {
-    uni.redirectTo({
+    uni.reLaunch({
       url: pagesUrl.value,
       success: () => {
         uni.removeStorageSync('pageInfo')
@@ -63,7 +79,7 @@ onLoad((option: any) => {
           },
         })
       } else {
-        uni.navigateTo({
+        uni.reLaunch({
           url: pagesUrl.value,
           success: () => {
             uni.removeStorageSync('pageInfo')
@@ -81,6 +97,23 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.custom-navigation-bar {
+  width: 100%;
+  display: flex;
+  padding: 15 * 2rpx;
+  .left_icon_back {
+    width: 12 * 2rpx;
+    height: 24 * 2rpx;
+    color: rgba($color: #000, $alpha: 1);
+  }
+
+  .title {
+    // 12 * 2rpx + 17 * 2rpx;
+    margin-left: calc(50% - 50 * 2rpx);
+    font-size: 17 * 2rpx;
+    color: rgba($color: #000, $alpha: 1);
+  }
+}
 .continaer {
   width: 100vw;
   height: 100vh;

@@ -118,6 +118,16 @@
       </view>
     </view>
   </uni-popup>
+
+  <CustomAuth
+    ref="customAuthorizeRef"
+    @on-authorized="handleOnAuthorized"
+    @on-cancel-login="hanldeOnClosed"
+    @on-cancel-authorize="hanldeOnClosed"
+    @on-login-failed="hanldeOnClosed"
+    @on-authorize-failed="hanldeOnClosed"
+    @onClosed="hanldeOnClosed"
+  />
 </template>
 
 <script setup lang="ts">
@@ -169,9 +179,10 @@ const payAPI = reactive({
   joinGroup: activityGroupJoinAPI,
 })
 
+// 授权组件
+const customAuthorizeRef = ref<any>()
 // 主配置数据
 const activityModule = ref<ActivityBasicInfoVo>({} as ActivityBasicInfoVo)
-
 // 分享弹窗
 const shareGroupPopup = ref()
 // 分享数据
@@ -190,6 +201,8 @@ const submitForm = ref<ActivityInformationFormRecordVo[]>([])
 const formValue = ref<ActivityInformationFormRecordVo[]>([])
 // 可选商品列表
 const goodsList = ref<ActivityProductRecordVo[]>([])
+// 调用购买方法的参数
+const buyParams = ref<any>({})
 // 联系商家信息
 const storeInfo = ref<any>()
 // 分享信息
@@ -210,10 +223,18 @@ const mobile = (val: string) => {
 }
 
 /**
- * 购买回调
- * @param params type: buy:点击最下面的购买；original:点击原价购买；
+ * 处理授权弹窗关闭
  */
-const buyHandler = (params: any) => {
+const hanldeOnClosed = () => {
+  customAuthorizeRef.value.closePopup()
+}
+
+/**
+ * 授权成功
+ */
+const handleOnAuthorized = async () => {
+  hanldeOnClosed()
+  const params = buyParams.value
   buyType.value = params.type
   goodsList.value = uni.getStorageSync('goodsList')
   // 如果没有多个商品，并且不是阶梯商品那么就直接选中当前商品id
@@ -300,6 +321,21 @@ const buyHandler = (params: any) => {
       return
     }
   }
+}
+
+/**
+ * 购买回调
+ * @param params type: buy:点击最下面的购买；original:点击原价购买；
+ */
+const buyHandler = async (params: any) => {
+  buyParams.value = params
+  const { bindMobile } = await useAccountStore().getAccountState()
+
+  if (!bindMobile) {
+    customAuthorizeRef.value.showAuthorizePopup()
+    return Promise.resolve()
+  }
+  handleOnAuthorized()
 }
 
 /**
@@ -537,8 +573,6 @@ onShareAppMessage(async () => {
  * 分享到朋友圈
  */
 onShareTimeline(() => {
-  // TODO：这里的数据是进入页面之后拿的，不知道有什么办法优化（因为不支持异步）
-
   return {
     title: shareData.value.title,
     query: shareData.value.query,

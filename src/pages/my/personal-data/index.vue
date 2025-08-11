@@ -149,7 +149,7 @@ const handleChangeCustomerName = async () => {
       userInfo.customerName = customer
     }
     uni.hideLoading()
-    uni.showToast({ title: msg, icon: 'none' })
+    uni.showToast({ title: message, icon: 'none' })
   } catch (e) {
     uni.hideLoading()
   }
@@ -206,7 +206,7 @@ const changeGender = async (gender: boolean) => {
     userInfo.gender = gender
   }
 
-  uni.showToast({ title: msg, icon: 'none' })
+  uni.showToast({ title: message, icon: 'none' })
 }
 
 /**
