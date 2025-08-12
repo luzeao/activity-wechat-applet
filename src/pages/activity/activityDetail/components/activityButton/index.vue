@@ -1,5 +1,5 @@
 <template>
-  <ActivityButtonOne :activityModule="activityModule" />
+  <ActivityButtonOne :activityModule="activityModule" :color="activityModule.backgroundColor" />
 </template>
 
 <script setup lang="ts">

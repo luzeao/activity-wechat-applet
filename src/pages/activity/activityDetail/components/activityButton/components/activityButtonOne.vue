@@ -1,18 +1,21 @@
 <template>
   <view class="activity-button">
-    <view class="button" @click="handleBuy">{{ activityModule.mainButtonText }}</view>
+    <view class="button" :style="{ backgroundColor: color }" @click="handleBuy">{{
+      activityModule.mainButtonText
+    }}</view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { inject } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   activityModule: any
+  color: string
 }>()
 
 const buyHandler: any = inject('buyHandler')
-
+const { color = '#8041e6' } = props
 const handleBuy = () => {
   buyHandler({ type: 'buy' })
 }
