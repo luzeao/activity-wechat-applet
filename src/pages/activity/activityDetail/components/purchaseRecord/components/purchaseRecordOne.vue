@@ -55,12 +55,12 @@ watch(
 <style lang="scss" scoped>
 .purchase-container {
   width: 710rpx;
-  border-radius: 32rpx;
+  border-radius: 16rpx;
   margin-top: 20rpx;
   .purchase-record-swiper {
     width: 100%;
     background-color: #fff;
-    border-radius: 32rpx;
+    border-radius: 16rpx;
     padding: 20rpx;
 
     .purchase-record-item {
@@ -96,7 +96,7 @@ watch(
         align-items: flex-start;
 
         .purchase-record-item-info-name {
-          margin-bottom: 7rpx;
+          margin-bottom: 4rpx;
         }
 
         .purchase-record-item-info-time {

@@ -140,9 +140,10 @@ const walletInfo = computed((): MpExpertWalletInfoResponse => {
  * 提现按钮文本
  */
 const btnText = computed(() => {
+  console.log(_walletInfo.value)
   if (
-    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.Certified ||
-    _walletInfo.value.idCardVerifyStateCode === CertificationStateEnums.IdentityInfoWillExpire
+    _walletInfo.value.idCardVerifyStateCode == CertificationStateEnums.Certified ||
+    _walletInfo.value.idCardVerifyStateCode == CertificationStateEnums.IdentityInfoWillExpire
   ) {
     return '立即提现'
   }

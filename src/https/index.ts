@@ -3,8 +3,8 @@ import { HttpResult } from './index.d'
 import { isNotEmpty } from '@/utils/common'
 import { loginFunc } from '@/pages/account'
 
-// const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
-const baseURL = 'https://customer-applet-api.qieziyk.com'
+const baseURL = import.meta.env.MODE === 'development' ? import.meta.env.VITE_HTTP_DEV : import.meta.env.VITE_HTTP_PROD
+// const baseURL = 'https://customer-applet-api.qieziyk.com'
 
 /**
  * 拦截器配置

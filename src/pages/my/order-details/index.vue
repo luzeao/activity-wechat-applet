@@ -12,7 +12,7 @@
       <view :class="['tab-item', currentTab == '全部' ? 'active' : '']" @tap="switchTab('全部')">全部</view>
       <scroll-view
         scroll-x
-        style="width: calc(100vw - 160rpx); background-color: #fff"
+        style="width: calc(100vw - 200rpx); background-color: #fff"
         :scroll-into-view="scrollViewId"
       >
         <view class="tab-container">
@@ -115,7 +115,7 @@ import { ActivityCustomerOrderRecordVo } from '@/https/order/index.d'
 // 状态定义
 const currentTab = ref('全部')
 // tabs
-const tabs = ['待支付', '已支付', '已核销', '已超时', '已取消', '售后']
+const tabs = ['待支付', '已支付', '已核销', '已超时', '已取消', '退款/售后']
 const scrollViewId = ref('')
 // 订单列表
 const orderList = ref<ActivityCustomerOrderRecordVo[]>([])
@@ -129,16 +129,16 @@ const hasMore = ref(false)
 const loading = ref(false)
 // 定义状态映射
 const STATE_MAP: any = {
-  0: OrderStateEnums.WaitingPayment, // 待支付
-  1: OrderStateEnums.Paid, // 已支付
-  2: OrderStateEnums.Verified, // 已核销
-  3: OrderStateEnums.TimeOut, // 已超时
-  4: OrderStateEnums.Canceled, // 已取消
-  5: OrderStateEnums.AfterSale, // 售后
+  0: [OrderStateEnums.WaitingPayment], // 待支付
+  1: [OrderStateEnums.Paid], // 已支付
+  2: [OrderStateEnums.Verified], // 已核销
+  3: [OrderStateEnums.TimeOut], // 已超时
+  4: [OrderStateEnums.Canceled], // 已取消
+  5: [OrderStateEnums.AfterSale, OrderStateEnums.Refunded], // 售后
 }
 // 修改表单模型
 const formModel = reactive<any>({
-  orderState: 0,
+  orderStates: [],
   pageIndex: 1,
   pageSize: 10,
 })
@@ -275,17 +275,14 @@ const switchTab = (index: any) => {
   formModel.pageIndex = 1
   if (index == '全部') {
     currentTab.value = index
-    formModel.orderState = null
+    formModel.orderStates = null
     loadGroupList()
     return
   }
 
   currentTab.value = index
-  const orderState = STATE_MAP[index]
-  formModel.orderState = orderState
-  console.log(formModel.orderState, 'formModel.orderState')
-  console.log(currentTab.value, 'currentTab.value')
-
+  const orderStates = STATE_MAP[index]
+  formModel.orderStates = orderStates
   loadGroupList()
 }
 
@@ -328,11 +325,11 @@ onLoad((options) => {
       scrollViewId.value = `tab-${currentTab.value}`
     } else {
       currentTab.value = '全部'
-      formModel.orderState = null
+      formModel.orderStates = []
     }
   } else {
     currentTab.value = '全部'
-    formModel.orderState = null
+    formModel.orderStates = []
     loadGroupList()
   }
 })

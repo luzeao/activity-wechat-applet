@@ -223,8 +223,8 @@ export const expertIdCardBadgeIdentifyAPI = (data: expertIdCardIdentifyRequest):
  * @param data 请求参数
  * @returns
  */
-export const expertIdCardCertifiedAPI = (data: expertIdCardCertifiedRequest): HttpResult<OperateResult> => {
-  return http<HttpResult<OperateResult>>({
+export const expertIdCardCertifiedAPI = (data: expertIdCardCertifiedRequest): ExecuteState => {
+  return httpData<ExecuteState>({
     url: '/api/promoter/id/card/certified',
     method: 'POST',
     data,

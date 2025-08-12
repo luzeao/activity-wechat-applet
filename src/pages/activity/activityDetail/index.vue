@@ -12,7 +12,7 @@
             :src="localImageUrl('images/back-icon-black.png')"
             @click="prevPage"
           ></image>
-          <view class="title"> 活动详情 </view>
+          <view class="title"> {{ activityModule.activityTitle || '活动详情' }} </view>
         </view>
       </template>
     </navigationBar>
@@ -371,8 +371,6 @@ const getGroupActivityInfo = async (activityId: string, groupId: string) => {
  * 支付回调
  */
 const payHandler = async (params: any) => {
-  console.log('payHandler', params)
-
   let res
   if (params.type == 'opengroup') {
     delete params.type
@@ -385,33 +383,35 @@ const payHandler = async (params: any) => {
     delete params.type
     res = await payAPI.origin({ ...params })
   }
-  if (res.data.freePay) {
-    uni.showToast({
-      title: '购买成功',
-      icon: 'none',
-      success() {
-        uni.reLaunch({
-          url: `/pages/my/order-details/index`,
-        })
-      },
-    })
-    return
-  }
+
   if (res.successful) {
-    payment(res.data, '支付成功', '支付已取消', (isPaid) => {
-      if (isPaid) {
-        // 订单记录页支付成功不需要跳转页面
-        uni.reLaunch({
-          url: `/pages/my/order-details/index`,
-        })
-      } else {
-        // 支付失败只提示，不刷新页面
-        uni.showToast({
-          title: '支付未完成',
-          icon: 'none',
-        })
-      }
-    })
+    if (res.data.freePay) {
+      uni.showToast({
+        title: '购买成功',
+        icon: 'none',
+        success() {
+          uni.reLaunch({
+            url: `/pages/my/order-details/index`,
+          })
+        },
+      })
+      return
+    } else {
+      payment(res.data, '支付成功', '支付已取消', (isPaid) => {
+        if (isPaid) {
+          // 订单记录页支付成功不需要跳转页面
+          uni.reLaunch({
+            url: `/pages/my/order-details/index`,
+          })
+        } else {
+          // 支付失败只提示，不刷新页面
+          uni.showToast({
+            title: '支付未完成',
+            icon: 'none',
+          })
+        }
+      })
+    }
   } else {
     uni.showToast({
       title: res.message || '支付失败',

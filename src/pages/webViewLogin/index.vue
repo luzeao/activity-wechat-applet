@@ -12,5 +12,6 @@ const src = ref('')
 onLoad(async () => {
   const { authorizeUrl } = await getAuthUrl()
   src.value = authorizeUrl
+  console.log(authorizeUrl, 11111111111)
 })
 </script>

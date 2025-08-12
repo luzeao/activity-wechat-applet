@@ -42,7 +42,9 @@
               <view class="prize-name">{{ item.prizeName }}</view>
               <view class="prize-num">x1</view>
             </view>
-            <view class="prize-btn" @click="goWrite(item)" v-if="item.winning && !item.verified"> 去核销 > </view>
+            <view class="prize-btn" @click="goWrite(item)" v-if="item.winning && !item.verified && !item.discard">
+              去核销 >
+            </view>
           </view>
         </view>
       </view>

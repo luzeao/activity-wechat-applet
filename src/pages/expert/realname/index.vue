@@ -269,10 +269,7 @@ const confirm = async () => {
   if (!agree) {
     return message && uni.showToast({ title: message, icon: 'none' })
   }
-  const {
-    msg,
-    data: { state },
-  } = await expertIdCardCertifiedAPI({
+  const { successful, message:msg } = await expertIdCardCertifiedAPI({
     fullName: idInfo.fullName,
     gender: idInfo.gender === '男',
     idNumber: idInfo.idNumber,

@@ -218,7 +218,6 @@ const getActivityCustomerPrizeRecord = async () => {
     pageSize: 500,
     winning: true,
   })
-  console.log('客户奖品记录', items)
   winningList.value = items
 }
 

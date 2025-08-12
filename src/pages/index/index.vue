@@ -670,7 +670,7 @@ onShow(async () => {
         flex-wrap: wrap;
         gap: 4rpx;
         margin-top: 8rpx;
-        padding: 0 10rpx 10rpx 10rpx;
+        padding: 0 10rpx 0 10rpx;
         .tag {
           height: 28rpx;
           padding: 3rpx 12rpx;
