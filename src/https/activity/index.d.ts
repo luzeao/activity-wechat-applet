@@ -624,6 +624,10 @@ export interface ActivityBasicInfoVo {
    * 可选商家数量
    */
   optionalMerchantQuantity: number
+  /**
+   * 联系电话
+   */
+  contactPhoneNumber?: string
 }
 
 /**

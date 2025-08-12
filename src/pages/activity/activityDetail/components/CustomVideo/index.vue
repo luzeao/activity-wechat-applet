@@ -25,6 +25,7 @@ let audio: any = {}
 const initAudio = (src: string) => {
   audio = uni.createInnerAudioContext()
   audio.autoplay = true
+  audio.loop = true
   audio.src = src
   audio.onPlay(() => {})
   audio.onError((res: any) => {})
@@ -45,6 +46,14 @@ const changeStateMusic = () => {
     }
   }
 }
+
+const pause = () => {
+  if (audio) {
+    musicActive.value = false
+    audio.pause()
+  }
+}
+
 /**
  * 释放音乐播放器资源
  */
@@ -72,6 +81,10 @@ watch(
     deep: true,
   },
 )
+defineExpose({
+  pause,
+  changeStateMusic,
+})
 </script>
 <style lang="scss" scoped>
 .video {

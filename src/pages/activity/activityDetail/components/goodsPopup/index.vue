@@ -52,7 +52,11 @@
       </view>
     </view>
 
-    <view class="confirm-button" @click="confirm" v-if="!goodsList.some((item) => item.stagedGroupEnabled)">
+    <view
+      class="confirm-button"
+      @click="confirm"
+      v-if="goodsList.some((item) => !item.groupBuyingEnabled) || !goodsList.some((item) => item.stagedGroupRecords)"
+    >
       立即购买
     </view>
   </view>

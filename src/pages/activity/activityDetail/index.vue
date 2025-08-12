@@ -17,7 +17,7 @@
       </template>
     </navigationBar>
     <!-- 自定义音频模块 -->
-    <CostomVideo v-if="activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
+    <CostomVideo ref="customVideo" v-if="activityModule.backgroundMusicUrl" :src="activityModule.backgroundMusicUrl" />
     <!-- 生成海报 -->
     <view class="poster-container fixed-item" @click="handlePoster">
       <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/poster-icon.png" />
@@ -25,7 +25,7 @@
       <span>海报</span>
     </view>
     <!-- 联系商家 -->
-    <view class="contact-container fixed-item" @click="contactStore(false)" v-if="!activityModule.platformed">
+    <view class="contact-container fixed-item" @click="makePhoneCall" v-if="activityModule.contactPhoneNumber">
       <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/icons/contact-icon.png" />
       <span>联系</span>
       <span>商家</span>
@@ -69,13 +69,17 @@
   <uni-popup ref="goodsPopup" type="bottom" :safe-area="false" :is-mask-click="false">
     <GoodsPopup :goodsList="goodsList" @closePopup="closeGoodsPopup" @confirm="confirmGoods" />
   </uni-popup>
-  <uni-popup ref="concatPopup" type="dialog">
-    <view class="concatStore" v-if="isNotEmpty(storeInfo)">
+  <!-- 联系商家弹窗：暂时注释 -->
+  <uni-popup ref="concatPopup" type="dialog" v-if="storeInfo">
+    <view class="concatStore">
       <image :src="storeInfo.storeServiceQRCode" class="store-service-qr-code" />
       <view class="store-service-title">扫码联系客服</view>
       <view class="store-service-phone" @click="callPhone(storeInfo.storeServiceMobile)">
         手机号：{{ mobile(storeInfo.storeServiceMobile) }}
-        <image src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png" />
+        <image
+          v-if="storeInfo.storeServiceMobile"
+          src="https://oss-test.qieziyk.com/project/customer-wechat-applet/activity/store/phone-icon.png"
+        />
       </view>
       <image
         @click="concatPopup.close()"
@@ -149,7 +153,7 @@ import PurchaseRecord from './components/purchaseRecord/index.vue' // 购买记�
 import ActivityButton from './components/activityButton/index.vue' // 底部按钮模块
 import Information from './components/information/index.vue' // 信息模块
 import GoodsPopup from './components/goodsPopup/index.vue' // 商品选择模块
-import { onHide, onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onHide, onLoad, onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
 import {
   activityGroupCreateAPI,
   activityGroupJoinAPI,
@@ -193,6 +197,8 @@ const informationPopup = ref()
 const goodsPopup = ref()
 // 联系商家弹窗
 const concatPopup = ref()
+// 音乐ref
+const customVideo = ref()
 // 选中的商品id
 const selectGood = ref<ActivityProductRecordVo>({} as ActivityProductRecordVo)
 // 提交的表单信息
@@ -219,6 +225,7 @@ const productObj = ref<{ goodsId: string; stageId?: string; groupId?: string }>(
 
 // 手机号脱敏
 const mobile = (val: string) => {
+  if (!val) return '--'
   return val.replace(/(\d{3})\d{4}(\d(4))/, '$1****$2')
 }
 
@@ -494,6 +501,22 @@ const confirmGoods = (res: any) => {
 }
 
 /**
+ * 拨打电话
+ */
+const makePhoneCall = () => {
+  if (!activityModule.value.contactPhoneNumber) {
+    uni.showToast({
+      title: '暂无联系电话',
+      icon: 'none',
+    })
+    return
+  }
+  uni.makePhoneCall({
+    phoneNumber: activityModule.value.contactPhoneNumber,
+  })
+}
+
+/**
  * 联系弹窗
  */
 const contactStore = (item: any) => {
@@ -502,7 +525,14 @@ const contactStore = (item: any) => {
   } else {
     storeInfo.value = uni.getStorageSync('storeInfo')
   }
-  concatPopup.value.open()
+  if (storeInfo.value) {
+    concatPopup.value?.open()
+  } else {
+    uni.showToast({
+      title: '暂无商家信息',
+      icon: 'none',
+    })
+  }
 }
 
 /**
@@ -604,6 +634,10 @@ onLoad(async (options: any) => {
   }
 })
 
+onShow(() => {
+  customVideo.value?.changeStateMusic()
+})
+
 onUnmounted(() => {
   uni.removeStorageSync('storeInfo')
   uni.removeStorageSync('goodsList')
@@ -612,6 +646,7 @@ onUnmounted(() => {
 
 onHide(() => {
   timeRangeBuryingPoint(activityModule.value.activityBrowseId)
+  customVideo.value.pause()
 })
 </script>
 
