@@ -13,26 +13,32 @@ page {
   align-items: center;
   justify-content: center;
 }
+
 .flex-start {
   display: flex;
   align-items: center;
 }
+
 .flex-between {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
+
 button {
   padding: 0;
   background-color: transparent;
   border: none;
+
   &::after {
     border: 0;
   }
-  &:active{
+
+  &:active {
     background-color: #fff;
   }
 }
+
 view {
   box-sizing: border-box;
   color: #13111a;
@@ -51,6 +57,7 @@ view {
     font-size: 32rpx;
     color: #666666;
     line-height: 44rpx;
+
     &.active {
       color: #333333;
     }
@@ -61,47 +68,35 @@ view {
 .flex {
   display: flex;
 }
+
 .flex-col {
   flex-direction: column;
 }
+
 .flex-1 {
   flex: 1;
 }
+
 .gap-8 {
   gap: 8rpx;
 }
+
 .flex-wrap {
   flex-wrap: wrap;
 }
+
 .flex-nowrap {
   flex-wrap: nowrap;
 }
+
 .items-center {
   align-items: center;
 }
+
 .justify-center {
   justify-content: center;
 }
+
 .justify-between {
   justify-content: space-between;
-}
-.justify-end {
-  justify-content: flex-end;
-}
-.justify-around {
-  justify-content: space-around;
-}
-.overflow-auto {
-  overflow: auto;
-}
-.overflow-hidden {
-  overflow: hidden;
-}
-.h-full {
-  height: 100%;
-}
-
-.btn-color {
-  color: white;
-  background: #8041E6;
 }
